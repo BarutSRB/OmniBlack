@@ -25,6 +25,7 @@ let package = Package(
                 .linkedFramework("QuartzCore"),
                 .linkedFramework("ApplicationServices"),
                 .linkedFramework("CoreVideo"),
+                .linkedFramework("IOKit"),
                 .unsafeFlags(["-F/System/Library/PrivateFrameworks", "-framework", "SkyLight"])
             ]
         ),
@@ -57,7 +58,7 @@ let package = Package(
         ),
         .testTarget(
             name: "OmniCoreTests",
-            dependencies: ["OmniCore", "OmniBridge"],
+            dependencies: ["OmniCore", "OmniUI", "OmniBridge"],
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .unsafeFlags(["-strict-concurrency=complete"])

@@ -107,20 +107,20 @@ OmniBlack operates as a native replacement for Apple's `Dock.app` under a SIP-di
 
 ---
 
-### Phase 4: Hardware UI, Obsidian Shell & Status Bar
+### Phase 4: Hardware UI, Obsidian Shell & Status Bar `[COMPLETED]`
 **Objective**: Create the visual shell for OmniBlack without external dependencies.
 
 #### Tasks:
 1. **Native `CALayer.rimColor` Borders**:
-   - Bind active window focus listener to `HardwareBorderWindow`.
-   - Position border window perfectly matching target window frame via `CGSAddWindowToWindowMovementGroup`.
-   - Color transitions on focus change (e.g. emerald green `#33D17A` for focused, dark slate `#1E1E2E` for unfocused).
+   - [x] Bind active window focus listener to `HardwareBorderWindow` & `HardwareBorderManager`.
+   - [x] Position border window perfectly matching target window frame via `CGSAddWindowToWindowMovementGroup`.
+   - [x] Color transitions on focus change (emerald green `#33D17A` for focused, dark slate `#1E1E2E` for unfocused).
 2. **Minimalist Status Bar (`OmniUI/StatusBarWindow`)**:
-   - Lightweight status bar at the top or bottom of the primary screen.
-   - Displays active workspace index, window titles, CPU/RAM stats, clock, and battery.
+   - [x] Lightweight status bar anchored at `kCGStatusWindowLevel` at the top of the primary screen.
+   - [x] Displays active workspace index (1..10), window titles/apps, CPU/RAM stats, clock, and battery.
 3. **Multi-Display Desktop Wallpaper**:
-   - Instantiate `DesktopShellWindow` across all connected displays (`NSScreen.screens`).
-   - Listen for display reconnection notifications (`NSApplication.didChangeScreenParametersNotification`).
+   - [x] Instantiate `DesktopShellWindow` across all connected displays (`NSScreen.screens`) at `kCGDesktopWindowLevel`.
+   - [x] Listen for display reconnection notifications (`NSApplication.didChangeScreenParametersNotification`) in `DesktopShellManager`.
 
 ---
 

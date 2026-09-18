@@ -13,6 +13,8 @@ struct CLIConfig {
     var enableMachDummy: Bool = true
     var enableUniversalOwner: Bool = true
     var enableDesktopShell: Bool = false
+    var enableStatusBar: Bool = false
+    var enableBorders: Bool = true
     var enableCompositor: Bool = true
     var simulateOwner: Bool = false
     var jsonOutput: Bool = false
@@ -38,6 +40,10 @@ func parseArguments() -> CLIConfig {
             config.enableUniversalOwner = false
         case "--desktop-shell":
             config.enableDesktopShell = true
+        case "--status-bar":
+            config.enableStatusBar = true
+        case "--no-borders":
+            config.enableBorders = false
         case "--no-compositor":
             config.enableCompositor = false
         case "--simulate-owner":
@@ -95,6 +101,8 @@ func printUsage() {
       --no-universal-owner     Skip claiming SLSSetUniversalOwner.
       --no-compositor          Disable 120Hz VBlank compositor animation loop.
       --desktop-shell          Spawn native dark desktop wallpaper window at kCGDesktopWindowLevel.
+      --status-bar             Launch minimalist status bar at kCGStatusWindowLevel.
+      --no-borders             Disable native CALayer.rimColor hardware borders.
       --simulate-owner         Simulate Universal Owner state without kernel entitlement.
       --overview-toggle        Demonstrate Mission Control overview toggle animation and exit.
       --overview-open          Demonstrate Mission Control overview open animation and exit.
@@ -250,11 +258,35 @@ if connection.connectionID > 0 {
     }
 }
 
-// 5. Setup Signal Handling
+// 5. Setup UI Subsystems (Hardware Borders, Desktop Shell, Status Bar)
+var desktopShellManager: DesktopShellManager?
+var statusBarWindow: StatusBarWindow?
+var borderManager: HardwareBorderManager?
+
+let hasInteractiveUI = config.enableDesktopShell || config.enableStatusBar || config.enableBorders
+
+if hasInteractiveUI {
+    let app = NSApplication.shared
+    app.setActivationPolicy(.accessory)
+}
+
+if config.enableBorders {
+    print("[*] Initializing Native Hardware Borders...")
+    let bm = HardwareBorderManager(connectionID: connection.connectionID)
+    bm.startTrackingFocus()
+    borderManager = bm
+    print("[+] Hardware borders tracking active window focus (emerald #33D17A / slate #1E1E2E).")
+}
+
+// 6. Setup Signal Handling
 let sigSource = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
 sigSource.setEventHandler {
     print("\n[*] Received SIGINT. Shutting down OmniBlack cleanly...")
     compositorLoop.stop()
+    desktopShellManager?.stop()
+    statusBarWindow?.stopAutoRefresh()
+    borderManager?.removeAllBorders()
+    borderManager?.stopTrackingFocus()
     Task {
         await machServer.stop()
         exit(0)
@@ -263,20 +295,36 @@ sigSource.setEventHandler {
 signal(SIGINT, SIG_IGN)
 sigSource.resume()
 
-// 6. Desktop Shell (Optional UI Window)
-if config.enableDesktopShell {
-    print("[*] Initializing OmniBlack Desktop Shell...")
-    let app = NSApplication.shared
-    app.setActivationPolicy(.accessory)
-
-    Task { @MainActor in
-        for screen in NSScreen.screens {
-            let shellWindow = DesktopShellWindow(screen: screen)
-            shellWindow.orderFront(nil)
-        }
+// 7. Daemon Execution Loop
+if hasInteractiveUI {
+    if config.enableDesktopShell {
+        print("[*] Initializing OmniBlack Obsidian Desktop Shell...")
+        let dsm = DesktopShellManager()
+        dsm.start()
+        desktopShellManager = dsm
         print("[+] Desktop shell surfaces presented across \(NSScreen.screens.count) display(s).")
     }
-    app.run()
+
+    if config.enableStatusBar {
+        print("[*] Initializing Minimalist Status Bar...")
+        if let primaryScreen = NSScreen.main ?? NSScreen.screens.first {
+            let sb = StatusBarWindow(screen: primaryScreen)
+            sb.orderFront(nil)
+            sb.startAutoRefresh(interval: 1.0)
+            statusBarWindow = sb
+            print("[+] Status bar running at kCGStatusWindowLevel.")
+        }
+    }
+
+    // Connect border focus changes and status bar updates
+    if let bm = borderManager, let sb = statusBarWindow {
+        bm.onFocusChanged = { [weak sb] wid, appName, title in
+            sb?.updateFocusedWindow(title: title, appName: appName)
+        }
+    }
+
+    print("[+] OmniBlack UI daemon running. Press Ctrl+C to terminate.")
+    NSApplication.shared.run()
 } else {
     print("[+] OmniBlack core daemon running with 120Hz compositor. Press Ctrl+C to terminate.")
     RunLoop.main.run()

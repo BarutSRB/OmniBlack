@@ -184,6 +184,7 @@ void OmniBridge_ResetUniversalOwner(int32_t cid);
 
 CGError OmniBridge_TransactionSetWindowSystemLevel(void *txn, uint32_t wid, int32_t level);
 CGError OmniBridge_AddWindowToWindowMovementGroup(int32_t cid, uint32_t parentWID, uint32_t childWID);
+CGError OmniBridge_RemoveWindowFromWindowMovementGroup(int32_t cid, uint32_t parentWID, uint32_t childWID);
 CGImageRef OmniBridge_CaptureWindowContents(int32_t cid, uint32_t wid, CGRect rect, uint32_t options);
 CGError OmniBridge_GetConnectionPID(int32_t cid, pid_t *outPID);
 
@@ -242,6 +243,7 @@ void OmniBridge_DestroyDisplayLink(void *displayLinkRef);
 #define DockBridge_ResetUniversalOwner            OmniBridge_ResetUniversalOwner
 #define DockBridge_TransactionSetWindowSystemLevel OmniBridge_TransactionSetWindowSystemLevel
 #define DockBridge_AddWindowToWindowMovementGroup OmniBridge_AddWindowToWindowMovementGroup
+#define DockBridge_RemoveWindowFromWindowMovementGroup OmniBridge_RemoveWindowFromWindowMovementGroup
 #define DockBridge_CaptureWindowContents          OmniBridge_CaptureWindowContents
 #define DockBridge_GetConnectionPID               OmniBridge_GetConnectionPID
 #define DockBridge_LookUpMachPort                 OmniBridge_LookUpMachPort

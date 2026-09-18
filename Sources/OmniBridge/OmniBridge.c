@@ -64,6 +64,7 @@ typedef CGError (*fn_SLSSetUniversalOwner)(int32_t);
 typedef CGError (*fn_SLSSetOtherUniversalConnection)(int32_t, int32_t);
 typedef void (*fn_SLSTransactionSetWindowSystemLevel)(void *, uint32_t, int32_t);
 typedef CGError (*fn_CGSAddWindowToWindowMovementGroup)(int32_t, uint32_t, uint32_t);
+typedef CGError (*fn_CGSRemoveWindowFromWindowMovementGroup)(int32_t, uint32_t, uint32_t);
 typedef CGError (*fn_CGSConnectionGetPID)(int32_t, pid_t *);
 typedef void* (*fn_CGSConnectionByID)(int32_t);
 typedef AXError (*fn_AXUIElementGetWindow)(AXUIElementRef, CGWindowID *);
@@ -88,6 +89,7 @@ static fn_SLSSetUniversalOwner             s_fn_SLSSetUniversalOwner = NULL;
 static fn_SLSSetOtherUniversalConnection   s_fn_SLSSetOtherUniversalConnection = NULL;
 static fn_SLSTransactionSetWindowSystemLevel s_fn_SLSTransactionSetWindowSystemLevel = NULL;
 static fn_CGSAddWindowToWindowMovementGroup s_fn_CGSAddWindowToWindowMovementGroup = NULL;
+static fn_CGSRemoveWindowFromWindowMovementGroup s_fn_CGSRemoveWindowFromWindowMovementGroup = NULL;
 static fn_CGSConnectionGetPID              s_fn_CGSConnectionGetPID = NULL;
 static fn_CGSConnectionByID                s_fn_CGSConnectionByID = NULL;
 static fn_AXUIElementGetWindow             s_fn_AXUIElementGetWindow = NULL;
@@ -125,6 +127,7 @@ static void OmniBridge_InitAllSymbolsInternal(void) {
     s_fn_SLSSetOtherUniversalConnection = (fn_SLSSetOtherUniversalConnection)resolve_with_fallbacks("SLSSetOtherUniversalConnection", "CGSSetOtherUniversalConnection");
     s_fn_SLSTransactionSetWindowSystemLevel = (fn_SLSTransactionSetWindowSystemLevel)resolve_with_fallbacks("SLSTransactionSetWindowSystemLevel", NULL);
     s_fn_CGSAddWindowToWindowMovementGroup = (fn_CGSAddWindowToWindowMovementGroup)resolve_with_fallbacks("SLSAddWindowToWindowMovementGroup", "CGSAddWindowToWindowMovementGroup");
+    s_fn_CGSRemoveWindowFromWindowMovementGroup = (fn_CGSRemoveWindowFromWindowMovementGroup)resolve_with_fallbacks("SLSRemoveWindowFromWindowMovementGroup", "CGSRemoveWindowFromWindowMovementGroup");
     s_fn_CGSConnectionGetPID = (fn_CGSConnectionGetPID)resolve_with_fallbacks("SLSConnectionGetPID", "CGSConnectionGetPID");
 }
 
@@ -375,6 +378,12 @@ CGError OmniBridge_AddWindowToWindowMovementGroup(int32_t cid, uint32_t parentWI
     if (cid <= 0 || parentWID == 0 || childWID == 0) return kCGErrorIllegalArgument;
     ensure_symbols_initialized();
     return s_fn_CGSAddWindowToWindowMovementGroup ? s_fn_CGSAddWindowToWindowMovementGroup(cid, parentWID, childWID) : kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_RemoveWindowFromWindowMovementGroup(int32_t cid, uint32_t parentWID, uint32_t childWID) {
+    if (cid <= 0 || parentWID == 0 || childWID == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    return s_fn_CGSRemoveWindowFromWindowMovementGroup ? s_fn_CGSRemoveWindowFromWindowMovementGroup(cid, parentWID, childWID) : kCGErrorNotImplemented;
 }
 
 typedef CGImageRef (*fn_CGWindowListCreateImageFromArray)(CGRect, CFArrayRef, uint32_t);
