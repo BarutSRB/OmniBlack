@@ -10,7 +10,8 @@ let package = Package(
         .library(name: "OmniBridge", targets: ["OmniBridge"]),
         .library(name: "OmniCore", targets: ["OmniCore"]),
         .library(name: "OmniUI", targets: ["OmniUI"]),
-        .executable(name: "omniblackd", targets: ["omniblackd"])
+        .executable(name: "omniblackd", targets: ["omniblackd"]),
+        .executable(name: "omniblack-watchdog", targets: ["omniblack-watchdog"])
     ],
     targets: [
         .target(
@@ -50,6 +51,15 @@ let package = Package(
         .executableTarget(
             name: "omniblackd",
             dependencies: ["OmniCore", "OmniUI", "OmniBridge"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .unsafeFlags(["-strict-concurrency=complete"]),
+                .unsafeFlags(["-O", "-whole-module-optimization"], .when(configuration: .release))
+            ]
+        ),
+        .executableTarget(
+            name: "omniblack-watchdog",
+            dependencies: ["OmniCore", "OmniBridge"],
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .unsafeFlags(["-strict-concurrency=complete"]),

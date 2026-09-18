@@ -25,6 +25,8 @@ struct CLIConfig {
     var borderRadius: CGFloat? = nil
     var followSystemAXBorders: Bool = false
     var singleBorderOnly: Bool = true
+    var runWatchdog: Bool = false
+    var restoreDockImmediately: Bool = false
 }
 
 func parseArguments() -> CLIConfig {
@@ -35,6 +37,10 @@ func parseArguments() -> CLIConfig {
     while i < args.count {
         let arg = args[i]
         switch arg {
+        case "watchdog", "--watchdog":
+            config.runWatchdog = true
+        case "--restore-dock":
+            config.restoreDockImmediately = true
         case "--check-env":
             config.checkEnvOnly = true
         case "--dry-run":
@@ -128,6 +134,8 @@ func printUsage() {
     (The Hyprland of macOS)
 
     Options:
+      watchdog, --watchdog     Run in supervisor watchdog mode, monitoring omniblackd and protecting against crashes.
+      --restore-dock           Trigger immediate Apple Dock restoration and exit.
       --check-env              Inspect host environment (SIP, AMFI, Dock status, TCC) and exit.
       --dry-run                Perform startup initialization without claiming Universal Owner.
       --no-mach-dummy          Disable Mach IPC dummy responder for com.apple.dock.server.
@@ -156,6 +164,57 @@ func printUsage() {
 // MARK: - Main Execution
 
 let config = parseArguments()
+
+if config.restoreDockImmediately {
+    print("==> Triggering emergency Apple Dock restoration...")
+    let ok = FailSafeRecovery.restoreAppleDock(dryRun: config.dryRun)
+    if ok {
+        print("[+] Apple Dock restoration command issued successfully.")
+        exit(0)
+    } else {
+        fputs("[-] Failed to execute Apple Dock restoration.\n", stderr)
+        exit(1)
+    }
+}
+
+if config.runWatchdog {
+    let daemonPath = Bundle.main.executablePath ?? CommandLine.arguments[0]
+    let daemonArgs = CommandLine.arguments.filter { $0 != "watchdog" && $0 != "--watchdog" }.dropFirst()
+    let supervisor = WatchdogSupervisor(config: WatchdogConfig(
+        daemonPath: daemonPath,
+        daemonArguments: Array(daemonArgs),
+        restoreDockOnAbnormalExit: true,
+        dryRun: config.dryRun
+    ))
+    print("[*] Starting omniblackd in resilient watchdog supervisor mode...")
+
+    let sigintSource = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
+    sigintSource.setEventHandler {
+        print("\n[*] Watchdog received SIGINT. Initiating clean daemon shutdown...")
+        Task {
+            await supervisor.requestCleanShutdown()
+        }
+    }
+    signal(SIGINT, SIG_IGN)
+    sigintSource.resume()
+
+    let sigtermSource = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+    sigtermSource.setEventHandler {
+        print("\n[*] Watchdog received SIGTERM. Initiating clean daemon shutdown...")
+        Task {
+            await supervisor.requestCleanShutdown()
+        }
+    }
+    signal(SIGTERM, SIG_IGN)
+    sigtermSource.resume()
+
+    Task {
+        let code = await supervisor.runSupervisorLoop()
+        exit(code)
+    }
+    dispatchMain()
+}
+
 let connection = WindowServerConnection.current
 let sipStatus = SIPStatus.current(connection: connection)
 

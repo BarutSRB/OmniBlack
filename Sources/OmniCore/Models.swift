@@ -15,6 +15,12 @@ public enum WindowOrderMode: Int32, Sendable, Hashable, Equatable, Codable, Case
 
     /// Convenience alias for ordering a window onto the screen.
     public static let orderIn: WindowOrderMode = .above
+    /// Convenience alias for ordering a window out of the screen display list.
+    public static let orderOut: WindowOrderMode = .out
+    /// Convenience alias for ordering above.
+    public static let orderAbove: WindowOrderMode = .above
+    /// Convenience alias for ordering below.
+    public static let orderBelow: WindowOrderMode = .below
 
     /// Raw 32-bit order mode integer passed to SkyLight / OmniBridge.
     public var rawOrder: Int32 {

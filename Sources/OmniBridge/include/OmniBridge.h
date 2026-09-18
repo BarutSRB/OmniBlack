@@ -190,6 +190,16 @@ CGError OmniBridge_GetConnectionPID(int32_t cid, pid_t *outPID);
 
 kern_return_t OmniBridge_LookUpMachPort(const char *serviceName, mach_port_t *outPort);
 kern_return_t OmniBridge_SendMachMessage(mach_port_t port, mach_msg_header_t *msg, mach_msg_size_t size);
+kern_return_t OmniBridge_SendDockRPC(
+    mach_port_t serverPort,
+    mach_port_t replyPort,
+    mach_msg_id_t msgId,
+    mach_msg_header_t *outReply,
+    mach_msg_size_t replyBufferSize,
+    uint32_t timeoutMs
+);
+kern_return_t OmniBridge_ProbeMachService(const char *serviceName, mach_port_t *outPort);
+kern_return_t OmniBridge_RecoverMachPort(const char *serviceName, mach_port_t port);
 mach_port_t OmniBridge_AllocateReceivePort(void);
 kern_return_t OmniBridge_DeallocateReceivePort(mach_port_t port);
 kern_return_t OmniBridge_RequestDeadNameNotification(mach_port_t targetPort, mach_port_t notifyPort, mach_port_t *outPrevious);

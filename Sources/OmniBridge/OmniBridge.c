@@ -58,7 +58,7 @@ typedef void (*fn_SLSTransactionOrderWindow)(void *transaction, uint32_t wid, in
 typedef void (*fn_SLSTransactionSetWindowTransform)(void *transaction, uint32_t wid, uint32_t flags, int reserved, const CGAffineTransform *transform);
 typedef void (*fn_SLSTransactionSetWindowAlpha)(void *transaction, uint32_t wid, float alpha);
 typedef void (*fn_TransactionMoveWindowsToSpace)(void *transaction, CFArrayRef windowIDs, uint64_t spaceID);
-typedef CGError (*fn_SLSTransactionSetWindowLockedBounds)(void *transaction, uint32_t wid, CGRect bounds);
+typedef void (*fn_SLSTransactionSetWindowLockedBounds)(void *transaction, uint32_t wid, CGRect bounds);
 typedef CFStringRef (*fn_CopyDisplayUUID)(int32_t, CFStringRef);
 typedef CGError (*fn_SLSSetUniversalOwner)(int32_t);
 typedef CGError (*fn_SLSSetOtherUniversalConnection)(int32_t, int32_t);
@@ -315,7 +315,8 @@ CGError OmniBridge_TransactionSetWindowLockedBounds(void *txn, uint32_t wid, CGR
     if (!txn || wid == 0) return kCGErrorIllegalArgument;
     ensure_symbols_initialized();
     if (s_fn_SLSTransactionSetWindowLockedBounds) {
-        return s_fn_SLSTransactionSetWindowLockedBounds(txn, wid, bounds);
+        s_fn_SLSTransactionSetWindowLockedBounds(txn, wid, bounds);
+        return kCGErrorSuccess;
     }
     CGAffineTransform transform = CGAffineTransformMakeTranslation(bounds.origin.x, bounds.origin.y);
     return OmniBridge_TransactionSetWindowTransform(txn, wid, 0, 0, &transform);
@@ -415,6 +416,7 @@ CGError OmniBridge_GetConnectionPID(int32_t cid, pid_t *outPID) {
 static mach_port_t s_dock_server_port = MACH_PORT_NULL;
 static pthread_t   s_dock_server_thread = NULL;
 static volatile bool s_dock_server_running = false;
+static pthread_mutex_t s_dock_server_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t *reply) {
     if (!request || !reply) return FALSE;
@@ -492,6 +494,13 @@ static void* dock_mach_server_loop(void *arg) {
             continue;
         }
 
+        if (!s_dock_server_running) {
+            if (req->msgh_remote_port != MACH_PORT_NULL) {
+                mach_port_deallocate(mach_task_self(), req->msgh_remote_port);
+            }
+            break;
+        }
+
         /* Check if reply requested */
         if (req->msgh_remote_port != MACH_PORT_NULL) {
             mach_msg_header_t *rep = (mach_msg_header_t *)rep_buf;
@@ -523,8 +532,10 @@ static void* dock_mach_server_loop(void *arg) {
 }
 
 int OmniBridge_StartDockMachServer(const char *serviceName, mach_port_t *outServerPort) {
+    pthread_mutex_lock(&s_dock_server_mutex);
     if (s_dock_server_running) {
         if (outServerPort) *outServerPort = s_dock_server_port;
+        pthread_mutex_unlock(&s_dock_server_mutex);
         return 0;
     }
 
@@ -535,11 +546,13 @@ int OmniBridge_StartDockMachServer(const char *serviceName, mach_port_t *outServ
         /* Fallback: allocate private receive port with send right for tests/simulation */
         kr = mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &port);
         if (kr != KERN_SUCCESS) {
+            pthread_mutex_unlock(&s_dock_server_mutex);
             return (int)kr;
         }
         kr = mach_port_insert_right(mach_task_self(), port, port, MACH_MSG_TYPE_MAKE_SEND);
         if (kr != KERN_SUCCESS) {
             mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
+            pthread_mutex_unlock(&s_dock_server_mutex);
             return (int)kr;
         }
     }
@@ -549,18 +562,34 @@ int OmniBridge_StartDockMachServer(const char *serviceName, mach_port_t *outServ
 
     if (pthread_create(&s_dock_server_thread, NULL, dock_mach_server_loop, NULL) != 0) {
         s_dock_server_running = false;
+        pthread_mutex_unlock(&s_dock_server_mutex);
         return -1;
     }
 
     if (outServerPort) {
         *outServerPort = port;
     }
+    pthread_mutex_unlock(&s_dock_server_mutex);
     return 0;
 }
 
 void OmniBridge_StopDockMachServer(void) {
-    if (!s_dock_server_running) return;
+    pthread_mutex_lock(&s_dock_server_mutex);
+    if (!s_dock_server_running) {
+        pthread_mutex_unlock(&s_dock_server_mutex);
+        return;
+    }
     s_dock_server_running = false;
+    if (s_dock_server_port != MACH_PORT_NULL) {
+        mach_msg_header_t wake;
+        memset(&wake, 0, sizeof(wake));
+        wake.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_MAKE_SEND, 0);
+        wake.msgh_size = sizeof(wake);
+        wake.msgh_remote_port = s_dock_server_port;
+        wake.msgh_local_port = MACH_PORT_NULL;
+        wake.msgh_id = 0;
+        mach_msg(&wake, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof(wake), 0, MACH_PORT_NULL, 50, MACH_PORT_NULL);
+    }
     if (s_dock_server_thread) {
         pthread_join(s_dock_server_thread, NULL);
         s_dock_server_thread = NULL;
@@ -570,6 +599,7 @@ void OmniBridge_StopDockMachServer(void) {
         mach_port_deallocate(mach_task_self(), s_dock_server_port);
         s_dock_server_port = MACH_PORT_NULL;
     }
+    pthread_mutex_unlock(&s_dock_server_mutex);
 }
 
 /* ========================================================================= */
@@ -585,6 +615,121 @@ kern_return_t OmniBridge_SendMachMessage(mach_port_t port, mach_msg_header_t *ms
     if (port == MACH_PORT_NULL || !msg) return KERN_INVALID_ARGUMENT;
     msg->msgh_remote_port = port;
     return mach_msg(msg, MACH_SEND_MSG | MACH_SEND_TIMEOUT, size, 0, MACH_PORT_NULL, 1000, MACH_PORT_NULL);
+}
+
+kern_return_t OmniBridge_SendDockRPC(
+    mach_port_t serverPort,
+    mach_port_t replyPort,
+    mach_msg_id_t msgId,
+    mach_msg_header_t *outReply,
+    mach_msg_size_t replyBufferSize,
+    uint32_t timeoutMs
+) {
+    if (serverPort == MACH_PORT_NULL || !outReply || replyBufferSize < sizeof(mach_msg_header_t)) {
+        return KERN_INVALID_ARGUMENT;
+    }
+
+    bool ownReplyPort = false;
+    mach_port_t rcvPort = replyPort;
+    if (rcvPort == MACH_PORT_NULL) {
+        kern_return_t kr = mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &rcvPort);
+        if (kr != KERN_SUCCESS) {
+            return kr;
+        }
+        ownReplyPort = true;
+    }
+
+    uint8_t buffer[256];
+    mach_msg_header_t *msg = (mach_msg_header_t *)buffer;
+    memset(buffer, 0, sizeof(buffer));
+
+    msg->msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_MAKE_SEND_ONCE);
+    msg->msgh_size = sizeof(mach_msg_header_t);
+    msg->msgh_remote_port = serverPort;
+    msg->msgh_local_port = rcvPort;
+    msg->msgh_id = msgId;
+
+    mach_msg_return_t mr = mach_msg(
+        msg,
+        MACH_SEND_MSG | MACH_RCV_MSG | MACH_SEND_TIMEOUT | MACH_RCV_TIMEOUT,
+        sizeof(mach_msg_header_t),
+        sizeof(buffer),
+        rcvPort,
+        timeoutMs,
+        MACH_PORT_NULL
+    );
+
+    if (mr == MACH_MSG_SUCCESS) {
+        mach_msg_size_t copyLen = (msg->msgh_size <= replyBufferSize) ? msg->msgh_size : replyBufferSize;
+        memcpy(outReply, buffer, copyLen);
+    }
+
+    if (ownReplyPort) {
+        OmniBridge_DeallocateReceivePort(rcvPort);
+    }
+
+    return (kern_return_t)mr;
+}
+
+kern_return_t OmniBridge_ProbeMachService(const char *serviceName, mach_port_t *outPort) {
+    if (!serviceName) return KERN_INVALID_ARGUMENT;
+    mach_port_t port = MACH_PORT_NULL;
+    kern_return_t kr = bootstrap_look_up(bootstrap_port, serviceName, &port);
+    if (kr != KERN_SUCCESS) {
+        if (outPort) *outPort = MACH_PORT_NULL;
+        return kr;
+    }
+
+    mach_port_type_t ptype = 0;
+    kr = mach_port_type(mach_task_self(), port, &ptype);
+    if (kr != KERN_SUCCESS) {
+        mach_port_deallocate(mach_task_self(), port);
+        if (outPort) *outPort = MACH_PORT_NULL;
+        return kr;
+    }
+
+    if (ptype & MACH_PORT_TYPE_DEAD_NAME) {
+        mach_port_deallocate(mach_task_self(), port);
+        if (outPort) *outPort = MACH_PORT_NULL;
+        return KERN_NAME_EXISTS;
+    }
+
+    if (outPort) {
+        *outPort = port;
+    } else {
+        mach_port_deallocate(mach_task_self(), port);
+    }
+    return KERN_SUCCESS;
+}
+
+kern_return_t OmniBridge_RecoverMachPort(const char *serviceName, mach_port_t port) {
+    mach_port_t target = port;
+    bool deallocSend = false;
+
+    if (target == MACH_PORT_NULL && serviceName != NULL) {
+        kern_return_t kr = bootstrap_look_up(bootstrap_port, (char *)serviceName, &target);
+        if (kr != KERN_SUCCESS) {
+            return KERN_SUCCESS;
+        }
+        deallocSend = true;
+    }
+
+    if (target != MACH_PORT_NULL) {
+        mach_port_type_t ptype = 0;
+        kern_return_t kr = mach_port_type(mach_task_self(), target, &ptype);
+        if (kr == KERN_SUCCESS) {
+            if (ptype & MACH_PORT_TYPE_DEAD_NAME) {
+                mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_DEAD_NAME, -1);
+            } else if (ptype & MACH_PORT_TYPE_RECEIVE) {
+                mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_RECEIVE, -1);
+            } else if (ptype & MACH_PORT_TYPE_SEND) {
+                mach_port_deallocate(mach_task_self(), target);
+            }
+        } else if (deallocSend) {
+            mach_port_deallocate(mach_task_self(), target);
+        }
+    }
+    return KERN_SUCCESS;
 }
 
 mach_port_t OmniBridge_AllocateReceivePort(void) {
