@@ -98,7 +98,7 @@ public enum MissionControlConstants {
 /// Standalone, high-precision cubic bezier timing curve evaluator.
 /// Solves Bx(t) = x via Newton-Raphson iteration with bisection fallback, then evaluates By(t)
 /// and the analytical instantaneous velocity (dBy / dBx).
-public struct MissionControlCubicBezier {
+public struct MissionControlCubicBezier: Sendable {
     public let p1x: Double
     public let p1y: Double
     public let p2x: Double
@@ -229,9 +229,9 @@ public struct MissionControlCubicBezier {
 ///
 /// Governing ODE: m*x''(t) + c*x'(t) + k*(x(t) - target) = 0
 /// Supports critically damped (ζ = 1.0), underdamped (ζ < 1.0), and overdamped (ζ > 1.0) regimes.
-public struct MissionControlSpring: Equatable {
+public struct MissionControlSpring: Sendable, Equatable {
     
-    public enum DampingRegime: Equatable {
+    public enum DampingRegime: Sendable, Equatable {
         case criticallyDamped
         case underdamped(dampedAngularFrequency: Double)
         case overdamped(decayRate1: Double, decayRate2: Double)
@@ -461,7 +461,7 @@ public struct MissionControlSpring: Equatable {
 ///   2. f'(0) = c (initial contact resistance = 0.55)
 ///   3. lim_{x->inf} f(x) = d (asymptotic limit = 0.30 progress units)
 ///   4. f''(x) < 0 (concave diminishing returns)
-public struct MissionControlRubberBandFilter: Equatable {
+public struct MissionControlRubberBandFilter: Sendable, Equatable {
     public let coefficient: Double
     public let dimension: Double
     public let travelDistance: Double
@@ -605,7 +605,7 @@ public enum MissionControlHandoff {
 /// mid-flight gesture interruptions.
 public final class MissionControlStateMachine {
     
-    public enum State: Equatable {
+    public enum State: Sendable, Equatable {
         /// Overview is closed at rest (progress = 0.0).
         case idleClosed
         

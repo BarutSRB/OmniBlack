@@ -24,6 +24,7 @@ let package = Package(
                 .linkedFramework("CoreFoundation"),
                 .linkedFramework("QuartzCore"),
                 .linkedFramework("ApplicationServices"),
+                .linkedFramework("CoreVideo"),
                 .unsafeFlags(["-F/System/Library/PrivateFrameworks", "-framework", "SkyLight"])
             ]
         ),

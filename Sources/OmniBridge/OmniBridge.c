@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <CoreVideo/CoreVideo.h>
+#include <QuartzCore/QuartzCore.h>
 
 /* ========================================================================= */
 /* Dynamic Symbol Loader & Handle Management                                 */
@@ -771,4 +773,115 @@ bool OmniBridge_FocusWindow(AXUIElementRef windowElement) {
         }
     }
     return true;
+}
+
+/* ========================================================================= */
+/* System Gestures & DisplayLink / VBlank Synchronization                    */
+/* ========================================================================= */
+
+typedef CGError (*fn_SLSWindowRegisterForSystemGestures)(int32_t, uint32_t, uint32_t);
+static fn_SLSWindowRegisterForSystemGestures s_fn_SLSWindowRegisterForSystemGestures = NULL;
+
+CGError OmniBridge_RegisterForSystemGestures(int32_t cid, uint32_t wid, uint32_t gestureMask) {
+    if (!s_fn_SLSWindowRegisterForSystemGestures) {
+        s_fn_SLSWindowRegisterForSystemGestures = (fn_SLSWindowRegisterForSystemGestures)resolve_with_fallbacks(
+            "_SLSWindowRegisterForSystemGestures",
+            "SLSWindowRegisterForSystemGestures"
+        );
+    }
+    if (s_fn_SLSWindowRegisterForSystemGestures) {
+        return s_fn_SLSWindowRegisterForSystemGestures(cid, wid, gestureMask);
+    }
+    return kCGErrorCannotComplete;
+}
+
+typedef struct {
+    CVDisplayLinkRef cvLink;
+    OmniDisplayLinkCallback callback;
+    void *userData;
+    bool isRunning;
+} OmniDisplayLinkWrapper;
+
+static CVReturn OmniDisplayLink_OutputCallback(
+    CVDisplayLinkRef displayLink,
+    const CVTimeStamp *inNow,
+    const CVTimeStamp *inOutputTime,
+    CVOptionFlags flagsIn,
+    CVOptionFlags *flagsOut,
+    void *displayLinkContext
+) {
+    OmniDisplayLinkWrapper *wrapper = (OmniDisplayLinkWrapper *)displayLinkContext;
+    if (!wrapper || !wrapper->callback) return kCVReturnSuccess;
+
+    double nowSeconds = 0.0;
+    double targetSeconds = 0.0;
+    if (inNow && (inNow->flags & kCVTimeStampHostTimeValid)) {
+        nowSeconds = (double)inNow->hostTime / 1000000000.0;
+    } else {
+        nowSeconds = CACurrentMediaTime();
+    }
+    if (inOutputTime && (inOutputTime->flags & kCVTimeStampHostTimeValid)) {
+        targetSeconds = (double)inOutputTime->hostTime / 1000000000.0;
+    } else {
+        targetSeconds = nowSeconds + (1.0 / 120.0);
+    }
+
+    wrapper->callback(wrapper->userData, nowSeconds, targetSeconds);
+    return kCVReturnSuccess;
+}
+
+void* OmniBridge_CreateDisplayLink(OmniDisplayLinkCallback callback, void *userData) {
+    if (!callback) return NULL;
+    OmniDisplayLinkWrapper *wrapper = (OmniDisplayLinkWrapper *)calloc(1, sizeof(OmniDisplayLinkWrapper));
+    if (!wrapper) return NULL;
+
+    wrapper->callback = callback;
+    wrapper->userData = userData;
+
+    CVReturn ret = CVDisplayLinkCreateWithActiveCGDisplays(&wrapper->cvLink);
+    if (ret != kCVReturnSuccess || !wrapper->cvLink) {
+        free(wrapper);
+        return NULL;
+    }
+
+    CVDisplayLinkSetOutputCallback(wrapper->cvLink, OmniDisplayLink_OutputCallback, wrapper);
+    return wrapper;
+}
+
+bool OmniBridge_StartDisplayLink(void *displayLinkRef) {
+    if (!displayLinkRef) return false;
+    OmniDisplayLinkWrapper *wrapper = (OmniDisplayLinkWrapper *)displayLinkRef;
+    if (wrapper->isRunning) return true;
+    CVReturn ret = CVDisplayLinkStart(wrapper->cvLink);
+    if (ret == kCVReturnSuccess) {
+        wrapper->isRunning = true;
+        return true;
+    }
+    return false;
+}
+
+bool OmniBridge_StopDisplayLink(void *displayLinkRef) {
+    if (!displayLinkRef) return false;
+    OmniDisplayLinkWrapper *wrapper = (OmniDisplayLinkWrapper *)displayLinkRef;
+    if (!wrapper->isRunning) return true;
+    CVReturn ret = CVDisplayLinkStop(wrapper->cvLink);
+    if (ret == kCVReturnSuccess) {
+        wrapper->isRunning = false;
+        return true;
+    }
+    return false;
+}
+
+void OmniBridge_DestroyDisplayLink(void *displayLinkRef) {
+    if (!displayLinkRef) return;
+    OmniDisplayLinkWrapper *wrapper = (OmniDisplayLinkWrapper *)displayLinkRef;
+    if (wrapper->isRunning) {
+        CVDisplayLinkStop(wrapper->cvLink);
+        wrapper->isRunning = false;
+    }
+    if (wrapper->cvLink) {
+        CVDisplayLinkRelease(wrapper->cvLink);
+        wrapper->cvLink = NULL;
+    }
+    free(wrapper);
 }

@@ -13,15 +13,20 @@ struct CLIConfig {
     var enableMachDummy: Bool = true
     var enableUniversalOwner: Bool = true
     var enableDesktopShell: Bool = false
+    var enableCompositor: Bool = true
     var simulateOwner: Bool = false
     var jsonOutput: Bool = false
+    var testOverview: String? = nil // "open", "close", "toggle"
+    var simulatedGesture: (direction: GestureDirection, distance: Double)? = nil
 }
 
 func parseArguments() -> CLIConfig {
     var config = CLIConfig()
     let args = CommandLine.arguments
+    var i = 1
 
-    for arg in args.dropFirst() {
+    while i < args.count {
+        let arg = args[i]
         switch arg {
         case "--check-env":
             config.checkEnvOnly = true
@@ -33,10 +38,33 @@ func parseArguments() -> CLIConfig {
             config.enableUniversalOwner = false
         case "--desktop-shell":
             config.enableDesktopShell = true
+        case "--no-compositor":
+            config.enableCompositor = false
         case "--simulate-owner":
             config.simulateOwner = true
         case "--json":
             config.jsonOutput = true
+        case "--overview-toggle":
+            config.testOverview = "toggle"
+        case "--overview-open":
+            config.testOverview = "open"
+        case "--overview-close":
+            config.testOverview = "close"
+        case "--simulate-gesture":
+            if i + 2 < args.count {
+                let dirStr = args[i + 1]
+                let distStr = args[i + 2]
+                if let dir = GestureDirection(rawValue: dirStr), let dist = Double(distStr) {
+                    config.simulatedGesture = (dir, dist)
+                } else {
+                    fputs("[!] Invalid gesture arguments: \(dirStr) \(distStr)\n", stderr)
+                    exit(1)
+                }
+                i += 2
+            } else {
+                fputs("[!] --simulate-gesture requires <direction> <distance>\n", stderr)
+                exit(1)
+            }
         case "-h", "--help":
             printUsage()
             exit(0)
@@ -48,6 +76,7 @@ func parseArguments() -> CLIConfig {
             printUsage()
             exit(1)
         }
+        i += 1
     }
     return config
 }
@@ -64,8 +93,14 @@ func printUsage() {
       --dry-run                Perform startup initialization without claiming Universal Owner.
       --no-mach-dummy          Disable Mach IPC dummy responder for com.apple.dock.server.
       --no-universal-owner     Skip claiming SLSSetUniversalOwner.
+      --no-compositor          Disable 120Hz VBlank compositor animation loop.
       --desktop-shell          Spawn native dark desktop wallpaper window at kCGDesktopWindowLevel.
       --simulate-owner         Simulate Universal Owner state without kernel entitlement.
+      --overview-toggle        Demonstrate Mission Control overview toggle animation and exit.
+      --overview-open          Demonstrate Mission Control overview open animation and exit.
+      --overview-close         Demonstrate Mission Control overview close animation and exit.
+      --simulate-gesture <dir> <dist>
+                               Simulate trackpad swipe gesture (e.g. swipe-up 300, swipe-left 400).
       --json                   Format check-env output as structured JSON.
       -v, --version            Display version information and exit.
       -h, --help               Display this help text and exit.
@@ -142,14 +177,84 @@ if config.enableUniversalOwner && !config.dryRun {
     }
 }
 
-// 3. Initialize Hyprland Physics Engine
+// 3. Initialize Overview, Workspace, and Gesture Engines
+let overviewEngine = OverviewLayoutEngine()
+let workspaceCoordinator = WorkspaceSwipeCoordinator()
+let gestureEngine = MultiTouchGestureEngine(overviewEngine: overviewEngine, workspaceCoordinator: workspaceCoordinator)
 let physics = HyprlandPhysicsEngine(configuration: .hyprlandSnappy)
-print("[+] Hyprland-style spring physics engine initialized (120Hz/ProMotion ready).")
+let compositorLoop = CompositorAnimationLoop(
+    connectionID: connection.connectionID,
+    physicsEngine: physics,
+    overviewEngine: overviewEngine,
+    workspaceCoordinator: workspaceCoordinator
+)
 
-// 4. Setup Signal Handling
+// Handle Overview Demonstration Commands
+if let testMode = config.testOverview {
+    print("[*] Running Mission Control overview demonstration (mode: \(testMode))...")
+    // Register 4 mock windows
+    overviewEngine.registerWindow(windowID: 1, closedFrame: CGRect(x: 50, y: 50, width: 800, height: 500), title: "Terminal", appName: "com.apple.Terminal")
+    overviewEngine.registerWindow(windowID: 2, closedFrame: CGRect(x: 900, y: 50, width: 950, height: 500), title: "Editor", appName: "com.microsoft.VSCode")
+    overviewEngine.registerWindow(windowID: 3, closedFrame: CGRect(x: 50, y: 600, width: 900, height: 420), title: "Browser", appName: "com.google.Chrome")
+    overviewEngine.registerWindow(windowID: 4, closedFrame: CGRect(x: 1000, y: 600, width: 850, height: 420), title: "Music", appName: "com.apple.Music")
+
+    if testMode == "open" || testMode == "toggle" {
+        overviewEngine.openOverview()
+    } else {
+        overviewEngine.closeOverview()
+    }
+
+    var frameCount = 0
+    let dt = 1.0 / 120.0
+    while frameCount < 60 {
+        let stepRes = overviewEngine.step(dt: dt)
+        if frameCount % 12 == 0 {
+            print(String(format: "  Frame %02d (t=%.3fs): Progress=%.3f, SpacesBarH=%.1f pt, WindowsAnimating=%d",
+                         frameCount, Double(frameCount) * dt, overviewEngine.currentProgress, stepRes.spacesBarFrame.height, stepRes.frames.count))
+        }
+        if stepRes.isSettled {
+            print(String(format: "[+] Overview settled cleanly at frame %d (Progress=%.3f, SpacesBarH=%.1f pt).",
+                         frameCount, overviewEngine.currentProgress, stepRes.spacesBarFrame.height))
+            break
+        }
+        frameCount += 1
+    }
+    exit(0)
+}
+
+// Handle Simulated Gesture
+if let gesture = config.simulatedGesture {
+    print("[*] Simulating trackpad gesture: \(gesture.direction.rawValue) distance=\(gesture.distance) pt...")
+    gestureEngine.simulateGesture(direction: gesture.direction, distance: gesture.distance)
+    print(String(format: "[+] Gesture simulation complete. Overview progress=%.3f, Active mode=%@",
+                 overviewEngine.currentProgress, String(describing: gestureEngine.activeMode)))
+    exit(0)
+}
+
+print("[+] Hyprland-style spring physics engine initialized (120Hz/ProMotion ready).")
+if config.enableCompositor {
+    if compositorLoop.start() {
+        print("[+] 120Hz VBlank CompositorAnimationLoop running.")
+    } else {
+        print("[i] CompositorAnimationLoop running in dispatch software fallback.")
+    }
+}
+
+// 4. Register for System Gestures
+if connection.connectionID > 0 {
+    let gestStatus = OmniBridge_RegisterForSystemGestures(connection.connectionID, 0, 0xFFFFFFFF)
+    if gestStatus == .success {
+        print("[+] Registered for WindowServer system gestures via SkyLight.")
+    } else {
+        print("[-] SkyLight system gestures registration: status \(gestStatus.rawValue) (using MultiTouch fallback).")
+    }
+}
+
+// 5. Setup Signal Handling
 let sigSource = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
 sigSource.setEventHandler {
     print("\n[*] Received SIGINT. Shutting down OmniBlack cleanly...")
+    compositorLoop.stop()
     Task {
         await machServer.stop()
         exit(0)
@@ -158,7 +263,7 @@ sigSource.setEventHandler {
 signal(SIGINT, SIG_IGN)
 sigSource.resume()
 
-// 5. Desktop Shell (Optional UI Window)
+// 6. Desktop Shell (Optional UI Window)
 if config.enableDesktopShell {
     print("[*] Initializing OmniBlack Desktop Shell...")
     let app = NSApplication.shared
@@ -173,6 +278,6 @@ if config.enableDesktopShell {
     }
     app.run()
 } else {
-    print("[+] OmniBlack core daemon running. Press Ctrl+C to terminate.")
+    print("[+] OmniBlack core daemon running with 120Hz compositor. Press Ctrl+C to terminate.")
     RunLoop.main.run()
 }

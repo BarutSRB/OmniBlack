@@ -203,6 +203,19 @@ bool OmniBridge_RaiseWindow(AXUIElementRef windowElement);
 bool OmniBridge_FocusWindow(AXUIElementRef windowElement);
 
 /* ========================================================================= */
+/* System Gestures & DisplayLink / VBlank Synchronization                    */
+/* ========================================================================= */
+
+CGError OmniBridge_RegisterForSystemGestures(int32_t cid, uint32_t wid, uint32_t gestureMask);
+
+typedef void (*OmniDisplayLinkCallback)(void *userData, double nowSeconds, double targetSeconds);
+
+void* OmniBridge_CreateDisplayLink(OmniDisplayLinkCallback callback, void *userData);
+bool OmniBridge_StartDisplayLink(void *displayLinkRef);
+bool OmniBridge_StopDisplayLink(void *displayLinkRef);
+void OmniBridge_DestroyDisplayLink(void *displayLinkRef);
+
+/* ========================================================================= */
 /* DockBridge Backward Compatibility Aliases                                 */
 /* ========================================================================= */
 

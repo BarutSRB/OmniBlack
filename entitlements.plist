@@ -4,5 +4,11 @@
 <dict>
     <key>com.apple.private.skylight.universal-owner</key>
     <true/>
+    <key>com.apple.private.SkyLight.systemgestures</key>
+    <true/>
+    <key>com.apple.private.SkyLight.screencapturedirect</key>
+    <true/>
+    <key>com.apple.private.SkyLight.displaycontrol</key>
+    <true/>
 </dict>
 </plist>
