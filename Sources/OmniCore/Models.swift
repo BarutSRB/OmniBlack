@@ -96,6 +96,22 @@ public struct SpaceInfo: Sendable, Hashable, Equatable, Identifiable, Codable, C
         self.uuid = uuid
     }
 
+    public init(
+        id: UInt64,
+        type: SpaceType,
+        displayUUID: String,
+        isActive: Bool,
+        managedSpaceID: Int = 0,
+        uuid: String? = nil
+    ) {
+        self.id = id
+        self.type = type
+        self.displayUUID = displayUUID
+        self.isCurrent = isActive
+        self.managedSpaceID = managedSpaceID
+        self.uuid = uuid
+    }
+
     public var description: String {
         "SpaceInfo(id: \(id), type: .\(type), current: \(isCurrent), display: \(displayUUID.prefix(8))...)"
     }
@@ -112,16 +128,51 @@ public struct DisplayInfo: Sendable, Hashable, Equatable, Identifiable, Codable,
     public let spaces: [SpaceInfo]
 
     public var displayID: CGDirectDisplayID { id }
+    public var uuidString: String { uuid }
+    public var displayIdentifier: String { uuid }
+    public var activeSpaceID: UInt64 { currentSpaceID }
+    public var spaceIDs: [UInt64] { spaces.map(\.id) }
+    public var spaceCount: Int { spaceIDs.count }
+    public var frame: CGRect { bounds }
+    public var isMain: Bool { id != 0 ? (CGDisplayIsMain(id) != 0) : false }
 
     public init(
-        id: CGDirectDisplayID,
+        id: CGDirectDisplayID = 0,
         uuid: String,
-        bounds: CGRect,
+        bounds: CGRect = .zero,
         currentSpaceID: UInt64,
-        spaces: [SpaceInfo]
+        spaces: [SpaceInfo] = []
     ) {
         self.id = id
         self.uuid = uuid
+        self.bounds = bounds
+        self.currentSpaceID = currentSpaceID
+        self.spaces = spaces
+    }
+
+    public init(
+        id: CGDirectDisplayID = 0,
+        uuidString: String,
+        activeSpaceID: UInt64,
+        spaces: [SpaceInfo] = [],
+        bounds: CGRect = .zero
+    ) {
+        self.id = id
+        self.uuid = uuidString
+        self.bounds = bounds
+        self.currentSpaceID = activeSpaceID
+        self.spaces = spaces
+    }
+
+    public init(
+        displayIdentifier: String,
+        currentSpaceID: UInt64,
+        spaces: [SpaceInfo],
+        id: CGDirectDisplayID = 0,
+        bounds: CGRect = .zero
+    ) {
+        self.id = id
+        self.uuid = displayIdentifier
         self.bounds = bounds
         self.currentSpaceID = currentSpaceID
         self.spaces = spaces
@@ -167,6 +218,20 @@ public struct WindowInfo: Sendable, Hashable, Equatable, Identifiable, Codable, 
     ) {
         self.id = id
         self.owningPID = owningPID
+        self.level = level
+        self.bounds = bounds
+        self.title = title
+    }
+
+    public init(
+        id: UInt32,
+        bounds: CGRect,
+        ownerPID: pid_t,
+        level: Int32,
+        title: String? = nil
+    ) {
+        self.id = id
+        self.owningPID = ownerPID
         self.level = level
         self.bounds = bounds
         self.title = title
@@ -248,6 +313,28 @@ public enum OmniError: Error, Sendable, Equatable, CustomStringConvertible, Loca
 
     public var errorDescription: String? {
         description
+    }
+
+    /// Extracts the wrapped `CGError` if present.
+    public var underlyingCGError: CGError? {
+        switch self {
+        case .spaceQueryFailure(_, let err): return err
+        case .windowQueryFailure(_, let err, _): return err
+        case .windowOperationFailed(_, let err): return err
+        case .transactionCommitFailed(let err): return err
+        case .transactionFailure(_, let err): return err
+        default: return nil
+        }
+    }
+
+    /// Extracts the wrapped Mach `kern_return_t` if present.
+    public var underlyingKernReturn: kern_return_t? {
+        switch self {
+        case .connectionFailure(_, let code): return code
+        case .machLookupFailure(_, let status): return status
+        case .machMessageFailure(let status, _): return status
+        default: return nil
+        }
     }
 }
 

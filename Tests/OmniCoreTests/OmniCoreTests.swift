@@ -88,13 +88,11 @@ struct OmniCoreTests {
 
     @Test("Hardware Border Layer Runtime Check")
     func testHardwareBorderLayerRuntime() {
-        // omniwm_layer_border_available tests dynamic CALayer selectors
         let available = omniwm_layer_border_available()
-        // On modern macOS systems this returns true; on headless/minimal it returns boolean without crash
-        #expect(available == true || available == false)
+        #expect(available == true)
     }
 
-    @Test("SpaceManager Parses Empty and Custom Spaces Dict Cleanly")
+    @Test("SpaceManager Parses Custom Spaces Dict with Full Bounds and Convenience Properties")
     func testSpaceManagerParser() throws {
         let mockDict: [[String: Any]] = [
             [
@@ -112,7 +110,148 @@ struct OmniCoreTests {
         let displays = try SpaceManager.parseDisplaySpaces(mockDict)
         #expect(displays.count == 1)
         #expect(displays[0].uuid == "MainDisplay-UUID-1234")
+        #expect(displays[0].uuidString == "MainDisplay-UUID-1234")
+        #expect(displays[0].displayIdentifier == "MainDisplay-UUID-1234")
         #expect(displays[0].currentSpaceID == 1)
+        #expect(displays[0].activeSpaceID == 1)
         #expect(displays[0].spaces.count == 2)
+        #expect(displays[0].spaceIDs == [1, 2])
+        #expect(displays[0].spaceCount == 2)
+        #expect(displays[0].bounds == CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        #expect(displays[0].frame == CGRect(x: 0, y: 0, width: 1920, height: 1080))
+    }
+
+    @Test("SpaceManager Queries Live WindowServer Displays")
+    func testSpaceManagerLiveQueries() throws {
+        let sm = SpaceManager()
+        let activeSID = sm.getActiveSpaceID()
+        #expect(activeSID > 0)
+
+        let displays = try sm.getDisplaySpaces()
+        #expect(!displays.isEmpty)
+        for disp in displays {
+            #expect(!disp.uuid.isEmpty)
+            #expect(disp.bounds.width > 0)
+            #expect(disp.bounds.height > 0)
+            #expect(!disp.spaces.isEmpty)
+        }
+    }
+
+    @Test("Mach IPC Demux for GetRectAndOrientation (96519) Matches Real Dock Layout")
+    func testMachDemuxGetRectAndOrientation() {
+        var req = mach_msg_header_t()
+        req.msgh_bits = OmniBridge_MachMsghBits(mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND), mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND_ONCE))
+        req.msgh_size = mach_msg_size_t(MemoryLayout<mach_msg_header_t>.size)
+        req.msgh_remote_port = 12345
+        req.msgh_local_port = 0
+        req.msgh_id = 96519 // DOCK_MSG_GET_RECT_AND_ORIENTATION
+
+        var rep = OmniMIGGetRectReply()
+        let handled = withUnsafePointer(to: &req) { reqPtr in
+            withUnsafeMutablePointer(to: &rep) { repPtr in
+                OmniBridge_DockMachDemux(
+                    UnsafeMutablePointer(mutating: reqPtr),
+                    repPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 }
+                )
+            }
+        }
+
+        #expect(handled == 1)
+        #expect(rep.head.msgh_id == 96619)
+        #expect(rep.head.msgh_size == 76) // Exactly 0x4c matching Dock.app disassembly
+        #expect(rep.head.msgh_remote_port == 12345)
+        #expect(rep.retCode == KERN_SUCCESS)
+        #expect(rep.orientation == 1) // bottom
+        #expect(rep.pinning == 2)     // middle
+        #expect(rep.rect.origin.x == 0)
+        #expect(rep.rect.origin.y == 0)
+        #expect(rep.rect.size.width == 0)
+        #expect(rep.rect.size.height == 0)
+    }
+
+    @Test("Mach IPC Demux for Generic Dock Routine and Bad Msg ID")
+    func testMachDemuxGenericAndBadID() {
+        var req = mach_msg_header_t()
+        req.msgh_bits = OmniBridge_MachMsghBits(mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND), mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND_ONCE))
+        req.msgh_size = mach_msg_size_t(MemoryLayout<mach_msg_header_t>.size)
+        req.msgh_remote_port = 54321
+        req.msgh_id = 96501 // BounceAppTile
+
+        var rep = OmniMIGSimpleReply()
+        let handled = withUnsafePointer(to: &req) { reqPtr in
+            withUnsafeMutablePointer(to: &rep) { repPtr in
+                OmniBridge_DockMachDemux(
+                    UnsafeMutablePointer(mutating: reqPtr),
+                    repPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 }
+                )
+            }
+        }
+
+        #expect(handled == 1)
+        #expect(rep.head.msgh_id == 96601)
+        #expect(rep.head.msgh_size == 36)
+        #expect(rep.retCode == KERN_SUCCESS)
+
+        // Test bad ID
+        req.msgh_id = 99999
+        let handledBad = withUnsafePointer(to: &req) { reqPtr in
+            withUnsafeMutablePointer(to: &rep) { repPtr in
+                OmniBridge_DockMachDemux(
+                    UnsafeMutablePointer(mutating: reqPtr),
+                    repPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 }
+                )
+            }
+        }
+        #expect(handledBad == 1)
+        #expect(rep.retCode == MIG_BAD_ID)
+    }
+
+    @Test("HyprlandPhysicsEngine Preserves Width and Height Velocities on Mid-flight Retargeting")
+    func testPhysicsPreservesSizeVelocity() {
+        let engine = HyprlandPhysicsEngine(configuration: .hyprlandSnappy)
+        let initial = CGRect(x: 0, y: 0, width: 200, height: 200)
+        let target1 = CGRect(x: 100, y: 100, width: 800, height: 800)
+        let target2 = CGRect(x: 200, y: 200, width: 400, height: 400)
+
+        engine.animateWindow(wid: 303, from: initial, to: target1)
+
+        // Step a few frames so width/height develop significant velocity
+        for _ in 0..<8 {
+            _ = engine.step(dt: 1.0 / 120.0)
+        }
+
+        let midRect = engine.step(dt: 1.0 / 120.0)[303] ?? initial
+        engine.animateWindow(wid: 303, from: midRect, to: target2)
+
+        let nextRect = engine.step(dt: 1.0 / 120.0)[303] ?? midRect
+        let widthDelta = abs(nextRect.size.width - midRect.size.width)
+        let heightDelta = abs(nextRect.size.height - midRect.size.height)
+        // With velocity preserved, size continues moving smoothly with non-zero delta
+        #expect(widthDelta > 0.1)
+        #expect(heightDelta > 0.1)
+    }
+
+    @Test("SIPStatus and WindowServerAuthenticator Live Verification")
+    func testSIPStatusAndAuth() {
+        let conn = WindowServerConnection.current
+        let status = SIPStatus.current(connection: conn)
+        #expect(status.connectionID > 0)
+        #expect(status.isConnectionActive == true)
+        #expect(status.mode == "universal-owner" || status.mode == "accessibility-hybrid")
+
+        let auth = WindowServerAuthenticator(connection: conn)
+        let simStatus = auth.getAuthStatus(simulateEntitlement: true)
+        #expect(simStatus.universalOwnerStatus == .claimed)
+        #expect(simStatus.hasUniversalOwnerCapability == true)
+    }
+
+    @Test("WindowTransaction withTransaction Context Batching")
+    func testWindowTransaction() throws {
+        let conn = WindowServerConnection.current
+        try conn.withTransaction(synchronous: false) { ctx in
+            ctx.setTransform(wid: 1, transform: .identity)
+            ctx.setAlpha(wid: 1, alpha: 0.95)
+            ctx.order(wid: 1, mode: .orderIn)
+        }
     }
 }

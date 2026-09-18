@@ -419,11 +419,11 @@ boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t
         rectReply->head.msgh_local_port = MACH_PORT_NULL;
         rectReply->head.msgh_id = msg_id + 100;
         rectReply->ndr = NDR_record;
-        rectReply->retCode = KERN_SUCCESS;
         /* Zero rect indicating no inset margin used by classic dock */
         rectReply->rect = CGRectZero;
         rectReply->orientation = 1; /* bottom */
         rectReply->pinning = 2;     /* middle */
+        rectReply->retCode = KERN_SUCCESS;
         return TRUE;
     }
 
@@ -473,7 +473,7 @@ static void* dock_mach_server_loop(void *arg) {
             mach_msg_header_t *rep = (mach_msg_header_t *)rep_buf;
             memset(rep, 0, max_rep_size);
             if (OmniBridge_DockMachDemux(req, rep)) {
-                mach_msg(
+                mach_msg_return_t smr = mach_msg(
                     rep,
                     MACH_SEND_MSG | MACH_SEND_TIMEOUT,
                     rep->msgh_size,
@@ -482,7 +482,17 @@ static void* dock_mach_server_loop(void *arg) {
                     500,
                     MACH_PORT_NULL
                 );
+                if (smr != MACH_MSG_SUCCESS) {
+                    mach_msg_destroy(rep);
+                }
+            } else {
+                mach_port_deallocate(mach_task_self(), req->msgh_remote_port);
             }
+        }
+
+        /* Clean up any received complex descriptors to prevent leaks */
+        if (MACH_MSGH_BITS_IS_COMPLEX(req->msgh_bits)) {
+            mach_msg_destroy(req);
         }
     }
     return NULL;
@@ -498,9 +508,14 @@ int OmniBridge_StartDockMachServer(const char *serviceName, mach_port_t *outServ
     mach_port_t port = MACH_PORT_NULL;
     kern_return_t kr = bootstrap_check_in(bootstrap_port, targetService, &port);
     if (kr != KERN_SUCCESS) {
-        /* Fallback: allocate private receive port for tests/simulation */
+        /* Fallback: allocate private receive port with send right for tests/simulation */
         kr = mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &port);
         if (kr != KERN_SUCCESS) {
+            return (int)kr;
+        }
+        kr = mach_port_insert_right(mach_task_self(), port, port, MACH_MSG_TYPE_MAKE_SEND);
+        if (kr != KERN_SUCCESS) {
+            mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
             return (int)kr;
         }
     }
@@ -528,6 +543,7 @@ void OmniBridge_StopDockMachServer(void) {
     }
     if (s_dock_server_port != MACH_PORT_NULL) {
         mach_port_mod_refs(mach_task_self(), s_dock_server_port, MACH_PORT_RIGHT_RECEIVE, -1);
+        mach_port_deallocate(mach_task_self(), s_dock_server_port);
         s_dock_server_port = MACH_PORT_NULL;
     }
 }

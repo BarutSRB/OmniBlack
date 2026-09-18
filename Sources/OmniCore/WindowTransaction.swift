@@ -86,6 +86,50 @@ public struct WindowTransactionContext: ~Copyable {
         }
     }
 
+    // MARK: - Explicit Throwing Variants
+
+    /// Throwing variant of `setTransform`.
+    public mutating func setTransformThrowing(wid: UInt32, transform: CGAffineTransform, flags: UInt32 = 0) throws {
+        setTransform(wid: wid, transform: transform, flags: flags)
+        try checkError()
+    }
+
+    /// Throwing variant of `setAlpha`.
+    public mutating func setAlphaThrowing(wid: UInt32, alpha: Float) throws {
+        setAlpha(wid: wid, alpha: alpha)
+        try checkError()
+    }
+
+    /// Throwing variant of `order`.
+    public mutating func orderThrowing(wid: UInt32, mode: WindowOrderMode, relativeTo relWid: UInt32 = 0) throws {
+        order(wid: wid, mode: mode, relativeTo: relWid)
+        try checkError()
+    }
+
+    /// Throwing variant of `orderWindow`.
+    public mutating func orderWindowThrowing(wid: UInt32, mode: WindowOrderMode, relativeTo relWid: UInt32 = 0) throws {
+        orderWindow(wid: wid, mode: mode, relativeTo: relWid)
+        try checkError()
+    }
+
+    /// Throwing variant of `moveWindows`.
+    public mutating func moveWindowsThrowing(_ windowIDs: [UInt32], toSpace spaceID: UInt64) throws {
+        moveWindows(windowIDs, toSpace: spaceID)
+        try checkError()
+    }
+
+    /// Throwing variant of `moveWindow`.
+    public mutating func moveWindowThrowing(wid: UInt32, toSpace spaceID: UInt64) throws {
+        moveWindow(wid: wid, toSpace: spaceID)
+        try checkError()
+    }
+
+    /// Throwing variant of `setSystemLevel`.
+    public mutating func setSystemLevelThrowing(wid: UInt32, level: Int32) throws {
+        setSystemLevel(wid: wid, level: level)
+        try checkError()
+    }
+
     public func checkError() throws {
         if let err = firstError {
             throw err

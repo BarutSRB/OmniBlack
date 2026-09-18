@@ -202,6 +202,8 @@ public final class HyprlandPhysicsEngine: @unchecked Sendable {
             frame.height.current = existing.height.current
             frame.x.velocity = (initialVelocity.dx != 0) ? Double(initialVelocity.dx) : existing.x.velocity
             frame.y.velocity = (initialVelocity.dy != 0) ? Double(initialVelocity.dy) : existing.y.velocity
+            frame.width.velocity = existing.width.velocity
+            frame.height.velocity = existing.height.velocity
         }
         activeFrames[wid] = frame
     }

@@ -33,7 +33,7 @@ extern "C" {
 #define DOCK_MIG_BASE_MSG_ID                        96500
 #define DOCK_MIG_MAX_MSG_ID                         96551
 #define DOCK_MIG_ROUTINE_COUNT                      52
-#define DOCK_MIG_MAX_MESSAGE_SIZE                   1024
+#define DOCK_MIG_MAX_MESSAGE_SIZE                   4096
 
 #define DOCK_MSG_SET_ITEM_TITLE                     96500
 #define DOCK_MSG_BOUNCE_APP_TILE                    96501
@@ -94,6 +94,10 @@ extern "C" {
 #define kDockBridgeOrderOut     ((int32_t)0)
 #define kDockBridgeOrderIn      ((int32_t)1)
 
+static inline mach_msg_bits_t OmniBridge_MachMsghBits(mach_msg_type_name_t remote, mach_msg_type_name_t local) {
+    return MACH_MSGH_BITS(remote, local);
+}
+
 /* Generic Mach Message Structure for Dock IPC */
 #pragma pack(push, 4)
 typedef struct {
@@ -115,10 +119,10 @@ typedef struct {
 typedef struct {
     mach_msg_header_t head;
     NDR_record_t      ndr;
-    kern_return_t     retCode;
     CGRect            rect;
     int32_t           orientation;
     int32_t           pinning;
+    kern_return_t     retCode;
 } OmniMIGGetRectReply;
 #pragma pack(pop)
 

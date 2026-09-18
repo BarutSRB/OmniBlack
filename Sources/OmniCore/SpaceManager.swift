@@ -89,14 +89,30 @@ public struct SpaceManager: Sendable {
             let displayID = (dispDict["id"] as? CGDirectDisplayID)
                 ?? (dispDict["CGDirectDisplayID"] as? CGDirectDisplayID)
                 ?? 0
-            let displayBounds = (dispDict["bounds"] as? CGRect) ?? .zero
+
+            var displayBounds: CGRect = .zero
+            if let boundsDict = dispDict["bounds"] as? [String: Any] {
+                if let cfDict = boundsDict as CFDictionary?, CGRectMakeWithDictionaryRepresentation(cfDict, &displayBounds) {
+                    // Parsed successfully via CoreGraphics standard dictionary representation
+                } else {
+                    let x = (boundsDict["X"] as? NSNumber)?.doubleValue ?? (boundsDict["x"] as? NSNumber)?.doubleValue ?? 0.0
+                    let y = (boundsDict["Y"] as? NSNumber)?.doubleValue ?? (boundsDict["y"] as? NSNumber)?.doubleValue ?? 0.0
+                    let w = (boundsDict["Width"] as? NSNumber)?.doubleValue ?? (boundsDict["width"] as? NSNumber)?.doubleValue ?? 0.0
+                    let h = (boundsDict["Height"] as? NSNumber)?.doubleValue ?? (boundsDict["height"] as? NSNumber)?.doubleValue ?? 0.0
+                    displayBounds = CGRect(x: x, y: y, width: w, height: h)
+                }
+            } else if let rectVal = dispDict["bounds"] as? NSValue {
+                displayBounds = rectVal.rectValue
+            } else if let rect = dispDict["bounds"] as? CGRect {
+                displayBounds = rect
+            }
 
             displays.append(DisplayInfo(
                 id: displayID,
-                uuid: displayIdentifier,
-                bounds: displayBounds,
-                currentSpaceID: currentSpaceID,
-                spaces: spacesList
+                uuidString: displayIdentifier,
+                activeSpaceID: currentSpaceID,
+                spaces: spacesList,
+                bounds: displayBounds
             ))
         }
 
@@ -126,7 +142,21 @@ public struct SpaceManager: Sendable {
             return
         }
 
+        let mainID = CGMainDisplayID()
+
         for i in 0..<displays.count {
+            if displays[i].uuid.caseInsensitiveCompare("Main") == .orderedSame {
+                let frame = CGDisplayBounds(mainID)
+                displays[i] = DisplayInfo(
+                    id: mainID,
+                    uuidString: displays[i].uuid,
+                    activeSpaceID: displays[i].currentSpaceID,
+                    spaces: displays[i].spaces,
+                    bounds: frame
+                )
+                continue
+            }
+
             for dIndex in 0..<Int(displayCount) {
                 let did = activeDisplays[dIndex]
                 var cfUUID: Unmanaged<CFUUID>?
@@ -137,10 +167,10 @@ public struct SpaceManager: Sendable {
                             let frame = CGDisplayBounds(did)
                             displays[i] = DisplayInfo(
                                 id: did,
-                                uuid: displays[i].uuid,
-                                bounds: frame,
-                                currentSpaceID: displays[i].currentSpaceID,
-                                spaces: displays[i].spaces
+                                uuidString: displays[i].uuid,
+                                activeSpaceID: displays[i].currentSpaceID,
+                                spaces: displays[i].spaces,
+                                bounds: frame
                             )
                             break
                         }
