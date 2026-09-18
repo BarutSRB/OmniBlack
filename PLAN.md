@@ -89,19 +89,21 @@ OmniBlack operates as a native replacement for Apple's `Dock.app` under a SIP-di
 
 ---
 
-### Phase 3: Hyprland-Style Physical Dynamics & Gestures
+### Phase 3: Hyprland-Style Physical Dynamics & Gestures `[COMPLETED]`
 **Objective**: Deliver fluid, tactile window animations with Apple's reverse-engineered Mission Control curves and Hyprland spring feel.
 
 #### Tasks:
 1. **Multi-Touch Trackpad Ingestion**:
-   - Intercept multi-touch raw trackpad events (`Gestures.framework` / SkyLight gesture taps).
-   - Route 3-finger / 4-finger vertical swipe gestures to Mission Control overview mode.
-   - Route 3-finger horizontal swipe gestures to workspace switching.
+   - [x] Intercept multi-touch raw trackpad events (`MultitouchSupport.framework` / SkyLight gesture taps).
+   - [x] Route 3-finger / 4-finger vertical swipe gestures to Mission Control overview mode.
+   - [x] Route 3-finger horizontal swipe gestures to workspace switching.
 2. **Zero-Discontinuity Velocity Handoff**:
-   - Validate continuous $C^0/C^1$ velocity handoff when user releases a flick gesture or snaps a window.
-   - Ensure initial release velocity $\mathbf{v}_0$ propagates smoothly into the spring trajectory.
+   - [x] Validate continuous $C^0/C^1$ velocity handoff when user releases a flick gesture or snaps a window.
+   - [x] Ensure initial release velocity $\mathbf{v}_0$ propagates smoothly into the spring trajectory.
 3. **Interactive Overview Grid**:
-   - Layout all managed windows into an overview grid using Mission Control damping ratio $\zeta = 1.0$.
+   - [x] Layout all managed windows into an overview grid using Mission Control damping ratio $\zeta = 1.0$.
+   - [x] Dual-rate spring settling: Spaces Bar collapses $2\times$ faster ($T_{\text{response}} = 0.125\text{s}$) than windows ($0.25\text{s}$).
+   - [x] 120Hz / VBlank `CompositorAnimationLoop` driver using `CVDisplayLink` and atomic `SLSTransaction` batching.
 
 ---
 
