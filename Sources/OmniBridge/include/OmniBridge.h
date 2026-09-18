@@ -174,6 +174,7 @@ CGError OmniBridge_TransactionOrderWindow(void *txn, uint32_t wid, int32_t order
 CGError OmniBridge_TransactionSetWindowTransform(void *txn, uint32_t wid, uint32_t flags, int reserved, const CGAffineTransform *transform);
 CGError OmniBridge_TransactionSetWindowAlpha(void *txn, uint32_t wid, float alpha);
 void OmniBridge_TransactionMoveWindowsToSpace(void *txn, CFArrayRef windowList, uint64_t spaceID);
+CGError OmniBridge_TransactionSetWindowLockedBounds(void *txn, uint32_t wid, CGRect bounds);
 CGError OmniBridge_CopyDisplayUUID(CGDirectDisplayID did, CFUUIDRef *outUUID);
 
 CGError OmniBridge_SetUniversalOwner(int32_t cid);
@@ -220,6 +221,7 @@ bool OmniBridge_FocusWindow(AXUIElementRef windowElement);
 #define DockBridge_TransactionSetWindowTransform  OmniBridge_TransactionSetWindowTransform
 #define DockBridge_TransactionSetWindowAlpha      OmniBridge_TransactionSetWindowAlpha
 #define DockBridge_TransactionMoveWindowsToSpace  OmniBridge_TransactionMoveWindowsToSpace
+#define DockBridge_TransactionSetWindowLockedBounds OmniBridge_TransactionSetWindowLockedBounds
 #define DockBridge_CopyDisplayUUID                OmniBridge_CopyDisplayUUID
 #define DockBridge_SetUniversalOwner              OmniBridge_SetUniversalOwner
 #define DockBridge_SetOtherUniversalConnection    OmniBridge_SetOtherUniversalConnection

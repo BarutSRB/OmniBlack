@@ -195,6 +195,59 @@ public struct SpacesQueryResult: Codable, Sendable, Equatable {
     }
 }
 
+// MARK: - WindowID
+
+/// Unique 32-bit WindowServer identifier for managed windows.
+public typealias WindowID = UInt32
+
+// MARK: - Direction
+
+/// Directional vector for spatial navigation and window movement.
+public enum Direction: String, Sendable, Hashable, Equatable, Codable, CaseIterable, CustomStringConvertible {
+    case left
+    case right
+    case up
+    case down
+
+    public var description: String { rawValue }
+
+    public var opposite: Direction {
+        switch self {
+        case .left: return .right
+        case .right: return .left
+        case .up: return .down
+        case .down: return .up
+        }
+    }
+
+    public var isHorizontal: Bool {
+        self == .left || self == .right
+    }
+
+    public var isVertical: Bool {
+        self == .up || self == .down
+    }
+}
+
+// MARK: - SplitType
+
+/// Binary space partitioning split orientation.
+public enum SplitType: String, Sendable, Hashable, Equatable, Codable, CaseIterable, CustomStringConvertible {
+    /// Horizontal split: divides width, placing children side-by-side (left / right).
+    case horizontal
+    /// Vertical split: divides height, stacking children top-to-bottom (top / bottom).
+    case vertical
+
+    public var description: String { rawValue }
+
+    public var toggled: SplitType {
+        switch self {
+        case .horizontal: return .vertical
+        case .vertical: return .horizontal
+        }
+    }
+}
+
 // MARK: - WindowInfo
 
 public struct WindowInfo: Sendable, Hashable, Equatable, Identifiable, Codable, CustomStringConvertible {

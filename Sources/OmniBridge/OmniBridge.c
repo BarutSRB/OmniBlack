@@ -56,6 +56,7 @@ typedef void (*fn_SLSTransactionOrderWindow)(void *transaction, uint32_t wid, in
 typedef void (*fn_SLSTransactionSetWindowTransform)(void *transaction, uint32_t wid, uint32_t flags, int reserved, const CGAffineTransform *transform);
 typedef void (*fn_SLSTransactionSetWindowAlpha)(void *transaction, uint32_t wid, float alpha);
 typedef void (*fn_TransactionMoveWindowsToSpace)(void *transaction, CFArrayRef windowIDs, uint64_t spaceID);
+typedef CGError (*fn_SLSTransactionSetWindowLockedBounds)(void *transaction, uint32_t wid, CGRect bounds);
 typedef CFStringRef (*fn_CopyDisplayUUID)(int32_t, CFStringRef);
 typedef CGError (*fn_SLSSetUniversalOwner)(int32_t);
 typedef CGError (*fn_SLSSetOtherUniversalConnection)(int32_t, int32_t);
@@ -79,6 +80,7 @@ static fn_SLSTransactionOrderWindow        s_fn_SLSTransactionOrderWindow = NULL
 static fn_SLSTransactionSetWindowTransform s_fn_SLSTransactionSetWindowTransform = NULL;
 static fn_SLSTransactionSetWindowAlpha     s_fn_SLSTransactionSetWindowAlpha = NULL;
 static fn_TransactionMoveWindowsToSpace    s_fn_TransactionMoveWindowsToSpace = NULL;
+static fn_SLSTransactionSetWindowLockedBounds s_fn_SLSTransactionSetWindowLockedBounds = NULL;
 static fn_CopyDisplayUUID                  s_fn_CopyDisplayUUID = NULL;
 static fn_SLSSetUniversalOwner             s_fn_SLSSetUniversalOwner = NULL;
 static fn_SLSSetOtherUniversalConnection   s_fn_SLSSetOtherUniversalConnection = NULL;
@@ -115,6 +117,7 @@ static void OmniBridge_InitAllSymbolsInternal(void) {
     s_fn_SLSTransactionSetWindowTransform = (fn_SLSTransactionSetWindowTransform)resolve_with_fallbacks("SLSTransactionSetWindowTransform", NULL);
     s_fn_SLSTransactionSetWindowAlpha = (fn_SLSTransactionSetWindowAlpha)resolve_with_fallbacks("SLSTransactionSetWindowAlpha", NULL);
     s_fn_TransactionMoveWindowsToSpace = (fn_TransactionMoveWindowsToSpace)resolve_with_fallbacks("SLSTransactionMoveWindowsToManagedSpace", "SLSTransactionMoveWindowsToSpace");
+    s_fn_SLSTransactionSetWindowLockedBounds = (fn_SLSTransactionSetWindowLockedBounds)resolve_with_fallbacks("SLSTransactionSetWindowLockedBounds", NULL);
     s_fn_CopyDisplayUUID = (fn_CopyDisplayUUID)resolve_with_fallbacks("SLSCopyDisplayUUID", "CGSCopyDisplayUUID");
     s_fn_SLSSetUniversalOwner = (fn_SLSSetUniversalOwner)resolve_with_fallbacks("SLSSetUniversalOwner", "CGSSetUniversalOwner");
     s_fn_SLSSetOtherUniversalConnection = (fn_SLSSetOtherUniversalConnection)resolve_with_fallbacks("SLSSetOtherUniversalConnection", "CGSSetOtherUniversalConnection");
@@ -301,6 +304,16 @@ void OmniBridge_TransactionMoveWindowsToSpace(void *txn, CFArrayRef windowList, 
     if (s_fn_TransactionMoveWindowsToSpace) {
         s_fn_TransactionMoveWindowsToSpace(txn, windowList, spaceID);
     }
+}
+
+CGError OmniBridge_TransactionSetWindowLockedBounds(void *txn, uint32_t wid, CGRect bounds) {
+    if (!txn || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTransactionSetWindowLockedBounds) {
+        return s_fn_SLSTransactionSetWindowLockedBounds(txn, wid, bounds);
+    }
+    CGAffineTransform transform = CGAffineTransformMakeTranslation(bounds.origin.x, bounds.origin.y);
+    return OmniBridge_TransactionSetWindowTransform(txn, wid, 0, 0, &transform);
 }
 
 CGError OmniBridge_CopyDisplayUUID(CGDirectDisplayID did, CFUUIDRef *outUUID) {

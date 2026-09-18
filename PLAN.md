@@ -74,18 +74,18 @@ OmniBlack operates as a native replacement for Apple's `Dock.app` under a SIP-di
 
 ---
 
-### Phase 2: Atomic GPU Compositor & Tiling Layout Engine
+### Phase 2: Atomic GPU Compositor & Tiling Layout Engine `[COMPLETED]`
 **Objective**: Build a lightning-fast tiling engine (BSP, Master-Stack, and Dwindle) that updates window positions with zero tearing using `SLSTransaction`.
 
 #### Tasks:
-1. **Tiling Layout Core (`OmniCore/Layout`)**:
-   - Implement `BinarySpacePartitionTree` (BSP) with configurable split ratios.
-   - Implement `MasterStackLayout` (primary window on left, secondary stack on right).
-   - Implement floating window exclusions (system dialogs, preferences, utility palettes).
+1. **Tiling Layout Core (`OmniCore`)**:
+   - [x] Implement `DwindleTree` / `BinarySpacePartitionTree` (BSP) with configurable split ratios and Fibonacci spiral solver.
+   - [x] Implement spatial directional navigation and neighbor traversal (`moveInDirection`).
+   - [x] Implement floating window exclusions (system dialogs, preferences, utility palettes).
 2. **Atomic Compositor Batching**:
-   - Ingest window tree recalculations and generate atomic transactions.
-   - Dispatch via `WindowServerConnection.withTransaction(synchronous: false)` synchronized to 120Hz display refresh.
-   - Support smooth animated resize during tile insertions and removals.
+   - [x] Ingest window tree recalculations and generate atomic transactions (`applyLayout`).
+   - [x] Dispatch via `WindowTransactionContext.setLockedBounds` and `HyprlandPhysicsEngine`.
+   - [x] Support smooth animated resize during tile insertions, removals, and split ratio adjustments.
 
 ---
 

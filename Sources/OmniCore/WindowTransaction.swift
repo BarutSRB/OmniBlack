@@ -86,6 +86,17 @@ public struct WindowTransactionContext: ~Copyable {
         }
     }
 
+    public mutating func setLockedBounds(wid: UInt32, bounds: CGRect) {
+        guard isValid, let txn = self.rawTxn else {
+            recordError(.transactionFailure(operation: "setLockedBounds: transaction invalidated", underlying: nil))
+            return
+        }
+        let status = OmniBridge_TransactionSetWindowLockedBounds(txn, wid, bounds)
+        if status != .success {
+            recordError(.transactionFailure(operation: "OmniBridge_TransactionSetWindowLockedBounds", underlying: status))
+        }
+    }
+
     // MARK: - Explicit Throwing Variants
 
     /// Throwing variant of `setTransform`.
@@ -127,6 +138,12 @@ public struct WindowTransactionContext: ~Copyable {
     /// Throwing variant of `setSystemLevel`.
     public mutating func setSystemLevelThrowing(wid: UInt32, level: Int32) throws {
         setSystemLevel(wid: wid, level: level)
+        try checkError()
+    }
+
+    /// Throwing variant of `setLockedBounds`.
+    public mutating func setLockedBoundsThrowing(wid: UInt32, bounds: CGRect) throws {
+        setLockedBounds(wid: wid, bounds: bounds)
         try checkError()
     }
 
