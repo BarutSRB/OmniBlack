@@ -1,4 +1,0 @@
-module omniblackd {
-header "omniblackd-Swift.h"
-export *
-}

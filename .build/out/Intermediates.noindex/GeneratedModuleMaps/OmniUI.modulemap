@@ -1,4 +1,0 @@
-module OmniUI {
-header "OmniUI-Swift.h"
-export *
-}
