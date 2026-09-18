@@ -20,6 +20,11 @@ struct CLIConfig {
     var jsonOutput: Bool = false
     var testOverview: String? = nil // "open", "close", "toggle"
     var simulatedGesture: (direction: GestureDirection, distance: Double)? = nil
+    var borderColorHex: String? = nil
+    var borderWidth: CGFloat? = nil
+    var borderRadius: CGFloat? = nil
+    var followSystemAXBorders: Bool = false
+    var singleBorderOnly: Bool = true
 }
 
 func parseArguments() -> CLIConfig {
@@ -44,6 +49,34 @@ func parseArguments() -> CLIConfig {
             config.enableStatusBar = true
         case "--no-borders":
             config.enableBorders = false
+        case "--border-color":
+            if i + 1 < args.count {
+                config.borderColorHex = args[i + 1]
+                i += 1
+            } else {
+                fputs("[!] --border-color requires hex string (e.g. '#33D17A')\n", stderr)
+                exit(1)
+            }
+        case "--border-width":
+            if i + 1 < args.count, let w = Double(args[i + 1]) {
+                config.borderWidth = CGFloat(w)
+                i += 1
+            } else {
+                fputs("[!] --border-width requires numeric value in points\n", stderr)
+                exit(1)
+            }
+        case "--border-radius":
+            if i + 1 < args.count, let r = Double(args[i + 1]) {
+                config.borderRadius = CGFloat(r)
+                i += 1
+            } else {
+                fputs("[!] --border-radius requires numeric value in points\n", stderr)
+                exit(1)
+            }
+        case "--border-follow-system-ax":
+            config.followSystemAXBorders = true
+        case "--multi-border":
+            config.singleBorderOnly = false
         case "--no-compositor":
             config.enableCompositor = false
         case "--simulate-owner":
@@ -103,6 +136,11 @@ func printUsage() {
       --desktop-shell          Spawn native dark desktop wallpaper window at kCGDesktopWindowLevel.
       --status-bar             Launch minimalist status bar at kCGStatusWindowLevel.
       --no-borders             Disable native CALayer.rimColor hardware borders.
+      --border-color <hex>     Set focused border color in hex (default: #33D17A emerald).
+      --border-width <pt>      Set border rim width in points (default: 2.5).
+      --border-radius <pt>     Set border corner radius in points (default: 10.0).
+      --border-follow-system-ax Synchronize with macOS Accessibility 'Show Borders' (AXShowBorders).
+      --multi-border           Enable borders on all windows simultaneously (legacy multi-border mode).
       --simulate-owner         Simulate Universal Owner state without kernel entitlement.
       --overview-toggle        Demonstrate Mission Control overview toggle animation and exit.
       --overview-open          Demonstrate Mission Control overview open animation and exit.
@@ -272,10 +310,31 @@ if hasInteractiveUI {
 
 if config.enableBorders {
     print("[*] Initializing Native Hardware Borders...")
-    let bm = HardwareBorderManager(connectionID: connection.connectionID)
+    let initialFocusedColor: CGColor
+    if let hex = config.borderColorHex, let customColor = CGColor.parseHex(hex) {
+        initialFocusedColor = customColor
+    } else {
+        initialFocusedColor = HardwareBorderView.defaultFocusedColor
+    }
+
+    let initialWidth = config.borderWidth ?? HardwareBorderView.defaultRimWidth
+    let initialRadius = config.borderRadius ?? HardwareBorderView.defaultCornerRadius
+
+    let bm = HardwareBorderManager(
+        connectionID: connection.connectionID,
+        cornerRadius: initialRadius,
+        rimWidth: initialWidth,
+        focusedColor: initialFocusedColor,
+        singleBorderOnly: config.singleBorderOnly,
+        followSystemAXShowBorders: config.followSystemAXBorders
+    )
     bm.startTrackingFocus()
     borderManager = bm
-    print("[+] Hardware borders tracking active window focus (emerald #33D17A / slate #1E1E2E).")
+    let modeStr = config.singleBorderOnly ? "single active window only (zero background overhead)" : "all windows (multi-border)"
+    print("[+] Hardware borders active: width=\(initialWidth)pt, radius=\(initialRadius)pt, mode=\(modeStr).")
+    if config.followSystemAXBorders {
+        print("[+] Synchronizing with macOS Accessibility 'Show Borders' (AXShowBorders).")
+    }
 }
 
 // 6. Setup Signal Handling

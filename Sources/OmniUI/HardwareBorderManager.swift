@@ -23,10 +23,26 @@ public final class HardwareBorderManager {
     public var focusedColor: CGColor
     public var unfocusedColor: CGColor
 
+    /// When true (default), strictly ONE border overlay exists in WindowServer for the active focused window.
+    /// Unfocused background windows have zero overlay surfaces, maximizing compositor performance.
+    public var singleBorderOnly: Bool = true
+
+    /// When true, OmniBlack automatically monitors macOS Accessibility display preference changes
+    /// (AXShowBorders) and synchronizes border visibility / emphasis accordingly.
+    public var followSystemAXShowBorders: Bool = false {
+        didSet {
+            if followSystemAXShowBorders {
+                startMonitoringSystemAXBorders()
+            } else {
+                stopMonitoringSystemAXBorders()
+            }
+        }
+    }
+
     /// The active border window assigned to the currently focused application window.
     public private(set) var activeBorderWindow: HardwareBorderWindow?
 
-    /// Optional dictionary of borders maintained when tracking multiple windows simultaneously.
+    /// Optional dictionary of borders maintained when tracking multiple windows simultaneously (legacy/multi-border mode).
     public private(set) var managedBorders: [UInt32: HardwareBorderWindow] = [:]
 
     /// The window ID of the window currently marked as focused.
@@ -36,6 +52,7 @@ public final class HardwareBorderManager {
     public var onFocusChanged: ((_ windowID: UInt32, _ appName: String?, _ title: String?) -> Void)?
 
     private var appActivateObserver: NSObjectProtocol?
+    private var axDisplayObserver: NSObjectProtocol?
     public private(set) var isTrackingFocus: Bool = false
 
     public init(
@@ -43,17 +60,28 @@ public final class HardwareBorderManager {
         cornerRadius: CGFloat = HardwareBorderView.defaultCornerRadius,
         rimWidth: CGFloat = HardwareBorderView.defaultRimWidth,
         focusedColor: CGColor = HardwareBorderView.defaultFocusedColor,
-        unfocusedColor: CGColor = HardwareBorderView.defaultUnfocusedColor
+        unfocusedColor: CGColor = HardwareBorderView.defaultUnfocusedColor,
+        singleBorderOnly: Bool = true,
+        followSystemAXShowBorders: Bool = false
     ) {
         self.connectionID = connectionID
         self.cornerRadius = cornerRadius
         self.rimWidth = rimWidth
         self.focusedColor = focusedColor
         self.unfocusedColor = unfocusedColor
+        self.singleBorderOnly = singleBorderOnly
+        self.followSystemAXShowBorders = followSystemAXShowBorders
+
+        if followSystemAXShowBorders {
+            startMonitoringSystemAXBorders()
+        }
     }
 
     isolated deinit {
         if let token = appActivateObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(token)
+        }
+        if let token = axDisplayObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(token)
         }
     }
@@ -113,9 +141,20 @@ public final class HardwareBorderManager {
             border.updateFrame(frame, animated: animated)
             border.setFocusState(.focused, animated: animated)
         } else {
-            // If we maintain a border for the previously focused window, demote to unfocused
-            if currentlyFocusedWindowID > 0, let prevBorder = managedBorders[currentlyFocusedWindowID] {
-                prevBorder.setFocusState(.unfocused, animated: animated)
+            if singleBorderOnly {
+                // In single-border mode, guarantee no lingering background border windows exist
+                if !managedBorders.isEmpty {
+                    for (_, b) in managedBorders {
+                        b.detach()
+                        b.close()
+                    }
+                    managedBorders.removeAll()
+                }
+            } else {
+                // If in legacy multi-border mode, demote previous window border to unfocused
+                if currentlyFocusedWindowID > 0, let prevBorder = managedBorders[currentlyFocusedWindowID] {
+                    prevBorder.setFocusState(.unfocused, animated: animated)
+                }
             }
 
             currentlyFocusedWindowID = id
@@ -170,6 +209,7 @@ public final class HardwareBorderManager {
     /// Explicitly binds a separate persistent border for a window (for multi-border modes).
     public func setPersistentBorder(for id: UInt32, frame: CGRect, isFocused: Bool = false) {
         guard isEnabled, id > 0 else { return }
+        self.singleBorderOnly = false
 
         let border = managedBorders[id] ?? HardwareBorderWindow(
             frame: frame,
@@ -207,6 +247,85 @@ public final class HardwareBorderManager {
         }
         managedBorders.removeAll()
         currentlyFocusedWindowID = 0
+    }
+
+    // MARK: - Dynamic Configuration & Theming
+
+    /// Sets the focused window rim color.
+    public func setFocusedColor(_ color: CGColor) {
+        self.focusedColor = color
+        activeBorderWindow?.borderView.focusedColor = color
+        for (_, border) in managedBorders where border.focusState == .focused {
+            border.borderView.focusedColor = color
+        }
+    }
+
+    /// Sets the focused window rim color via hex string (e.g. "#33D17A" or "00FFCC").
+    @discardableResult
+    public func setFocusedColor(hex: String) -> Bool {
+        guard let color = CGColor.parseHex(hex) else { return false }
+        setFocusedColor(color)
+        return true
+    }
+
+    /// Sets the rim thickness in points.
+    public func setRimWidth(_ width: CGFloat) {
+        let clamped = max(0.5, width)
+        self.rimWidth = clamped
+        activeBorderWindow?.borderView.rimWidth = clamped
+        for (_, border) in managedBorders {
+            border.borderView.rimWidth = clamped
+        }
+    }
+
+    /// Sets the corner radius in points.
+    public func setCornerRadius(_ radius: CGFloat) {
+        let clamped = max(0.0, radius)
+        self.cornerRadius = clamped
+        activeBorderWindow?.borderView.cornerRadius = clamped
+        for (_, border) in managedBorders {
+            border.borderView.cornerRadius = clamped
+        }
+    }
+
+    // MARK: - Native macOS AXShowBorders Integration
+
+    /// Queries whether the macOS Accessibility "Show Borders" option is currently active in the OS.
+    public static var isSystemAXShowBordersEnabled: Bool {
+        CFPreferencesGetAppBooleanValue("AXShowBorders" as CFString, "com.apple.universalaccess" as CFString, nil)
+    }
+
+    /// Starts observing macOS accessibility display preference changes.
+    public func startMonitoringSystemAXBorders() {
+        guard axDisplayObserver == nil else { return }
+        syncWithSystemAXBorders()
+
+        axDisplayObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.syncWithSystemAXBorders()
+            }
+        }
+    }
+
+    /// Stops observing macOS accessibility display preference changes.
+    public func stopMonitoringSystemAXBorders() {
+        if let token = axDisplayObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(token)
+            axDisplayObserver = nil
+        }
+    }
+
+    /// Synchronizes OmniBlack borders with the macOS system-wide AXShowBorders preference.
+    public func syncWithSystemAXBorders() {
+        let sysEnabled = Self.isSystemAXShowBordersEnabled
+        if sysEnabled {
+            // When user enabled macOS Show Borders, guarantee our hardware border is active
+            self.isEnabled = true
+        }
     }
 
     // MARK: - Automatic Focus Tracking

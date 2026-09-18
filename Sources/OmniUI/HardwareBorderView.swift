@@ -269,3 +269,32 @@ public final class HardwareBorderWindow: NSWindow {
         borderView.updateFocusState(state, animated: animated)
     }
 }
+
+// MARK: - CGColor Hex Extension
+
+extension CGColor {
+    /// Parses a 6-digit or 8-digit hex color string (e.g. "#33D17A" or "33D17AFF").
+    public static func parseHex(_ hexString: String, defaultAlpha: CGFloat = 1.0) -> CGColor? {
+        var str = hexString.trimmingCharacters(in: .whitespacesAndNewlines)
+        if str.hasPrefix("#") {
+            str.removeFirst()
+        }
+        guard str.count == 6 || str.count == 8 else { return nil }
+
+        var rgbValue: UInt64 = 0
+        guard Scanner(string: str).scanHexInt64(&rgbValue) else { return nil }
+
+        if str.count == 6 {
+            let r = CGFloat((rgbValue & 0xFF0000) >> 16) / 255.0
+            let g = CGFloat((rgbValue & 0x00FF00) >> 8) / 255.0
+            let b = CGFloat(rgbValue & 0x0000FF) / 255.0
+            return CGColor(srgbRed: r, green: g, blue: b, alpha: defaultAlpha)
+        } else {
+            let r = CGFloat((rgbValue & 0xFF000000) >> 24) / 255.0
+            let g = CGFloat((rgbValue & 0x00FF0000) >> 16) / 255.0
+            let b = CGFloat((rgbValue & 0x0000FF00) >> 8) / 255.0
+            let a = CGFloat(rgbValue & 0x000000FF) / 255.0
+            return CGColor(srgbRed: r, green: g, blue: b, alpha: a)
+        }
+    }
+}

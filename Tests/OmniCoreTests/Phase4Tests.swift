@@ -176,6 +176,84 @@ struct Phase4Tests {
         #expect(manager.managedBorders.isEmpty == true)
     }
 
+    @Test("HardwareBorderManager: Single-Border Invariant Guarantees Zero Background Window Overhead")
+    func testHardwareBorderManagerSingleBorderInvariant() {
+        let manager = HardwareBorderManager(
+            connectionID: WindowServerConnection.current.connectionID,
+            singleBorderOnly: true
+        )
+        #expect(manager.singleBorderOnly == true)
+
+        let frame1 = CGRect(x: 100, y: 100, width: 400, height: 300)
+        let frame2 = CGRect(x: 550, y: 100, width: 400, height: 300)
+
+        // Focus window 201
+        manager.focusWindow(id: 201, frame: frame1, animated: false)
+        #expect(manager.currentlyFocusedWindowID == 201)
+        #expect(manager.managedBorders.isEmpty == true)
+        #expect(manager.activeBorderWindow != nil)
+        #expect(manager.activeBorderWindow?.targetWindowID == 201)
+
+        // Focus window 202
+        manager.focusWindow(id: 202, frame: frame2, animated: false)
+        #expect(manager.currentlyFocusedWindowID == 202)
+        // Background window 201 has ZERO border overlay in WindowServer
+        #expect(manager.managedBorders.isEmpty == true)
+        #expect(manager.activeBorderWindow?.targetWindowID == 202)
+
+        manager.removeAllBorders()
+    }
+
+    @Test("HardwareBorderManager: Hex Color Parsing and Dynamic Theming")
+    func testHardwareBorderThemingAndHexParsing() {
+        let manager = HardwareBorderManager(connectionID: WindowServerConnection.current.connectionID)
+
+        // 1. Valid 6-digit hex
+        let validHex = manager.setFocusedColor(hex: "#FF5500")
+        #expect(validHex == true)
+
+        // 2. Valid without hash prefix
+        let validNoHash = manager.setFocusedColor(hex: "00FFAA")
+        #expect(validNoHash == true)
+
+        // 3. Invalid hex
+        let invalidHex = manager.setFocusedColor(hex: "XYZ123")
+        #expect(invalidHex == false)
+
+        // 4. Dynamic width and radius adjustments
+        manager.setRimWidth(4.5)
+        #expect(manager.rimWidth == 4.5)
+
+        manager.setCornerRadius(16.0)
+        #expect(manager.cornerRadius == 16.0)
+
+        // Clamping checks
+        manager.setRimWidth(-1.0)
+        #expect(manager.rimWidth == 0.5)
+
+        manager.setCornerRadius(-5.0)
+        #expect(manager.cornerRadius == 0.0)
+
+        manager.removeAllBorders()
+    }
+
+    @Test("HardwareBorderManager: Native macOS AXShowBorders Inspection")
+    func testHardwareBorderSystemAXIntegration() {
+        // Reads live system preference without throwing or crashing
+        let isAXEnabled = HardwareBorderManager.isSystemAXShowBordersEnabled
+        #expect(isAXEnabled == true || isAXEnabled == false)
+
+        let manager = HardwareBorderManager(
+            connectionID: WindowServerConnection.current.connectionID,
+            followSystemAXShowBorders: true
+        )
+        #expect(manager.followSystemAXShowBorders == true)
+
+        manager.syncWithSystemAXBorders()
+        manager.stopMonitoringSystemAXBorders()
+        manager.removeAllBorders()
+    }
+
     // MARK: - 3. Minimalist Status Bar Tests
 
     @Test("StatusBarWindow: Anchored at Top of Screen at Status Window Level")
