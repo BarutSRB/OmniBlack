@@ -1,0 +1,20 @@
+dependencies: \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/SDKSettings.json \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/Darwin.modulemap \
+  /Users/barut/OmniBlack/Sources/OmniBridge/OmniBridge.c \
+  /Users/barut/OmniBlack/Sources/OmniBridge/include/OmniBridge.h \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-ERMI3YXOZGG8H4H36GZ9WHY9E.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/DarwinFoundation1.modulemap \
+  /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/include/module.modulemap \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/DarwinFoundation2.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-6QI6VWFWUCZ77N76ZBPLPM9UE.pcm \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-15GI16O5P3Y7N1LREM4IY2VXF.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/DarwinFoundation3.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/Bootstrap-C2JGY9MMM3JM06ME11KT5ZDA2.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/launch.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/CoreGraphics-5SQ83PLTNHOX2281FCCK2OKYX.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreFoundation.framework/Modules/module.modulemap \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreGraphics.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/ApplicationServices-CLIPOVCG7FLEGWADG1VVIFOK.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/ApplicationServices.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/Sources/OmniBridge/include/OmniWMLayerCorners.h

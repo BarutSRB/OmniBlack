@@ -1,0 +1,20 @@
+moduledependenciestarget: \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/SDKSettings.json \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/include/Darwin.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-6FBTZ37O3H2U4P8KOVJJQ523P.pcm \
+  /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/include/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-22U1147BVN33613RQ5P0T90LS.pcm \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-DL9RRGJ94SU124TTQVJU4SV3D.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/include/DarwinFoundation1.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-CGU2OZ83YOCOH2C0F4GRDF4G7.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/include/ObjectiveC.modulemap \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/CoreFoundation.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/CoreGraphics-DDDIQWPBSNIXHD9P9I8XJ45JO.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/CoreGraphics.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-BJ2ZCRPSMFH75M89O11DT3EP3.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/Foundation.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/Metal-E7LOCBKLT431D3UO789S0YJBJ.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/Metal.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/CoreVideo-385QAQ8DKR6AW99J1X5OILFU7.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/OpenGL.framework/Modules/module.modulemap \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/CoreVideo.framework/Modules/module.modulemap

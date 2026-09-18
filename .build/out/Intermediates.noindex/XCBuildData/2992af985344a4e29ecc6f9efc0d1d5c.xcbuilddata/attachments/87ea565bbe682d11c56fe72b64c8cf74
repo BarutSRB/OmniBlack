@@ -1,0 +1,16 @@
+{
+  "" : {
+    "const-values" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/omniblackd--6AAEC710041F6AE2-testable-primary.swiftconstvalues",
+    "dependencies" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/omniblackd--6AAEC710041F6AE2-testable-primary.d",
+    "diagnostics" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/omniblackd--6AAEC710041F6AE2-testable-primary.dia",
+    "emit-module-dependencies" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/omniblackd--6AAEC710041F6AE2-testable-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/omniblackd--6AAEC710041F6AE2-testable-primary-emit-module.dia",
+    "pch" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/omniblackd--6AAEC710041F6AE2-testable-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/omniblackd--6AAEC710041F6AE2-testable-primary.swiftdeps"
+  },
+  "/Users/barut/OmniBlack/Sources/omniblackd/main.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/main.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/main.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/omniblackd--6AAEC710041F6AE2-testable-t.build/Objects-normal/arm64/main.o"
+  }
+}

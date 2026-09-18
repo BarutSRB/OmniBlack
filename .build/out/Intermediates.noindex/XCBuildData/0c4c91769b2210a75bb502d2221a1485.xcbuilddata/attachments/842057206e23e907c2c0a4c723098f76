@@ -1,0 +1,56 @@
+{
+  "" : {
+    "const-values" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/OmniCore-primary.swiftconstvalues",
+    "dependencies" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/OmniCore-primary.d",
+    "diagnostics" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/OmniCore-primary.dia",
+    "emit-module-dependencies" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/OmniCore-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/OmniCore-primary-emit-module.dia",
+    "pch" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/OmniCore-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/OmniCore-primary.swiftdeps"
+  },
+  "/Users/barut/OmniBlack/Sources/OmniCore/Connection.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/Connection.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/Connection.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/Connection.o"
+  },
+  "/Users/barut/OmniBlack/Sources/OmniCore/MachDockServer.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/MachDockServer.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/MachDockServer.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/MachDockServer.o"
+  },
+  "/Users/barut/OmniBlack/Sources/OmniCore/MissionControlCurve.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/MissionControlCurve.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/MissionControlCurve.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/MissionControlCurve.o"
+  },
+  "/Users/barut/OmniBlack/Sources/OmniCore/Models.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/Models.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/Models.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/Models.o"
+  },
+  "/Users/barut/OmniBlack/Sources/OmniCore/PhysicsEngine.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/PhysicsEngine.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/PhysicsEngine.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/PhysicsEngine.o"
+  },
+  "/Users/barut/OmniBlack/Sources/OmniCore/SIPStatus.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/SIPStatus.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/SIPStatus.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/SIPStatus.o"
+  },
+  "/Users/barut/OmniBlack/Sources/OmniCore/SpaceManager.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/SpaceManager.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/SpaceManager.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/SpaceManager.o"
+  },
+  "/Users/barut/OmniBlack/Sources/OmniCore/WindowServerAuthenticator.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/WindowServerAuthenticator.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/WindowServerAuthenticator.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/WindowServerAuthenticator.o"
+  },
+  "/Users/barut/OmniBlack/Sources/OmniCore/WindowTransaction.swift" : {
+    "index-unit-output-path" : "/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/WindowTransaction.o",
+    "llvm-bc" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/WindowTransaction.bc",
+    "object" : "/Users/barut/OmniBlack/.build/out/Intermediates.noindex/OmniBlack.build/Release/OmniCore-t.build/Objects-normal/arm64/WindowTransaction.o"
+  }
+}

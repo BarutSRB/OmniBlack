@@ -1,0 +1,4 @@
+module OmniBridge {
+umbrella header "/Users/barut/OmniBlack/Sources/OmniBridge/include/OmniBridge.h"
+export *
+}

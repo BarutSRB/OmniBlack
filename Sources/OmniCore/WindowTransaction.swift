@@ -1,0 +1,145 @@
+import Foundation
+import CoreGraphics
+import OmniBridge
+
+// MARK: - WindowTransactionContext
+
+/// A non-copyable, thread-bound context for batching window operations within an atomic WindowServer transaction.
+public struct WindowTransactionContext: ~Copyable {
+    private var rawTxn: UnsafeMutableRawPointer?
+    private var isValid: Bool = true
+    private(set) public var firstError: OmniError?
+
+    init(rawTxn: UnsafeMutableRawPointer) {
+        self.rawTxn = rawTxn
+        self.isValid = true
+        self.firstError = nil
+    }
+
+    mutating func invalidate() {
+        self.isValid = false
+        self.rawTxn = nil
+    }
+
+    public mutating func setTransform(wid: UInt32, transform: CGAffineTransform, flags: UInt32 = 0) {
+        guard isValid, let txn = self.rawTxn else {
+            recordError(.transactionFailure(operation: "setTransform: transaction invalidated", underlying: nil))
+            return
+        }
+        let status = withUnsafePointer(to: transform) { ptr in
+            OmniBridge_TransactionSetWindowTransform(txn, wid, flags, 0, ptr)
+        }
+        if status != .success {
+            recordError(.transactionFailure(operation: "OmniBridge_TransactionSetWindowTransform", underlying: status))
+        }
+    }
+
+    public mutating func setAlpha(wid: UInt32, alpha: Float) {
+        guard isValid, let txn = self.rawTxn else {
+            recordError(.transactionFailure(operation: "setAlpha: transaction invalidated", underlying: nil))
+            return
+        }
+        let safeAlpha: Float = alpha.isNaN ? 1.0 : max(0.0, min(1.0, alpha))
+        let status = OmniBridge_TransactionSetWindowAlpha(txn, wid, safeAlpha)
+        if status != .success {
+            recordError(.transactionFailure(operation: "OmniBridge_TransactionSetWindowAlpha", underlying: status))
+        }
+    }
+
+    public mutating func order(wid: UInt32, mode: WindowOrderMode, relativeTo relWid: UInt32 = 0) {
+        guard isValid, let txn = self.rawTxn else {
+            recordError(.transactionFailure(operation: "order: transaction invalidated", underlying: nil))
+            return
+        }
+        let status = OmniBridge_TransactionOrderWindow(txn, wid, mode.rawOrder, relWid)
+        if status != .success {
+            recordError(.transactionFailure(operation: "OmniBridge_TransactionOrderWindow", underlying: status))
+        }
+    }
+
+    public mutating func orderWindow(wid: UInt32, mode: WindowOrderMode, relativeTo relWid: UInt32 = 0) {
+        order(wid: wid, mode: mode, relativeTo: relWid)
+    }
+
+    public mutating func moveWindows(_ windowIDs: [UInt32], toSpace spaceID: UInt64) {
+        guard isValid, let txn = self.rawTxn else {
+            recordError(.transactionFailure(operation: "moveWindows: transaction invalidated", underlying: nil))
+            return
+        }
+        guard !windowIDs.isEmpty else { return }
+        let cfArray = windowIDs.map { NSNumber(value: $0) } as CFArray
+        OmniBridge_TransactionMoveWindowsToSpace(txn, cfArray, spaceID)
+    }
+
+    public mutating func moveWindow(wid: UInt32, toSpace spaceID: UInt64) {
+        moveWindows([wid], toSpace: spaceID)
+    }
+
+    public mutating func setSystemLevel(wid: UInt32, level: Int32) {
+        guard isValid, let txn = self.rawTxn else {
+            recordError(.transactionFailure(operation: "setSystemLevel: transaction invalidated", underlying: nil))
+            return
+        }
+        let status = OmniBridge_TransactionSetWindowSystemLevel(txn, wid, level)
+        if status != .success {
+            recordError(.transactionFailure(operation: "OmniBridge_TransactionSetWindowSystemLevel", underlying: status))
+        }
+    }
+
+    public func checkError() throws {
+        if let err = firstError {
+            throw err
+        }
+    }
+
+    private mutating func recordError(_ error: OmniError) {
+        if firstError == nil {
+            firstError = error
+        }
+    }
+}
+
+// MARK: - Scoped Transaction Extension on WindowServerConnection
+
+extension WindowServerConnection {
+    @discardableResult
+    public func withTransaction<R>(
+        synchronous: Bool = false,
+        _ body: (inout WindowTransactionContext) throws -> R
+    ) throws -> R {
+        try validate()
+
+        guard let rawTxn = OmniBridge_TransactionCreate(self.connectionID) else {
+            throw OmniError.transactionFailure(
+                operation: "OmniBridge_TransactionCreate: failed to allocate transaction buffer",
+                underlying: nil
+            )
+        }
+
+        var committed = false
+        defer {
+            if !committed {
+                Unmanaged<CFTypeRef>.fromOpaque(rawTxn).release()
+            }
+        }
+
+        var context = WindowTransactionContext(rawTxn: rawTxn)
+        let result = try body(&context)
+
+        try context.checkError()
+        context.invalidate()
+
+        let commitStatus = OmniBridge_TransactionCommit(rawTxn, synchronous ? 1 : 0)
+        Unmanaged<CFTypeRef>.fromOpaque(rawTxn).release()
+        committed = true
+
+        guard commitStatus == .success else {
+            throw OmniError.transactionFailure(
+                operation: "OmniBridge_TransactionCommit",
+                underlying: commitStatus
+            )
+        }
+
+        return result
+    }
+}

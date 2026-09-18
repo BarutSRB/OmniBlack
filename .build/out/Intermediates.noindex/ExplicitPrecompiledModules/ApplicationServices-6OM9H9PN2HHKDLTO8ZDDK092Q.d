@@ -1,0 +1,20 @@
+moduledependenciestarget: \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/SDKSettings.json \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation1-Q8RHBO5YEW55IHCDDUX0U63O.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/include/DarwinFoundation1.modulemap \
+  /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/21/include/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/CoreServices-E02V2ZVG8LKIU8V8VHIDN2PQO.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/include/DarwinFoundation2.modulemap \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/CoreFoundation.framework/Modules/module.modulemap \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/CoreServices.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/CoreText-91XB68BCM5M5HM5ILZ0HA8S1Y.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/CoreGraphics.framework/Modules/module.modulemap \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/CoreText.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/ColorSync-2G1OXKXHXI199I824WA6FQFP3.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/ColorSync.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/ImageIO-DNZMFZQ8KBHR6OLDITICQ9P1.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/ImageIO.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-BJ2ZCRPSMFH75M89O11DT3EP3.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/Foundation.framework/Modules/module.modulemap \
+  /Users/barut/OmniBlack/.build/out/Intermediates.noindex/ExplicitPrecompiledModules/CUPS-4D2JI7MH8NQPGYEI5FOS373W3.pcm \
+  /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/include/cups.modulemap
