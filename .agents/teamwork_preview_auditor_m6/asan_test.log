@@ -1,0 +1,634 @@
+Another instance of SwiftPM (PID: 54200) is already running using '/Users/barut/OmniBlack/.build', waiting until that process has finished execution...Building for debugging...
+[Pre-planning 1 / 328]
+[Creating build graph]
+[9 / 80]
+[12 / 77] OmniCore
+[15 / 79] OmniCore
+[25 / 79] omniblack-watchdog-product
+[39 / 81] omniblack-watchdog
+[50 / 76] omniblack-watchdog-product
+[60 / 79] omniblackd
+[69 / 78] omniblackd-product
+[69 / 78] OmniCoreTests-product
+Build complete! (2.23 secs.)
+Test Suite 'All tests' started at 2026-09-18 09:16:50.694.
+Test Suite 'All tests' passed at 2026-09-18 09:16:50.695.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2070
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "OmniCore Milestone 3: Watchdog Supervisor Exponential Backoff & Fault Resilience Tests" started.
+◇ Suite "OmniCore Phase 4: Hardware UI, Obsidian Shell & Status Bar Tests" started.
+◇ Suite "OmniCore Adversarial Challenge: Watchdog Backoff Curves & Cancellation Latency" started.
+◇ Suite "Milestone 4: LiveWindowManager & Coordinator Tests" started.
+◇ Suite "OmniCore Milestone 5: Overview Layout Engine Empirical Adversarial Stress Suite" started.
+◇ Suite "OmniCore Dwindle Layout Engine Tests" started.
+◇ Suite "OmniCore Phase 3: Gestures, Overview & Compositor Tests" started.
+◇ Suite "OmniCore Milestone 5: Overview Layout Engine, Dynamic Grid & Selection Tests" started.
+◇ Suite "OmniCore Physics & Architecture Tests" started.
+◇ Suite "Milestone 4 Challenger: LiveWindowManager Concurrency & Latency Stress Tests" started.
+◇ Suite "OmniCore Milestone 3: Mach IPC Dead-Name Kernel Port Table Stress Tests" started.
+◇ Suite "OmniCore Milestone 2: Hardware Touch Ingestion Empirical Adversarial Stress Suite" started.
+◇ Suite "OmniCore Milestone 2: Live Multi-Touch Trackpad Hardware Ingestion & Routing Tests" started.
+◇ Suite "OmniCore Milestone 5: Overview Layout Engine Adversarial Stress Tests" started.
+◇ Suite "Milestone 4: Window Filtering Matrix & Coordinate Tests" started.
+◇ Suite "OmniCore Phase 5: Stress, Watchdog & End-to-End Integration Tests" started.
+◇ Test "Empirical Curve: Wall-Clock Progression Across Consecutive Simulated Crashes" started.
+◇ Test "HardwareBorderView: Initializes Layer With Native Rim Properties" started.
+◇ Test "Watchdog: Pure Arithmetic Backoff Calculation and Ceiling Capping" started.
+◇ Test "Swapping Windows Swaps Solved Frames" started.
+◇ Test "Dynamic Grid: Solver Handles N in [0, 1, 2, 3, 4, 7, 16, 32] with Zero Pairwise Overlaps" started.
+◇ Test "CompositorAnimationLoop: Steps Subsystems and Commits Frames" started.
+◇ Test "Challenger: 12-thread concurrent lifecycle contention (creation, destruction, focus, display changes)" started.
+◇ Test "Gesture Continuity: 1:1 Continuous Frame Interpolation Sweeping 0.0 -> 1.0 -> 0.0" started.
+◇ Test "LiveWindowManager: Toggle fullscreen and toggle floating" started.
+◇ Test "LiveWindowManager: 2,000 discovery, filtering, and teardown cycles without leaks" started.
+◇ Test "MultiTouchGestureEngine: Correctly Classifies Horizontal vs Vertical Gestures" started.
+◇ Test "MultiTouchGestureEngine: Discards Gestures Exceeding Gating Timeout (500ms)" started.
+◇ Test "Aspect Ratio: Native Aspect Ratios Preserved Across Diverse Window Form Factors" started.
+◇ Test "Spatial Navigation: 2D Directional Traversal and Boundary Clamping" started.
+◇ Test "ToggleSplit on Single Window Preserves Orientation on Next Insertion" started.
+◇ Test "Gestures: Multi-Touch Swipe Up/Down, Continuous Progress & Velocity Handoff" started.
+◇ Test "Extreme Inputs: Negative Contact Count Guard" started.
+◇ Test "Mach IPC Stress: 100-Cycle Rapid Dead-Name Notification Creation and Recovery (Zero Leaks)" started.
+◇ Test "OverviewLayoutEngine: Multi-Window Grids (2, 4, 6, 8, 12) Never Overlap" started.
+◇ Suite "OmniCore Mach IPC Adversarial & Stress Challenge" started.
+◇ Test "LiveWindowManager: Focus shifts invoke onFocusChanged callback" started.
+◇ Test "LiveWindowManager: Reset splits resets all node ratios to 1.0" started.
+◇ Test "WorkspaceSwipeCoordinator: Resists Overscroll at Workspace Boundaries" started.
+◇ Test "Single Window Tiled Mode Respects Outer Gaps" started.
+◇ Test "LiveWindowManager: Directional spatial navigation and window swapping" started.
+◇ Test "Live Synchronization: Bulk populate and LiveWindowManager Integration" started.
+◇ Test "Spatial Directional Navigation in 4-Window Spiral" started.
+◇ Test "HyprlandPhysicsEngine Preserves Width and Height Velocities on Mid-flight Retargeting" started.
+◇ Test "LiveWindowManager: Deep nesting (60 windows) and solveIterative eliminates stack overflow under ASan" started.
+◇ Test "Zero-Discontinuity: Velocity and Position Match Release State (|Δp| < 10^-12, |Δv| < 10^-12)" started.
+◇ Test "Concurrency Stress: 100 Concurrent Mutators, Query Tasks & Steppers Under Animation" started.
+◇ Test "Spatial Navigation Stress: All Directions from Every Window for N in [2..16] without Out-of-Bounds" started.
+◇ Test "LiveWindowManager: Progressive window creation and branch collapse on destruction" started.
+◇ Test "Two Windows With Inner and Outer Gaps" started.
+◇ Test "Extreme Inputs: Zero Contacts Ingestion When Idle and When Active" started.
+◇ Test "SIPStatus and WindowServerAuthenticator Live Verification" started.
+◇ Test "Concurrency: Multi-Threaded Registration, Hit-Testing and Frame Stepping" started.
+◇ Test "Hit-Testing Stress: Window Centers, Inset Boundaries, Corners, Gaps & Outside Points" started.
+◇ Test "Mid-Flight Interruption: Preserves Position and Velocity Without Double-Resistance Pop" started.
+◇ Test "HyprlandPhysicsEngine Snappy Spring Settles on Target" started.
+◇ Test "HyprlandPhysicsEngine Preserves Velocity on Retargeting (C1 Continuity)" started.
+◇ Test "MultiTouchGestureEngine: Discards Sub-Threshold Movement (<10pt Hysteresis)" started.
+◇ Test "Single Window Fit Mode Maintains Aspect Square" started.
+◇ Test "Hit-Testing: Accurate Window Tile, Spaces Bar, and Background Detection" started.
+◇ Test "OverviewLayoutEngine: Dual-Rate Spring Settling (Spaces Bar vs Windows)" started.
+◇ Test "Lifecycle Restoration: Full Round-Trip Frame Restoration (< 1e-3 pt drift)" started.
+◇ Test "Directional Down Movement Chooses Directly Aligned Window Over Disjoint Window" started.
+◇ Test "OverviewLayoutEngine: Linear Frame Interpolation at Progress p" started.
+◇ Test "Removing Windows Promotes Siblings and Collapses Branches Cleanly" started.
+◇ Test "Lifecycle Stress: 200 Sequential Start / Stop Cycles on Single HardwareTouchListener" started.
+◇ Test "Aspect Ratio Stress: 64 Windows with Aspect Ratios Ranging from 1:4 to 32:9" started.
+◇ Test "OverviewLayoutEngine: Single Window Centers and Preserves Aspect Ratio" started.
+◇ Test "Extreme Inputs: Greater Than 32 Contacts (Stack Buffer Saturation Guard)" started.
+◇ Test "SpaceManager Queries Live WindowServer Displays" started.
+◇ Test "LiveWindowManager: Discovers and tiles valid windows from synthetic dictionaries" started.
+◇ Test "LiveWindowManager: Rapid Churn (100 Operations) preserves non-overlapping invariants" started.
+◇ Test "Adjusting Split Ratio Resizes Active Container" started.
+◇ Test "Three Windows Form Dwindle Fibonacci Spiral" started.
+◇ Test "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+◇ Test "WindowTransaction withTransaction Context Batching" started.
+◇ Test "WorkspaceSwipeCoordinator: Fast Flick Overrides Displacement Threshold" started.
+◇ Test "Pathological Coordinates: NaN Position and Velocity Values" started.
+◇ Test "Lifecycle Stress: High-Contention Multi-Threaded Start / Stop / Frame Ingestion Race" started.
+◇ Test "Hardware Border Layer Runtime Check" started.
+◇ Test "Gaps Guarantee Non-overlapping Window Rectangles" started.
+◇ Test "Floating Windows Excluded from Tiling Engine" started.
+◇ Test "LiveWindowManager: Rapid churn (200+ insertions/removals) maintains tree consistency and zero crash" started.
+◇ Test "Extreme Inputs: Exactly 32 Contacts (Maximum Buffer Limit)" started.
+◇ Test "Horizontal Swipe: Swiping Right Switches to Previous Workspace" started.
+◇ Test "Lifecycle Stress: 50 Rapid Physical Device Hardware Creation & Destruction Cycles" started.
+◇ Test "Horizontal Swipe: 3 Fingers Lock Horizontal Workspace Mode" started.
+◇ Test "MissionControl Spring Physics Analytical Step" started.
+◇ Test "SpaceManager Parses Custom Spaces Dict with Full Bounds and Convenience Properties" started.
+◇ Test "Lifecycle Stress: Idempotency Under Multiple Consecutive Starts and Stops" started.
+◇ Test "Lifecycle Stress: 200 Deallocations Without Explicit Stop (Deinit Integrity)" started.
+◇ Test "Mach IPC Demux for Generic Dock Routine and Bad Msg ID" started.
+◇ Test "ASan & Throughput: 10,000 High-Throughput Touch Frames Burst" started.
+◇ Test "LiveWindowManager: Screen parameters changed updates display geometries" started.
+◇ Test "Mach IPC Demux for GetRectAndOrientation (96519) Matches Real Dock Layout" started.
+◇ Test "LiveWindowManager: Adversarial edge cases (duplicate creation, non-existent destruction, empty moves)" started.
+◇ Test "LiveWindowManager: Concurrent multi-task stress dispatch without race or deadlock" started.
+◇ Test "LiveWindowManager: 2,500 direct lifecycle cycles under ASan without memory corruption" started.
+◇ Test "Fullscreen Window Overrides Other Partitions" started.
+◇ Test "Horizontal Swipe: Boundary Rubber-Banding Resists Overshoot" started.
+◇ Test "WindowServerConnection Validity" started.
+◇ Test "Pseudo-Tiled Window Preserves Natural Bounds Centered in Tile" started.
+◇ Test "Concurrency: Multi-Task Concurrent Touch Frame Ingestion Under Contention" started.
+◇ Test "Extreme Inputs: Single Contact Never Triggers Multi-Touch Gesture" started.
+◇ Test "Invalid States: Non-Tracking States (Hover, BreakTouch, OutOfRange, Negative, Out-of-Enum)" started.
+◇ Test "Dynamic Grid Stress: Continuous N from 1 to 64 Step-by-Step on 1080p Display" started.
+◇ Test "Sibling Promotion Refreshes Geometry for Subsequent Splits" started.
+◇ Test "Extreme Inputs: Two Contacts (Scroll Simulation) Never Triggers Gesture" started.
+◇ Test "Pathological Timing: Zero and Negative dt (Identical or Reversed Timestamps)" started.
+◇ Test "Layout Solver Never Emits Negative Dimensions in Constrained Area" started.
+◇ Test "Pathological Coordinates: Infinity Position and Velocity Values" started.
+◇ Test "Lifecycle: Start / Stop Idempotency & Clean Re-entry" started.
+◇ Test "WindowFilterEngine: Static evaluation matches matrix evaluation" started.
+◇ Test "Lifecycle Stress: 500 Rapid C-Bridge Mock Creation & Destruction Cycles" started.
+◇ Test "Vertical Overview: Upward Release Commits to Fully Open" started.
+◇ Test "Filter Layer 6: Dialogs, sheets, and floating windows are marked floating" started.
+◇ Test "DwindleLayoutEngine Event Dispatch Loop" started.
+◇ Test "Filter Layer 3: System daemons identified by bundle ID are excluded" started.
+◇ Test "Centroid Math: Four Rectangle Fingers Compute Exact Center" started.
+◇ Test "WindowDiscoveryParser: Valid CoreGraphics dictionary parsing" started.
+◇ Test "ApplyLayout with PhysicsEngine Sets Up Animated Windows" started.
+◇ Test "Filter Layer 1: Normal window layer (0) passes to next layer" started.
+◇ Test "Filter Layer 4: Dimensions below 100x100 are excluded as degenerate" started.
+◇ Test "Horizontal Swipe: Swiping Left Switches to Next Workspace" started.
+◇ Test "Four Windows Complete Spiral Cycle Clockwise" started.
+◇ Test "Vertical Overview: 4 Fingers Swipe Up Engages Overview" started.
+◇ Test "Filter Layer 4: Alpha transparency below 0.1 is excluded" started.
+◇ Test "Batch Insertion Without Solves Maintains Node Identity and Correct Spiral" started.
+◇ Test "Filter Layer 2: Foreign PID passes self-PID check" started.
+◇ Test "WindowDiscoveryParser: Missing required keys returns nil" started.
+◇ Test "Vertical Overview: Bidirectional Tracking Reverses Cleanly" started.
+◇ Test "DwindleLayoutEngine Multi-Workspace Integration" started.
+◇ Test "Two Windows Split Horizontally on Landscape Screen" started.
+◇ Test "Display Mapping: Target display ID resolved from Quartz point" started.
+◇ Test "Filter Layer 1: Non-zero layers (desktop, panels, dock, menubar) are excluded" started.
+◇ Test "Quartz Coordinates: Top-left origin and usable screen calculation" started.
+◇ Test "Removing First Child Promotes Second Child Correctly" started.
+◇ Test "Vertical Overview: 3 Fingers Swipe Up Locks Vertical Overview" started.
+◇ Test "Filter Layer 3: All 12 blacklisted macOS system daemons are excluded" started.
+◇ Test "Dispatch Resolves Non-Zero Display IDs Automatically" started.
+◇ Test "Filter Layer 2: Window owned by current daemon process is excluded" started.
+◇ Test "Lifecycle: Graceful Fallback When Physical Hardware Not Present" started.
+◇ Test "Centroid Math: Filters Out Hover, Lifted, and Palm Contacts" started.
+◇ Test "Centroid Math: Finger Liftoff Dispatches touchEnded With Velocity" started.
+◇ Test "Single Window Fullscreen Mode Takes Full Tiling Area" started.
+◇ Test "Filter Layer 5: Known utility bundle IDs are marked floating" started.
+◇ Test "Ultra-wide Display Layout Correctly Places 12 Windows Without Overlap" started.
+◇ Test "Concurrency: Rapid Start / Stop Churn During Concurrent Frame Streaming" started.
+◇ Test "Centroid Math: Three Collinear Fingers Compute Exact Mean" started.
+◇ Test "Vertical Overview: Interactive Progress Scales Smoothly" started.
+◇ Test "Lifecycle: Custom Travel Distance and Gain Scaling" started.
+◇ Test "Lifecycle: C Bridge Null Pointer Safety" started.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+✔ Test "Watchdog: Pure Arithmetic Backoff Calculation and Ceiling Capping" passed after 0.047 seconds.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+◇ Test case passing 5 arguments width → 800.0, height → 600.0, originX → 0.0, originY → 0.0, desc → "SVGA 800x600 Legacy" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+✔ Test "CompositorAnimationLoop: Steps Subsystems and Commits Frames" passed after 0.056 seconds.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+◇ Test case passing 5 arguments width → 1024.0, height → 768.0, originX → 0.0, originY → 0.0, desc → "XGA 1024x768 Classic" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+✔ Test "Swapping Windows Swaps Solved Frames" passed after 0.064 seconds.
+✔ Test "MultiTouchGestureEngine: Discards Gestures Exceeding Gating Timeout (500ms)" passed after 0.064 seconds.
+◇ Test case passing 5 arguments width → 1920.0, height → 1080.0, originX → 0.0, originY → 0.0, desc → "FHD 1920x1080 Standard" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+✔ Test "MultiTouchGestureEngine: Correctly Classifies Horizontal vs Vertical Gestures" passed after 0.066 seconds.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+✔ Test "Aspect Ratio: Native Aspect Ratios Preserved Across Diverse Window Form Factors" passed after 0.070 seconds.
+◇ Test case passing 5 arguments width → 3840.0, height → 2160.0, originX → 0.0, originY → 0.0, desc → "4K UHD 3840x2160 High-DPI" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+✔ Test "ToggleSplit on Single Window Preserves Orientation on Next Insertion" passed after 0.072 seconds.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+◇ Test "Adversarial 96501: Empty Bundle ID" started.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+◇ Test case passing 5 arguments width → 5120.0, height → 1440.0, originX → 0.0, originY → 0.0, desc → "Ultrawide 5120x1440 32:9" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+✔ Test "Extreme Inputs: Negative Contact Count Guard" passed after 0.083 seconds.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+✔ Test "Spatial Navigation: 2D Directional Traversal and Boundary Clamping" passed after 0.084 seconds.
+◇ Test case passing 5 arguments width → 1440.0, height → 2560.0, originX → 0.0, originY → 0.0, desc → "Portrait 1440x2560 Vertical" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+✔ Test "WorkspaceSwipeCoordinator: Resists Overscroll at Workspace Boundaries" passed after 0.087 seconds.
+✔ Test "Gestures: Multi-Touch Swipe Up/Down, Continuous Progress & Velocity Handoff" passed after 0.088 seconds.
+✔ Test "Single Window Tiled Mode Respects Outer Gaps" passed after 0.087 seconds.
+◇ Test case passing 5 arguments width → 2560.0, height → 1440.0, originX → -2560.0, originY → -200.0, desc → "Multi-Monitor Secondary Left Negative Origin" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+◇ Test case passing 5 arguments width → 1920.0, height → 1080.0, originX → 1920.0, originY → 0.0, desc → "Multi-Monitor Secondary Right Positive Offset" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+✔ Test "HyprlandPhysicsEngine Preserves Width and Height Velocities on Mid-flight Retargeting" passed after 0.109 seconds.
+✔ Test "Live Synchronization: Bulk populate and LiveWindowManager Integration" passed after 0.109 seconds.
+✔ Test "Zero-Discontinuity: Velocity and Position Match Release State (|Δp| < 10^-12, |Δv| < 10^-12)" passed after 0.109 seconds.
+✔ Test "Spatial Directional Navigation in 4-Window Spiral" passed after 0.109 seconds.
+✔ Test "Two Windows With Inner and Outer Gaps" passed after 0.145 seconds.
+✔ Test "Extreme Inputs: Zero Contacts Ingestion When Idle and When Active" passed after 0.145 seconds.
+✔ Test "OverviewLayoutEngine: Multi-Window Grids (2, 4, 6, 8, 12) Never Overlap" passed after 0.147 seconds.
+✔ Test "Hit-Testing Stress: Window Centers, Inset Boundaries, Corners, Gaps & Outside Points" passed after 0.145 seconds.
+✔ Test "Mid-Flight Interruption: Preserves Position and Velocity Without Double-Resistance Pop" passed after 0.145 seconds.
+✔ Test "MultiTouchGestureEngine: Discards Sub-Threshold Movement (<10pt Hysteresis)" passed after 0.145 seconds.
+✔ Test "HyprlandPhysicsEngine Snappy Spring Settles on Target" passed after 0.145 seconds.
+✔ Test "Single Window Fit Mode Maintains Aspect Square" passed after 0.145 seconds.
+✔ Test "HyprlandPhysicsEngine Preserves Velocity on Retargeting (C1 Continuity)" passed after 0.145 seconds.
+✔ Test "Hit-Testing: Accurate Window Tile, Spaces Bar, and Background Detection" passed after 0.145 seconds.
+✔ Test "OverviewLayoutEngine: Dual-Rate Spring Settling (Spaces Bar vs Windows)" passed after 0.145 seconds.
+✔ Test "Lifecycle Restoration: Full Round-Trip Frame Restoration (< 1e-3 pt drift)" passed after 0.145 seconds.
+✔ Test "Directional Down Movement Chooses Directly Aligned Window Over Disjoint Window" passed after 0.145 seconds.
+✔ Test "Removing Windows Promotes Siblings and Collapses Branches Cleanly" passed after 0.144 seconds.
+✔ Test "Dynamic Grid: Solver Handles N in [0, 1, 2, 3, 4, 7, 16, 32] with Zero Pairwise Overlaps" passed after 0.148 seconds.
+✔ Test "OverviewLayoutEngine: Linear Frame Interpolation at Progress p" passed after 0.145 seconds.
+✔ Test "Extreme Inputs: Greater Than 32 Contacts (Stack Buffer Saturation Guard)" passed after 0.145 seconds.
+✔ Test "Mach IPC Stress: 100-Cycle Rapid Dead-Name Notification Creation and Recovery (Zero Leaks)" passed after 0.147 seconds.
+✔ Test "OverviewLayoutEngine: Single Window Centers and Preserves Aspect Ratio" passed after 0.145 seconds.
+✔ Test "Lifecycle Stress: 200 Sequential Start / Stop Cycles on Single HardwareTouchListener" passed after 0.145 seconds.
+✔ Test "Aspect Ratio Stress: 64 Windows with Aspect Ratios Ranging from 1:4 to 32:9" passed after 0.145 seconds.
+✔ Test "Spatial Navigation Stress: All Directions from Every Window for N in [2..16] without Out-of-Bounds" passed after 0.146 seconds.
+✔ Test "Adjusting Split Ratio Resizes Active Container" passed after 0.144 seconds.
+✔ Test "Three Windows Form Dwindle Fibonacci Spiral" passed after 0.144 seconds.
+✔ Test "LiveWindowManager: Toggle fullscreen and toggle floating" passed after 0.148 seconds.
+✔ Test "Pathological Coordinates: NaN Position and Velocity Values" passed after 0.144 seconds.
+✔ Test "LiveWindowManager: Reset splits resets all node ratios to 1.0" passed after 0.192 seconds.
+✔ Test "LiveWindowManager: Discovers and tiles valid windows from synthetic dictionaries" passed after 0.189 seconds.
+✔ Test "WorkspaceSwipeCoordinator: Fast Flick Overrides Displacement Threshold" passed after 0.189 seconds.
+✔ Test "Hardware Border Layer Runtime Check" passed after 0.189 seconds.
+✔ Test "Floating Windows Excluded from Tiling Engine" passed after 0.189 seconds.
+✔ Test "LiveWindowManager: Focus shifts invoke onFocusChanged callback" passed after 0.193 seconds.
+✔ Test "Extreme Inputs: Exactly 32 Contacts (Maximum Buffer Limit)" passed after 0.189 seconds.
+✔ Test "LiveWindowManager: Progressive window creation and branch collapse on destruction" passed after 0.191 seconds.
+✔ Test "LiveWindowManager: Directional spatial navigation and window swapping" passed after 0.192 seconds.
+✔ Test "Horizontal Swipe: Swiping Right Switches to Previous Workspace" passed after 0.189 seconds.
+✔ Test "Horizontal Swipe: 3 Fingers Lock Horizontal Workspace Mode" passed after 0.189 seconds.
+✔ Test "MissionControl Spring Physics Analytical Step" passed after 0.188 seconds.
+✔ Test "WindowTransaction withTransaction Context Batching" passed after 0.190 seconds.
+✔ Test "Mach IPC Demux for Generic Dock Routine and Bad Msg ID" passed after 0.188 seconds.
+✔ Test "Gaps Guarantee Non-overlapping Window Rectangles" passed after 0.189 seconds.
+✔ Test "SpaceManager Queries Live WindowServer Displays" passed after 0.190 seconds.
+✔ Test "SpaceManager Parses Custom Spaces Dict with Full Bounds and Convenience Properties" passed after 0.189 seconds.
+✔ Test "LiveWindowManager: Adversarial edge cases (duplicate creation, non-existent destruction, empty moves)" passed after 0.188 seconds.
+✔ Test "Fullscreen Window Overrides Other Partitions" passed after 0.232 seconds.
+✔ Test "Lifecycle Stress: Idempotency Under Multiple Consecutive Starts and Stops" passed after 0.233 seconds.
+✔ Test "Mach IPC Demux for GetRectAndOrientation (96519) Matches Real Dock Layout" passed after 0.232 seconds.
+✔ Test "LiveWindowManager: Screen parameters changed updates display geometries" passed after 0.233 seconds.
+✔ Test "Horizontal Swipe: Boundary Rubber-Banding Resists Overshoot" passed after 0.232 seconds.
+✔ Test "WindowServerConnection Validity" passed after 0.232 seconds.
+✔ Test "Pseudo-Tiled Window Preserves Natural Bounds Centered in Tile" passed after 0.232 seconds.
+✔ Test "Sibling Promotion Refreshes Geometry for Subsequent Splits" passed after 0.235 seconds.
+✔ Test "Extreme Inputs: Single Contact Never Triggers Multi-Touch Gesture" passed after 0.236 seconds.
+✔ Test "Pathological Timing: Zero and Negative dt (Identical or Reversed Timestamps)" passed after 0.235 seconds.
+✔ Test "Invalid States: Non-Tracking States (Hover, BreakTouch, OutOfRange, Negative, Out-of-Enum)" passed after 0.235 seconds.
+✔ Test "Layout Solver Never Emits Negative Dimensions in Constrained Area" passed after 0.235 seconds.
+✔ Test "Extreme Inputs: Two Contacts (Scroll Simulation) Never Triggers Gesture" passed after 0.235 seconds.
+✔ Test "Pathological Coordinates: Infinity Position and Velocity Values" passed after 0.235 seconds.
+✔ Test "Lifecycle: Start / Stop Idempotency & Clean Re-entry" passed after 0.235 seconds.
+✔ Test "WindowFilterEngine: Static evaluation matches matrix evaluation" passed after 0.234 seconds.
+✔ Test "Vertical Overview: Upward Release Commits to Fully Open" passed after 0.234 seconds.
+✔ Test "Filter Layer 6: Dialogs, sheets, and floating windows are marked floating" passed after 0.234 seconds.
+✔ Test "SIPStatus and WindowServerAuthenticator Live Verification" passed after 0.239 seconds.
+✔ Test "DwindleLayoutEngine Event Dispatch Loop" passed after 0.234 seconds.
+✔ Test "Filter Layer 3: System daemons identified by bundle ID are excluded" passed after 0.234 seconds.
+✔ Test "Centroid Math: Four Rectangle Fingers Compute Exact Center" passed after 0.234 seconds.
+✔ Test "WindowDiscoveryParser: Valid CoreGraphics dictionary parsing" passed after 0.234 seconds.
+✔ Test "ApplyLayout with PhysicsEngine Sets Up Animated Windows" passed after 0.234 seconds.
+✔ Test "Filter Layer 4: Dimensions below 100x100 are excluded as degenerate" passed after 0.234 seconds.
+✔ Test "Filter Layer 1: Normal window layer (0) passes to next layer" passed after 0.233 seconds.
+✔ Test "Horizontal Swipe: Swiping Left Switches to Next Workspace" passed after 0.233 seconds.
+✔ Test "Vertical Overview: 4 Fingers Swipe Up Engages Overview" passed after 0.233 seconds.
+✔ Test "Four Windows Complete Spiral Cycle Clockwise" passed after 0.233 seconds.
+✔ Test "Filter Layer 4: Alpha transparency below 0.1 is excluded" passed after 0.233 seconds.
+✔ Test "Batch Insertion Without Solves Maintains Node Identity and Correct Spiral" passed after 0.233 seconds.
+✔ Test "Lifecycle Stress: 200 Deallocations Without Explicit Stop (Deinit Integrity)" passed after 0.237 seconds.
+✔ Test "Filter Layer 2: Foreign PID passes self-PID check" passed after 0.233 seconds.
+✔ Test "WindowDiscoveryParser: Missing required keys returns nil" passed after 0.233 seconds.
+✔ Test "Vertical Overview: Bidirectional Tracking Reverses Cleanly" passed after 0.233 seconds.
+✔ Test "DwindleLayoutEngine Multi-Workspace Integration" passed after 0.233 seconds.
+✔ Test "Two Windows Split Horizontally on Landscape Screen" passed after 0.233 seconds.
+✔ Test "Display Mapping: Target display ID resolved from Quartz point" passed after 0.233 seconds.
+✔ Test "Filter Layer 1: Non-zero layers (desktop, panels, dock, menubar) are excluded" passed after 0.233 seconds.
+✔ Test "Quartz Coordinates: Top-left origin and usable screen calculation" passed after 0.232 seconds.
+✔ Test "Removing First Child Promotes Second Child Correctly" passed after 0.232 seconds.
+✔ Test "Vertical Overview: 3 Fingers Swipe Up Locks Vertical Overview" passed after 0.232 seconds.
+✔ Test "Filter Layer 3: All 12 blacklisted macOS system daemons are excluded" passed after 0.232 seconds.
+✔ Test "Dispatch Resolves Non-Zero Display IDs Automatically" passed after 0.232 seconds.
+✔ Test "Lifecycle Stress: 50 Rapid Physical Device Hardware Creation & Destruction Cycles" passed after 0.238 seconds.
+✔ Test "Filter Layer 2: Window owned by current daemon process is excluded" passed after 0.232 seconds.
+✔ Test "Lifecycle: Graceful Fallback When Physical Hardware Not Present" passed after 0.232 seconds.
+✔ Test "Centroid Math: Filters Out Hover, Lifted, and Palm Contacts" passed after 0.231 seconds.
+✔ Test "Centroid Math: Finger Liftoff Dispatches touchEnded With Velocity" passed after 0.231 seconds.
+✔ Test "Single Window Fullscreen Mode Takes Full Tiling Area" passed after 0.231 seconds.
+✔ Test "Filter Layer 5: Known utility bundle IDs are marked floating" passed after 0.231 seconds.
+✔ Test "Ultra-wide Display Layout Correctly Places 12 Windows Without Overlap" passed after 0.231 seconds.
+✔ Test "Centroid Math: Three Collinear Fingers Compute Exact Mean" passed after 0.230 seconds.
+✔ Test "Vertical Overview: Interactive Progress Scales Smoothly" passed after 0.230 seconds.
+✔ Test "Lifecycle: Custom Travel Distance and Gain Scaling" passed after 0.230 seconds.
+✔ Test "Lifecycle: C Bridge Null Pointer Safety" passed after 0.230 seconds.
+✔ Test "Lifecycle Stress: 500 Rapid C-Bridge Mock Creation & Destruction Cycles" passed after 0.237 seconds.
+✔ Test "LiveWindowManager: Rapid Churn (100 Operations) preserves non-overlapping invariants" passed after 0.241 seconds.
+✔ Suite "OmniCore Phase 3: Gestures, Overview & Compositor Tests" passed after 0.247 seconds.
+✔ Test "Adversarial 96501: Empty Bundle ID" passed after 0.168 seconds.
+✔ Suite "OmniCore Physics & Architecture Tests" passed after 0.247 seconds.
+✔ Test "Concurrency Stress: 100 Concurrent Mutators, Query Tasks & Steppers Under Animation" passed after 0.244 seconds.
+✔ Test "Lifecycle Stress: High-Contention Multi-Threaded Start / Stop / Frame Ingestion Race" passed after 0.241 seconds.
+✔ Test "Concurrency: Multi-Task Concurrent Touch Frame Ingestion Under Contention" passed after 0.239 seconds.
+✔ Suite "Milestone 4: Window Filtering Matrix & Coordinate Tests" passed after 0.248 seconds.
+✔ Suite "OmniCore Dwindle Layout Engine Tests" passed after 0.249 seconds.
+✔ Test "HardwareBorderView: Initializes Layer With Native Rim Properties" passed after 0.247 seconds.
+◇ Test "Watchdog: Wall-Clock Scaled Backoff Timing Progression (0.05s -> 0.10s -> 0.20s)" started.
+◇ Test "Mach IPC Stress: 100-Port Burst Dead-Name Flooding on Shared Notification Port" started.
+✔ Suite "OmniCore Milestone 2: Hardware Touch Ingestion Empirical Adversarial Stress Suite" passed after 0.249 seconds.
+◇ Test "Adversarial 96501: 200-Byte Bundle ID Buffer Overrun Resistance" started.
+✔ Test "Mach IPC Stress: 100-Port Burst Dead-Name Flooding on Shared Notification Port" passed after 0.001 seconds.
+◇ Test "HardwareBorderView: Focus State Transitions Update Rim Color and Opacity" started.
+✔ Test "Adversarial 96501: 200-Byte Bundle ID Buffer Overrun Resistance" passed after 0.001 seconds.
+◇ Test "Mach IPC Stress: Multi-UserRef Dead Port (urefs=5) Relinquishment Transitions to KERN_INVALID_NAME" started.
+◇ Test "Adversarial 96501: Extreme Negative / Zero Operation Codes" started.
+✔ Test "Mach IPC Stress: Multi-UserRef Dead Port (urefs=5) Relinquishment Transitions to KERN_INVALID_NAME" passed after 0.001 seconds.
+✔ Test "Adversarial 96501: Extreme Negative / Zero Operation Codes" passed after 0.001 seconds.
+✔ Test "HardwareBorderView: Focus State Transitions Update Rim Color and Opacity" passed after 0.001 seconds.
+◇ Test "Mach IPC Stress: Concurrent 100-Cycle Dead-Name Creation and Recovery" started.
+◇ Test "Adversarial 96507: Null OOL Title Descriptor Address Does Not Crash" started.
+◇ Test "HardwareBorderWindow: Configured at Floating Level Without Activating" started.
+✔ Test "Adversarial 96507: Null OOL Title Descriptor Address Does Not Crash" passed after 0.001 seconds.
+✔ Test "Mach IPC Stress: Concurrent 100-Cycle Dead-Name Creation and Recovery" passed after 0.001 seconds.
+◇ Test "Adversarial 96507: Maximum Window ID (0xFFFFFFFF) and Negative Transaction ID" started.
+◇ Test "Mach IPC Fault Resilience: Idempotent Recovery on Already-Deallocated or Invalid Name" started.
+✔ Test "Adversarial 96507: Maximum Window ID (0xFFFFFFFF) and Negative Transaction ID" passed after 0.001 seconds.
+✔ Test "Mach IPC Fault Resilience: Idempotent Recovery on Already-Deallocated or Invalid Name" passed after 0.001 seconds.
+✔ Suite "OmniCore Milestone 3: Mach IPC Dead-Name Kernel Port Table Stress Tests" passed after 0.253 seconds.
+◇ Test "Adversarial 96507: Zero Window ID Discarded Safely Without Dispatch" started.
+✔ Test "Adversarial 96507: Zero Window ID Discarded Safely Without Dispatch" passed after 0.001 seconds.
+◇ Test "Adversarial 96507: Untrusted titleCnt Clamped Against OOL Descriptor Size" started.
+✔ Test "Adversarial 96507: Untrusted titleCnt Clamped Against OOL Descriptor Size" passed after 0.001 seconds.
+◇ Test "Adversarial 96508: Null OOL WIDs Descriptor Address Does Not Crash" started.
+✔ Test "Adversarial 96508: Null OOL WIDs Descriptor Address Does Not Crash" passed after 0.001 seconds.
+◇ Test "Adversarial 96508: Array of Boundary WIDs Dispatched Accurately" started.
+✔ Test "Adversarial 96508: Array of Boundary WIDs Dispatched Accurately" passed after 0.001 seconds.
+◇ Test "Adversarial 96508: Untrusted widsCnt Clamped Against OOL Descriptor Size" started.
+✔ Test "Adversarial 96508: Untrusted widsCnt Clamped Against OOL Descriptor Size" passed after 0.001 seconds.
+◇ Test "Adversarial 96509: Max WID, Boundary Ordering, and Min/Max Transaction IDs" started.
+✔ Test "Adversarial 96509: Max WID, Boundary Ordering, and Min/Max Transaction IDs" passed after 0.001 seconds.
+◇ Test "Adversarial 96548: Null OOL Wallpaper Descriptor Address Does Not Crash" started.
+✔ Test "Adversarial 96548: Null OOL Wallpaper Descriptor Address Does Not Crash" passed after 0.001 seconds.
+◇ Test "Adversarial 96547: Truncated 36-Byte Request Does Not Read Out-of-Bounds spaceUUIDLen" started.
+✔ Test "Adversarial 96547: Truncated 36-Byte Request Does Not Read Out-of-Bounds spaceUUIDLen" passed after 0.001 seconds.
+◇ Test "Adversarial 96547: Integer Wrap-Around Protection on spaceUUIDLen 0xFFFFFFF0" started.
+✔ Test "Adversarial 96547: Integer Wrap-Around Protection on spaceUUIDLen 0xFFFFFFF0" passed after 0.001 seconds.
+◇ Test "Adversarial: Complete 52-Routine Bare Header Request Sweep Fallback to KERN_SUCCESS" started.
+✔ Test "Adversarial: Complete 52-Routine Bare Header Request Sweep Fallback to KERN_SUCCESS" passed after 0.001 seconds.
+◇ Test "Adversarial: Out-of-Range Message IDs Safely Rejected with MIG_BAD_ID" started.
+✔ Test "Adversarial: Out-of-Range Message IDs Safely Rejected with MIG_BAD_ID" passed after 0.001 seconds.
+◇ Test "Adversarial: 500-Cycle Pseudo-Random Mach Message Mutation Fuzz Harness" started.
+✔ Test "LiveWindowManager: Rapid churn (200+ insertions/removals) maintains tree consistency and zero crash" passed after 0.277 seconds.
+✔ Test "HardwareBorderWindow: Configured at Floating Level Without Activating" passed after 0.033 seconds.
+◇ Test "HardwareBorderWindow: Attach and Detach Manages Target and Movement Group" started.
+✔ Test "Adversarial: 500-Cycle Pseudo-Random Mach Message Mutation Fuzz Harness" passed after 0.060 seconds.
+✔ Suite "OmniCore Mach IPC Adversarial & Stress Challenge" passed after 0.314 seconds.
+◇ Suite "OmniCore Mach IPC Concurrency, Throughput & Churn Challenge Tests" started.
+◇ Test "Concurrent Multi-Thread Demux: Lockless Atomic Counters & Callback Consistency" started.
+✔ Test "HardwareBorderWindow: Attach and Detach Manages Target and Movement Group" passed after 0.055 seconds.
+◇ Test "HardwareBorderManager: Tracks and Switches Active Focused Window" started.
+✔ Test "HardwareBorderManager: Tracks and Switches Active Focused Window" passed after 0.003 seconds.
+◇ Test "HardwareBorderManager: Persistent Multi-Border Support" started.
+✔ Test "Concurrent Multi-Thread Demux: Lockless Atomic Counters & Callback Consistency" passed after 0.027 seconds.
+◇ Test "High-Throughput Burst: >10,000 req/sec Through Demuxer With Live Callbacks" started.
+✔ Test "Challenger: 12-thread concurrent lifecycle contention (creation, destruction, focus, display changes)" passed after 0.346 seconds.
+◇ Test "Challenger: Re-entrant NSRecursiveLock execution under concurrent display and window churn" started.
+✔ Test "HardwareBorderManager: Persistent Multi-Border Support" passed after 0.012 seconds.
+◇ Test "HardwareBorderManager: Single-Border Invariant Guarantees Zero Background Window Overhead" started.
+✔ Test "HardwareBorderManager: Single-Border Invariant Guarantees Zero Background Window Overhead" passed after 0.002 seconds.
+✔ Test "High-Throughput Burst: >10,000 req/sec Through Demuxer With Live Callbacks" passed after 0.014 seconds.
+◇ Test "Callback Churn Resilience: Concurrent Set/Clear Under Message Storm Never Crashes or Deadlocks" started.
+◇ Test "HardwareBorderManager: Hex Color Parsing and Dynamic Theming" started.
+✔ Test "Challenger: Re-entrant NSRecursiveLock execution under concurrent display and window churn" passed after 0.031 seconds.
+✔ Test "HardwareBorderManager: Hex Color Parsing and Dynamic Theming" passed after 0.022 seconds.
+◇ Test "Challenger: Dwindle layout engine solve latency is strictly < 50µs per solve" started.
+◇ Test "HardwareBorderManager: Native macOS AXShowBorders Inspection" started.
+✔ Test "HardwareBorderManager: Native macOS AXShowBorders Inspection" passed after 0.001 seconds.
+◇ Test "StatusBarWindow: Anchored at Top of Screen at Status Window Level" started.
+✔ Test "Callback Churn Resilience: Concurrent Set/Clear Under Message Storm Never Crashes or Deadlocks" passed after 0.036 seconds.
+◇ Test "Live Mach RPC Burst: >10,000 req/sec Across Mach Ports to MachDockServer with Event Ingestion" started.
+✔ Test "StatusBarWindow: Anchored at Top of Screen at Status Window Level" passed after 0.013 seconds.
+◇ Test "WorkspaceIndicatorView: 1..10 Workspaces Selection and Clamping" started.
+✔ Test "WorkspaceIndicatorView: 1..10 Workspaces Selection and Clamping" passed after 0.002 seconds.
+◇ Test "StatusBarWindow: Focused Window Title and System Stats Update" started.
+✔ Test "LiveWindowManager: Deep nesting (60 windows) and solveIterative eliminates stack overflow under ASan" passed after 0.405 seconds.
+✔ Test "LiveWindowManager: 2,500 direct lifecycle cycles under ASan without memory corruption" passed after 0.401 seconds.
+✔ Test "StatusBarWindow: Focused Window Title and System Stats Update" passed after 0.017 seconds.
+◇ Test "SystemStatsProvider: Captures Live CPU, Memory, and Clock" started.
+✔ Test "SystemStatsProvider: Captures Live CPU, Memory, and Clock" passed after 0.001 seconds.
+◇ Test "DesktopShellWindow: Configured at Desktop Window Level" started.
+✔ Test "DesktopShellWindow: Configured at Desktop Window Level" passed after 0.001 seconds.
+◇ Test "DesktopShellWindow: Secondary Screen Frame Offset Uses Local Coordinates" started.
+✔ Test "DesktopShellWindow: Secondary Screen Frame Offset Uses Local Coordinates" passed after 0.001 seconds.
+◇ Test "DesktopShellManager: Manages Desktop Shells Across Connected Screens" started.
+✔ Test "DesktopShellManager: Manages Desktop Shells Across Connected Screens" passed after 0.013 seconds.
+◇ Test "OmniBridge: Movement Group APIs Reject Invalid Parameters Gracefully" started.
+✔ Test "OmniBridge: Movement Group APIs Reject Invalid Parameters Gracefully" passed after 0.001 seconds.
+◇ Test "OmniBridge: Movement Group APIs Attach and Detach Live Windows Successfully" started.
+✔ Test "OmniBridge: Movement Group APIs Attach and Detach Live Windows Successfully" passed after 0.006 seconds.
+◇ Test "HardwareBorderManager: CoreGraphics to Cocoa Screen Coordinates Roundtrip" started.
+✔ Test "HardwareBorderManager: CoreGraphics to Cocoa Screen Coordinates Roundtrip" passed after 0.001 seconds.
+◇ Test "HardwareBorderManager: Convenience cgBounds Focus, Unfocus Active, and Callbacks" started.
+✔ Test "HardwareBorderManager: Convenience cgBounds Focus, Unfocus Active, and Callbacks" passed after 0.005 seconds.
+◇ Test "StatusBarWindow: Dynamic Layout and Window Refresh" started.
+✔ Test "StatusBarWindow: Dynamic Layout and Window Refresh" passed after 0.008 seconds.
+✔ Suite "OmniCore Phase 4: Hardware UI, Obsidian Shell & Status Bar Tests" passed after 0.462 seconds.
+✔ Test "ASan & Throughput: 10,000 High-Throughput Touch Frames Burst" passed after 0.458 seconds.
+✔ Test "LiveWindowManager: Concurrent multi-task stress dispatch without race or deadlock" passed after 0.466 seconds.
+✔ Test "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" with 8 test cases passed after 0.493 seconds.
+✔ Test "Gesture Continuity: 1:1 Continuous Frame Interpolation Sweeping 0.0 -> 1.0 -> 0.0" passed after 0.503 seconds.
+◇ Test "Gesture Tracking: Live Gesture Incremental Displacement and Reversal" started.
+✔ Test "Gesture Tracking: Live Gesture Incremental Displacement and Reversal" passed after 0.001 seconds.
+◇ Test "Velocity Handoff: Flick Thresholds vy >= +150 Commit to 1.0, vy <= -150 Cancel to 0.0" started.
+✔ Test "Velocity Handoff: Flick Thresholds vy >= +150 Commit to 1.0, vy <= -150 Cancel to 0.0" passed after 0.001 seconds.
+◇ Test "Velocity Handoff: Zero Position Jump (C0) and Zero Velocity Jump (C1) at Release" started.
+✔ Test "Velocity Handoff: Zero Position Jump (C0) and Zero Velocity Jump (C1) at Release" passed after 0.001 seconds.
+◇ Test "Mid-Flight Interruption: Zero Position/Velocity Discontinuity on Gesture Takeover" started.
+✔ Test "Mid-Flight Interruption: Zero Position/Velocity Discontinuity on Gesture Takeover" passed after 0.001 seconds.
+◇ Test "Round-Trip Restoration: Precise Resting Frame Restoration Across N in [1..64] with Fractional Coordinates" started.
+[Challenger Benchmark] Dwindle 8-window solve: avg=21.013µs, p50=18.958µs, p99=72.583µs
+✔ Test "Challenger: Dwindle layout engine solve latency is strictly < 50µs per solve" passed after 0.132 seconds.
+◇ Test "Challenger: CompositorAnimationLoop step latency is strictly < 0.5ms (well within 8.33ms 120Hz VBlank budget)" started.
+✔ Test "Round-Trip Restoration: Precise Resting Frame Restoration Across N in [1..64] with Fractional Coordinates" passed after 0.021 seconds.
+◇ Test "Round-Trip Restoration: 50 Consecutive Open/Close Cycles Zero Drift Endurance" started.
+✔ Test "Live Mach RPC Burst: >10,000 req/sec Across Mach Ports to MachDockServer with Event Ingestion" passed after 0.146 seconds.
+◇ Test "Desktop Resolver: Serial Invocations Allocate Independent Pointers" started.
+✔ Test "Desktop Resolver: Serial Invocations Allocate Independent Pointers" passed after 0.001 seconds.
+◇ Test "Desktop Resolver: Concurrent Multi-Threaded Invocations Guard Against Use-After-Free and Heap Corruption" started.
+[Challenger Benchmark] CompositorAnimationLoop 16-spring step: avg=0.0194ms (19.4µs), p50=0.0250ms, p99=0.0546ms, max=0.1293ms
+✔ Test "Challenger: CompositorAnimationLoop step latency is strictly < 0.5ms (well within 8.33ms 120Hz VBlank budget)" passed after 0.028 seconds.
+◇ Test "Challenger: Concurrent window creation maintains non-overlapping geometry invariant" started.
+✔ Test "Challenger: Concurrent window creation maintains non-overlapping geometry invariant" passed after 0.008 seconds.
+✔ Suite "Milestone 4 Challenger: LiveWindowManager Concurrency & Latency Stress Tests" passed after 0.551 seconds.
+✔ Test "Desktop Resolver: Concurrent Multi-Threaded Invocations Guard Against Use-After-Free and Heap Corruption" passed after 0.016 seconds.
+◇ Test "Desktop Resolver: Concurrent Dynamic Reconfiguration and Multi-Threaded Queries Guard Against Races and Leaks" started.
+✔ Test "Round-Trip Restoration: 50 Consecutive Open/Close Cycles Zero Drift Endurance" passed after 0.035 seconds.
+◇ Test "Concurrency: 10 Concurrent Worker Threads Stressed Under AddressSanitizer" started.
+✔ Test "Desktop Resolver: Concurrent Dynamic Reconfiguration and Multi-Threaded Queries Guard Against Races and Leaks" passed after 0.018 seconds.
+✔ Suite "OmniCore Mach IPC Concurrency, Throughput & Churn Challenge Tests" passed after 0.259 seconds.
+◇ Suite "OmniCore Mach IPC Real Deserialization & Dispatch Tests" started.
+◇ Test "MIG 96501: Deserializes Bundle ID String and Bounce Operation" started.
+✔ Test "MIG 96501: Deserializes Bundle ID String and Bounce Operation" passed after 0.001 seconds.
+◇ Test "MIG 96501: Deserializes Legacy PSN Bounce Request" started.
+✔ Test "MIG 96501: Deserializes Legacy PSN Bounce Request" passed after 0.001 seconds.
+◇ Test "MIG 96507: Deserializes Complex Message with OOL Window Title Descriptor" started.
+✔ Test "MIG 96507: Deserializes Complex Message with OOL Window Title Descriptor" passed after 0.001 seconds.
+◇ Test "MIG 96508: Deserializes Complex Message with OOL Window IDs Descriptor" started.
+✔ Test "MIG 96508: Deserializes Complex Message with OOL Window IDs Descriptor" passed after 0.001 seconds.
+◇ Test "MIG 96509: Deserializes Target WID, Order WID, Operation, and Transaction ID" started.
+✔ Test "MIG 96509: Deserializes Target WID, Order WID, Operation, and Transaction ID" passed after 0.001 seconds.
+◇ Test "MIG 96547: Returns Complex Reply with Out-Of-Line Wallpaper Path Descriptor" started.
+✔ Test "MIG 96547: Returns Complex Reply with Out-Of-Line Wallpaper Path Descriptor" passed after 0.001 seconds.
+◇ Test "MIG 96548: Deserializes Display ID, Space UUID, and OOL Wallpaper Path" started.
+✔ Test "MIG 96548: Deserializes Display ID, Space UUID, and OOL Wallpaper Path" passed after 0.001 seconds.
+◇ Test "Lockless Atomic MIG Request Counters Track Active Ingestion" started.
+✔ Test "Lockless Atomic MIG Request Counters Track Active Ingestion" passed after 0.001 seconds.
+✔ Suite "OmniCore Mach IPC Real Deserialization & Dispatch Tests" passed after 0.001 seconds.
+◇ Test "MachDockServer: Lifecycle Start and Stop" started.
+✔ Test "MachDockServer: Lifecycle Start and Stop" passed after 0.001 seconds.
+◇ Test "MachDockServer: Burst GetRectAndOrientation (96519) Returns Standard Geometry" started.
+✔ Test "Concurrency: Rapid Start / Stop Churn During Concurrent Frame Streaming" passed after 0.575 seconds.
+✔ Suite "OmniCore Milestone 2: Live Multi-Touch Trackpad Hardware Ingestion & Routing Tests" passed after 0.590 seconds.
+✔ Test "Concurrency: Multi-Threaded Registration, Hit-Testing and Frame Stepping" passed after 0.586 seconds.
+✔ Suite "OmniCore Milestone 5: Overview Layout Engine, Dynamic Grid & Selection Tests" passed after 0.591 seconds.
+✔ Test "MachDockServer: Burst GetRectAndOrientation (96519) Returns Standard Geometry" passed after 0.017 seconds.
+◇ Test "MachDockServer: Burst Generic Routines Return Success" started.
+✔ Test "Dynamic Grid Stress: Continuous N from 1 to 64 Step-by-Step on 1080p Display" passed after 0.588 seconds.
+✔ Suite "OmniCore Milestone 5: Overview Layout Engine Adversarial Stress Tests" passed after 0.598 seconds.
+✔ Test "MachDockServer: Burst Generic Routines Return Success" passed after 0.007 seconds.
+◇ Test "MachDockServer: Invalid Msg IDs Return MIG_BAD_ID" started.
+✔ Test "Watchdog: Wall-Clock Scaled Backoff Timing Progression (0.05s -> 0.10s -> 0.20s)" passed after 0.354 seconds.
+◇ Test "Watchdog: Wall-Clock Backoff Delay Capped at maxBackoffSeconds" started.
+✔ Test "MachDockServer: Invalid Msg IDs Return MIG_BAD_ID" passed after 0.001 seconds.
+◇ Test "MachDockServer: High-Throughput 10,000 Request Rapid Stress Burst" started.
+✔ Test "LiveWindowManager: 2,000 discovery, filtering, and teardown cycles without leaks" passed after 0.614 seconds.
+✔ Suite "Milestone 4: LiveWindowManager & Coordinator Tests" passed after 0.617 seconds.
+✔ Test "MachDockServer: High-Throughput 10,000 Request Rapid Stress Burst" passed after 0.076 seconds.
+◇ Test "MachDockServer: Concurrent Multi-Task Rapid Burst" started.
+✔ Test "MachDockServer: Concurrent Multi-Task Rapid Burst" passed after 0.030 seconds.
+◇ Test "MachDockServer: Streams Live MIG Events to AsyncStream Consumer" started.
+✔ Test "MachDockServer: Streams Live MIG Events to AsyncStream Consumer" passed after 0.001 seconds.
+◇ Test "MachDockServer: Synchronous Desktop Path Resolution via RPC" started.
+✔ Test "MachDockServer: Synchronous Desktop Path Resolution via RPC" passed after 0.001 seconds.
+◇ Test "WindowTransaction: Complex Atomic Batching Across All Mutation Primitives" started.
+✔ Test "WindowTransaction: Complex Atomic Batching Across All Mutation Primitives" passed after 0.001 seconds.
+◇ Test "WindowTransaction: Explicit Throwing Variants Propagate Successfully" started.
+✔ Test "WindowTransaction: Explicit Throwing Variants Propagate Successfully" passed after 0.001 seconds.
+◇ Test "WindowTransaction: Synchronous Frame Commit Flag" started.
+✔ Test "WindowTransaction: Synchronous Frame Commit Flag" passed after 0.001 seconds.
+◇ Test "SpaceManager: Comprehensive Display Spaces Live Inspection" started.
+✔ Test "SpaceManager: Comprehensive Display Spaces Live Inspection" passed after 0.001 seconds.
+◇ Test "SpaceManager: Batch Move Windows to Space" started.
+✔ Test "SpaceManager: Batch Move Windows to Space" passed after 0.001 seconds.
+◇ Test "SpaceManager: Complex Display Dictionary Parsing Edge Cases" started.
+✔ Test "SpaceManager: Complex Display Dictionary Parsing Edge Cases" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Clean Exit Process Handling" started.
+OmniBlack Clean Test
+✔ Test "WatchdogSupervisor: Clean Exit Process Handling" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Abnormal Exit Triggers Recovery Actions" started.
+✔ Test "WatchdogSupervisor: Abnormal Exit Triggers Recovery Actions" passed after 0.003 seconds.
+◇ Test "WatchdogSupervisor: Signal Termination Detection" started.
+✔ Test "WatchdogSupervisor: Signal Termination Detection" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Auto-Restart Budget and Exhaustion" started.
+✔ Test "WatchdogSupervisor: Auto-Restart Budget and Exhaustion" passed after 0.001 seconds.
+◇ Test "FailSafeRecovery: Mach Port Service Probing and Port Recovery" started.
+✔ Test "FailSafeRecovery: Mach Port Service Probing and Port Recovery" passed after 0.001 seconds.
+◇ Test "FailSafeRecovery: Bootstrap Named Service Recovery With Null Port" started.
+✔ Test "FailSafeRecovery: Bootstrap Named Service Recovery With Null Port" passed after 0.001 seconds.
+◇ Test "MachDockServer: Ephemeral Reply Port Handling When Reply Port is NULL" started.
+✔ Test "MachDockServer: Ephemeral Reply Port Handling When Reply Port is NULL" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Full Supervisor Loop Survives Rapid Crashes Until Budget Exhaustion" started.
+✔ Test "WatchdogSupervisor: Full Supervisor Loop Survives Rapid Crashes Until Budget Exhaustion" passed after 0.014 seconds.
+◇ Test "WatchdogSupervisor: Asynchronous Signal Clean Shutdown Without Deadlock" started.
+✔ Test "Watchdog: Wall-Clock Backoff Delay Capped at maxBackoffSeconds" passed after 0.182 seconds.
+◇ Test "Watchdog: Budget Exhaustion Triggers Immediate Zero-Delay Dock Fallback" started.
+✔ Test "WatchdogSupervisor: Asynchronous Signal Clean Shutdown Without Deadlock" passed after 0.050 seconds.
+◇ Test "WatchdogSupervisor: Launch Failure Triggers Recovery and Returns Code 1" started.
+✔ Test "WatchdogSupervisor: Launch Failure Triggers Recovery and Returns Code 1" passed after 0.001 seconds.
+◇ Test "FailSafeRecovery: Signal Name Translation" started.
+✔ Test "FailSafeRecovery: Signal Name Translation" passed after 0.001 seconds.
+✔ Suite "OmniCore Phase 5: Stress, Watchdog & End-to-End Integration Tests" passed after 0.787 seconds.
+
+[EMPIRICAL BACKOFF CURVE TELEMETRY]
+- Attempt 1 (target 0.040s): 0.0427s
+- Attempt 2 (target 0.080s): 0.0903s (growth ratio: 2.11x)
+- Attempt 3 (target 0.160s, cap): 0.1615s (growth ratio: 1.79x)
+- Attempt 4 (target 0.160s, cap): 0.1613s (plateau ratio: 1.00x)
+- Attempt 5 (target 0.160s, cap): 0.1612s (plateau ratio: 1.00x)
+✔ Test "Empirical Curve: Wall-Clock Progression Across Consecutive Simulated Crashes" passed after 0.864 seconds.
+◇ Test "Empirical Latency: requestCleanShutdown() Cancellation Latency Benchmark Under ASan" started.
+✔ Test "Concurrency: 10 Concurrent Worker Threads Stressed Under AddressSanitizer" passed after 0.317 seconds.
+◇ Test "Performance Benchmark: 120Hz Compositor Step Latency strictly < 0.5ms (500µs)" started.
+[BENCHMARK] N=1 Compositor Step Latency: Avg = 0.0014 ms (1.4 µs), P99 = 0.0022 ms
+[BENCHMARK] N=4 Compositor Step Latency: Avg = 0.0033 ms (3.3 µs), P99 = 0.0097 ms
+[BENCHMARK] N=16 Compositor Step Latency: Avg = 0.0090 ms (9.0 µs), P99 = 0.0168 ms
+[BENCHMARK] N=32 Compositor Step Latency: Avg = 0.0149 ms (14.9 µs), P99 = 0.0220 ms
+✔ Test "Watchdog: Budget Exhaustion Triggers Immediate Zero-Delay Dock Fallback" passed after 0.158 seconds.
+◇ Test "Watchdog: Full Supervisor Loop Survives Consecutive Crashes with Backoff Until Exit" started.
+[BENCHMARK] N=64 Compositor Step Latency: Avg = 0.0287 ms (28.7 µs), P99 = 0.0424 ms
+✔ Test "Performance Benchmark: 120Hz Compositor Step Latency strictly < 0.5ms (500µs)" passed after 0.083 seconds.
+◇ Test "Performance Benchmark: Dynamic Grid Solve Time strictly < 50µs" started.
+[BENCHMARK] N=1 Grid Solve Latency: Avg = 0.52 µs, P99 = 0.67 µs
+[BENCHMARK] N=4 Grid Solve Latency: Avg = 2.50 µs, P99 = 3.33 µs
+[BENCHMARK] N=16 Grid Solve Latency: Avg = 8.84 µs, P99 = 20.21 µs
+[BENCHMARK] N=32 Grid Solve Latency: Avg = 16.18 µs, P99 = 29.17 µs
+[BENCHMARK] N=64 Grid Solve Latency: Avg = 33.16 µs, P99 = 41.79 µs
+✔ Test "Performance Benchmark: Dynamic Grid Solve Time strictly < 50µs" passed after 0.041 seconds.
+✔ Suite "OmniCore Milestone 5: Overview Layout Engine Empirical Adversarial Stress Suite" passed after 1.008 seconds.
+✔ Test "Watchdog: Full Supervisor Loop Survives Consecutive Crashes with Backoff Until Exit" passed after 0.075 seconds.
+◇ Test "Watchdog: Sliding Window Expiration Resets Attempt Counter and Delay" started.
+
+[EMPIRICAL CANCELLATION LATENCY TELEMETRY (10 TRIALS UNDER ASAN)]
+- Target sleep: 60,000.00 ms (60 seconds)
+- Measured Min Latency: 0.03 ms
+- Measured Max Latency: 0.07 ms
+- Measured Mean Latency: 0.04 ms
+- Individual Trial Latencies: 0.04ms, 0.04ms, 0.03ms, 0.03ms, 0.04ms, 0.04ms, 0.07ms, 0.04ms, 0.04ms, 0.04ms
+✔ Test "Empirical Latency: requestCleanShutdown() Cancellation Latency Benchmark Under ASan" passed after 0.269 seconds.
+◇ Test "Adversarial Math: Boundary and Extreme Values in Backoff Calculation" started.
+✔ Test "Adversarial Math: Boundary and Extreme Values in Backoff Calculation" passed after 0.001 seconds.
+◇ Test "Adversarial Concurrency: Concurrent Multiple Clean Shutdown Calls During Backoff Sleep" started.
+✔ Test "Adversarial Concurrency: Concurrent Multiple Clean Shutdown Calls During Backoff Sleep" passed after 0.032 seconds.
+◇ Test "Adversarial Lifecycle: Pre-Emptive Clean Shutdown Before HandleTermination" started.
+✔ Test "Adversarial Lifecycle: Pre-Emptive Clean Shutdown Before HandleTermination" passed after 0.001 seconds.
+◇ Test "Adversarial Stress: Rapid Crash Loop Across Multiple Supervisors Leaves Zero Mach Port Leaks" started.
+✔ Test "Adversarial Stress: Rapid Crash Loop Across Multiple Supervisors Leaves Zero Mach Port Leaks" passed after 0.069 seconds.
+✔ Suite "OmniCore Adversarial Challenge: Watchdog Backoff Curves & Cancellation Latency" passed after 1.237 seconds.
+✔ Test "Watchdog: Sliding Window Expiration Resets Attempt Counter and Delay" passed after 0.238 seconds.
+◇ Test "Watchdog: Zero Backoff Configuration Bypasses Asynchronous Sleep" started.
+✔ Test "Watchdog: Zero Backoff Configuration Bypasses Asynchronous Sleep" passed after 0.001 seconds.
+◇ Test "Mach Port Recovery: Dead Port Right Relinquishment Leaves Zero Leaks" started.
+✔ Test "Mach Port Recovery: Dead Port Right Relinquishment Leaves Zero Leaks" passed after 0.001 seconds.
+◇ Test "Mach Port Recovery: Kernel Dead-Name Notification Delivery (urefs=2) and Complete Deallocation" started.
+✔ Test "Mach Port Recovery: Kernel Dead-Name Notification Delivery (urefs=2) and Complete Deallocation" passed after 0.001 seconds.
+◇ Test "Mach Port Recovery: High-Volume 100-Cycle Dead Port Churn Leaves Zero Leaks" started.
+✔ Test "Mach Port Recovery: High-Volume 100-Cycle Dead Port Churn Leaves Zero Leaks" passed after 0.001 seconds.
+◇ Test "Watchdog: Backoff Sleep is Interrupted Immediately on Clean Shutdown Request" started.
+✔ Test "Watchdog: Backoff Sleep is Interrupted Immediately on Clean Shutdown Request" passed after 0.053 seconds.
+◇ Test "Watchdog: Backoff Sleep Responds Cleanly to Swift Task Cooperative Cancellation" started.
+✔ Test "Watchdog: Backoff Sleep Responds Cleanly to Swift Task Cooperative Cancellation" passed after 0.053 seconds.
+✔ Suite "OmniCore Milestone 3: Watchdog Supervisor Exponential Backoff & Fault Resilience Tests" passed after 1.368 seconds.
+✔ Test run with 245 tests in 19 suites passed after 1.368 seconds.

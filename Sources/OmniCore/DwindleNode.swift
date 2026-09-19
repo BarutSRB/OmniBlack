@@ -15,9 +15,70 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
     }
 
     /// Associated WindowServer window identifier if this is a leaf node.
-    public var windowID: WindowID?
+    public var windowID: WindowID? {
+        get {
+            if !tabbedWindows.isEmpty {
+                let idx = min(max(activeTabIndex, 0), tabbedWindows.count - 1)
+                return tabbedWindows[idx].id
+            }
+            return _primaryWindowID
+        }
+        set {
+            _primaryWindowID = newValue
+        }
+    }
+    private var _primaryWindowID: WindowID?
+
     /// Window metadata information if this is a leaf node.
-    public var windowInfo: WindowInfo?
+    public var windowInfo: WindowInfo? {
+        get {
+            if !tabbedWindows.isEmpty {
+                let idx = min(max(activeTabIndex, 0), tabbedWindows.count - 1)
+                return tabbedWindows[idx]
+            }
+            return _primaryWindowInfo
+        }
+        set {
+            if let val = newValue {
+                if tabbedWindows.isEmpty {
+                    tabbedWindows = [val]
+                    activeTabIndex = 0
+                    _primaryWindowInfo = val
+                    _primaryWindowID = val.id
+                } else if let existingIndex = tabbedWindows.firstIndex(where: { $0.id == val.id }) {
+                    tabbedWindows[existingIndex] = val
+                    if existingIndex == activeTabIndex {
+                        _primaryWindowInfo = val
+                        _primaryWindowID = val.id
+                    }
+                } else {
+                    let idx = min(max(activeTabIndex, 0), tabbedWindows.count - 1)
+                    tabbedWindows[idx] = val
+                    _primaryWindowInfo = val
+                    _primaryWindowID = val.id
+                }
+            } else {
+                _primaryWindowInfo = nil
+                _primaryWindowID = nil
+            }
+        }
+    }
+    private var _primaryWindowInfo: WindowInfo?
+
+    /// List of windows grouped into this tabbed container node.
+    public var tabbedWindows: [WindowInfo] = []
+    /// Index of the currently active tab window.
+    public var activeTabIndex: Int = 0
+
+    /// Whether this leaf node represents a tabbed group containing multiple windows.
+    public var isTabbed: Bool {
+        tabbedWindows.count > 1
+    }
+
+    /// All window IDs contained within this tabbed node.
+    public var tabbedWindowIDs: [WindowID] {
+        tabbedWindows.map(\.id)
+    }
 
     /// Solved or allocated rectangular bounds for this node.
     public var rect: CGRect
@@ -45,8 +106,11 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
         isPseudo: Bool = false
     ) {
         self.id = UUID()
-        self.windowID = windowID
-        self.windowInfo = windowInfo
+        self._primaryWindowID = windowID
+        self._primaryWindowInfo = windowInfo
+        let info = windowInfo ?? WindowInfo(id: windowID, owningPID: 0, level: 0, bounds: rect, title: nil)
+        self.tabbedWindows = [info]
+        self.activeTabIndex = 0
         self.rect = rect
         self.splitType = splitType
         self.splitRatio = 1.0
@@ -65,8 +129,10 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
         preserveSplit: Bool = false
     ) {
         self.id = UUID()
-        self.windowID = nil
-        self.windowInfo = nil
+        self._primaryWindowID = nil
+        self._primaryWindowInfo = nil
+        self.tabbedWindows = []
+        self.activeTabIndex = 0
         self.rect = rect
         self.splitType = splitType
         self.splitRatio = splitRatio
@@ -148,44 +214,158 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
         parent?.secondChild === self
     }
 
-    /// Traverses down the leftmost branches to find the first leaf node.
+    /// Traverses down branches to find the first leaf node.
     public func findFirstLeaf() -> DwindleNode {
-        var curr = self
-        while let first = curr.firstChild {
-            curr = first
+        if isLeaf { return self }
+        if let first = firstChild {
+            return first.findFirstLeaf()
         }
-        return curr
+        if let second = secondChild {
+            return second.findFirstLeaf()
+        }
+        return self
     }
 
-    /// Traverses down the rightmost branches to find the last leaf node.
+    /// Traverses down branches to find the last leaf node.
     public func findLastLeaf() -> DwindleNode {
-        var curr = self
-        while let second = curr.secondChild {
-            curr = second
+        if isLeaf { return self }
+        if let second = secondChild {
+            return second.findLastLeaf()
         }
-        return curr
+        if let first = firstChild {
+            return first.findLastLeaf()
+        }
+        return self
+    }
+
+    // MARK: - Tab Operations
+
+    /// Adds a window to this tabbed container, optionally selecting it.
+    public func addTab(window: WindowInfo, makeActive: Bool = true) {
+        if tabbedWindows.isEmpty {
+            if let pInfo = _primaryWindowInfo {
+                tabbedWindows.append(pInfo)
+            } else if let pID = _primaryWindowID {
+                tabbedWindows.append(WindowInfo(id: pID, owningPID: 0, level: 0, bounds: rect, title: nil))
+            }
+        }
+        let targetIndex: Int
+        if let existingIndex = tabbedWindows.firstIndex(where: { $0.id == window.id }) {
+            tabbedWindows[existingIndex] = window
+            targetIndex = existingIndex
+        } else {
+            tabbedWindows.append(window)
+            targetIndex = tabbedWindows.count - 1
+        }
+        if makeActive {
+            activeTabIndex = targetIndex
+            _primaryWindowID = window.id
+            _primaryWindowInfo = window
+        }
+    }
+
+    /// Removes a window from this tabbed container. Returns true if the window was removed.
+    @discardableResult
+    public func removeTab(windowID: WindowID) -> Bool {
+        guard let index = tabbedWindows.firstIndex(where: { $0.id == windowID }) else {
+            if _primaryWindowID == windowID {
+                _primaryWindowID = nil
+                _primaryWindowInfo = nil
+                return true
+            }
+            return false
+        }
+        tabbedWindows.remove(at: index)
+        if tabbedWindows.isEmpty {
+            _primaryWindowID = nil
+            _primaryWindowInfo = nil
+            activeTabIndex = 0
+        } else {
+            if index < activeTabIndex {
+                activeTabIndex = max(0, activeTabIndex - 1)
+            } else if activeTabIndex >= tabbedWindows.count {
+                activeTabIndex = max(0, tabbedWindows.count - 1)
+            }
+            _primaryWindowID = tabbedWindows[activeTabIndex].id
+            _primaryWindowInfo = tabbedWindows[activeTabIndex]
+        }
+        return true
+    }
+
+    /// Cycles the active tab forward or backward. Returns the newly active window ID.
+    @discardableResult
+    public func cycleTab(forward: Bool = true) -> WindowID? {
+        guard tabbedWindows.count > 1 else { return windowID }
+        if forward {
+            activeTabIndex = (activeTabIndex + 1) % tabbedWindows.count
+        } else {
+            activeTabIndex = (activeTabIndex - 1 + tabbedWindows.count) % tabbedWindows.count
+        }
+        let active = tabbedWindows[activeTabIndex]
+        _primaryWindowID = active.id
+        _primaryWindowInfo = active
+        return active.id
+    }
+
+    /// Selects a specific tab by index. Returns the newly active window ID if successful.
+    @discardableResult
+    public func selectTab(at index: Int) -> WindowID? {
+        guard index >= 0 && index < tabbedWindows.count else { return nil }
+        activeTabIndex = index
+        let active = tabbedWindows[activeTabIndex]
+        _primaryWindowID = active.id
+        _primaryWindowInfo = active
+        return active.id
+    }
+
+    /// Selects a specific tab by its window ID. Returns true if successful.
+    @discardableResult
+    public func selectTab(windowID: WindowID) -> Bool {
+        guard let idx = tabbedWindows.firstIndex(where: { $0.id == windowID }) else { return false }
+        activeTabIndex = idx
+        _primaryWindowID = windowID
+        _primaryWindowInfo = tabbedWindows[idx]
+        return true
+    }
+
+    /// Checks if this node directly contains or tabs the specified window ID.
+    public func contains(windowID: WindowID) -> Bool {
+        if self.windowID == windowID { return true }
+        return tabbedWindows.contains(where: { $0.id == windowID })
     }
 
     /// Finds a node containing the specified window ID in this subtree.
     public func findNode(for targetWid: WindowID) -> DwindleNode? {
-        if isLeaf && windowID == targetWid {
-            return self
+        var stack: [DwindleNode] = [self]
+        while let node = stack.popLast() {
+            if node.isLeaf && node.contains(windowID: targetWid) {
+                return node
+            }
+            if let second = node.secondChild {
+                stack.append(second)
+            }
+            if let first = node.firstChild {
+                stack.append(first)
+            }
         }
-        if let match = firstChild?.findNode(for: targetWid) {
-            return match
-        }
-        return secondChild?.findNode(for: targetWid)
+        return nil
     }
 
     /// Finds a node by its unique UUID in this subtree.
     public func findNode(by targetID: UUID) -> DwindleNode? {
-        if id == targetID {
-            return self
+        var stack: [DwindleNode] = [self]
+        while let node = stack.popLast() {
+            if node.id == targetID {
+                return node
+            }
+            if let second = node.secondChild {
+                stack.append(second)
+            }
+            if let first = node.firstChild {
+                stack.append(first)
+            }
         }
-        if let match = firstChild?.findNode(by: targetID) {
-            return match
-        }
-        return secondChild?.findNode(by: targetID)
+        return nil
     }
 
     /// Detaches this node from its parent.
@@ -203,22 +383,35 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
     /// Collects all leaf nodes under this subtree in depth-first order.
     public func collectLeaves() -> [DwindleNode] {
         var result: [DwindleNode] = []
-        collectLeavesRecursive(into: &result)
-        return result
-    }
-
-    private func collectLeavesRecursive(into result: inout [DwindleNode]) {
-        if isLeaf {
-            result.append(self)
-        } else {
-            firstChild?.collectLeavesRecursive(into: &result)
-            secondChild?.collectLeavesRecursive(into: &result)
+        var stack: [DwindleNode] = [self]
+        while let node = stack.popLast() {
+            if node.isLeaf {
+                result.append(node)
+            } else {
+                if let second = node.secondChild {
+                    stack.append(second)
+                }
+                if let first = node.firstChild {
+                    stack.append(first)
+                }
+            }
         }
+        return result
     }
 
     /// Collects all managed window IDs in this subtree.
     public func collectWindowIDs() -> [WindowID] {
-        collectLeaves().compactMap(\.windowID)
+        var ids: [WindowID] = []
+        for leaf in collectLeaves() {
+            if !leaf.tabbedWindows.isEmpty {
+                for tw in leaf.tabbedWindows {
+                    ids.append(tw.id)
+                }
+            } else if let wid = leaf.windowID {
+                ids.append(wid)
+            }
+        }
+        return ids
     }
 
     // MARK: - Description
@@ -227,7 +420,8 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
         if isLeaf {
             let widStr = windowID.map { "wid: \($0)" } ?? "empty"
             let titleStr = windowInfo?.title.map { " \"\($0)\"" } ?? ""
-            return "LeafNode(\(widStr)\(titleStr), rect: \(rect))"
+            let tabStr = isTabbed ? " [Tabbed: \(tabbedWindows.count) windows, active: \(activeTabIndex)]" : ""
+            return "LeafNode(\(widStr)\(titleStr)\(tabStr), rect: \(rect))"
         } else {
             let splitStr = splitType.map { "\($0.rawValue)" } ?? "none"
             return "ContainerNode(split: .\(splitStr), ratio: \(String(format: "%.2f", splitRatio)), rect: \(rect))"

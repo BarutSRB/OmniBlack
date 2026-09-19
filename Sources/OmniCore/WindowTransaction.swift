@@ -97,6 +97,45 @@ public struct WindowTransactionContext: ~Copyable {
         }
     }
 
+    /// Sets a window's bounds with automatic hardware scale downscaling via SLSTransactionSetWindowTransform
+    /// whenever the window's physical size exceeds target bounds.
+    /// Atomically locks the window's position to targetBounds and scales the compositor backing surface so it fits strictly into targetBounds.
+    public mutating func setTile(wid: UInt32, targetBounds: CGRect, physicalSize: CGSize? = nil) {
+        guard isValid, self.rawTxn != nil else {
+            recordError(.transactionFailure(operation: "setTile: transaction invalidated", underlying: nil))
+            return
+        }
+
+        // 1. Atomically lock window geometry to target tile bounds
+        setLockedBounds(wid: wid, bounds: targetBounds)
+
+        // 2. Apply hardware scale affine transform directly to backing surface if oversized
+        if let phys = physicalSize, phys.width > 0, phys.height > 0,
+           (phys.width > targetBounds.size.width || phys.height > targetBounds.size.height) {
+            let scaleX = max(0.001, min(1.0, targetBounds.size.width / max(1.0, phys.width)))
+            let scaleY = max(0.001, min(1.0, targetBounds.size.height / max(1.0, phys.height)))
+            let transform = CGAffineTransform(scaleX: scaleX, y: scaleY)
+            setTransform(wid: wid, transform: transform)
+        } else {
+            // Fitting window: restore identity transform so backing surface renders unscaled
+            setTransform(wid: wid, transform: .identity)
+        }
+    }
+
+    /// Computes the complete affine transform from local window coordinates (0, 0)
+    /// to screen coordinate space, accounting for origin translation and hardware scale downscaling.
+    public static func screenTransform(targetBounds: CGRect, physicalSize: CGSize? = nil) -> CGAffineTransform {
+        if let phys = physicalSize, phys.width > 0, phys.height > 0,
+           (phys.width > targetBounds.size.width || phys.height > targetBounds.size.height) {
+            let scaleX = max(0.001, min(1.0, targetBounds.size.width / max(1.0, phys.width)))
+            let scaleY = max(0.001, min(1.0, targetBounds.size.height / max(1.0, phys.height)))
+            return CGAffineTransform(scaleX: scaleX, y: scaleY)
+                .concatenating(CGAffineTransform(translationX: targetBounds.origin.x, y: targetBounds.origin.y))
+        } else {
+            return CGAffineTransform(translationX: targetBounds.origin.x, y: targetBounds.origin.y)
+        }
+    }
+
     // MARK: - Explicit Throwing Variants
 
     /// Throwing variant of `setTransform`.
@@ -144,6 +183,12 @@ public struct WindowTransactionContext: ~Copyable {
     /// Throwing variant of `setLockedBounds`.
     public mutating func setLockedBoundsThrowing(wid: UInt32, bounds: CGRect) throws {
         setLockedBounds(wid: wid, bounds: bounds)
+        try checkError()
+    }
+
+    /// Throwing variant of `setTile`.
+    public mutating func setTileThrowing(wid: UInt32, targetBounds: CGRect, physicalSize: CGSize? = nil) throws {
+        setTile(wid: wid, targetBounds: targetBounds, physicalSize: physicalSize)
         try checkError()
     }
 

@@ -27,6 +27,33 @@ public final class CompositorAnimationLoop: @unchecked Sendable {
     // Callback on frame commit
     public var onFrameCommitted: (@Sendable ([UInt32: CGRect]) -> Void)?
 
+    // --- Physical Window Sizes for Hardware Downscaling ---
+    private var physicalSizes: [UInt32: CGSize] = [:]
+    public var physicalSizeProvider: (@Sendable (UInt32) -> CGSize?)? = nil
+
+    /// Sets or updates the physical backing size of a window for hardware downscaling calculations.
+    public func setPhysicalSize(wid: UInt32, size: CGSize) {
+        lock.lock()
+        defer { lock.unlock() }
+        physicalSizes[wid] = size
+    }
+
+    /// Batch updates physical window sizes.
+    public func updatePhysicalSizes(_ sizes: [UInt32: CGSize]) {
+        lock.lock()
+        defer { lock.unlock() }
+        for (wid, sz) in sizes {
+            physicalSizes[wid] = sz
+        }
+    }
+
+    /// Retrieves the cached physical backing size of a window.
+    public func physicalSize(for wid: UInt32) -> CGSize? {
+        lock.lock()
+        defer { lock.unlock() }
+        return physicalSizes[wid]
+    }
+
     public init(
         connectionID: Int32 = OmniBridge_GetConnectionID(),
         physicsEngine: HyprlandPhysicsEngine = HyprlandPhysicsEngine(),
@@ -134,12 +161,15 @@ public final class CompositorAnimationLoop: @unchecked Sendable {
             finalFrames = physicsFrames
         }
 
-        // 4. Atomic Compositor Commit via SLSTransaction
+        // 4. Atomic Compositor Commit via SLSTransaction with Hardware Downscaling
         if !finalFrames.isEmpty && connectionID > 0 {
             let conn = WindowServerConnection(connectionID: connectionID)
+            let cachedSizes = physicalSizes
+            let provider = physicalSizeProvider
             _ = try? conn.withTransaction { txn in
                 for (wid, rect) in finalFrames {
-                    txn.setLockedBounds(wid: wid, bounds: rect)
+                    let physSize = cachedSizes[wid] ?? provider?(wid)
+                    txn.setTile(wid: wid, targetBounds: rect, physicalSize: physSize)
                 }
             }
         }

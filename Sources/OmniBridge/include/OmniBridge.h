@@ -16,6 +16,9 @@
 extern "C" {
 #endif
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wnullability-completeness"
+
 /* ========================================================================= */
 /* Mach Service Names                                                       */
 /* ========================================================================= */
@@ -124,10 +127,127 @@ typedef struct {
     int32_t           pinning;
     kern_return_t     retCode;
 } OmniMIGGetRectReply;
+
+/* Process Serial Number representation for 64-bit Mach MIG messages */
+typedef struct {
+    uint32_t highLongOfPSN;
+    uint32_t lowLongOfPSN;
+} OmniMIGProcessSerialNumber;
+
+/* 96501 BounceAppTile Request (String variant) */
+typedef struct {
+    mach_msg_header_t      head;           /* 24 bytes (0x00..0x17) */
+    NDR_record_t           ndr;            /*  8 bytes (0x18..0x1F) */
+    uint32_t               unused_pad;     /*  4 bytes (0x20..0x23) */
+    mach_msg_type_number_t bundleIdLen;    /*  4 bytes (0x24..0x27) */
+    char                   bundleId[1024]; /* Variable string starting at offset 0x28 */
+} OmniMIGBounceAppTileRequest;
+
+/* 96501 BounceAppTile Request (PSN variant) */
+typedef struct {
+    mach_msg_header_t          head;        /* 24 bytes (0x00..0x17) */
+    NDR_record_t               ndr;         /*  8 bytes (0x18..0x1F) */
+    OmniMIGProcessSerialNumber psn;         /*  8 bytes (0x20..0x27) */
+    int32_t                    bounce_type; /*  4 bytes (0x28..0x2B) */
+} OmniMIGBounceAppTilePSNRequest;
+
+/* 96507 MinimizeWindowWithTitle Request (Complex with OOL title descriptor) */
+typedef struct {
+    mach_msg_header_t          head;           /* 24 bytes (0x00..0x17) */
+    mach_msg_body_t            body;           /*  4 bytes: msgh_descriptor_count = 1 (0x18..0x1B) */
+    mach_msg_ool_descriptor_t  title_desc;     /* 16 bytes: address, flags, size (0x1C..0x2B) */
+    NDR_record_t               ndr;            /*  8 bytes (0x2C..0x33) */
+    OmniMIGProcessSerialNumber psn;            /*  8 bytes (0x34..0x3B) */
+    uint32_t                   wid;            /*  4 bytes: Window ID (0x3C..0x3F) */
+    mach_msg_type_number_t     titleCnt;       /*  4 bytes: Title byte length (0x40..0x43) */
+    uint32_t                   transaction_id; /*  4 bytes: WindowServer transaction ID (0x44..0x47) */
+} OmniMIGMinimizeWindowRequest;
+
+/* 96508 MinimizeManyWindowsWithTitle Request (Complex with OOL wids descriptor) */
+typedef struct {
+    mach_msg_header_t          head;           /* 24 bytes (0x00..0x17) */
+    mach_msg_body_t            body;           /*  4 bytes: msgh_descriptor_count = 1 (0x18..0x1B) */
+    mach_msg_ool_descriptor_t  wids_desc;      /* 16 bytes: address, size, flags (0x1C..0x2B) */
+    NDR_record_t               ndr;            /*  8 bytes (0x2C..0x33) */
+    OmniMIGProcessSerialNumber psn;            /*  8 bytes (0x34..0x3B) */
+    mach_msg_type_number_t     widsCnt;        /*  4 bytes: count of window IDs (0x3C..0x3F) */
+    uint32_t                   transaction_id; /*  4 bytes: WindowServer transaction ID (0x40..0x43) */
+} OmniMIGMinimizeManyWindowsRequest;
+
+/* 96509 RestoreWindowWithOrder Request */
+typedef struct {
+    mach_msg_header_t          head;           /* 24 bytes (0x00..0x17) */
+    NDR_record_t               ndr;            /*  8 bytes (0x18..0x1F) */
+    OmniMIGProcessSerialNumber psn;            /*  8 bytes: owning application PSN (0x20..0x27) */
+    uint32_t                   wid;            /*  4 bytes: Target Window ID to restore (0x28..0x2B) */
+    uint32_t                   order_window;   /*  4 bytes: Relative reference Window ID (0x2C..0x2F) */
+    int32_t                    operation;      /*  4 bytes: 1 = above, -1 = below, 0 = out (0x30..0x33) */
+    uint32_t                   transaction_id; /*  4 bytes: WindowServer transaction ID (0x34..0x37) */
+} OmniMIGRestoreWindowRequest;
+
+/* 96547 GetDesktopForDisplayAndSpace Request */
+typedef struct {
+    mach_msg_header_t          head;          /* 24 bytes (0x00..0x17) */
+    NDR_record_t               ndr;           /*  8 bytes (0x18..0x1F) */
+    uint32_t                   display_id;    /*  4 bytes (0x20..0x23) */
+    mach_msg_type_number_t     spaceUUIDLen;  /*  4 bytes (0x24..0x27) */
+    uint32_t                   unused_pad;    /*  4 bytes (0x28..0x2B) */
+    char                       spaceUUID[256];/* Variable string (0x2C..) */
+} OmniMIGGetDesktopRequest;
+
+/* 96547 GetDesktopForDisplayAndSpace Reply (Complex with OOL path descriptor) */
+typedef struct {
+    mach_msg_header_t         head;      /* 24 bytes (0x00..0x17), msgh_bits has MACH_MSGH_BITS_COMPLEX */
+    mach_msg_body_t           body;      /*  4 bytes: msgh_descriptor_count = 1 (0x18..0x1B) */
+    mach_msg_ool_descriptor_t path_desc; /* 16 bytes: address, flags, size (0x1C..0x2B) */
+    NDR_record_t              ndr;       /*  8 bytes (0x2C..0x33) */
+    mach_msg_type_number_t    pathCnt;   /*  4 bytes: byte count of returned path (0x34..0x37) */
+} OmniMIGGetDesktopReply;
+
+/* 96548 SetDesktopForDisplayAndSpace Request (Complex with OOL wallpaper descriptor) */
+typedef struct {
+    mach_msg_header_t         head;           /* 24 bytes (0x00..0x17) */
+    mach_msg_body_t           body;           /*  4 bytes: msgh_descriptor_count = 1 (0x18..0x1B) */
+    mach_msg_ool_descriptor_t path_desc;      /* 16 bytes: address, flags, size (0x1C..0x2B) */
+    NDR_record_t              ndr;            /*  8 bytes (0x2C..0x33) */
+    uint32_t                  display_id;     /*  4 bytes (0x34..0x37) */
+    mach_msg_type_number_t    spaceUUIDLen;   /*  4 bytes (0x38..0x3B) */
+    char                      spaceUUID[128]; /* 128 bytes (0x3C..) */
+} OmniMIGSetDesktopRequest;
 #pragma pack(pop)
 
 /* Compatibility Typedefs */
 typedef OmniMachMessage DockMachMessage;
+
+/* ========================================================================= */
+/* Mach MIG Dock Event Callbacks & Monitoring API                             */
+/* ========================================================================= */
+
+typedef void (*OmniMIGBounceCallback)(const char * _Nullable bundleID, int32_t op, void * _Nullable userData);
+typedef void (*OmniMIGMinimizeCallback)(uint32_t wid, const char * _Nullable title, int32_t txId, void * _Nullable userData);
+typedef void (*OmniMIGRestoreCallback)(uint32_t wid, uint32_t orderWid, int32_t op, int32_t txId, void * _Nullable userData);
+/**
+ * Callback for routine 96547 (GetDesktopForDisplayAndSpace).
+ * The callback returns a freshly allocated, null-terminated C string (e.g. via strdup)
+ * or NULL if no desktop image is configured.
+ * The caller (OmniBridge_DockMachDemux) takes ownership and is responsible for calling free()
+ * on non-NULL returned pointers.
+ */
+typedef const char* _Nullable (*OmniMIGGetDesktopCallback)(uint32_t displayId, const char * _Nullable spaceUUID, void * _Nullable userData);
+typedef void (*OmniMIGSetDesktopCallback)(uint32_t displayId, const char * _Nullable spaceUUID, const char * _Nullable path, void * _Nullable userData);
+
+typedef struct {
+    OmniMIGBounceCallback     bounce;
+    OmniMIGMinimizeCallback   minimize;
+    OmniMIGRestoreCallback    restore;
+    OmniMIGGetDesktopCallback getDesktop;
+    OmniMIGSetDesktopCallback setDesktop;
+} OmniMIGCallbacks;
+
+void OmniBridge_SetMIGCallbacks(const OmniMIGCallbacks *callbacks, void *userData);
+void OmniBridge_ClearMIGCallbacks(void);
+uint64_t OmniBridge_GetMIGRequestCount(mach_msg_id_t msg_id);
+void OmniBridge_ResetMIGCounters(void);
 
 /* ========================================================================= */
 /* Mach MIG Dummy Responder Server API                                       */
@@ -175,6 +295,7 @@ CGError OmniBridge_TransactionSetWindowTransform(void *txn, uint32_t wid, uint32
 CGError OmniBridge_TransactionSetWindowAlpha(void *txn, uint32_t wid, float alpha);
 void OmniBridge_TransactionMoveWindowsToSpace(void *txn, CFArrayRef windowList, uint64_t spaceID);
 CGError OmniBridge_TransactionSetWindowLockedBounds(void *txn, uint32_t wid, CGRect bounds);
+CGError OmniBridge_SetWindowTransform(int32_t cid, uint32_t wid, const CGAffineTransform *transform);
 CGError OmniBridge_CopyDisplayUUID(CGDirectDisplayID did, CFUUIDRef *outUUID);
 
 CGError OmniBridge_SetUniversalOwner(int32_t cid);
@@ -198,12 +319,34 @@ kern_return_t OmniBridge_SendDockRPC(
     mach_msg_size_t replyBufferSize,
     uint32_t timeoutMs
 );
+kern_return_t OmniBridge_SendDockRPCWithPayload(
+    mach_port_t serverPort,
+    mach_port_t replyPort,
+    mach_msg_header_t *inRequest,
+    mach_msg_size_t requestSize,
+    mach_msg_header_t *outReply,
+    mach_msg_size_t replyBufferSize,
+    uint32_t timeoutMs
+);
 kern_return_t OmniBridge_ProbeMachService(const char *serviceName, mach_port_t *outPort);
 kern_return_t OmniBridge_RecoverMachPort(const char *serviceName, mach_port_t port);
 mach_port_t OmniBridge_AllocateReceivePort(void);
 kern_return_t OmniBridge_DeallocateReceivePort(mach_port_t port);
 kern_return_t OmniBridge_RequestDeadNameNotification(mach_port_t targetPort, mach_port_t notifyPort, mach_port_t *outPrevious);
 kern_return_t OmniBridge_ReceiveDeadNameNotification(mach_port_t notifyPort, uint32_t timeoutMs, mach_port_t *outDeadPort);
+
+// Convenience alias for clean port deallocation
+static inline kern_return_t OmniBridge_DeallocatePort(mach_port_t port) {
+    return OmniBridge_RecoverMachPort(NULL, port);
+}
+
+// Dead-name type helpers for Swift where MACH_PORT_TYPE_DEAD_NAME macro is unavailable
+static inline mach_port_type_t OmniBridge_PortTypeDeadName(void) {
+    return MACH_PORT_TYPE_DEAD_NAME;
+}
+static inline bool OmniBridge_IsDeadNameType(mach_port_type_t ptype) {
+    return (ptype & MACH_PORT_TYPE_DEAD_NAME) != 0;
+}
 
 bool OmniBridge_GetWindowPID(int32_t cid, uint32_t wid, pid_t *outPID);
 bool OmniBridge_IsProcessTrusted(void);
@@ -225,6 +368,154 @@ void* OmniBridge_CreateDisplayLink(OmniDisplayLinkCallback callback, void *userD
 bool OmniBridge_StartDisplayLink(void *displayLinkRef);
 bool OmniBridge_StopDisplayLink(void *displayLinkRef);
 void OmniBridge_DestroyDisplayLink(void *displayLinkRef);
+
+/* ========================================================================= */
+/* Live Multi-Touch Trackpad Hardware Ingestion Bridge (MultitouchSupport)   */
+/* ========================================================================= */
+
+/**
+ * Touch state values matching Apple MultitouchSupport state machine.
+ */
+typedef enum {
+    kOmniTouchStateNotTracking   = 0,
+    kOmniTouchStateStartInRange  = 1,
+    kOmniTouchStateHoverInRange  = 2,
+    kOmniTouchStateMakeTouch     = 3, /* Finger touched down */
+    kOmniTouchStateTouching      = 4, /* Finger actively contacting / moving */
+    kOmniTouchStateBreakTouch    = 5, /* Finger lifted */
+    kOmniTouchStateLingerInRange = 6,
+    kOmniTouchStateOutOfRange    = 7
+} OmniTouchState;
+
+/**
+ * Clean, portable contact structure passed to higher-level gesture engines.
+ * Contains normalized coordinates [0.0, 1.0] where (0, 0) is the physical bottom-left
+ * of the trackpad surface. Velocities are expressed in fractional units per second (1/s).
+ */
+typedef struct {
+    int32_t fingerID;  /* Persistent touch ID across consecutive frames */
+    int32_t state;     /* OmniTouchState (e.g. kOmniTouchStateTouching) */
+    float   posX;      /* Normalized X in [0.0, 1.0] (0 = left, 1 = right) */
+    float   posY;      /* Normalized Y in [0.0, 1.0] (0 = bottom, 1 = top) */
+    float   velX;      /* Instantaneous X velocity (units/sec) */
+    float   velY;      /* Instantaneous Y velocity (units/sec) */
+    float   pressure;  /* Contact surface density / total pressure */
+} OmniTouchContact;
+
+/**
+ * Callback function pointer type for multi-touch frame delivery.
+ * Invoked on the driver input thread when hardware events arrive, or on the test thread
+ * when frames are injected via OmniBridge_InjectTouchFrameForTesting.
+ */
+typedef void (*OmniTouchFrameCallback)(
+    void *userData,
+    const OmniTouchContact *contacts,
+    int contactCount,
+    double timestamp,
+    int frameID
+);
+
+/**
+ * Opaque listener handle encapsulating MultitouchSupport device and state.
+ */
+typedef struct OmniTouchListener OmniTouchListener;
+
+/**
+ * Creates and initializes a live multi-touch trackpad listener.
+ * Dynamically resolves MultitouchSupport.framework symbols from dyld cache.
+ * Returns NULL if hardware or private framework is unavailable (e.g. desktop Mac without trackpad).
+ *
+ * If the environment variable OMNIBLACK_MOCK_TOUCH=1 is set, a virtual mock listener
+ * is created even if no hardware is present.
+ */
+OmniTouchListener* OmniBridge_CreateTouchListener(OmniTouchFrameCallback callback, void *userData);
+
+/**
+ * Creates a synthetic mock touch listener specifically for unit testing in headless or CI environments.
+ * Does not attempt to load MultitouchSupport or communicate with IOKit hardware.
+ */
+OmniTouchListener* _Nullable OmniBridge_CreateMockTouchListener(OmniTouchFrameCallback _Nullable callback, void * _Nullable userData);
+
+/**
+ * Starts streaming live multi-touch trackpad frames.
+ * Returns true on success, or false if device activation failed.
+ */
+bool OmniBridge_StartTouchListener(OmniTouchListener * _Nullable listener);
+
+/**
+ * Stops streaming multi-touch trackpad frames.
+ * Safely drains in-flight callback executions before returning.
+ */
+bool OmniBridge_StopTouchListener(OmniTouchListener * _Nullable listener);
+
+/**
+ * Destroys the listener, unregisters callbacks, releases the hardware device,
+ * closes the framework handle, and frees all allocated memory.
+ */
+void OmniBridge_DestroyTouchListener(OmniTouchListener * _Nullable listener);
+
+/**
+ * Injects a synthetic touch frame for unit testing and deterministic simulation.
+ * Dispatches directly to the registered callback if the listener is running.
+ */
+void OmniBridge_InjectTouchFrameForTesting(
+    OmniTouchListener * _Nullable listener,
+    const OmniTouchContact * _Nullable contacts,
+    int count,
+    double timestamp,
+    int frame
+);
+
+/* ========================================================================= */
+/* Private SkyLight Compositor Event Tap & Hotkey SPIs                       */
+/* ========================================================================= */
+
+/**
+ * Creates an event tap at the display server compositor level using private SkyLight
+ * _SLSEventTapCreate (with automatic fallback to _SLEventTapCreate / CGEventTapCreate).
+ */
+CFMachPortRef _Nullable OmniBridge_CreateEventTap(
+    CGEventTapLocation location,
+    CGEventTapPlacement placement,
+    CGEventTapOptions options,
+    CGEventMask eventsOfInterest,
+    CGEventTapCallBack _Nonnull callback,
+    void * _Nullable refcon
+);
+
+/**
+ * Configures the event tap watchdog timeout via private _SLSSetEventTapTimeout.
+ * Setting timeoutSeconds to 0.0 disables tap timeout termination (avoiding
+ * kCGEventTapDisabledByTimeout even during heavy system load).
+ */
+void OmniBridge_SetEventTapTimeout(CFMachPortRef _Nullable tap, double timeoutSeconds);
+
+/**
+ * Enables or disables an event tap via _SLSEventTapEnable / CGEventTapEnable.
+ */
+void OmniBridge_EnableEventTap(CFMachPortRef _Nullable tap, bool enable);
+
+/* Global Hotkey Operating Modes for SLSSetGlobalHotKeyOperatingMode */
+#define kOmniGlobalHotKeyEnable                         0
+#define kOmniGlobalHotKeyDisable                        1
+#define kOmniGlobalHotKeyDisableAllButUniversalAccess   2
+
+/**
+ * Sets WindowServer global hotkey operating mode via _SLSSetGlobalHotKeyOperatingMode.
+ */
+CGError OmniBridge_SetGlobalHotKeyOperatingMode(int32_t connectionId, int32_t mode);
+
+/**
+ * Resolves a dynamic symbol from SkyLight framework with fallback to default namespace.
+ * Automatically strips leading underscore if present to ensure POSIX dlsym compatibility.
+ */
+void* _Nullable OmniBridge_ResolveSkyLightSymbol(const char * _Nullable name);
+
+/**
+ * Checks if SkyLight framework is loaded.
+ */
+bool OmniBridge_IsSkyLightLoaded(void);
+
 
 /* ========================================================================= */
 /* DockBridge Backward Compatibility Aliases                                 */
@@ -269,6 +560,8 @@ void OmniBridge_DestroyDisplayLink(void *displayLinkRef);
 #define DockBridge_SetWindowSize                  OmniBridge_SetWindowSize
 #define DockBridge_RaiseWindow                    OmniBridge_RaiseWindow
 #define DockBridge_FocusWindow                    OmniBridge_FocusWindow
+
+#pragma clang diagnostic pop
 
 #ifdef __cplusplus
 }

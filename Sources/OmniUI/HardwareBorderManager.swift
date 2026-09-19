@@ -18,14 +18,51 @@ public final class HardwareBorderManager {
     }
 
     public let connectionID: Int32
-    public var cornerRadius: CGFloat
-    public var rimWidth: CGFloat
-    public var focusedColor: CGColor
-    public var unfocusedColor: CGColor
+    public var cornerRadius: CGFloat {
+        didSet {
+            let clamped = max(0.0, cornerRadius)
+            if cornerRadius != clamped {
+                cornerRadius = clamped
+            }
+            activeBorderWindow?.borderView.cornerRadius = cornerRadius
+        }
+    }
 
-    /// When true (default), strictly ONE border overlay exists in WindowServer for the active focused window.
-    /// Unfocused background windows have zero overlay surfaces, maximizing compositor performance.
-    public var singleBorderOnly: Bool = true
+    public var rimWidth: CGFloat {
+        didSet {
+            let clamped = max(0.5, rimWidth)
+            if rimWidth != clamped {
+                rimWidth = clamped
+            }
+            activeBorderWindow?.borderView.rimWidth = rimWidth
+        }
+    }
+
+    public var borderWidth: CGFloat {
+        get { rimWidth }
+        set { rimWidth = newValue }
+    }
+
+    public var focusedColor: CGColor {
+        didSet {
+            activeBorderWindow?.borderView.focusedColor = focusedColor
+        }
+    }
+
+    public var activeColor: CGColor {
+        get { focusedColor }
+        set { focusedColor = newValue }
+    }
+
+    public var unfocusedColor: CGColor {
+        didSet {
+            activeBorderWindow?.borderView.unfocusedColor = unfocusedColor
+        }
+    }
+
+    /// Strictly ONE border overlay exists in WindowServer exclusively for the active focused window.
+    /// Unfocused background windows have strictly ZERO overlay surfaces, maximizing compositor performance.
+    public let singleBorderOnly: Bool = true
 
     /// When true, OmniBlack automatically monitors macOS Accessibility display preference changes
     /// (AXShowBorders) and synchronizes border visibility / emphasis accordingly.
@@ -42,11 +79,8 @@ public final class HardwareBorderManager {
     /// The active border window assigned to the currently focused application window.
     public private(set) var activeBorderWindow: HardwareBorderWindow?
 
-    /// Optional dictionary of borders maintained when tracking multiple windows simultaneously (legacy/multi-border mode).
-    public private(set) var managedBorders: [UInt32: HardwareBorderWindow] = [:]
-
-    /// The window ID of the window currently marked as focused.
-    public private(set) var currentlyFocusedWindowID: UInt32 = 0
+    /// The window ID of the window currently marked as focused (nil if no window is focused).
+    public private(set) var currentlyFocusedWindowID: UInt32? = nil
 
     /// Callback invoked when active focus shifts to a new window or app.
     public var onFocusChanged: ((_ windowID: UInt32, _ appName: String?, _ title: String?) -> Void)?
@@ -59,17 +93,18 @@ public final class HardwareBorderManager {
         connectionID: Int32 = WindowServerConnection.current.connectionID,
         cornerRadius: CGFloat = HardwareBorderView.defaultCornerRadius,
         rimWidth: CGFloat = HardwareBorderView.defaultRimWidth,
+        borderWidth: CGFloat? = nil,
         focusedColor: CGColor = HardwareBorderView.defaultFocusedColor,
+        activeColor: CGColor? = nil,
         unfocusedColor: CGColor = HardwareBorderView.defaultUnfocusedColor,
         singleBorderOnly: Bool = true,
         followSystemAXShowBorders: Bool = false
     ) {
         self.connectionID = connectionID
-        self.cornerRadius = cornerRadius
-        self.rimWidth = rimWidth
-        self.focusedColor = focusedColor
+        self.cornerRadius = max(0.0, cornerRadius)
+        self.rimWidth = max(0.5, borderWidth ?? rimWidth)
+        self.focusedColor = activeColor ?? focusedColor
         self.unfocusedColor = unfocusedColor
-        self.singleBorderOnly = singleBorderOnly
         self.followSystemAXShowBorders = followSystemAXShowBorders
 
         if followSystemAXShowBorders {
@@ -116,8 +151,26 @@ public final class HardwareBorderManager {
     // MARK: - Focus Management
 
     /// Focuses the specified window ID and smoothly animates/repositions the active border.
-    public func focusWindow(id: UInt32, frame: CGRect, animated: Bool = true) {
-        guard isEnabled, id > 0 else { return }
+    /// If `id` is 0 or `nil`, or if `isEnabled` is false, or if bounds cannot be retrieved,
+    /// active window focus is lost and the border is detached and ordered out.
+    public func focusWindow(id: UInt32?, frame: CGRect? = nil, animated: Bool = true) {
+        guard isEnabled, let wid = id, wid > 0 else {
+            unfocusActiveWindow()
+            return
+        }
+
+        let targetFrame: CGRect
+        if let explicitFrame = frame, explicitFrame.width > 0, explicitFrame.height > 0 {
+            targetFrame = explicitFrame
+        } else {
+            var cgBounds = CGRect.zero
+            let err = OmniBridge_GetWindowBounds(connectionID, wid, &cgBounds)
+            guard err == .success, cgBounds.width > 0, cgBounds.height > 0 else {
+                unfocusActiveWindow()
+                return
+            }
+            targetFrame = Self.cgToCocoa(cgBounds: cgBounds)
+        }
 
         // Reuse or lazily create active border window
         let border: HardwareBorderWindow
@@ -125,7 +178,7 @@ public final class HardwareBorderManager {
             border = existing
         } else {
             let newBorder = HardwareBorderWindow(
-                frame: frame,
+                frame: targetFrame,
                 connectionID: connectionID,
                 cornerRadius: cornerRadius,
                 rimWidth: rimWidth,
@@ -136,101 +189,59 @@ public final class HardwareBorderManager {
             border = newBorder
         }
 
-        if currentlyFocusedWindowID == id {
-            // Already focused, just refresh frame if changed
-            border.updateFrame(frame, animated: animated)
+        if currentlyFocusedWindowID == wid {
+            // Already focused, refresh frame
+            border.updateFrame(targetFrame, animated: animated)
             border.setFocusState(.focused, animated: animated)
         } else {
-            if singleBorderOnly {
-                // In single-border mode, guarantee no lingering background border windows exist
-                if !managedBorders.isEmpty {
-                    for (_, b) in managedBorders {
-                        b.detach()
-                        b.close()
-                    }
-                    managedBorders.removeAll()
-                }
-            } else {
-                // If in legacy multi-border mode, demote previous window border to unfocused
-                if currentlyFocusedWindowID > 0, let prevBorder = managedBorders[currentlyFocusedWindowID] {
-                    prevBorder.setFocusState(.unfocused, animated: animated)
-                }
-            }
-
-            currentlyFocusedWindowID = id
-            border.attach(to: id, frame: frame, focusState: .focused, animated: animated)
+            // Exactly one border exists across the entire compositor
+            currentlyFocusedWindowID = wid
+            border.attach(to: wid, frame: targetFrame, focusState: .focused, animated: animated)
         }
     }
 
     /// Convenience to focus a window given its CoreGraphics screen bounds.
-    public func focusWindow(id: UInt32, cgBounds: CGRect, animated: Bool = true) {
+    public func focusWindow(id: UInt32?, cgBounds: CGRect, animated: Bool = true) {
         let cocoaFrame = Self.cgToCocoa(cgBounds: cgBounds)
         focusWindow(id: id, frame: cocoaFrame, animated: animated)
     }
 
-    /// Updates the frame of a managed window border.
+    /// Updates the frame of the active window border.
     public func updateWindowFrame(id: UInt32, frame: CGRect, animated: Bool = false) {
         if currentlyFocusedWindowID == id {
             activeBorderWindow?.updateFrame(frame, animated: animated)
-        } else if let border = managedBorders[id] {
-            border.updateFrame(frame, animated: animated)
         }
     }
 
     /// Unfocuses the specified window and hides the active border.
     public func unfocusWindow(id: UInt32) {
         if currentlyFocusedWindowID == id {
-            activeBorderWindow?.detach()
-            currentlyFocusedWindowID = 0
-        }
-        if let border = managedBorders[id] {
-            border.setFocusState(.unfocused, animated: false)
+            unfocusActiveWindow()
         }
     }
 
-    /// Unfocuses the currently active window border.
+    /// Unfocuses the currently active window border and orders it out.
     public func unfocusActiveWindow() {
-        if currentlyFocusedWindowID > 0 {
-            unfocusWindow(id: currentlyFocusedWindowID)
-        }
+        activeBorderWindow?.detach()
+        activeBorderWindow?.orderOut(nil)
+        currentlyFocusedWindowID = nil
     }
 
     /// Refreshes the frame of the currently focused window querying live bounds from WindowServer.
     public func refreshFocusedWindowFrame() {
-        guard isEnabled, currentlyFocusedWindowID > 0 else { return }
+        guard isEnabled, let focusedID = currentlyFocusedWindowID, focusedID > 0 else { return }
         var cgBounds = CGRect.zero
-        let err = OmniBridge_GetWindowBounds(connectionID, currentlyFocusedWindowID, &cgBounds)
+        let err = OmniBridge_GetWindowBounds(connectionID, focusedID, &cgBounds)
         if err == .success && cgBounds.width > 0 && cgBounds.height > 0 {
             let cocoaRect = Self.cgToCocoa(cgBounds: cgBounds)
-            updateWindowFrame(id: currentlyFocusedWindowID, frame: cocoaRect, animated: false)
+            updateWindowFrame(id: focusedID, frame: cocoaRect, animated: false)
         }
-    }
-
-    /// Explicitly binds a separate persistent border for a window (for multi-border modes).
-    public func setPersistentBorder(for id: UInt32, frame: CGRect, isFocused: Bool = false) {
-        guard isEnabled, id > 0 else { return }
-        self.singleBorderOnly = false
-
-        let border = managedBorders[id] ?? HardwareBorderWindow(
-            frame: frame,
-            connectionID: connectionID,
-            cornerRadius: cornerRadius,
-            rimWidth: rimWidth,
-            focusedColor: focusedColor,
-            unfocusedColor: unfocusedColor
-        )
-        border.attach(to: id, frame: frame, focusState: isFocused ? .focused : .unfocused, animated: false)
-        managedBorders[id] = border
     }
 
     /// Removes the border for the given window ID.
     public func removeBorder(for windowID: UInt32) {
         if currentlyFocusedWindowID == windowID {
-            unfocusWindow(id: windowID)
-        }
-        if let border = managedBorders.removeValue(forKey: windowID) {
-            border.detach()
-            border.close()
+            unfocusActiveWindow()
         }
     }
 
@@ -238,15 +249,11 @@ public final class HardwareBorderManager {
     public func removeAllBorders() {
         if let active = activeBorderWindow {
             active.detach()
+            active.orderOut(nil)
             active.close()
             activeBorderWindow = nil
         }
-        for (_, border) in managedBorders {
-            border.detach()
-            border.close()
-        }
-        managedBorders.removeAll()
-        currentlyFocusedWindowID = 0
+        currentlyFocusedWindowID = nil
     }
 
     // MARK: - Dynamic Configuration & Theming
@@ -254,10 +261,6 @@ public final class HardwareBorderManager {
     /// Sets the focused window rim color.
     public func setFocusedColor(_ color: CGColor) {
         self.focusedColor = color
-        activeBorderWindow?.borderView.focusedColor = color
-        for (_, border) in managedBorders where border.focusState == .focused {
-            border.borderView.focusedColor = color
-        }
     }
 
     /// Sets the focused window rim color via hex string (e.g. "#33D17A" or "00FFCC").
@@ -270,22 +273,12 @@ public final class HardwareBorderManager {
 
     /// Sets the rim thickness in points.
     public func setRimWidth(_ width: CGFloat) {
-        let clamped = max(0.5, width)
-        self.rimWidth = clamped
-        activeBorderWindow?.borderView.rimWidth = clamped
-        for (_, border) in managedBorders {
-            border.borderView.rimWidth = clamped
-        }
+        self.rimWidth = width
     }
 
     /// Sets the corner radius in points.
     public func setCornerRadius(_ radius: CGFloat) {
-        let clamped = max(0.0, radius)
-        self.cornerRadius = clamped
-        activeBorderWindow?.borderView.cornerRadius = clamped
-        for (_, border) in managedBorders {
-            border.borderView.cornerRadius = clamped
-        }
+        self.cornerRadius = radius
     }
 
     // MARK: - Native macOS AXShowBorders Integration
@@ -335,6 +328,9 @@ public final class HardwareBorderManager {
         guard !isTrackingFocus else { return }
         isTrackingFocus = true
 
+        // Immediately acquire active frontmost window border
+        handleAppActivated(targetPID: nil)
+
         appActivateObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification,
             object: nil,
@@ -362,7 +358,10 @@ public final class HardwareBorderManager {
     private func handleAppActivated(targetPID: pid_t?) {
         guard isEnabled else { return }
         let pid = targetPID ?? NSWorkspace.shared.frontmostApplication?.processIdentifier ?? 0
-        guard pid > 0 else { return }
+        guard pid > 0 else {
+            unfocusActiveWindow()
+            return
+        }
 
         var foundWindow = false
         let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
@@ -390,3 +389,23 @@ public final class HardwareBorderManager {
         }
     }
 }
+
+// MARK: - Focused Window ID Equality Extension
+
+extension Optional where Wrapped == UInt32 {
+    public static func == (lhs: UInt32?, rhs: Int) -> Bool {
+        if let lhs = lhs { return lhs == UInt32(rhs) }
+        return rhs == 0
+    }
+    public static func == (lhs: Int, rhs: UInt32?) -> Bool {
+        return rhs == lhs
+    }
+    public static func == (lhs: UInt32?, rhs: UInt32) -> Bool {
+        if let lhs = lhs { return lhs == rhs }
+        return rhs == 0
+    }
+    public static func == (lhs: UInt32, rhs: UInt32?) -> Bool {
+        return rhs == lhs
+    }
+}
+

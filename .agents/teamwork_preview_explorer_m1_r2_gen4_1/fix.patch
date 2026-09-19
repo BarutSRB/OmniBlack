@@ -1,0 +1,77 @@
+diff --git a/Sources/OmniCore/DwindleNode.swift b/Sources/OmniCore/DwindleNode.swift
+--- a/Sources/OmniCore/DwindleNode.swift
++++ b/Sources/OmniCore/DwindleNode.swift
+@@ -41,12 +41,24 @@
+         set {
+-            _primaryWindowInfo = newValue
+             if let val = newValue {
+                 if tabbedWindows.isEmpty {
+                     tabbedWindows = [val]
+                     activeTabIndex = 0
++                    _primaryWindowInfo = val
++                    _primaryWindowID = val.id
++                } else if let existingIndex = tabbedWindows.firstIndex(where: { $0.id == val.id }) {
++                    tabbedWindows[existingIndex] = val
++                    if existingIndex == activeTabIndex {
++                        _primaryWindowInfo = val
++                        _primaryWindowID = val.id
++                    }
+                 } else {
+                     let idx = min(max(activeTabIndex, 0), tabbedWindows.count - 1)
+                     tabbedWindows[idx] = val
++                    _primaryWindowInfo = val
++                    _primaryWindowID = val.id
+                 }
++            } else {
++                _primaryWindowInfo = nil
++                _primaryWindowID = nil
+             }
+         }
+     }
+diff --git a/Sources/OmniCore/LiveWindowManager.swift b/Sources/OmniCore/LiveWindowManager.swift
+--- a/Sources/OmniCore/LiveWindowManager.swift
++++ b/Sources/OmniCore/LiveWindowManager.swift
+@@ -804,2 +804,3 @@
+ 
++    @discardableResult
+     public func handleDirectionalMove(direction: Direction) -> WindowID? {
+@@ -825,2 +826,3 @@
+ 
++    @discardableResult
+     public func handleSwap(direction: Direction, animated: Bool = true) -> Bool {
+@@ -849,2 +851,3 @@
+ 
++    @discardableResult
+     public func handleMoveWindow(direction: Direction, animated: Bool = true) -> Bool {
+@@ -873,2 +876,3 @@
+ 
++    @discardableResult
+     public func handleGroupInDirection(direction: Direction, animated: Bool = true) -> Bool {
+@@ -897,2 +901,3 @@
+ 
++    @discardableResult
+     public func handleGroupIntoTab(
+@@ -935,2 +940,3 @@
+ 
++    @discardableResult
+     public func handleUngroup(windowID: WindowID? = nil, animated: Bool = true) -> Bool {
+@@ -959,2 +965,3 @@
+ 
++    @discardableResult
+     public func handleCycleTab(forward: Bool = true, animated: Bool = true) -> WindowID? {
+@@ -981,2 +988,3 @@
+ 
++    @discardableResult
+     public func handleSelectTab(index: Int, animated: Bool = true) -> WindowID? {
+@@ -1003,2 +1011,3 @@
+ 
++    @discardableResult
+     public func handleSelectTab(
+@@ -1039,2 +1048,3 @@
+ 
++    @discardableResult
+     public func toggleFullscreen(windowID: WindowID? = nil, animated: Bool = true) -> Bool {
+@@ -1062,2 +1072,3 @@
+ 
++    @discardableResult
+     public func toggleFloating(windowID: WindowID? = nil, animated: Bool = true) -> Bool {

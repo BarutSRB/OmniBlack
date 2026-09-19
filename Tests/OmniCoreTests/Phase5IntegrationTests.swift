@@ -250,6 +250,115 @@ struct Phase5IntegrationTests {
         await server.stop()
     }
 
+    @Test("MachDockServer: Streams Live MIG Events to AsyncStream Consumer")
+    func testMachDockServerAsyncStreamIntegration() async throws {
+        let server = MachDockServer()
+        try await server.start()
+        let serverPort = await server.serverPort
+        #expect(serverPort != 0)
+
+        let eventsStream = await server.events()
+
+        // Send RestoreWindowWithOrder RPC (96509)
+        var restoreReq = OmniMIGRestoreWindowRequest()
+        restoreReq.head.msgh_bits = OmniBridge_MachMsghBits(mach_msg_type_name_t(MACH_MSG_TYPE_COPY_SEND), mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND_ONCE))
+        restoreReq.head.msgh_size = mach_msg_size_t(MemoryLayout<OmniMIGRestoreWindowRequest>.size)
+        restoreReq.head.msgh_id = 96509
+        restoreReq.wid = 5001
+        restoreReq.order_window = 5002
+        restoreReq.operation = kDockBridgeOrderAbove
+        restoreReq.transaction_id = 12345
+
+        var reply = OmniMIGSimpleReply()
+        let kr = withUnsafeMutablePointer(to: &restoreReq) { inPtr in
+            withUnsafeMutablePointer(to: &reply) { outPtr in
+                OmniBridge_SendDockRPCWithPayload(
+                    serverPort,
+                    0,
+                    inPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 },
+                    mach_msg_size_t(MemoryLayout<OmniMIGRestoreWindowRequest>.size),
+                    outPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 },
+                    mach_msg_size_t(MemoryLayout<OmniMIGSimpleReply>.size),
+                    1000
+                )
+            }
+        }
+
+        #expect(kr == KERN_SUCCESS)
+        #expect(reply.head.msgh_id == 96609)
+        #expect(reply.retCode == KERN_SUCCESS)
+
+        // Read event from stream with timeout
+        var receivedEvent: DockMIGEvent?
+        for await event in eventsStream {
+            receivedEvent = event
+            break
+        }
+
+        #expect(receivedEvent == .restore(wid: 5001, orderWid: 5002, operation: kDockBridgeOrderAbove, txId: 12345))
+
+        await server.stop()
+    }
+
+    @Test("MachDockServer: Synchronous Desktop Path Resolution via RPC")
+    func testMachDockServerDesktopResolver() async throws {
+        let server = MachDockServer()
+        let customPath = "/Library/Wallpapers/Obsidian_Deep_Space.heic"
+
+        await server.setDesktopPathResolver { displayId, spaceUUID in
+            if displayId == 1 && spaceUUID == "DESKTOP-TEST-UUID" {
+                return customPath
+            }
+            return nil
+        }
+
+        try await server.start()
+        let serverPort = await server.serverPort
+        #expect(serverPort != 0)
+
+        var getReq = OmniMIGGetDesktopRequest()
+        getReq.head.msgh_bits = OmniBridge_MachMsghBits(mach_msg_type_name_t(MACH_MSG_TYPE_COPY_SEND), mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND_ONCE))
+        getReq.head.msgh_size = mach_msg_size_t(MemoryLayout<OmniMIGGetDesktopRequest>.size)
+        getReq.head.msgh_id = 96547
+        getReq.display_id = 1
+        let uuidStr = "DESKTOP-TEST-UUID"
+        getReq.spaceUUIDLen = mach_msg_type_number_t(uuidStr.utf8.count)
+        withUnsafeMutableBytes(of: &getReq.spaceUUID) { bytes in
+            let utf8 = uuidStr.utf8CString
+            for i in 0..<utf8.count {
+                bytes[i] = UInt8(bitPattern: utf8[i])
+            }
+        }
+
+        var reply = OmniMIGGetDesktopReply()
+        let kr = withUnsafeMutablePointer(to: &getReq) { inPtr in
+            withUnsafeMutablePointer(to: &reply) { outPtr in
+                OmniBridge_SendDockRPCWithPayload(
+                    serverPort,
+                    0,
+                    inPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 },
+                    mach_msg_size_t(MemoryLayout<OmniMIGGetDesktopRequest>.size),
+                    outPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 },
+                    mach_msg_size_t(MemoryLayout<OmniMIGGetDesktopReply>.size),
+                    1000
+                )
+            }
+        }
+
+        #expect(kr == KERN_SUCCESS)
+        #expect(reply.head.msgh_id == 96647)
+        #expect((reply.head.msgh_bits & MACH_MSGH_BITS_COMPLEX) != 0)
+        #expect(reply.body.msgh_descriptor_count == 1)
+
+        if let addr = reply.path_desc.address {
+            let path = String(cString: addr.assumingMemoryBound(to: CChar.self))
+            #expect(path == customPath)
+            vm_deallocate(mach_task_self_, vm_address_t(UInt(bitPattern: addr)), vm_size_t(reply.path_desc.size))
+        }
+
+        await server.stop()
+    }
+
     // =========================================================================
     // MARK: - 2. WindowTransaction Batching End-to-End Integration Tests
     // =========================================================================
@@ -502,6 +611,7 @@ struct Phase5IntegrationTests {
             autoRestart: true,
             maxRestarts: 2,
             restartWindowSeconds: 10.0,
+            initialBackoffSeconds: 0.0,
             restoreDockOnAbnormalExit: true,
             dryRun: true
         )
@@ -587,6 +697,7 @@ struct Phase5IntegrationTests {
             autoRestart: true,
             maxRestarts: maxRetries,
             restartWindowSeconds: 30.0,
+            initialBackoffSeconds: 0.0,
             restoreDockOnAbnormalExit: true,
             dryRun: true
         ))
@@ -639,6 +750,7 @@ struct Phase5IntegrationTests {
             daemonPath: "/nonexistent/omniblack/daemon/binary",
             daemonArguments: [],
             autoRestart: true,
+            initialBackoffSeconds: 0.0,
             restoreDockOnAbnormalExit: true,
             dryRun: true
         ))

@@ -5,6 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <os/log.h>
+#include <stdatomic.h>
+#include <unistd.h>
 #include <CoreVideo/CoreVideo.h>
 #include <QuartzCore/QuartzCore.h>
 
@@ -25,12 +28,21 @@ static void OmniBridge_InitSkyLightInternal(void) {
 void* OmniBridge_ResolveSkyLightSymbol(const char *name) {
     if (!name) return NULL;
     pthread_once(&s_skylight_init_once, OmniBridge_InitSkyLightInternal);
+
+    // Strip leading underscore if passed by callers (POSIX dlsym requires un-prefixed symbol names)
+    const char *lookup_name = (name[0] == '_') ? (name + 1) : name;
     void *sym = NULL;
     if (s_skylight_handle && s_skylight_handle != RTLD_DEFAULT) {
-        sym = dlsym(s_skylight_handle, name);
+        sym = dlsym(s_skylight_handle, lookup_name);
+        if (!sym && lookup_name != name) {
+            sym = dlsym(s_skylight_handle, name);
+        }
     }
     if (!sym) {
-        sym = dlsym(RTLD_DEFAULT, name);
+        sym = dlsym(RTLD_DEFAULT, lookup_name);
+        if (!sym && lookup_name != name) {
+            sym = dlsym(RTLD_DEFAULT, name);
+        }
     }
     return sym;
 }
@@ -322,6 +334,16 @@ CGError OmniBridge_TransactionSetWindowLockedBounds(void *txn, uint32_t wid, CGR
     return OmniBridge_TransactionSetWindowTransform(txn, wid, 0, 0, &transform);
 }
 
+CGError OmniBridge_SetWindowTransform(int32_t cid, uint32_t wid, const CGAffineTransform *transform) {
+    if (cid <= 0 || wid == 0 || !transform) return kCGErrorIllegalArgument;
+    void *sym = resolve_with_fallbacks("SLSSetWindowTransform", "CGSSetWindowTransform");
+    if (sym) {
+        typedef CGError (*fn_SetTransform)(int32_t, uint32_t, const CGAffineTransform *);
+        return ((fn_SetTransform)sym)(cid, wid, transform);
+    }
+    return kCGErrorNotImplemented;
+}
+
 CGError OmniBridge_CopyDisplayUUID(CGDirectDisplayID did, CFUUIDRef *outUUID) {
     if (!outUUID) return kCGErrorIllegalArgument;
     ensure_symbols_initialized();
@@ -413,10 +435,63 @@ CGError OmniBridge_GetConnectionPID(int32_t cid, pid_t *outPID) {
 /* Mach IPC Dummy Responder Server Engine                                     */
 /* ========================================================================= */
 
+/* ========================================================================= */
+/* Mach IPC Responder Server Engine & MIG Callbacks / Telemetry               */
+/* ========================================================================= */
+
 static mach_port_t s_dock_server_port = MACH_PORT_NULL;
 static pthread_t   s_dock_server_thread = NULL;
 static volatile bool s_dock_server_running = false;
 static pthread_mutex_t s_dock_server_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static os_log_t s_omni_mig_log = NULL;
+static pthread_once_t s_mig_log_once = PTHREAD_ONCE_INIT;
+static _Atomic uint64_t s_mig_request_counts[DOCK_MIG_ROUTINE_COUNT];
+
+static OmniMIGCallbacks s_mig_callbacks = { 0 };
+static void *s_mig_user_data = NULL;
+static pthread_mutex_t s_mig_callbacks_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static void omni_mig_log_init(void) {
+    s_omni_mig_log = os_log_create("com.omniblack.dock", "mach_ipc");
+}
+
+static inline os_log_t get_omni_mig_log(void) {
+    pthread_once(&s_mig_log_once, omni_mig_log_init);
+    return s_omni_mig_log;
+}
+
+void OmniBridge_SetMIGCallbacks(const OmniMIGCallbacks *callbacks, void *userData) {
+    pthread_mutex_lock(&s_mig_callbacks_mutex);
+    if (callbacks) {
+        s_mig_callbacks = *callbacks;
+        s_mig_user_data = userData;
+    } else {
+        memset(&s_mig_callbacks, 0, sizeof(s_mig_callbacks));
+        s_mig_user_data = NULL;
+    }
+    pthread_mutex_unlock(&s_mig_callbacks_mutex);
+}
+
+void OmniBridge_ClearMIGCallbacks(void) {
+    pthread_mutex_lock(&s_mig_callbacks_mutex);
+    memset(&s_mig_callbacks, 0, sizeof(s_mig_callbacks));
+    s_mig_user_data = NULL;
+    pthread_mutex_unlock(&s_mig_callbacks_mutex);
+}
+
+uint64_t OmniBridge_GetMIGRequestCount(mach_msg_id_t msg_id) {
+    if (msg_id >= DOCK_MIG_BASE_MSG_ID && msg_id <= DOCK_MIG_MAX_MSG_ID) {
+        return atomic_load_explicit(&s_mig_request_counts[msg_id - DOCK_MIG_BASE_MSG_ID], memory_order_relaxed);
+    }
+    return 0;
+}
+
+void OmniBridge_ResetMIGCounters(void) {
+    for (int i = 0; i < DOCK_MIG_ROUTINE_COUNT; i++) {
+        atomic_store_explicit(&s_mig_request_counts[i], 0, memory_order_relaxed);
+    }
+}
 
 boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t *reply) {
     if (!request || !reply) return FALSE;
@@ -435,9 +510,36 @@ boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t
         return TRUE;
     }
 
-    /* Handlers for known Dock routines */
+    /* Track lockless atomic request counters */
+    atomic_fetch_add_explicit(&s_mig_request_counts[msg_id - DOCK_MIG_BASE_MSG_ID], 1, memory_order_relaxed);
+
+    os_log_t log = get_omni_mig_log();
+
+    /* Snapshot current callbacks under lock */
+    OmniMIGCallbacks callbacks;
+    void *userData = NULL;
+    pthread_mutex_lock(&s_mig_callbacks_mutex);
+    callbacks = s_mig_callbacks;
+    userData = s_mig_user_data;
+    pthread_mutex_unlock(&s_mig_callbacks_mutex);
+
+    /* Helper macro for standard simple success reply */
+    #define SET_SIMPLE_REPLY(mid, code) do { \
+        OmniMIGSimpleReply *sRep = (OmniMIGSimpleReply *)reply; \
+        sRep->head.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(request->msgh_bits), 0); \
+        sRep->head.msgh_size = sizeof(OmniMIGSimpleReply); \
+        sRep->head.msgh_remote_port = request->msgh_remote_port; \
+        sRep->head.msgh_local_port = MACH_PORT_NULL; \
+        sRep->head.msgh_id = (mid) + 100; \
+        sRep->ndr = NDR_record; \
+        sRep->retCode = (code); \
+    } while (0)
+
     if (msg_id == DOCK_MSG_GET_RECT_AND_ORIENTATION) {
         /* 96519: Routine GetRectAndOrientation */
+        if (os_log_type_enabled(log, OS_LOG_TYPE_DEBUG)) {
+            os_log_debug(log, "MIG GetRectAndOrientation (96519)");
+        }
         OmniMIGGetRectReply *rectReply = (OmniMIGGetRectReply *)reply;
         rectReply->head.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(request->msgh_bits), 0);
         rectReply->head.msgh_size = sizeof(OmniMIGGetRectReply);
@@ -445,7 +547,6 @@ boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t
         rectReply->head.msgh_local_port = MACH_PORT_NULL;
         rectReply->head.msgh_id = msg_id + 100;
         rectReply->ndr = NDR_record;
-        /* Zero rect indicating no inset margin used by classic dock */
         rectReply->rect = CGRectZero;
         rectReply->orientation = 1; /* bottom */
         rectReply->pinning = 2;     /* middle */
@@ -453,7 +554,199 @@ boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t
         return TRUE;
     }
 
-    /* Generic successful stub for all other 51 routines */
+    if (msg_id == DOCK_MSG_BOUNCE_APP_TILE) {
+        /* 96501: Routine BounceAppTile */
+        char bundleID[1024] = {0};
+        int32_t bounce_type = 1;
+        if (request->msgh_size == sizeof(OmniMIGBounceAppTilePSNRequest)) {
+            /* Legacy PSN request: exact 44-byte payload */
+            OmniMIGBounceAppTilePSNRequest *psnReq = (OmniMIGBounceAppTilePSNRequest *)request;
+            bounce_type = psnReq->bounce_type;
+            /* bundleID remains empty string "" */
+        } else if (request->msgh_size > sizeof(OmniMIGBounceAppTilePSNRequest)) {
+            /* String variant request: msgh_size > 44 bytes */
+            OmniMIGBounceAppTileRequest *bReq = (OmniMIGBounceAppTileRequest *)request;
+            uint32_t max_avail = (uint32_t)(request->msgh_size - 0x28);
+            uint32_t len = bReq->bundleIdLen;
+            if (len > max_avail) len = max_avail;
+            if (len >= sizeof(bundleID)) len = sizeof(bundleID) - 1;
+            if (len > 0) {
+                memcpy(bundleID, bReq->bundleId, len);
+            }
+            bundleID[len] = '\0';
+            if (bReq->bundleIdLen <= max_avail) {
+                uint32_t aligned_len = (bReq->bundleIdLen + 3) & ~3;
+                if (aligned_len <= max_avail && (max_avail - aligned_len >= sizeof(int32_t))) {
+                    bounce_type = *(int32_t *)((uintptr_t)request + 0x28 + aligned_len);
+                }
+            }
+        }
+        os_log(log, "MIG BounceAppTile (96501): bundleID=%{public}s op=%d", bundleID, bounce_type);
+        if (callbacks.bounce) {
+            callbacks.bounce(bundleID, bounce_type, userData);
+        }
+        SET_SIMPLE_REPLY(msg_id, KERN_SUCCESS);
+        return TRUE;
+    }
+
+    if (msg_id == DOCK_MSG_MINIMIZE_WINDOW_WITH_TITLE) {
+        /* 96507: Routine MinimizeWindowWithTitle */
+        uint32_t wid = 0;
+        char title[1024] = {0};
+        int32_t txId = 0;
+        if (MACH_MSGH_BITS_IS_COMPLEX(request->msgh_bits) && request->msgh_size >= sizeof(OmniMIGMinimizeWindowRequest)) {
+            OmniMIGMinimizeWindowRequest *minReq = (OmniMIGMinimizeWindowRequest *)request;
+            wid = minReq->wid;
+            txId = (int32_t)minReq->transaction_id;
+            if (minReq->title_desc.address && minReq->title_desc.size > 0 && minReq->titleCnt > 0) {
+                uint32_t max_title = (uint32_t)minReq->title_desc.size;
+                uint32_t tlen = minReq->titleCnt < max_title ? (uint32_t)minReq->titleCnt : max_title;
+                if (tlen >= sizeof(title)) tlen = sizeof(title) - 1;
+                memcpy(title, minReq->title_desc.address, tlen);
+                title[tlen] = '\0';
+            }
+        }
+        os_log(log, "MIG MinimizeWindowWithTitle (96507): wid=0x%x title=%{public}s txId=%d", wid, title, txId);
+        if (callbacks.minimize && wid != 0) {
+            callbacks.minimize(wid, title, txId, userData);
+        }
+        SET_SIMPLE_REPLY(msg_id, KERN_SUCCESS);
+        return TRUE;
+    }
+
+    if (msg_id == DOCK_MSG_MINIMIZE_MANY_WINDOWS_WITH_TITLE) {
+        /* 96508: Routine MinimizeManyWindowsWithTitle */
+        int32_t txId = 0;
+        if (MACH_MSGH_BITS_IS_COMPLEX(request->msgh_bits) && request->msgh_size >= sizeof(OmniMIGMinimizeManyWindowsRequest)) {
+            OmniMIGMinimizeManyWindowsRequest *manyReq = (OmniMIGMinimizeManyWindowsRequest *)request;
+            txId = (int32_t)manyReq->transaction_id;
+            uint32_t max_wids = (uint32_t)(manyReq->wids_desc.size / sizeof(uint32_t));
+            uint32_t count = manyReq->widsCnt < max_wids ? (uint32_t)manyReq->widsCnt : max_wids;
+            const uint32_t *wids = (const uint32_t *)manyReq->wids_desc.address;
+            os_log(log, "MIG MinimizeManyWindowsWithTitle (96508): count=%u txId=%d", count, txId);
+            if (wids && callbacks.minimize) {
+                for (uint32_t i = 0; i < count; i++) {
+                    callbacks.minimize(wids[i], "", txId, userData);
+                }
+            }
+        } else {
+            os_log(log, "MIG MinimizeManyWindowsWithTitle (96508)");
+        }
+        SET_SIMPLE_REPLY(msg_id, KERN_SUCCESS);
+        return TRUE;
+    }
+
+    if (msg_id == DOCK_MSG_RESTORE_WINDOW_WITH_ORDER) {
+        /* 96509: Routine RestoreWindowWithOrder */
+        uint32_t wid = 0;
+        uint32_t orderWid = 0;
+        int32_t op = 0;
+        int32_t txId = 0;
+        if (request->msgh_size >= sizeof(OmniMIGRestoreWindowRequest)) {
+            OmniMIGRestoreWindowRequest *resReq = (OmniMIGRestoreWindowRequest *)request;
+            wid = resReq->wid;
+            orderWid = resReq->order_window;
+            op = resReq->operation;
+            txId = (int32_t)resReq->transaction_id;
+        }
+        os_log(log, "MIG RestoreWindowWithOrder (96509): wid=0x%x orderWid=0x%x op=%d txId=%d", wid, orderWid, op, txId);
+        if (callbacks.restore && wid != 0) {
+            callbacks.restore(wid, orderWid, op, txId, userData);
+        }
+        SET_SIMPLE_REPLY(msg_id, KERN_SUCCESS);
+        return TRUE;
+    }
+
+    if (msg_id == DOCK_MSG_GET_DESKTOP_FOR_DISPLAY_AND_SPACE) {
+        /* 96547: Routine GetDesktopForDisplayAndSpace */
+        uint32_t display_id = 0;
+        char spaceUUID[256] = {0};
+        if (request->msgh_size >= (sizeof(mach_msg_header_t) + sizeof(NDR_record_t) + sizeof(uint32_t))) {
+            OmniMIGGetDesktopRequest *getReq = (OmniMIGGetDesktopRequest *)request;
+            display_id = getReq->display_id;
+            if (request->msgh_size >= 0x2C) {
+                uint32_t ulen = getReq->spaceUUIDLen;
+                if (ulen > 0 && (request->msgh_size - 0x2C) >= ulen) {
+                    if (ulen >= sizeof(spaceUUID)) ulen = sizeof(spaceUUID) - 1;
+                    memcpy(spaceUUID, getReq->spaceUUID, ulen);
+                    spaceUUID[ulen] = '\0';
+                }
+            }
+        }
+        os_log(log, "MIG GetDesktopForDisplayAndSpace (96547): display=0x%x uuid=%{public}s", display_id, spaceUUID);
+
+        const char *path = callbacks.getDesktop ? callbacks.getDesktop(display_id, spaceUUID, userData) : NULL;
+        if (path) {
+            size_t path_len = strlen(path);
+            if (path_len > 0) {
+                vm_size_t ool_size = (vm_size_t)(path_len + 1);
+                vm_address_t ool_addr = 0;
+                kern_return_t vkr = vm_allocate(mach_task_self(), &ool_addr, ool_size, VM_FLAGS_ANYWHERE);
+                if (vkr == KERN_SUCCESS && ool_addr != 0) {
+                    memcpy((void *)ool_addr, path, ool_size);
+                    free((void *)path);
+                    path = NULL;
+
+                    OmniMIGGetDesktopReply *dReply = (OmniMIGGetDesktopReply *)reply;
+                    dReply->head.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(request->msgh_bits), 0) | MACH_MSGH_BITS_COMPLEX;
+                    dReply->head.msgh_size = sizeof(OmniMIGGetDesktopReply);
+                    dReply->head.msgh_remote_port = request->msgh_remote_port;
+                    dReply->head.msgh_local_port = MACH_PORT_NULL;
+                    dReply->head.msgh_id = msg_id + 100;
+                    dReply->body.msgh_descriptor_count = 1;
+                    dReply->path_desc.address = (void *)ool_addr;
+                    dReply->path_desc.size = (mach_msg_size_t)ool_size;
+                    dReply->path_desc.deallocate = TRUE;
+                    dReply->path_desc.copy = MACH_MSG_VIRTUAL_COPY;
+                    dReply->path_desc.pad1 = 0;
+                    dReply->path_desc.type = MACH_MSG_OOL_DESCRIPTOR;
+                    dReply->ndr = NDR_record;
+                    dReply->pathCnt = (mach_msg_type_number_t)ool_size;
+                    return TRUE;
+                }
+            }
+            free((void *)path);
+            path = NULL;
+        }
+        SET_SIMPLE_REPLY(msg_id, KERN_SUCCESS);
+        return TRUE;
+    }
+
+    if (msg_id == DOCK_MSG_SET_DESKTOP_FOR_DISPLAY_AND_SPACE) {
+        /* 96548: Routine SetDesktopForDisplayAndSpace */
+        uint32_t display_id = 0;
+        char spaceUUID[128] = {0};
+        char path[1024] = {0};
+        if (MACH_MSGH_BITS_IS_COMPLEX(request->msgh_bits) && request->msgh_size >= (0x3C)) {
+            OmniMIGSetDesktopRequest *setReq = (OmniMIGSetDesktopRequest *)request;
+            display_id = setReq->display_id;
+            uint32_t ulen = setReq->spaceUUIDLen;
+            if (ulen >= sizeof(spaceUUID)) ulen = sizeof(spaceUUID) - 1;
+            if (ulen > 0) {
+                memcpy(spaceUUID, setReq->spaceUUID, ulen);
+                spaceUUID[ulen] = '\0';
+            }
+            if (setReq->path_desc.address && setReq->path_desc.size > 0) {
+                uint32_t plen = setReq->path_desc.size;
+                if (plen >= sizeof(path)) plen = sizeof(path) - 1;
+                memcpy(path, setReq->path_desc.address, plen);
+                path[plen] = '\0';
+            }
+        }
+        os_log(log, "MIG SetDesktopForDisplayAndSpace (96548): display=0x%x uuid=%{public}s path=%{public}s", display_id, spaceUUID, path);
+        if (callbacks.setDesktop) {
+            callbacks.setDesktop(display_id, spaceUUID, path, userData);
+        }
+        SET_SIMPLE_REPLY(msg_id, KERN_SUCCESS);
+        return TRUE;
+    }
+
+    #undef SET_SIMPLE_REPLY
+
+    /* Generic successful stub for other routines */
+    if (os_log_type_enabled(log, OS_LOG_TYPE_DEBUG)) {
+        os_log_debug(log, "MIG generic routine: msg_id=%d", msg_id);
+    }
     OmniMIGSimpleReply *simpleReply = (OmniMIGSimpleReply *)reply;
     simpleReply->head.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(request->msgh_bits), 0);
     simpleReply->head.msgh_size = sizeof(OmniMIGSimpleReply);
@@ -468,10 +761,10 @@ boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t
 static void* dock_mach_server_loop(void *arg) {
     (void)arg;
     mach_msg_size_t max_req_size = DOCK_MIG_MAX_MESSAGE_SIZE;
-    mach_msg_size_t max_rep_size = sizeof(OmniMIGGetRectReply) + 64;
+    mach_msg_size_t max_rep_size = 1024;
 
     uint8_t req_buf[DOCK_MIG_MAX_MESSAGE_SIZE];
-    uint8_t rep_buf[sizeof(OmniMIGGetRectReply) + 64];
+    uint8_t rep_buf[1024];
 
     while (s_dock_server_running) {
         mach_msg_header_t *req = (mach_msg_header_t *)req_buf;
@@ -551,7 +844,7 @@ int OmniBridge_StartDockMachServer(const char *serviceName, mach_port_t *outServ
         }
         kr = mach_port_insert_right(mach_task_self(), port, port, MACH_MSG_TYPE_MAKE_SEND);
         if (kr != KERN_SUCCESS) {
-            mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
+            OmniBridge_DeallocateReceivePort(port);
             pthread_mutex_unlock(&s_dock_server_mutex);
             return (int)kr;
         }
@@ -595,8 +888,7 @@ void OmniBridge_StopDockMachServer(void) {
         s_dock_server_thread = NULL;
     }
     if (s_dock_server_port != MACH_PORT_NULL) {
-        mach_port_mod_refs(mach_task_self(), s_dock_server_port, MACH_PORT_RIGHT_RECEIVE, -1);
-        mach_port_deallocate(mach_task_self(), s_dock_server_port);
+        OmniBridge_RecoverMachPort(NULL, s_dock_server_port);
         s_dock_server_port = MACH_PORT_NULL;
     }
     pthread_mutex_unlock(&s_dock_server_mutex);
@@ -615,6 +907,73 @@ kern_return_t OmniBridge_SendMachMessage(mach_port_t port, mach_msg_header_t *ms
     if (port == MACH_PORT_NULL || !msg) return KERN_INVALID_ARGUMENT;
     msg->msgh_remote_port = port;
     return mach_msg(msg, MACH_SEND_MSG | MACH_SEND_TIMEOUT, size, 0, MACH_PORT_NULL, 1000, MACH_PORT_NULL);
+}
+
+kern_return_t OmniBridge_SendDockRPCWithPayload(
+    mach_port_t serverPort,
+    mach_port_t replyPort,
+    mach_msg_header_t *inRequest,
+    mach_msg_size_t requestSize,
+    mach_msg_header_t *outReply,
+    mach_msg_size_t replyBufferSize,
+    uint32_t timeoutMs
+) {
+    if (serverPort == MACH_PORT_NULL || !inRequest || !outReply || replyBufferSize < sizeof(mach_msg_header_t)) {
+        return KERN_INVALID_ARGUMENT;
+    }
+
+    bool ownReplyPort = false;
+    mach_port_t rcvPort = replyPort;
+    if (rcvPort == MACH_PORT_NULL) {
+        kern_return_t kr = mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &rcvPort);
+        if (kr != KERN_SUCCESS) {
+            return kr;
+        }
+        ownReplyPort = true;
+    }
+
+    mach_msg_size_t bufSize = (requestSize > replyBufferSize ? requestSize : replyBufferSize) + 256;
+    if (bufSize < 1024) bufSize = 1024;
+    uint8_t *rpcBuffer = (uint8_t *)malloc(bufSize);
+    if (!rpcBuffer) {
+        if (ownReplyPort) OmniBridge_DeallocateReceivePort(rcvPort);
+        return KERN_RESOURCE_SHORTAGE;
+    }
+    memset(rpcBuffer, 0, bufSize);
+    memcpy(rpcBuffer, inRequest, requestSize);
+
+    mach_msg_header_t *msg = (mach_msg_header_t *)rpcBuffer;
+    msg->msgh_remote_port = serverPort;
+    msg->msgh_local_port = rcvPort;
+    msg->msgh_size = requestSize;
+    if (msg->msgh_bits == 0) {
+        msg->msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_MAKE_SEND_ONCE);
+    } else {
+        msg->msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(msg->msgh_bits), MACH_MSG_TYPE_MAKE_SEND_ONCE) | (msg->msgh_bits & MACH_MSGH_BITS_COMPLEX);
+    }
+
+    mach_msg_return_t mr = mach_msg(
+        msg,
+        MACH_SEND_MSG | MACH_RCV_MSG | MACH_SEND_TIMEOUT | MACH_RCV_TIMEOUT,
+        requestSize,
+        bufSize,
+        rcvPort,
+        timeoutMs,
+        MACH_PORT_NULL
+    );
+
+    if (mr == MACH_MSG_SUCCESS) {
+        mach_msg_size_t copyLen = (msg->msgh_size <= replyBufferSize) ? msg->msgh_size : replyBufferSize;
+        memcpy(outReply, msg, copyLen);
+    }
+
+    free(rpcBuffer);
+
+    if (ownReplyPort) {
+        OmniBridge_DeallocateReceivePort(rcvPort);
+    }
+
+    return (kern_return_t)mr;
 }
 
 kern_return_t OmniBridge_SendDockRPC(
@@ -639,7 +998,7 @@ kern_return_t OmniBridge_SendDockRPC(
         ownReplyPort = true;
     }
 
-    uint8_t buffer[256];
+    uint8_t buffer[512];
     mach_msg_header_t *msg = (mach_msg_header_t *)buffer;
     memset(buffer, 0, sizeof(buffer));
 
@@ -673,8 +1032,16 @@ kern_return_t OmniBridge_SendDockRPC(
 
 kern_return_t OmniBridge_ProbeMachService(const char *serviceName, mach_port_t *outPort) {
     if (!serviceName) return KERN_INVALID_ARGUMENT;
+    mach_port_t bp = MACH_PORT_NULL;
+    kern_return_t bkr = task_get_special_port(mach_task_self(), TASK_BOOTSTRAP_PORT, &bp);
+    if (bkr != KERN_SUCCESS || bp == MACH_PORT_NULL) {
+        bp = bootstrap_port;
+    }
     mach_port_t port = MACH_PORT_NULL;
-    kern_return_t kr = bootstrap_look_up(bootstrap_port, serviceName, &port);
+    kern_return_t kr = bootstrap_look_up(bp, serviceName, &port);
+    if (bp != MACH_PORT_NULL && bp != bootstrap_port) {
+        mach_port_deallocate(mach_task_self(), bp);
+    }
     if (kr != KERN_SUCCESS) {
         if (outPort) *outPort = MACH_PORT_NULL;
         return kr;
@@ -683,7 +1050,6 @@ kern_return_t OmniBridge_ProbeMachService(const char *serviceName, mach_port_t *
     mach_port_type_t ptype = 0;
     kr = mach_port_type(mach_task_self(), port, &ptype);
     if (kr != KERN_SUCCESS) {
-        mach_port_deallocate(mach_task_self(), port);
         if (outPort) *outPort = MACH_PORT_NULL;
         return kr;
     }
@@ -704,31 +1070,89 @@ kern_return_t OmniBridge_ProbeMachService(const char *serviceName, mach_port_t *
 
 kern_return_t OmniBridge_RecoverMachPort(const char *serviceName, mach_port_t port) {
     mach_port_t target = port;
-    bool deallocSend = false;
 
+    mach_port_t current_bp = MACH_PORT_NULL;
+    task_get_special_port(mach_task_self(), TASK_BOOTSTRAP_PORT, &current_bp);
+    if (target == mach_task_self() || target == bootstrap_port || (current_bp != MACH_PORT_NULL && target == current_bp)) {
+        if (current_bp != MACH_PORT_NULL && current_bp != bootstrap_port) {
+            mach_port_deallocate(mach_task_self(), current_bp);
+        }
+        return KERN_SUCCESS;
+    }
+
+    // If no explicit port was passed, probe bootstrap for any lingering registration
     if (target == MACH_PORT_NULL && serviceName != NULL) {
-        kern_return_t kr = bootstrap_look_up(bootstrap_port, (char *)serviceName, &target);
-        if (kr != KERN_SUCCESS) {
-            return KERN_SUCCESS;
+        mach_port_t lookedUp = MACH_PORT_NULL;
+        mach_port_t bp = (current_bp != MACH_PORT_NULL) ? current_bp : bootstrap_port;
+        kern_return_t kr = bootstrap_look_up(bp, (char *)serviceName, &lookedUp);
+        if (kr == KERN_SUCCESS && lookedUp != MACH_PORT_NULL) {
+            target = lookedUp;
+        } else {
+            if (current_bp != MACH_PORT_NULL && current_bp != bootstrap_port) {
+                mach_port_deallocate(mach_task_self(), current_bp);
+            }
+            return KERN_SUCCESS; // Clean: service is not registered in bootstrap
         }
-        deallocSend = true;
     }
 
-    if (target != MACH_PORT_NULL) {
-        mach_port_type_t ptype = 0;
-        kern_return_t kr = mach_port_type(mach_task_self(), target, &ptype);
-        if (kr == KERN_SUCCESS) {
-            if (ptype & MACH_PORT_TYPE_DEAD_NAME) {
-                mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_DEAD_NAME, -1);
-            } else if (ptype & MACH_PORT_TYPE_RECEIVE) {
-                mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_RECEIVE, -1);
-            } else if (ptype & MACH_PORT_TYPE_SEND) {
-                mach_port_deallocate(mach_task_self(), target);
-            }
-        } else if (deallocSend) {
-            mach_port_deallocate(mach_task_self(), target);
+    if (current_bp != MACH_PORT_NULL && current_bp != bootstrap_port) {
+        mach_port_deallocate(mach_task_self(), current_bp);
+    }
+
+    if (target == MACH_PORT_NULL || target == MACH_PORT_DEAD || target == mach_task_self() || target == bootstrap_port) {
+        return KERN_SUCCESS;
+    }
+
+    mach_port_type_t ptype = 0;
+    kern_return_t kr = mach_port_type(mach_task_self(), target, &ptype);
+    if (kr != KERN_SUCCESS) {
+        return (kr == KERN_INVALID_NAME) ? KERN_SUCCESS : kr;
+    }
+
+    // 1. Deallocate receive right if present
+    if (ptype & MACH_PORT_TYPE_RECEIVE) {
+        mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_RECEIVE, -1);
+    }
+
+    // Re-validate port type before inspecting send right
+    ptype = 0;
+    kr = mach_port_type(mach_task_self(), target, &ptype);
+    if (kr != KERN_SUCCESS) {
+        return (kr == KERN_INVALID_NAME) ? KERN_SUCCESS : kr;
+    }
+
+    // 2. Deallocate send right if present (release one reference without wiping process-wide rights)
+    if (ptype & MACH_PORT_TYPE_SEND) {
+        mach_port_deallocate(mach_task_self(), target);
+    }
+
+    // Re-validate port type before inspecting send-once right
+    ptype = 0;
+    kr = mach_port_type(mach_task_self(), target, &ptype);
+    if (kr != KERN_SUCCESS) {
+        return (kr == KERN_INVALID_NAME) ? KERN_SUCCESS : kr;
+    }
+
+    // 3. Deallocate send-once right if present
+    if (ptype & MACH_PORT_TYPE_SEND_ONCE) {
+        mach_port_deallocate(mach_task_self(), target);
+    }
+
+    // Re-validate port type before inspecting dead-name right
+    ptype = 0;
+    kr = mach_port_type(mach_task_self(), target, &ptype);
+    if (kr != KERN_SUCCESS) {
+        return (kr == KERN_INVALID_NAME) ? KERN_SUCCESS : kr;
+    }
+
+    // 4. Deallocate dead-name right if present (exhaust all urefs to eliminate kernel leaks)
+    if (ptype & MACH_PORT_TYPE_DEAD_NAME) {
+        mach_port_urefs_t drefs = 0;
+        if (mach_port_get_refs(mach_task_self(), target, MACH_PORT_RIGHT_DEAD_NAME, &drefs) == KERN_SUCCESS && drefs > 0) {
+            mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_DEAD_NAME, -((mach_port_delta_t)drefs));
         }
     }
+
     return KERN_SUCCESS;
 }
 
@@ -738,32 +1162,64 @@ mach_port_t OmniBridge_AllocateReceivePort(void) {
 }
 
 kern_return_t OmniBridge_DeallocateReceivePort(mach_port_t port) {
-    if (port == MACH_PORT_NULL) return KERN_SUCCESS;
-    return mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
+    if (port == MACH_PORT_NULL || port == MACH_PORT_DEAD) return KERN_SUCCESS;
+
+    mach_port_type_t ptype = 0;
+    kern_return_t kr = mach_port_type(mach_task_self(), port, &ptype);
+    if (kr != KERN_SUCCESS || !(ptype & MACH_PORT_TYPE_RECEIVE)) {
+        return KERN_SUCCESS;
+    }
+
+    kr = mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
+    if (kr == KERN_INVALID_NAME || kr == KERN_INVALID_RIGHT) {
+        return KERN_SUCCESS;
+    }
+    return kr;
 }
 
 kern_return_t OmniBridge_RequestDeadNameNotification(mach_port_t targetPort, mach_port_t notifyPort, mach_port_t *outPrevious) {
     if (targetPort == MACH_PORT_NULL || notifyPort == MACH_PORT_NULL) return KERN_INVALID_ARGUMENT;
     mach_port_t prev = MACH_PORT_NULL;
-    kern_return_t kr = mach_port_request_notification(mach_task_self(), targetPort, MACH_NOTIFY_DEAD_NAME, 0, notifyPort, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev);
-    if (outPrevious) *outPrevious = prev;
+    kern_return_t kr = mach_port_request_notification(
+        mach_task_self(),
+        targetPort,
+        MACH_NOTIFY_DEAD_NAME,
+        0,
+        notifyPort,
+        MACH_MSG_TYPE_MAKE_SEND_ONCE,
+        &prev
+    );
+    if (outPrevious) {
+        *outPrevious = prev;
+    } else if (prev != MACH_PORT_NULL) {
+        mach_port_deallocate(mach_task_self(), prev);
+    }
     return kr;
 }
 
 #pragma pack(push, 4)
 typedef struct {
-    mach_msg_header_t header;
-    mach_msg_body_t body;
-    mach_port_name_t not_port;
-    mach_msg_trailer_t trailer;
+    mach_msg_header_t header;       // 24 bytes
+    NDR_record_t NDR;               // 8 bytes (fixes 4-byte offset bug)
+    mach_port_name_t not_port;      // 4 bytes (dead port name at offset 32)
+    mach_msg_max_trailer_t trailer; // 68 bytes (prevents MACH_RCV_TOO_LARGE)
 } DeadNameNotificationMsg;
 #pragma pack(pop)
 
 kern_return_t OmniBridge_ReceiveDeadNameNotification(mach_port_t notifyPort, uint32_t timeoutMs, mach_port_t *outDeadPort) {
     if (notifyPort == MACH_PORT_NULL) return KERN_INVALID_ARGUMENT;
+    if (outDeadPort) *outDeadPort = MACH_PORT_NULL;
     DeadNameNotificationMsg msg;
     memset(&msg, 0, sizeof(msg));
-    mach_msg_return_t mr = mach_msg(&msg.header, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof(msg), notifyPort, timeoutMs, MACH_PORT_NULL);
+    mach_msg_return_t mr = mach_msg(
+        &msg.header,
+        MACH_RCV_MSG | MACH_RCV_TIMEOUT,
+        0,
+        sizeof(msg),
+        notifyPort,
+        timeoutMs,
+        MACH_PORT_NULL
+    );
     if (mr != MACH_MSG_SUCCESS) return (kern_return_t)mr;
     if (msg.header.msgh_id == MACH_NOTIFY_DEAD_NAME) {
         if (outDeadPort) *outDeadPort = msg.not_port;
@@ -1039,3 +1495,451 @@ void OmniBridge_DestroyDisplayLink(void *displayLinkRef) {
     }
     free(wrapper);
 }
+
+/* ========================================================================= */
+/* Live Multi-Touch Trackpad Hardware Ingestion Bridge Implementation       */
+/* ========================================================================= */
+
+typedef void* MTDeviceRef;
+
+typedef struct {
+    float x;
+    float y;
+} MTPoint;
+
+typedef struct {
+    MTPoint position;
+    MTPoint velocity;
+} MTVector;
+
+#pragma pack(push, 4)
+typedef struct {
+    int32_t frame;               /* Offset 0: Frame sequence number */
+    double timestamp;            /* Offset 4: Timestamp (packed 4-byte alignment!) */
+    int32_t pathIndex;           /* Offset 12: Internal driver path index */
+    int32_t state;               /* Offset 16: Touch state (MTTouchState) */
+    int32_t fingerID;            /* Offset 20: Persistent finger ID */
+    int32_t handID;              /* Offset 24: Typically 1 */
+    MTVector normalizedVector;   /* Offset 28: pos (x,y) [0,1], vel (x,y) 1/s */
+    float zTotal;                /* Offset 44: Contact pressure / total area */
+    int32_t field9;              /* Offset 48: Reserved */
+    float angle;                 /* Offset 52: Ellipse angle */
+    float majorAxis;             /* Offset 56: Major axis */
+    float minorAxis;             /* Offset 60: Minor axis */
+    MTVector absoluteVector;     /* Offset 64: Physical coordinates (mm, mm/s) */
+    int32_t field14;             /* Offset 80: Reserved */
+    int32_t field15;             /* Offset 84: Reserved */
+    float zDensity;              /* Offset 88: Peak pressure density */
+} MTTouch;                       /* Total Size: 92 bytes */
+#pragma pack(pop)
+
+typedef int (*MTContactCallbackFunctionWithRefcon)(
+    MTDeviceRef device,
+    MTTouch *touches,
+    int numTouches,
+    double timestamp,
+    int frame,
+    void *refcon
+);
+
+typedef MTDeviceRef (*fn_MTDeviceCreateDefault)(void);
+typedef void (*fn_MTRegisterContactFrameCallbackWithRefcon)(
+    MTDeviceRef device,
+    MTContactCallbackFunctionWithRefcon callback,
+    void *refcon
+);
+typedef void (*fn_MTUnregisterContactFrameCallback)(MTDeviceRef device, void *callback);
+typedef void (*fn_MTDeviceStart)(MTDeviceRef device, int mode);
+typedef void (*fn_MTDeviceStop)(MTDeviceRef device);
+typedef bool (*fn_MTDeviceIsRunning)(MTDeviceRef device);
+typedef void (*fn_MTDeviceRelease)(MTDeviceRef device);
+
+struct OmniTouchListener {
+    void *frameworkHandle;
+    MTDeviceRef device;
+    OmniTouchFrameCallback callback;
+    void *userData;
+    _Atomic bool isRunning;
+    _Atomic int32_t activeCallbacks;
+    bool isMock;
+    pthread_mutex_t lifecycleMutex;
+
+    /* Resolved Dynamic Function Pointers */
+    fn_MTDeviceCreateDefault p_MTDeviceCreateDefault;
+    fn_MTRegisterContactFrameCallbackWithRefcon p_MTRegisterContactFrameCallbackWithRefcon;
+    fn_MTUnregisterContactFrameCallback p_MTUnregisterContactFrameCallback;
+    fn_MTDeviceStart p_MTDeviceStart;
+    fn_MTDeviceStop p_MTDeviceStop;
+    fn_MTDeviceIsRunning p_MTDeviceIsRunning;
+    fn_MTDeviceRelease p_MTDeviceRelease;
+};
+
+/**
+ * Internal bridge callback trampoline invoked directly by MultitouchSupport.
+ * Concurrently processes hardware frames, converts contacts, and forwards to Swift.
+ */
+static int OmniBridge_InternalTouchCallback(
+    MTDeviceRef device,
+    MTTouch *touches,
+    int numTouches,
+    double timestamp,
+    int frame,
+    void *refcon
+) {
+    (void)device;
+    OmniTouchListener *listener = (OmniTouchListener *)refcon;
+    if (!listener) return 0;
+    if (!atomic_load_explicit(&listener->isRunning, memory_order_acquire)) return 0;
+
+    atomic_fetch_add_explicit(&listener->activeCallbacks, 1, memory_order_acquire);
+
+    if (atomic_load_explicit(&listener->isRunning, memory_order_acquire) && listener->callback) {
+        if (numTouches <= 0 || !touches) {
+            listener->callback(listener->userData, NULL, 0, timestamp, frame);
+        } else {
+            /* Zero-allocation stack buffer for up to 32 simultaneous touches */
+            #define OMNI_MAX_TOUCH_CONTACTS 32
+            OmniTouchContact stackContacts[OMNI_MAX_TOUCH_CONTACTS];
+            int count = (numTouches > OMNI_MAX_TOUCH_CONTACTS) ? OMNI_MAX_TOUCH_CONTACTS : numTouches;
+
+            for (int i = 0; i < count; i++) {
+                stackContacts[i].fingerID = touches[i].fingerID;
+                stackContacts[i].state    = touches[i].state;
+                stackContacts[i].posX     = touches[i].normalizedVector.position.x;
+                stackContacts[i].posY     = touches[i].normalizedVector.position.y;
+                stackContacts[i].velX     = touches[i].normalizedVector.velocity.x;
+                stackContacts[i].velY     = touches[i].normalizedVector.velocity.y;
+                stackContacts[i].pressure = touches[i].zTotal;
+            }
+
+            listener->callback(listener->userData, stackContacts, count, timestamp, frame);
+            #undef OMNI_MAX_TOUCH_CONTACTS
+        }
+    }
+
+    atomic_fetch_sub_explicit(&listener->activeCallbacks, 1, memory_order_release);
+    return 0;
+}
+
+OmniTouchListener* OmniBridge_CreateTouchListener(OmniTouchFrameCallback callback, void *userData) {
+    if (!callback) return NULL;
+
+    /* Check if environment explicitly requests mock mode for headless CI */
+    const char *mockEnv = getenv("OMNIBLACK_MOCK_TOUCH");
+    if (mockEnv && strcmp(mockEnv, "1") == 0) {
+        return OmniBridge_CreateMockTouchListener(callback, userData);
+    }
+
+    void *handle = dlopen("/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport", RTLD_LAZY | RTLD_LOCAL);
+    if (!handle) return NULL;
+
+    fn_MTDeviceCreateDefault p_create = (fn_MTDeviceCreateDefault)dlsym(handle, "MTDeviceCreateDefault");
+    fn_MTRegisterContactFrameCallbackWithRefcon p_reg = (fn_MTRegisterContactFrameCallbackWithRefcon)dlsym(handle, "MTRegisterContactFrameCallbackWithRefcon");
+    fn_MTUnregisterContactFrameCallback p_unreg = (fn_MTUnregisterContactFrameCallback)dlsym(handle, "MTUnregisterContactFrameCallback");
+    fn_MTDeviceStart p_start = (fn_MTDeviceStart)dlsym(handle, "MTDeviceStart");
+    fn_MTDeviceStop p_stop = (fn_MTDeviceStop)dlsym(handle, "MTDeviceStop");
+    fn_MTDeviceIsRunning p_is_running = (fn_MTDeviceIsRunning)dlsym(handle, "MTDeviceIsRunning");
+    fn_MTDeviceRelease p_release = (fn_MTDeviceRelease)dlsym(handle, "MTDeviceRelease");
+
+    if (!p_create || !p_reg || !p_start || !p_stop) {
+        dlclose(handle);
+        return NULL;
+    }
+
+    MTDeviceRef dev = p_create();
+    if (!dev) {
+        /* Non-trackpad environment (e.g. Mac mini / iMac with standard mouse): return NULL safely */
+        dlclose(handle);
+        return NULL;
+    }
+
+    OmniTouchListener *listener = (OmniTouchListener *)calloc(1, sizeof(OmniTouchListener));
+    if (!listener) {
+        if (p_release) p_release(dev);
+        else CFRelease((CFTypeRef)dev);
+        dlclose(handle);
+        return NULL;
+    }
+
+    listener->frameworkHandle = handle;
+    listener->device = dev;
+    listener->callback = callback;
+    listener->userData = userData;
+    atomic_store_explicit(&listener->isRunning, false, memory_order_relaxed);
+    atomic_store_explicit(&listener->activeCallbacks, 0, memory_order_relaxed);
+    listener->isMock = false;
+    pthread_mutex_init(&listener->lifecycleMutex, NULL);
+
+    listener->p_MTDeviceCreateDefault = p_create;
+    listener->p_MTRegisterContactFrameCallbackWithRefcon = p_reg;
+    listener->p_MTUnregisterContactFrameCallback = p_unreg;
+    listener->p_MTDeviceStart = p_start;
+    listener->p_MTDeviceStop = p_stop;
+    listener->p_MTDeviceIsRunning = p_is_running;
+    listener->p_MTDeviceRelease = p_release;
+
+    listener->p_MTRegisterContactFrameCallbackWithRefcon(dev, OmniBridge_InternalTouchCallback, listener);
+    return listener;
+}
+
+OmniTouchListener* OmniBridge_CreateMockTouchListener(OmniTouchFrameCallback callback, void *userData) {
+    if (!callback) return NULL;
+
+    OmniTouchListener *listener = (OmniTouchListener *)calloc(1, sizeof(OmniTouchListener));
+    if (!listener) return NULL;
+
+    listener->frameworkHandle = NULL;
+    listener->device = NULL;
+    listener->callback = callback;
+    listener->userData = userData;
+    atomic_store_explicit(&listener->isRunning, false, memory_order_relaxed);
+    atomic_store_explicit(&listener->activeCallbacks, 0, memory_order_relaxed);
+    listener->isMock = true;
+    pthread_mutex_init(&listener->lifecycleMutex, NULL);
+    return listener;
+}
+
+bool OmniBridge_StartTouchListener(OmniTouchListener *listener) {
+    if (!listener) return false;
+
+    pthread_mutex_lock(&listener->lifecycleMutex);
+    if (atomic_load_explicit(&listener->isRunning, memory_order_acquire)) {
+        pthread_mutex_unlock(&listener->lifecycleMutex);
+        return true;
+    }
+
+    if (listener->isMock) {
+        atomic_store_explicit(&listener->isRunning, true, memory_order_release);
+        pthread_mutex_unlock(&listener->lifecycleMutex);
+        return true;
+    }
+
+    if (!listener->device || !listener->p_MTDeviceStart) {
+        pthread_mutex_unlock(&listener->lifecycleMutex);
+        return false;
+    }
+
+    listener->p_MTDeviceStart(listener->device, 0);
+    atomic_store_explicit(&listener->isRunning, true, memory_order_release);
+    pthread_mutex_unlock(&listener->lifecycleMutex);
+    return true;
+}
+
+bool OmniBridge_StopTouchListener(OmniTouchListener *listener) {
+    if (!listener) return false;
+
+    pthread_mutex_lock(&listener->lifecycleMutex);
+    if (!atomic_load_explicit(&listener->isRunning, memory_order_acquire)) {
+        pthread_mutex_unlock(&listener->lifecycleMutex);
+        return true;
+    }
+
+    /* 1. Signal callback to abort immediately */
+    atomic_store_explicit(&listener->isRunning, false, memory_order_release);
+
+    /* 2. Stop hardware device stream */
+    if (!listener->isMock && listener->device && listener->p_MTDeviceStop) {
+        listener->p_MTDeviceStop(listener->device);
+    }
+
+    /* 3. Drain in-flight callback executions */
+    while (atomic_load_explicit(&listener->activeCallbacks, memory_order_acquire) > 0) {
+        usleep(1000); /* 1ms sleep */
+    }
+
+    pthread_mutex_unlock(&listener->lifecycleMutex);
+    return true;
+}
+
+void OmniBridge_DestroyTouchListener(OmniTouchListener *listener) {
+    if (!listener) return;
+
+    /* Ensure device is stopped and all active callbacks have drained */
+    OmniBridge_StopTouchListener(listener);
+
+    pthread_mutex_lock(&listener->lifecycleMutex);
+    if (!listener->isMock && listener->device) {
+        if (listener->p_MTUnregisterContactFrameCallback) {
+            listener->p_MTUnregisterContactFrameCallback(listener->device, (void *)OmniBridge_InternalTouchCallback);
+        }
+        if (listener->p_MTDeviceRelease) {
+            listener->p_MTDeviceRelease(listener->device);
+        } else {
+            CFRelease((CFTypeRef)listener->device);
+        }
+        listener->device = NULL;
+    }
+
+    if (listener->frameworkHandle) {
+        dlclose(listener->frameworkHandle);
+        listener->frameworkHandle = NULL;
+    }
+
+    pthread_mutex_unlock(&listener->lifecycleMutex);
+    pthread_mutex_destroy(&listener->lifecycleMutex);
+    free(listener);
+}
+
+void OmniBridge_InjectTouchFrameForTesting(
+    OmniTouchListener *listener,
+    const OmniTouchContact *contacts,
+    int count,
+    double timestamp,
+    int frame
+) {
+    if (!listener) return;
+    if (count < 0) return;
+    if (count > 0 && !contacts) return;
+    if (!atomic_load_explicit(&listener->isRunning, memory_order_acquire)) return;
+
+    atomic_fetch_add_explicit(&listener->activeCallbacks, 1, memory_order_acquire);
+    if (atomic_load_explicit(&listener->isRunning, memory_order_acquire) && listener->callback) {
+        listener->callback(listener->userData, contacts, count, timestamp, frame);
+    }
+    atomic_fetch_sub_explicit(&listener->activeCallbacks, 1, memory_order_release);
+}
+
+/* ========================================================================= */
+/* Private SkyLight Compositor Event Tap & Hotkey SPIs                       */
+/* ========================================================================= */
+
+typedef CFMachPortRef (*fn_SLSEventTapCreate)(
+    CGEventTapLocation location,
+    CFStringRef _Nullable tapTarget,
+    CGEventTapPlacement placement,
+    CGEventTapOptions options,
+    CGEventMask eventsOfInterest,
+    CGEventTapCallBack callback,
+    void * _Nullable refcon
+);
+
+typedef CFMachPortRef (*fn_SLEventTapCreate)(
+    CGEventTapLocation location,
+    CGEventTapPlacement placement,
+    CGEventTapOptions options,
+    CGEventMask eventsOfInterest,
+    CGEventTapCallBack callback,
+    void * _Nullable refcon
+);
+
+typedef void (*fn_SLSSetEventTapTimeout)(double timeoutSeconds);
+typedef void (*fn_SLEventTapEnable)(CFMachPortRef tap, bool enable);
+typedef CGError (*fn_SLSSetGlobalHotKeyOperatingMode)(int32_t cid, int32_t mode);
+
+static fn_SLSEventTapCreate s_fn_SLSEventTapCreate = NULL;
+static fn_SLEventTapCreate s_fn_SLEventTapCreate = NULL;
+static fn_SLSSetEventTapTimeout s_fn_SLSSetEventTapTimeout = NULL;
+static fn_SLEventTapEnable s_fn_SLEventTapEnable = NULL;
+static fn_SLSSetGlobalHotKeyOperatingMode s_fn_SLSSetGlobalHotKeyOperatingMode = NULL;
+static pthread_once_t s_eventtap_init_once = PTHREAD_ONCE_INIT;
+
+static void OmniBridge_InitEventTapSymbols(void) {
+    // 7-argument private creators
+    s_fn_SLSEventTapCreate = (fn_SLSEventTapCreate)resolve_with_fallbacks("SLSEventTapCreate", "CGSEventTapCreate");
+
+    // 6-argument private creator fallbacks
+    s_fn_SLEventTapCreate = (fn_SLEventTapCreate)resolve_with_fallbacks("SLEventTapCreate", "CGEventTapCreate");
+
+    s_fn_SLSSetEventTapTimeout = (fn_SLSSetEventTapTimeout)resolve_with_fallbacks("SLSSetEventTapTimeout", "CGSSetEventTapTimeout");
+    s_fn_SLEventTapEnable = (fn_SLEventTapEnable)resolve_with_fallbacks("SLEventTapEnable", "SLSEventTapEnable");
+    s_fn_SLSSetGlobalHotKeyOperatingMode = (fn_SLSSetGlobalHotKeyOperatingMode)resolve_with_fallbacks("SLSSetGlobalHotKeyOperatingMode", "CGSSetGlobalHotKeyOperatingMode");
+}
+
+CFMachPortRef OmniBridge_CreateEventTap(
+    CGEventTapLocation location,
+    CGEventTapPlacement placement,
+    CGEventTapOptions options,
+    CGEventMask eventsOfInterest,
+    CGEventTapCallBack callback,
+    void *refcon
+) {
+    pthread_once(&s_eventtap_init_once, OmniBridge_InitEventTapSymbols);
+
+    // Primary Tier: 7-parameter private SkyLight SPI (SLSEventTapCreate / CGSEventTapCreate)
+    if (s_fn_SLSEventTapCreate) {
+        CFMachPortRef tap = s_fn_SLSEventTapCreate(location, NULL, placement, options, eventsOfInterest, callback, refcon);
+        if (tap) return tap;
+
+        if (location != kCGSessionEventTap) {
+            tap = s_fn_SLSEventTapCreate(kCGSessionEventTap, NULL, placement, options, eventsOfInterest, callback, refcon);
+            if (tap) return tap;
+        }
+
+        if (location != kCGAnnotatedSessionEventTap) {
+            tap = s_fn_SLSEventTapCreate(kCGAnnotatedSessionEventTap, NULL, placement, options, eventsOfInterest, callback, refcon);
+            if (tap) return tap;
+        }
+
+        if (location != kCGHIDEventTap) {
+            tap = s_fn_SLSEventTapCreate(kCGHIDEventTap, NULL, placement, options, eventsOfInterest, callback, refcon);
+            if (tap) return tap;
+        }
+    }
+
+    // Secondary Tier: 6-parameter private SkyLight SPI (SLEventTapCreate / CGEventTapCreate)
+    if (s_fn_SLEventTapCreate) {
+        CFMachPortRef tap = s_fn_SLEventTapCreate(location, placement, options, eventsOfInterest, callback, refcon);
+        if (tap) return tap;
+
+        if (location != kCGSessionEventTap) {
+            tap = s_fn_SLEventTapCreate(kCGSessionEventTap, placement, options, eventsOfInterest, callback, refcon);
+            if (tap) return tap;
+        }
+
+        if (location != kCGAnnotatedSessionEventTap) {
+            tap = s_fn_SLEventTapCreate(kCGAnnotatedSessionEventTap, placement, options, eventsOfInterest, callback, refcon);
+            if (tap) return tap;
+        }
+
+        if (location != kCGHIDEventTap) {
+            tap = s_fn_SLEventTapCreate(kCGHIDEventTap, placement, options, eventsOfInterest, callback, refcon);
+            if (tap) return tap;
+        }
+    }
+
+    // Tertiary Tier: Public CoreGraphics Fallback
+    CFMachPortRef cgTap = CGEventTapCreate(location, placement, options, eventsOfInterest, callback, refcon);
+    if (cgTap) return cgTap;
+
+    if (location != kCGSessionEventTap) {
+        cgTap = CGEventTapCreate(kCGSessionEventTap, placement, options, eventsOfInterest, callback, refcon);
+        if (cgTap) return cgTap;
+    }
+
+    if (location != kCGAnnotatedSessionEventTap) {
+        cgTap = CGEventTapCreate(kCGAnnotatedSessionEventTap, placement, options, eventsOfInterest, callback, refcon);
+        if (cgTap) return cgTap;
+    }
+
+    if (location != kCGHIDEventTap) {
+        return CGEventTapCreate(kCGHIDEventTap, placement, options, eventsOfInterest, callback, refcon);
+    }
+    return NULL;
+}
+
+void OmniBridge_SetEventTapTimeout(CFMachPortRef tap, double timeoutSeconds) {
+    (void)tap;
+    pthread_once(&s_eventtap_init_once, OmniBridge_InitEventTapSymbols);
+    if (s_fn_SLSSetEventTapTimeout) {
+        s_fn_SLSSetEventTapTimeout(timeoutSeconds);
+    }
+}
+
+void OmniBridge_EnableEventTap(CFMachPortRef tap, bool enable) {
+    if (!tap) return;
+    pthread_once(&s_eventtap_init_once, OmniBridge_InitEventTapSymbols);
+    if (s_fn_SLEventTapEnable) {
+        s_fn_SLEventTapEnable(tap, enable);
+    }
+    CGEventTapEnable(tap, enable);
+}
+
+CGError OmniBridge_SetGlobalHotKeyOperatingMode(int32_t connectionId, int32_t mode) {
+    if (connectionId <= 0) return kCGErrorIllegalArgument;
+    pthread_once(&s_eventtap_init_once, OmniBridge_InitEventTapSymbols);
+    if (s_fn_SLSSetGlobalHotKeyOperatingMode) {
+        return s_fn_SLSSetGlobalHotKeyOperatingMode(connectionId, mode);
+    }
+    return kCGErrorNotImplemented;
+}
+

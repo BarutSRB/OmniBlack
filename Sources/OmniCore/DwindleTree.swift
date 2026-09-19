@@ -114,7 +114,16 @@ public final class DwindleTree: @unchecked Sendable {
     public private(set) var root: DwindleNode?
 
     /// The currently focused window ID.
-    public var focusedWindowID: WindowID?
+    public var focusedWindowID: WindowID? {
+        didSet {
+            guard let wid = focusedWindowID else { return }
+            if let node = root?.findNode(for: wid) {
+                if node.windowID != wid {
+                    node.selectTab(windowID: wid)
+                }
+            }
+        }
+    }
 
     /// Active configuration settings.
     public var settings: DwindleSettings
@@ -170,11 +179,16 @@ public final class DwindleTree: @unchecked Sendable {
     public func insert(window: WindowInfo, target: WindowID? = nil) -> DwindleNode {
         lock.lock()
         defer { lock.unlock() }
+        return insertInternal(window: window, target: target)
+    }
 
+    private func insertInternal(window: WindowInfo, target: WindowID? = nil) -> DwindleNode {
         // If window already exists, activate focus and return its leaf
         if let existing = root?.findNode(for: window.id) {
             existing.windowInfo = window
-            focusedWindowID = window.id
+            if !existing.isTabbed || existing.windowID == window.id {
+                focusedWindowID = window.id
+            }
             return existing
         }
 
@@ -272,9 +286,44 @@ public final class DwindleTree: @unchecked Sendable {
         return newLeaf
     }
 
-    // MARK: - Tree Removal
+    // MARK: - Tree Removal & Collapse
+
+    private func detachAndCollapseInternal(leaf targetLeaf: DwindleNode) {
+        guard let parent = targetLeaf.parent else {
+            self.root = nil
+            self.focusedWindowID = nil
+            return
+        }
+
+        guard let sibling = targetLeaf.sibling() else {
+            targetLeaf.detach()
+            return
+        }
+
+        targetLeaf.detach()
+        sibling.detach()
+
+        if let grandParent = parent.parent {
+            if grandParent.firstChild === parent {
+                grandParent.firstChild = sibling
+            } else {
+                grandParent.secondChild = sibling
+            }
+            sibling.parent = grandParent
+        } else {
+            sibling.parent = nil
+            self.root = sibling
+        }
+
+        parent.parent = nil
+        parent.firstChild = nil
+        parent.secondChild = nil
+
+        sibling.rect = parent.rect
+    }
 
     /// Removes a window from the tree, promoting its sibling and collapsing the branch.
+    /// If the window belongs to a tabbed container, removes only that tab while preserving the container.
     /// - Parameter windowID: The window ID to remove.
     /// - Returns: True if window was found and removed, false otherwise.
     @discardableResult
@@ -286,43 +335,24 @@ public final class DwindleTree: @unchecked Sendable {
             return false
         }
 
-        // Case 1: Removing the root leaf
-        guard let parent = targetLeaf.parent else {
-            self.root = nil
-            self.focusedWindowID = nil
-            return true
-        }
-
-        // Case 2: Node has a parent. Find sibling to promote
-        guard let sibling = targetLeaf.sibling() else {
-            // Degenerate branch fallback
-            targetLeaf.detach()
-            return true
-        }
-
-        // Detach both children from parent
-        targetLeaf.detach()
-        sibling.detach()
-
-        // Promote sibling to replace parent
-        if let grandParent = parent.parent {
-            if grandParent.firstChild === parent {
-                grandParent.firstChild = sibling
-            } else {
-                grandParent.secondChild = sibling
+        // Case 1: Tabbed group with multiple windows -> remove tab only
+        if targetLeaf.tabbedWindows.count > 1 {
+            targetLeaf.removeTab(windowID: windowID)
+            if focusedWindowID == windowID {
+                focusedWindowID = targetLeaf.windowID
             }
-            sibling.parent = grandParent
-        } else {
-            // Parent was root, promoted sibling becomes new root
-            sibling.parent = nil
-            self.root = sibling
+            if let area = lastTilingArea {
+                _ = solveInternal(in: area)
+            }
+            return true
         }
 
-        sibling.rect = parent.rect
+        // Case 2: Single window leaf -> collapse branch
+        let sibling = targetLeaf.sibling()
+        detachAndCollapseInternal(leaf: targetLeaf)
 
-        // Update focus if needed
         if focusedWindowID == windowID {
-            focusedWindowID = sibling.findFirstLeaf().windowID
+            focusedWindowID = sibling?.findFirstLeaf().windowID ?? root?.findFirstLeaf().windowID
         }
 
         if let area = lastTilingArea {
@@ -330,6 +360,192 @@ public final class DwindleTree: @unchecked Sendable {
         }
 
         return true
+    }
+
+    // MARK: - Tabbed Window Containers
+
+    /// Groups `windowID` into the same tabbed container as `targetID`.
+    @discardableResult
+    public func groupIntoTab(windowID: WindowID, targetID: WindowID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard windowID != targetID,
+              let nodeA = root?.findNode(for: windowID),
+              let nodeB = root?.findNode(for: targetID) else {
+            return false
+        }
+
+        if nodeA === nodeB {
+            nodeA.selectTab(windowID: windowID)
+            focusedWindowID = windowID
+            return true
+        }
+
+        let infoToMove: WindowInfo
+        if let found = nodeA.tabbedWindows.first(where: { $0.id == windowID }) {
+            infoToMove = found
+        } else if let winInfo = nodeA.windowInfo {
+            infoToMove = winInfo
+        } else {
+            infoToMove = WindowInfo(id: windowID, owningPID: 0, level: 0, bounds: nodeA.rect, title: nil)
+        }
+
+        if nodeA.tabbedWindows.count > 1 {
+            nodeA.removeTab(windowID: windowID)
+        } else {
+            detachAndCollapseInternal(leaf: nodeA)
+        }
+
+        nodeB.addTab(window: infoToMove, makeActive: true)
+        focusedWindowID = windowID
+
+        if let area = lastTilingArea {
+            _ = solveInternal(in: area)
+        }
+        return true
+    }
+
+    /// Groups `windowID` into a tab with its directional neighbor.
+    @discardableResult
+    public func groupInDirection(windowID: WindowID, direction: Direction) -> Bool {
+        guard let neighbor = findNeighbor(from: windowID, direction: direction) else {
+            return false
+        }
+        return groupIntoTab(windowID: windowID, targetID: neighbor)
+    }
+
+    /// Extracts a window from a tabbed container and reinserts it as an independent split leaf.
+    @discardableResult
+    public func ungroup(windowID: WindowID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard let node = root?.findNode(for: windowID),
+              node.tabbedWindows.count > 1 else {
+            return false
+        }
+
+        let info = node.tabbedWindows.first(where: { $0.id == windowID }) ??
+                   WindowInfo(id: windowID, owningPID: 0, level: 0, bounds: node.rect, title: nil)
+
+        node.removeTab(windowID: windowID)
+
+        let targetNeighbor = node.windowID
+        _ = insertInternal(window: info, target: targetNeighbor)
+        focusedWindowID = windowID
+
+        if let area = lastTilingArea {
+            _ = solveInternal(in: area)
+        }
+        return true
+    }
+
+    /// Cycles the active tab in the container enclosing `windowID` (or currently focused window).
+    @discardableResult
+    public func cycleTab(windowID: WindowID? = nil, forward: Bool = true) -> WindowID? {
+        lock.lock()
+        defer { lock.unlock() }
+
+        let target = windowID ?? focusedWindowID
+        guard let wid = target,
+              let node = root?.findNode(for: wid) else {
+            return nil
+        }
+
+        if let newActiveID = node.cycleTab(forward: forward) {
+            focusedWindowID = newActiveID
+            return newActiveID
+        }
+        return nil
+    }
+
+    /// Selects a specific tab by index in the container enclosing `windowID`.
+    @discardableResult
+    public func selectTab(windowID: WindowID, index: Int) -> WindowID? {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard let node = root?.findNode(for: windowID) else { return nil }
+        if let newActiveID = node.selectTab(at: index) {
+            focusedWindowID = newActiveID
+            return newActiveID
+        }
+        return nil
+    }
+
+    /// Selects a specific tab by window ID in the container enclosing `windowID`.
+    @discardableResult
+    public func selectTab(windowID: WindowID, targetWindowID: WindowID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard let node = root?.findNode(for: windowID) else { return false }
+        if node.selectTab(windowID: targetWindowID) {
+            focusedWindowID = targetWindowID
+            return true
+        }
+        return false
+    }
+
+    /// Physically moves a window node in the layout tree hierarchy toward a directional neighbor.
+    @discardableResult
+    public func moveWindowInDirection(windowID: WindowID, direction: Direction) -> Bool {
+        guard let neighbor = findNeighbor(from: windowID, direction: direction) else {
+            return false
+        }
+
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard let nodeA = root?.findNode(for: windowID),
+              let _ = root?.findNode(for: neighbor) else {
+            return false
+        }
+
+        let infoToMove: WindowInfo
+        if let found = nodeA.tabbedWindows.first(where: { $0.id == windowID }) {
+            infoToMove = found
+        } else if let winInfo = nodeA.windowInfo {
+            infoToMove = winInfo
+        } else {
+            infoToMove = WindowInfo(id: windowID, owningPID: 0, level: 0, bounds: nodeA.rect, title: nil)
+        }
+
+        if nodeA.tabbedWindows.count > 1 {
+            nodeA.removeTab(windowID: windowID)
+        } else {
+            detachAndCollapseInternal(leaf: nodeA)
+        }
+
+        _ = insertInternal(window: infoToMove, target: neighbor)
+        focusedWindowID = windowID
+
+        if let area = lastTilingArea {
+            _ = solveInternal(in: area)
+        }
+        return true
+    }
+
+    /// Returns whether the container for `windowID` is currently a tabbed group.
+    public func isTabbed(windowID: WindowID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return root?.findNode(for: windowID)?.isTabbed ?? false
+    }
+
+    /// Returns all window infos in the tab group for `windowID`.
+    public func tabbedWindows(for windowID: WindowID) -> [WindowInfo]? {
+        lock.lock()
+        defer { lock.unlock() }
+        return root?.findNode(for: windowID)?.tabbedWindows
+    }
+
+    /// Returns the active window ID in the tab group for `windowID`.
+    public func activeTab(for windowID: WindowID) -> WindowID? {
+        lock.lock()
+        defer { lock.unlock() }
+        return root?.findNode(for: windowID)?.windowID
     }
 
     // MARK: - Swap
@@ -387,7 +603,7 @@ public final class DwindleTree: @unchecked Sendable {
 
         let gapTolerance = max(settings.innerGap, 8.0) + 4.0
 
-        for leaf in allLeaves where leaf.windowID != windowID {
+        for leaf in allLeaves where leaf !== current {
             guard let candidateWid = leaf.windowID else { continue }
             let candRect = leaf.rect
 
@@ -616,7 +832,7 @@ public final class DwindleTree: @unchecked Sendable {
         guard !leaves.isEmpty else { return [:] }
 
         // Single window handling
-        if leaves.count == 1, let leaf = leaves.first, let wid = leaf.windowID {
+        if leaves.count == 1, let leaf = leaves.first {
             var singleRect: CGRect
             if leaf.isFullscreen {
                 singleRect = tilingArea
@@ -648,7 +864,15 @@ public final class DwindleTree: @unchecked Sendable {
                 )
             }
             leaf.rect = singleRect
-            return [wid: singleRect]
+            var singleOut: [WindowID: CGRect] = [:]
+            if !leaf.tabbedWindows.isEmpty {
+                for tw in leaf.tabbedWindows {
+                    singleOut[tw.id] = singleRect
+                }
+            } else if let wid = leaf.windowID {
+                singleOut[wid] = singleRect
+            }
+            return singleOut
         }
 
         // Multi-window recursive layout:
@@ -656,95 +880,120 @@ public final class DwindleTree: @unchecked Sendable {
         let usableArea = insetRect(tilingArea, by: settings.outerGaps)
 
         var output: [WindowID: CGRect] = [:]
-        solveNode(node: rootNode, availableRect: usableArea, output: &output)
+        solveIterative(rootNode: rootNode, usableArea: usableArea, output: &output)
 
         // If a window is fullscreen, override its output frame to full tilingArea,
         // but preserve background windows' solved tiled rects.
-        if let fullscreenLeaf = leaves.first(where: { $0.isFullscreen }), let wid = fullscreenLeaf.windowID {
+        if let fullscreenLeaf = leaves.first(where: { $0.isFullscreen }) {
             fullscreenLeaf.rect = tilingArea
-            output[wid] = tilingArea
+            if !fullscreenLeaf.tabbedWindows.isEmpty {
+                for tw in fullscreenLeaf.tabbedWindows {
+                    output[tw.id] = tilingArea
+                }
+            } else if let wid = fullscreenLeaf.windowID {
+                output[wid] = tilingArea
+            }
         }
 
         return output
     }
 
-    private func solveNode(
-        node: DwindleNode,
-        availableRect: CGRect,
+    private struct SolveItem {
+        let node: DwindleNode
+        let rect: CGRect
+    }
+
+    private func solveIterative(
+        rootNode: DwindleNode,
+        usableArea: CGRect,
         output: inout [WindowID: CGRect]
     ) {
-        if node.isLeaf {
-            var targetRect = availableRect
-            if node.isPseudo, let naturalBounds = node.windowInfo?.bounds, naturalBounds.size.width > 0 && naturalBounds.size.height > 0 {
-                let pWidth = max(1, min(availableRect.width, naturalBounds.width))
-                let pHeight = max(1, min(availableRect.height, naturalBounds.height))
-                targetRect = CGRect(
-                    x: availableRect.midX - pWidth / 2,
-                    y: availableRect.midY - pHeight / 2,
-                    width: pWidth,
-                    height: pHeight
+        var stack: [SolveItem] = [SolveItem(node: rootNode, rect: usableArea)]
+        var visited = Set<UUID>()
+
+        while let item = stack.popLast() {
+            let node = item.node
+            let availableRect = item.rect
+
+            guard visited.insert(node.id).inserted else { continue }
+
+            if node.isLeaf {
+                var targetRect = availableRect
+                if node.isPseudo, let naturalBounds = node.windowInfo?.bounds, naturalBounds.size.width > 0 && naturalBounds.size.height > 0 {
+                    let pWidth = max(1, min(availableRect.width, naturalBounds.width))
+                    let pHeight = max(1, min(availableRect.height, naturalBounds.height))
+                    targetRect = CGRect(
+                        x: availableRect.midX - pWidth / 2,
+                        y: availableRect.midY - pHeight / 2,
+                        width: pWidth,
+                        height: pHeight
+                    )
+                }
+                targetRect.size.width = max(1, targetRect.size.width)
+                targetRect.size.height = max(1, targetRect.size.height)
+                node.rect = targetRect
+                if !node.tabbedWindows.isEmpty {
+                    for tw in node.tabbedWindows {
+                        output[tw.id] = targetRect
+                    }
+                } else if let wid = node.windowID {
+                    output[wid] = targetRect
+                }
+                continue
+            }
+
+            node.rect = availableRect
+            guard let first = node.firstChild, let second = node.secondChild else { continue }
+
+            let split = node.splitType ?? .horizontal
+            let fraction = node.fraction
+            let gap = settings.innerGap
+
+            if split == .horizontal {
+                let totalUsableWidth = max(0, availableRect.width - gap)
+                let minW = min(settings.minWindowSize.width, max(0, totalUsableWidth / 2.0))
+                var firstWidth = (totalUsableWidth * fraction).rounded()
+                firstWidth = max(minW, min(firstWidth, max(0, totalUsableWidth - minW)))
+                let secondWidth = max(0, totalUsableWidth - firstWidth)
+
+                let r1 = CGRect(
+                    x: availableRect.minX,
+                    y: availableRect.minY,
+                    width: max(1, firstWidth),
+                    height: max(1, availableRect.height)
                 )
+                let r2 = CGRect(
+                    x: availableRect.minX + firstWidth + gap,
+                    y: availableRect.minY,
+                    width: max(1, secondWidth),
+                    height: max(1, availableRect.height)
+                )
+
+                stack.append(SolveItem(node: second, rect: r2))
+                stack.append(SolveItem(node: first, rect: r1))
+            } else {
+                let totalUsableHeight = max(0, availableRect.height - gap)
+                let minH = min(settings.minWindowSize.height, max(0, totalUsableHeight / 2.0))
+                var firstHeight = (totalUsableHeight * fraction).rounded()
+                firstHeight = max(minH, min(firstHeight, max(0, totalUsableHeight - minH)))
+                let secondHeight = max(0, totalUsableHeight - firstHeight)
+
+                let r1 = CGRect(
+                    x: availableRect.minX,
+                    y: availableRect.minY,
+                    width: max(1, availableRect.width),
+                    height: max(1, firstHeight)
+                )
+                let r2 = CGRect(
+                    x: availableRect.minX,
+                    y: availableRect.minY + firstHeight + gap,
+                    width: max(1, availableRect.width),
+                    height: max(1, secondHeight)
+                )
+
+                stack.append(SolveItem(node: second, rect: r2))
+                stack.append(SolveItem(node: first, rect: r1))
             }
-            targetRect.size.width = max(1, targetRect.size.width)
-            targetRect.size.height = max(1, targetRect.size.height)
-            node.rect = targetRect
-            if let wid = node.windowID {
-                output[wid] = targetRect
-            }
-            return
-        }
-
-        node.rect = availableRect
-        guard let first = node.firstChild, let second = node.secondChild else { return }
-
-        let split = node.splitType ?? .horizontal
-        let fraction = node.fraction
-        let gap = settings.innerGap
-
-        if split == .horizontal {
-            let totalUsableWidth = max(0, availableRect.width - gap)
-            let minW = min(settings.minWindowSize.width, max(0, totalUsableWidth / 2.0))
-            var firstWidth = (totalUsableWidth * fraction).rounded()
-            firstWidth = max(minW, min(firstWidth, max(0, totalUsableWidth - minW)))
-            let secondWidth = max(0, totalUsableWidth - firstWidth)
-
-            let r1 = CGRect(
-                x: availableRect.minX,
-                y: availableRect.minY,
-                width: max(1, firstWidth),
-                height: max(1, availableRect.height)
-            )
-            let r2 = CGRect(
-                x: availableRect.minX + firstWidth + gap,
-                y: availableRect.minY,
-                width: max(1, secondWidth),
-                height: max(1, availableRect.height)
-            )
-
-            solveNode(node: first, availableRect: r1, output: &output)
-            solveNode(node: second, availableRect: r2, output: &output)
-        } else {
-            let totalUsableHeight = max(0, availableRect.height - gap)
-            let minH = min(settings.minWindowSize.height, max(0, totalUsableHeight / 2.0))
-            var firstHeight = (totalUsableHeight * fraction).rounded()
-            firstHeight = max(minH, min(firstHeight, max(0, totalUsableHeight - minH)))
-            let secondHeight = max(0, totalUsableHeight - firstHeight)
-
-            let r1 = CGRect(
-                x: availableRect.minX,
-                y: availableRect.minY,
-                width: max(1, availableRect.width),
-                height: max(1, firstHeight)
-            )
-            let r2 = CGRect(
-                x: availableRect.minX,
-                y: availableRect.minY + firstHeight + gap,
-                width: max(1, availableRect.width),
-                height: max(1, secondHeight)
-            )
-
-            solveNode(node: first, availableRect: r1, output: &output)
-            solveNode(node: second, availableRect: r2, output: &output)
         }
     }
 

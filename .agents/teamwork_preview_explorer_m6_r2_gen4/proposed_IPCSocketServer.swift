@@ -1,0 +1,1397 @@
+import Foundation
+import CoreGraphics
+
+// MARK: - JSON-RPC 2.0 Protocol Types
+
+public enum JSONRPCID: Sendable, Codable, Equatable, Hashable, CustomStringConvertible {
+    case int(Int)
+    case string(String)
+    case null
+
+    public var description: String {
+        switch self {
+        case .int(let v): return "\(v)"
+        case .string(let s): return "\"\(s)\""
+        case .null: return "null"
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if container.decodeNil() {
+            self = .null
+        } else if let i = try? container.decode(Int.self) {
+            self = .int(i)
+        } else if let s = try? container.decode(String.self) {
+            self = .string(s)
+        } else {
+            self = .null
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .int(let v): try container.encode(v)
+        case .string(let s): try container.encode(s)
+        case .null: try container.encodeNil()
+        }
+    }
+}
+
+public enum AnyCodableValue: Sendable, Codable, Equatable {
+    case string(String)
+    case int(Int)
+    case double(Double)
+    case bool(Bool)
+    case null
+
+    public var stringValue: String? {
+        if case .string(let s) = self { return s }
+        return nil
+    }
+
+    public var intValue: Int? {
+        switch self {
+        case .int(let i):
+            guard i >= Int64(Int.min), i <= Int64(Int.max) else { return nil }
+            return Int(i)
+        case .double(let d):
+            guard !d.isNaN, !d.isInfinite, d >= Double(Int.min), d <= Double(Int.max) else { return nil }
+            return Int(d)
+        case .string(let s):
+            return Int(s)
+        default:
+            return nil
+        }
+    }
+
+    public var uint32Value: UInt32? {
+        switch self {
+        case .int(let i):
+            guard i >= 0, i <= Int64(UInt32.max) else { return nil }
+            return UInt32(i)
+        case .double(let d):
+            guard !d.isNaN, !d.isInfinite, d >= 0, d <= Double(UInt32.max) else { return nil }
+            return UInt32(d)
+        case .string(let s):
+            return UInt32(s)
+        default:
+            return nil
+        }
+    }
+
+    public var doubleValue: Double? {
+        switch self {
+        case .double(let d):
+            guard !d.isNaN, !d.isInfinite else { return nil }
+            return d
+        case .int(let i):
+            return Double(i)
+        case .string(let s):
+            return Double(s)
+        default:
+            return nil
+        }
+    }
+
+    public var boolValue: Bool? {
+        if case .bool(let b) = self { return b }
+        return nil
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if container.decodeNil() {
+            self = .null
+        } else if let b = try? container.decode(Bool.self) {
+            self = .bool(b)
+        } else if let i = try? container.decode(Int.self) {
+            self = .int(i)
+        } else if let d = try? container.decode(Double.self) {
+            self = .double(d)
+        } else if let s = try? container.decode(String.self) {
+            self = .string(s)
+        } else {
+            self = .null
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .string(let s): try container.encode(s)
+        case .int(let i): try container.encode(i)
+        case .double(let d): try container.encode(d)
+        case .bool(let b): try container.encode(b)
+        case .null: try container.encodeNil()
+        }
+    }
+}
+
+public struct JSONRPCErrorPayload: Sendable, Codable, Equatable {
+    public var code: Int
+    public var message: String
+    public var data: String?
+
+    public init(code: Int, message: String, data: String? = nil) {
+        self.code = code
+        self.message = message
+        self.data = data
+    }
+
+    // Standard JSON-RPC 2.0 error codes
+    public static let parseError     = JSONRPCErrorPayload(code: -32700, message: "Parse error")
+    public static let invalidRequest = JSONRPCErrorPayload(code: -32600, message: "Invalid Request")
+    public static let methodNotFound = JSONRPCErrorPayload(code: -32601, message: "Method not found")
+    public static let invalidParams  = JSONRPCErrorPayload(code: -32602, message: "Invalid params")
+    public static let internalError  = JSONRPCErrorPayload(code: -32603, message: "Internal error")
+}
+
+// MARK: - IPC Command & Response Models
+
+public struct IPCRequest: Sendable, Codable {
+    public var jsonrpc: String?
+    public var id: JSONRPCID?
+    public var method: String?
+    public var command: String
+    public var direction: String?
+    public var targetID: UInt32?
+    public var windowID: UInt32?
+    public var index: Int?
+    public var forward: Bool?
+    public var enabled: Bool?
+    public var width: Double?
+    public var color: String?
+    public var radius: Double?
+    public var params: [String: AnyCodableValue]?
+
+    enum CodingKeys: String, CodingKey {
+        case jsonrpc, id, method, command, direction, targetID, windowID, index, forward, enabled, width, color, radius, params
+    }
+
+    public init(
+        command: String,
+        direction: String? = nil,
+        targetID: UInt32? = nil,
+        index: Int? = nil,
+        forward: Bool? = nil,
+        enabled: Bool? = nil,
+        width: Double? = nil,
+        color: String? = nil,
+        radius: Double? = nil,
+        id: JSONRPCID? = nil,
+        jsonrpc: String? = nil
+    ) {
+        self.jsonrpc = jsonrpc
+        self.id = id
+        self.method = command
+        self.command = command
+        self.direction = direction
+        self.targetID = targetID
+        self.windowID = targetID
+        self.index = index
+        self.forward = forward
+        self.enabled = enabled
+        self.width = width
+        self.color = color
+        self.radius = radius
+        self.params = nil
+    }
+
+    private enum ResultEnvelopeKeys: String, CodingKey {
+        case result
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container: KeyedDecodingContainer<CodingKeys>
+        if let root = try? decoder.container(keyedBy: ResultEnvelopeKeys.self),
+           root.contains(.result),
+           let nested = try? root.nestedContainer(keyedBy: CodingKeys.self, forKey: .result) {
+            container = nested
+        } else {
+            container = try decoder.container(keyedBy: CodingKeys.self)
+        }
+        self.jsonrpc = try? container.decodeIfPresent(String.self, forKey: .jsonrpc)
+        self.id = try? container.decodeIfPresent(JSONRPCID.self, forKey: .id)
+        self.method = try? container.decodeIfPresent(String.self, forKey: .method)
+        let cmd = (try? container.decodeIfPresent(String.self, forKey: .command)) ?? method ?? ""
+        self.command = cmd
+        self.direction = try? container.decodeIfPresent(String.self, forKey: .direction)
+        self.targetID = (try? container.decodeIfPresent(UInt32.self, forKey: .targetID)) ?? (try? container.decodeIfPresent(UInt32.self, forKey: .windowID))
+        self.windowID = self.targetID
+        self.index = try? container.decodeIfPresent(Int.self, forKey: .index)
+        self.forward = try? container.decodeIfPresent(Bool.self, forKey: .forward)
+        self.enabled = try? container.decodeIfPresent(Bool.self, forKey: .enabled)
+        self.width = try? container.decodeIfPresent(Double.self, forKey: .width)
+        self.color = try? container.decodeIfPresent(String.self, forKey: .color)
+        self.radius = try? container.decodeIfPresent(Double.self, forKey: .radius)
+
+        if let paramsDict = try? container.decodeIfPresent([String: AnyCodableValue].self, forKey: .params) {
+            self.params = paramsDict
+            if self.direction == nil, let d = paramsDict["direction"]?.stringValue {
+                self.direction = d
+            }
+            if self.targetID == nil, let t = paramsDict["targetID"]?.uint32Value ?? paramsDict["windowID"]?.uint32Value {
+                self.targetID = t
+                self.windowID = t
+            }
+            if self.index == nil, let idx = paramsDict["index"]?.intValue {
+                self.index = idx
+            }
+            if self.forward == nil, let f = paramsDict["forward"]?.boolValue {
+                self.forward = f
+            }
+            if self.enabled == nil, let e = paramsDict["enabled"]?.boolValue {
+                self.enabled = e
+            }
+            if self.width == nil, let w = paramsDict["width"]?.doubleValue {
+                self.width = w
+            }
+            if self.color == nil, let c = paramsDict["color"]?.stringValue {
+                self.color = c
+            }
+            if self.radius == nil, let r = paramsDict["radius"]?.doubleValue {
+                self.radius = r
+            }
+        }
+    }
+}
+
+public struct CGRectPayload: Sendable, Codable {
+    public var x: Double
+    public var y: Double
+    public var width: Double
+    public var height: Double
+
+    public init(_ rect: CGRect) {
+        self.x = Double(rect.origin.x)
+        self.y = Double(rect.origin.y)
+        self.width = Double(rect.size.width)
+        self.height = Double(rect.size.height)
+    }
+}
+
+public struct DisplayPayload: Sendable, Codable {
+    public var id: UInt32
+    public var activeWorkspaceID: UInt64
+    public var bounds: CGRectPayload
+    public var tilingArea: CGRectPayload
+
+    public init(id: UInt32, activeWorkspaceID: UInt64, bounds: CGRect, tilingArea: CGRect) {
+        self.id = id
+        self.activeWorkspaceID = activeWorkspaceID
+        self.bounds = CGRectPayload(bounds)
+        self.tilingArea = CGRectPayload(tilingArea)
+    }
+}
+
+public final class TreeNodePayload: Sendable, Codable {
+    public let id: String
+    public let splitType: String?
+    public let splitRatio: Double
+    public let rect: CGRectPayload
+    public let isFullscreen: Bool
+    public let isPseudo: Bool
+    public let isTabbed: Bool
+    public let activeTabIndex: Int
+    public let windowID: UInt32?
+    public let tabbedWindowIDs: [UInt32]
+    public let firstChild: TreeNodePayload?
+    public let secondChild: TreeNodePayload?
+
+    public init(node: DwindleNode) {
+        self.id = node.id.uuidString
+        self.splitType = node.splitType?.rawValue
+        self.splitRatio = Double(node.splitRatio)
+        self.rect = CGRectPayload(node.rect)
+        self.isFullscreen = node.isFullscreen
+        self.isPseudo = node.isPseudo
+        self.isTabbed = node.isTabbed
+        self.activeTabIndex = node.activeTabIndex
+        self.windowID = node.windowID
+        self.tabbedWindowIDs = node.tabbedWindowIDs
+        self.firstChild = node.firstChild.map { TreeNodePayload(node: $0) }
+        self.secondChild = node.secondChild.map { TreeNodePayload(node: $0) }
+    }
+}
+
+public struct TabGroupPayload: Sendable, Codable {
+    public var nodeID: String
+    public var activeWindowID: UInt32
+    public var activeIndex: Int
+    public var windowIDs: [UInt32]
+
+    public init(nodeID: String, activeWindowID: UInt32, activeIndex: Int, windowIDs: [UInt32]) {
+        self.nodeID = nodeID
+        self.activeWindowID = activeWindowID
+        self.activeIndex = activeIndex
+        self.windowIDs = windowIDs
+    }
+}
+
+public struct BorderConfigPayload: Sendable, Codable {
+    public var enabled: Bool
+    public var width: Double
+    public var color: String
+    public var radius: Double
+    public var followSystemAXBorders: Bool
+
+    public init(
+        enabled: Bool,
+        width: Double,
+        color: String,
+        radius: Double,
+        followSystemAXBorders: Bool
+    ) {
+        self.enabled = enabled
+        self.width = width
+        self.color = color
+        self.radius = radius
+        self.followSystemAXBorders = followSystemAXBorders
+    }
+}
+
+public struct WindowStatePayload: Sendable, Codable {
+    public var id: UInt32
+    public var owningPID: Int32
+    public var ownerName: String
+    public var title: String?
+    public var workspaceID: UInt64
+    public var displayID: UInt32
+    public var isTiled: Bool
+    public var isFocused: Bool
+    public var isFullscreen: Bool
+    public var isFloating: Bool
+    public var isTabbed: Bool
+    public var tabCount: Int
+    public var activeTabIndex: Int
+    public var x: Double
+    public var y: Double
+    public var width: Double
+    public var height: Double
+
+    public init(
+        id: UInt32,
+        owningPID: Int32,
+        ownerName: String,
+        title: String?,
+        workspaceID: UInt64,
+        displayID: UInt32,
+        isTiled: Bool,
+        isFocused: Bool,
+        isFullscreen: Bool = false,
+        isFloating: Bool = false,
+        isTabbed: Bool = false,
+        tabCount: Int = 1,
+        activeTabIndex: Int = 0,
+        bounds: CGRect
+    ) {
+        self.id = id
+        self.owningPID = owningPID
+        self.ownerName = ownerName
+        self.title = title
+        self.workspaceID = workspaceID
+        self.displayID = displayID
+        self.isTiled = isTiled
+        self.isFocused = isFocused
+        self.isFullscreen = isFullscreen
+        self.isFloating = isFloating
+        self.isTabbed = isTabbed
+        self.tabCount = tabCount
+        self.activeTabIndex = activeTabIndex
+        self.x = Double(bounds.origin.x)
+        self.y = Double(bounds.origin.y)
+        self.width = Double(bounds.width)
+        self.height = Double(bounds.height)
+    }
+
+    private enum ResultEnvelopeKeys: String, CodingKey {
+        case result
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container: KeyedDecodingContainer<CodingKeys>
+        if let root = try? decoder.container(keyedBy: ResultEnvelopeKeys.self),
+           root.contains(.result),
+           let nested = try? root.nestedContainer(keyedBy: CodingKeys.self, forKey: .result) {
+            container = nested
+        } else {
+            container = try decoder.container(keyedBy: CodingKeys.self)
+        }
+        self.id = try container.decode(UInt32.self, forKey: .id)
+        self.owningPID = try container.decode(Int32.self, forKey: .owningPID)
+        self.ownerName = try container.decode(String.self, forKey: .ownerName)
+        self.title = try? container.decodeIfPresent(String.self, forKey: .title)
+        self.workspaceID = try container.decode(UInt64.self, forKey: .workspaceID)
+        self.displayID = try container.decode(UInt32.self, forKey: .displayID)
+        self.isTiled = try container.decode(Bool.self, forKey: .isTiled)
+        self.isFocused = try container.decode(Bool.self, forKey: .isFocused)
+        self.isFullscreen = (try? container.decodeIfPresent(Bool.self, forKey: .isFullscreen)) ?? false
+        self.isFloating = (try? container.decodeIfPresent(Bool.self, forKey: .isFloating)) ?? false
+        self.isTabbed = (try? container.decodeIfPresent(Bool.self, forKey: .isTabbed)) ?? false
+        self.tabCount = (try? container.decodeIfPresent(Int.self, forKey: .tabCount)) ?? 1
+        self.activeTabIndex = (try? container.decodeIfPresent(Int.self, forKey: .activeTabIndex)) ?? 0
+        self.x = try container.decode(Double.self, forKey: .x)
+        self.y = try container.decode(Double.self, forKey: .y)
+        self.width = try container.decode(Double.self, forKey: .width)
+        self.height = try container.decode(Double.self, forKey: .height)
+    }
+}
+
+public struct SystemStateResponse: Sendable, Codable {
+    public var jsonrpc: String = "2.0"
+    public var id: JSONRPCID?
+    public var status: String
+    public var focusedWindowID: UInt32?
+    public var managedCount: Int
+    public var displays: [DisplayPayload]
+    public var activeWorkspaces: [String: UInt64]
+    public var trees: [String: TreeNodePayload]
+    public var tabGroups: [TabGroupPayload]
+    public var floatingWindows: [UInt32]
+    public var windows: [WindowStatePayload]
+    public var bordersEnabled: Bool
+    public var borderWidth: Double
+    public var borderColor: String
+    public var border: BorderConfigPayload
+
+    public init(
+        jsonrpc: String = "2.0",
+        id: JSONRPCID? = nil,
+        status: String = "ok",
+        focusedWindowID: UInt32?,
+        managedCount: Int,
+        displays: [DisplayPayload] = [],
+        activeWorkspaces: [String: UInt64] = [:],
+        trees: [String: TreeNodePayload] = [:],
+        tabGroups: [TabGroupPayload] = [],
+        floatingWindows: [UInt32] = [],
+        windows: [WindowStatePayload],
+        bordersEnabled: Bool,
+        borderWidth: Double,
+        borderColor: String,
+        border: BorderConfigPayload? = nil
+    ) {
+        self.jsonrpc = jsonrpc
+        self.id = id
+        self.status = status
+        self.focusedWindowID = focusedWindowID
+        self.managedCount = managedCount
+        self.displays = displays
+        self.activeWorkspaces = activeWorkspaces
+        self.trees = trees
+        self.tabGroups = tabGroups
+        self.floatingWindows = floatingWindows
+        self.windows = windows
+        self.bordersEnabled = bordersEnabled
+        self.borderWidth = borderWidth
+        self.borderColor = borderColor
+        self.border = border ?? BorderConfigPayload(
+            enabled: bordersEnabled,
+            width: borderWidth,
+            color: borderColor,
+            radius: 10.0,
+            followSystemAXBorders: false
+        )
+    }
+
+    private enum ResultEnvelopeKeys: String, CodingKey {
+        case result
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container: KeyedDecodingContainer<CodingKeys>
+        if let root = try? decoder.container(keyedBy: ResultEnvelopeKeys.self),
+           root.contains(.result),
+           let nested = try? root.nestedContainer(keyedBy: CodingKeys.self, forKey: .result) {
+            container = nested
+        } else {
+            container = try decoder.container(keyedBy: CodingKeys.self)
+        }
+        self.jsonrpc = (try? container.decodeIfPresent(String.self, forKey: .jsonrpc)) ?? "2.0"
+        self.id = try? container.decodeIfPresent(JSONRPCID.self, forKey: .id)
+        self.status = (try? container.decodeIfPresent(String.self, forKey: .status)) ?? "ok"
+        self.focusedWindowID = try? container.decodeIfPresent(UInt32.self, forKey: .focusedWindowID)
+        self.managedCount = try container.decode(Int.self, forKey: .managedCount)
+        self.displays = (try? container.decodeIfPresent([DisplayPayload].self, forKey: .displays)) ?? []
+        self.activeWorkspaces = (try? container.decodeIfPresent([String: UInt64].self, forKey: .activeWorkspaces)) ?? [:]
+        self.trees = (try? container.decodeIfPresent([String: TreeNodePayload].self, forKey: .trees)) ?? [:]
+        self.tabGroups = (try? container.decodeIfPresent([TabGroupPayload].self, forKey: .tabGroups)) ?? []
+        self.floatingWindows = (try? container.decodeIfPresent([UInt32].self, forKey: .floatingWindows)) ?? []
+        self.windows = try container.decode([WindowStatePayload].self, forKey: .windows)
+        self.bordersEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .bordersEnabled)) ?? true
+        self.borderWidth = (try? container.decodeIfPresent(Double.self, forKey: .borderWidth)) ?? 2.0
+        self.borderColor = (try? container.decodeIfPresent(String.self, forKey: .borderColor)) ?? "#33D17A"
+        self.border = (try? container.decodeIfPresent(BorderConfigPayload.self, forKey: .border)) ?? BorderConfigPayload(
+            enabled: self.bordersEnabled,
+            width: self.borderWidth,
+            color: self.borderColor,
+            radius: 10.0,
+            followSystemAXBorders: false
+        )
+    }
+}
+
+// MARK: - IPCSocketServer
+
+/// High-performance local UNIX domain socket IPC server at `~/.config/omniblack/omniblack.sock`.
+/// Enables sub-millisecond external control, CLI querying (`omniblackd msg`), and real-time GUI panel synchronization.
+public final class IPCSocketServer: @unchecked Sendable {
+    private let lock = NSLock()
+    public let socketPath: String
+    private var serverFD: Int32 = -1
+    private var isRunning: Bool = false
+    private let queue = DispatchQueue(label: "com.omniblack.ipcserver", qos: .userInteractive)
+    private var acceptSource: (any DispatchSourceRead)?
+
+    // Subsystem Hooks
+    private weak var windowManager: LiveWindowManager?
+    public var onOverviewToggle: (@Sendable () -> Void)?
+    public var onConfigReload: (@Sendable () -> Void)?
+    public var onBorderUpdate: (@Sendable (Double?, String?) -> Void)?
+    public var onFullBorderUpdate: (@Sendable (Bool?, Double?, String?, Double?) -> Void)?
+    public var currentConfigProvider: (@Sendable () -> OmniConfig)?
+
+    public static var defaultSocketPath: String {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        return home.appendingPathComponent(".config/omniblack/omniblack.sock").path
+    }
+
+    public init(
+        socketPath: String = defaultSocketPath,
+        windowManager: LiveWindowManager? = nil
+    ) {
+        self.socketPath = socketPath
+        self.windowManager = windowManager
+    }
+
+    deinit {
+        stop()
+    }
+
+    // MARK: - Server Lifecycle
+
+    /// Starts the UNIX domain socket server listening for commands.
+    @discardableResult
+    public func start() throws -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard !isRunning else { return true }
+
+        // 1. Ensure parent directory exists with secure 0700 permissions
+        let dir = URL(fileURLWithPath: socketPath).deletingLastPathComponent().path
+        if !FileManager.default.fileExists(atPath: dir) {
+            try FileManager.default.createDirectory(
+                atPath: dir,
+                withIntermediateDirectories: true,
+                attributes: [.posixPermissions: 0o700]
+            )
+        } else {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir)
+        }
+
+        // 2. Stale socket detection via probe connect
+        if FileManager.default.fileExists(atPath: socketPath) {
+            let probeFD = socket(AF_UNIX, SOCK_STREAM, 0)
+            if probeFD >= 0 {
+                var nosigpipe: Int32 = 1
+                setsockopt(probeFD, SOL_SOCKET, SO_NOSIGPIPE, &nosigpipe, socklen_t(MemoryLayout<Int32>.size))
+
+                var addr = sockaddr_un()
+                addr.sun_family = sa_family_t(AF_UNIX)
+                let pathBytes = socketPath.utf8CString
+                withUnsafeMutablePointer(to: &addr.sun_path) { ptr in
+                    let raw = UnsafeMutableRawPointer(ptr)
+                    pathBytes.withUnsafeBytes { src in
+                        raw.copyMemory(from: src.baseAddress!, byteCount: src.count)
+                    }
+                }
+                #if canImport(Darwin)
+                addr.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
+                #endif
+
+                let probeResult = withUnsafePointer(to: &addr) { ptr in
+                    ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
+                        connect(probeFD, sa, socklen_t(MemoryLayout<sockaddr_un>.size))
+                    }
+                }
+                close(probeFD)
+
+                if probeResult == 0 {
+                    // An active daemon is already listening on this socket!
+                    throw POSIXError(.EADDRINUSE)
+                } else {
+                    // Socket is stale / orphaned from a crash
+                    unlink(socketPath)
+                }
+            } else {
+                unlink(socketPath)
+            }
+        }
+
+        // 3. Socket creation
+        let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+        guard fd >= 0 else {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
+
+        // Set non-blocking
+        let flags = fcntl(fd, F_GETFL, 0)
+        _ = fcntl(fd, F_SETFL, flags | O_NONBLOCK)
+
+        // Set SO_NOSIGPIPE to prevent SIGPIPE crash on broken pipe writes
+        var nosigpipe: Int32 = 1
+        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &nosigpipe, socklen_t(MemoryLayout<Int32>.size))
+
+        // 4. Bind socket & enforce 0600 file permissions
+        var addr = sockaddr_un()
+        addr.sun_family = sa_family_t(AF_UNIX)
+
+        let pathBytes = socketPath.utf8CString
+        guard pathBytes.count <= MemoryLayout.size(ofValue: addr.sun_path) else {
+            close(fd)
+            throw POSIXError(.ENAMETOOLONG)
+        }
+
+        withUnsafeMutablePointer(to: &addr.sun_path) { ptr in
+            let raw = UnsafeMutableRawPointer(ptr)
+            pathBytes.withUnsafeBytes { src in
+                raw.copyMemory(from: src.baseAddress!, byteCount: src.count)
+            }
+        }
+        #if canImport(Darwin)
+        addr.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
+        #endif
+
+        let bindResult = withUnsafePointer(to: &addr) { ptr in
+            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
+                bind(fd, sa, socklen_t(MemoryLayout<sockaddr_un>.size))
+            }
+        }
+
+        guard bindResult == 0 else {
+            let err = errno
+            close(fd)
+            throw POSIXError(POSIXErrorCode(rawValue: err) ?? .EADDRINUSE)
+        }
+
+        // Restrict socket file to 0600 (owner read/write only)
+        chmod(socketPath, 0o600)
+
+        guard listen(fd, 64) == 0 else {
+            let err = errno
+            close(fd)
+            throw POSIXError(POSIXErrorCode(rawValue: err) ?? .EIO)
+        }
+
+        self.serverFD = fd
+        self.isRunning = true
+
+        // 5. Create GCD read dispatch source to accept connections asynchronously
+        let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: queue)
+        source.setEventHandler { [weak self] in
+            self?.acceptConnections()
+        }
+        source.setCancelHandler {
+            close(fd)
+        }
+        self.acceptSource = source
+        source.resume()
+
+        return true
+    }
+
+    /// Stops the server and removes the socket file.
+    public func stop() {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard isRunning else { return }
+        isRunning = false
+
+        if let src = acceptSource {
+            src.cancel()
+            self.acceptSource = nil
+        } else if serverFD >= 0 {
+            close(serverFD)
+        }
+        serverFD = -1
+        unlink(socketPath)
+    }
+
+    // MARK: - Connection Handling
+
+    private func acceptConnections() {
+        while true {
+            var clientAddr = sockaddr_un()
+            var clientLen = socklen_t(MemoryLayout<sockaddr_un>.size)
+
+            let clientFD = withUnsafeMutablePointer(to: &clientAddr) { ptr in
+                ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
+                    accept(serverFD, sa, &clientLen)
+                }
+            }
+
+            if clientFD < 0 {
+                let err = errno
+                if err == EWOULDBLOCK || err == EAGAIN {
+                    break // All pending clients accepted
+                }
+                break
+            }
+
+            // Shield against SIGPIPE
+            var nosigpipe: Int32 = 1
+            setsockopt(clientFD, SOL_SOCKET, SO_NOSIGPIPE, &nosigpipe, socklen_t(MemoryLayout<Int32>.size))
+
+            // Configure socket timeouts (2.0s)
+            var tv = timeval(tv_sec: 2, tv_usec: 0)
+            setsockopt(clientFD, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+            setsockopt(clientFD, SOL_SOCKET, SO_SNDTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+
+            // Clear inherited O_NONBLOCK on Darwin so SO_RCVTIMEO (2.0s) takes effect
+            let clientFlags = fcntl(clientFD, F_GETFL, 0)
+            if clientFlags != -1 {
+                _ = fcntl(clientFD, F_SETFL, clientFlags & ~O_NONBLOCK)
+            }
+
+            // Handle client concurrently on background queue
+            DispatchQueue.global(qos: .userInteractive).async { [weak self] in
+                self?.handleClient(fd: clientFD)
+            }
+        }
+    }
+
+    private func handleClient(fd: Int32) {
+        defer { close(fd) }
+
+        var buffer = [UInt8](repeating: 0, count: 16384)
+        let bytesRead = read(fd, &buffer, buffer.count - 1)
+
+        guard bytesRead > 0 else { return }
+        let requestString = String(decoding: buffer.prefix(bytesRead), as: UTF8.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let response: String
+        if requestString.isEmpty {
+            response = formatError(code: -32600, message: "Invalid Request", data: "Empty request", id: nil)
+        } else {
+            response = processRequestString(requestString)
+        }
+
+        let responseData = response.hasSuffix("\n") ? response : response + "\n"
+        responseData.utf8CString.withUnsafeBufferPointer { ptr in
+            guard let base = ptr.baseAddress else { return }
+            var totalWritten = 0
+            let count = ptr.count - 1
+            while totalWritten < count {
+                let written = write(fd, base + totalWritten, count - totalWritten)
+                if written <= 0 {
+                    let err = errno
+                    if err == EINTR { continue }
+                    break
+                }
+                totalWritten += written
+            }
+        }
+    }
+
+    // MARK: - Command Processing
+
+    /// Parses and processes an incoming request string (either JSON or space-delimited CLI tokens).
+    public func processRequestString(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return formatError(code: -32600, message: "Invalid Request", data: "Empty request", id: nil)
+        }
+
+        // Case 1: JSON payload
+        if trimmed.starts(with: "{") {
+            guard let data = trimmed.data(using: .utf8) else {
+                return formatError(code: -32700, message: "Parse error", data: "Invalid UTF-8 payload", id: nil)
+            }
+            do {
+                let request = try JSONDecoder().decode(IPCRequest.self, from: data)
+                return execute(request: request)
+            } catch {
+                return formatError(code: -32700, message: "Parse error", data: "Invalid JSON format: \(error.localizedDescription)", id: nil)
+            }
+        }
+
+        // Case 2: Plain text CLI tokens (e.g. "focus left", "swap right", "get-state")
+        let tokens = trimmed.components(separatedBy: .whitespaces).filter { !$0.isEmpty }
+        guard let first = tokens.first?.lowercased() else {
+            return formatError(code: -32600, message: "Invalid Request", data: "Missing command", id: nil)
+        }
+
+        var cmd = first.replacingOccurrences(of: "-", with: "_")
+        var dir: String? = nil
+        var targetID: UInt32? = nil
+        var index: Int? = nil
+        var width: Double? = nil
+        var color: String? = nil
+        var radius: Double? = nil
+        var enabled: Bool? = nil
+        var forward: Bool? = nil
+
+        // Support command aliases
+        if cmd == "window" && tokens.count > 1 {
+            cmd = tokens[1].lowercased().replacingOccurrences(of: "-", with: "_")
+            if tokens.count > 2 {
+                let third = tokens[2].lowercased()
+                if let num = UInt32(third) {
+                    targetID = num
+                } else {
+                    dir = third
+                }
+            }
+        } else if cmd == "set_border" {
+            var i = 1
+            while i < tokens.count {
+                let tok = tokens[i]
+                if tok == "--width" || tok == "-w" {
+                    if i + 1 < tokens.count, let w = Double(tokens[i+1]) { width = w; i += 1 }
+                } else if tok == "--color" || tok == "-c" {
+                    if i + 1 < tokens.count { color = tokens[i+1]; i += 1 }
+                } else if tok == "--radius" || tok == "-r" {
+                    if i + 1 < tokens.count, let r = Double(tokens[i+1]) { radius = r; i += 1 }
+                } else if tok == "--enable" || tok == "--enabled" {
+                    enabled = true
+                } else if tok == "--disable" || tok == "--disabled" {
+                    enabled = false
+                } else if width == nil, let w = Double(tok) {
+                    width = w
+                } else if color == nil, tok.starts(with: "#") {
+                    color = tok
+                } else if radius == nil, let r = Double(tok) {
+                    radius = r
+                }
+                i += 1
+            }
+        } else if tokens.count > 1 {
+            let second = tokens[1].lowercased()
+            if ["left", "right", "up", "down", "forward", "backward", "next", "prev", "h", "l", "k", "j"].contains(second) {
+                dir = second
+                if second == "forward" || second == "next" { forward = true }
+                if second == "backward" || second == "prev" { forward = false }
+            } else if let num = UInt32(second) {
+                targetID = num
+                index = Int(num)
+            }
+        }
+
+        let req = IPCRequest(
+            command: cmd,
+            direction: dir,
+            targetID: targetID,
+            index: index,
+            forward: forward,
+            enabled: enabled,
+            width: width,
+            color: color,
+            radius: radius
+        )
+        return execute(request: req)
+    }
+
+    private struct ActionResponse: Codable {
+        var status: String
+        var action: String?
+        var message: String?
+        var focusedWindowID: UInt32?
+        var activeWindowID: UInt32?
+        var isFullscreen: Bool?
+        var isFloating: Bool?
+    }
+
+    /// Executes structured IPC request and returns JSON response string.
+    public func execute(request: IPCRequest) -> String {
+        let cmd = request.command.lowercased().replacingOccurrences(of: "-", with: "_")
+        let dirStr = request.direction?.lowercased()
+        let wm = self.windowManager
+
+        // Validate against negative / unparseable numeric parameters passed in params dict
+        if let p = request.params {
+            if (p.keys.contains("targetID") || p.keys.contains("windowID")), request.targetID == nil {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid targetID or windowID parameter", id: request.id)
+            }
+            if p.keys.contains("index"), request.index == nil {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid tab index parameter", id: request.id)
+            }
+        }
+
+        switch cmd {
+        case "ping":
+            return formatResult(ActionResponse(status: "ok", message: "pong"), id: request.id, extraFields: ["message": "pong"])
+
+        case "focus":
+            // 1. Target ID focus
+            if let tid = request.targetID {
+                if wm?.isTracked(windowID: tid) == true {
+                    wm?.activateSelectedWindow(wid: tid)
+                    return formatResult(ActionResponse(status: "ok", focusedWindowID: tid), id: request.id, extraFields: ["focusedWindowID": tid])
+                } else {
+                    return formatError(code: -32602, message: "Window \(tid) not found", data: "Window \(tid) not found", id: request.id)
+                }
+            }
+            // 2. Directional focus
+            guard let dir = parseDirection(dirStr) else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
+            }
+            if let nextID = wm?.handleDirectionalMove(direction: dir) {
+                return formatResult(ActionResponse(status: "ok", focusedWindowID: nextID), id: request.id, extraFields: ["focusedWindowID": nextID])
+            }
+            return formatResult(ActionResponse(status: "noop", message: "No window found in direction \(dir.rawValue)"), id: request.id, extraFields: ["message": "No window found in direction \(dir.rawValue)"])
+
+        case "swap":
+            if let tid = request.targetID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+                let success = wm?.handleSwap(targetID: tid, animated: true) ?? false
+                return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "swap"), id: request.id, extraFields: ["action": "swap"])
+            }
+            guard let dir = parseDirection(dirStr) else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
+            }
+            let success = wm?.handleSwap(direction: dir, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "swap_\(dir.rawValue)"), id: request.id, extraFields: ["action": "swap_\(dir.rawValue)"])
+
+        case "move":
+            guard let dir = parseDirection(dirStr) else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
+            }
+            let success = wm?.handleMoveWindow(direction: dir, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "move_\(dir.rawValue)"), id: request.id, extraFields: ["action": "move_\(dir.rawValue)"])
+
+        case "group_tab", "tab_group":
+            if let tid = request.targetID, let focused = wm?.currentFocusedWindowID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+                let success = wm?.handleGroupIntoTab(windowID: focused, targetID: tid, animated: true) ?? false
+                return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "group_tab"), id: request.id, extraFields: ["action": "group_tab"])
+            }
+            guard let dir = parseDirection(dirStr) else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
+            }
+            let success = wm?.handleGroupInDirection(direction: dir, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "group_tab"), id: request.id, extraFields: ["action": "group_tab"])
+
+        case "ungroup_tab", "tab_ungroup":
+            if let tid = request.targetID, wm?.isTracked(windowID: tid) == false {
+                return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+            }
+            let success = wm?.handleUngroup(windowID: request.targetID, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "ungroup_tab"), id: request.id, extraFields: ["action": "ungroup_tab"])
+
+        case "cycle_tab", "tab_cycle":
+            let forward = request.forward ?? !(dirStr == "backward" || dirStr == "prev")
+            if let activeID = wm?.handleCycleTab(forward: forward, animated: true) {
+                return formatResult(ActionResponse(status: "ok", activeWindowID: activeID), id: request.id, extraFields: ["activeWindowID": activeID])
+            }
+            return formatResult(ActionResponse(status: "noop", message: "No tab group on focused window"), id: request.id, extraFields: ["message": "No tab group on focused window"])
+
+        case "select_tab", "tab_select":
+            let idx = request.index ?? 0
+            guard idx >= 0 else {
+                return formatError(code: -32602, message: "Invalid params", data: "Tab index cannot be negative: \(idx)", id: request.id)
+            }
+            if let activeID = wm?.handleSelectTab(index: idx, animated: true) {
+                return formatResult(ActionResponse(status: "ok", activeWindowID: activeID), id: request.id, extraFields: ["activeWindowID": activeID])
+            }
+            return formatError(code: -32602, message: "Invalid params", data: "Tab index \(idx) not found", id: request.id)
+
+        case "toggle_fullscreen", "fullscreen":
+            if let tid = request.targetID, wm?.isTracked(windowID: tid) == false {
+                return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+            }
+            let isFull = wm?.toggleFullscreen(windowID: request.targetID, animated: true) ?? false
+            return formatResult(ActionResponse(status: "ok", isFullscreen: isFull), id: request.id, extraFields: ["isFullscreen": isFull])
+
+        case "toggle_floating", "float":
+            if let tid = request.targetID, wm?.isTracked(windowID: tid) == false {
+                return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+            }
+            let isFloating = wm?.toggleFloating(windowID: request.targetID, animated: true) ?? false
+            return formatResult(ActionResponse(status: "ok", isFloating: isFloating), id: request.id, extraFields: ["isFloating": isFloating])
+
+        case "toggle_overview", "overview":
+            onOverviewToggle?()
+            return formatResult(ActionResponse(status: "ok", action: "toggle_overview"), id: request.id, extraFields: ["action": "toggle_overview"])
+
+        case "reload_config", "reload":
+            onConfigReload?()
+            return formatResult(ActionResponse(status: "ok", action: "reload_config"), id: request.id, extraFields: ["action": "reload_config"])
+
+        case "set_border":
+            onBorderUpdate?(request.width, request.color)
+            onFullBorderUpdate?(request.enabled, request.width, request.color, request.radius)
+            return formatResult(ActionResponse(status: "ok", action: "set_border"), id: request.id, extraFields: ["action": "set_border"])
+
+        case "get_state", "state", "status":
+            return buildSystemStateJSON(id: request.id)
+
+        default:
+            return formatError(code: -32601, message: "Method not found", data: "Unknown command: '\(request.command)'", id: request.id)
+        }
+    }
+
+    private func parseDirection(_ dir: String?) -> Direction? {
+        guard let d = dir?.lowercased().trimmingCharacters(in: .whitespaces) else { return nil }
+        switch d {
+        case "left", "h", "west": return .left
+        case "right", "l", "east": return .right
+        case "up", "k", "north": return .up
+        case "down", "j", "south": return .down
+        default: return nil
+        }
+    }
+
+    private func formatResult<T: Encodable>(_ resultObj: T, id: JSONRPCID?, extraFields: [String: Any] = [:]) -> String {
+        if let id = id, id != .null {
+            var responseDict: [String: Any] = [
+                "jsonrpc": "2.0"
+            ]
+            switch id {
+            case .int(let i): responseDict["id"] = i
+            case .string(let s): responseDict["id"] = s
+            case .null: responseDict["id"] = NSNull()
+            }
+            if let encData = try? JSONEncoder().encode(resultObj),
+               let obj = try? JSONSerialization.jsonObject(with: encData) {
+                responseDict["result"] = obj
+                for (k, v) in extraFields {
+                    responseDict[k] = v
+                }
+                if let dict = obj as? [String: Any], let status = dict["status"] {
+                    responseDict["status"] = status
+                }
+            }
+            if let outData = try? JSONSerialization.data(withJSONObject: responseDict, options: [.sortedKeys]),
+               let str = String(data: outData, encoding: .utf8) {
+                return str
+            }
+        }
+
+        if let encData = try? JSONEncoder().encode(resultObj),
+           var dict = (try? JSONSerialization.jsonObject(with: encData)) as? [String: Any] {
+            dict["jsonrpc"] = "2.0"
+            for (k, v) in extraFields {
+                dict[k] = v
+            }
+            if let outData = try? JSONSerialization.data(withJSONObject: dict, options: [.sortedKeys]),
+               let str = String(data: outData, encoding: .utf8) {
+                return str
+            }
+        }
+
+        return "{\"jsonrpc\":\"2.0\",\"status\":\"ok\"}"
+    }
+
+    private func formatError(code: Int, message: String, data: String? = nil, id: JSONRPCID? = nil) -> String {
+        var errorDict: [String: Any] = [
+            "code": code,
+            "message": message
+        ]
+        if let d = data {
+            errorDict["data"] = d
+        }
+        var responseDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "status": "error",
+            "code": code,
+            "message": message,
+            "error": errorDict
+        ]
+        if let d = data {
+            responseDict["data"] = d
+        }
+        if let id = id {
+            switch id {
+            case .int(let i): responseDict["id"] = i
+            case .string(let s): responseDict["id"] = s
+            case .null: responseDict["id"] = NSNull()
+            }
+        } else {
+            responseDict["id"] = NSNull()
+        }
+
+        if let jsonData = try? JSONSerialization.data(withJSONObject: responseDict, options: [.sortedKeys]),
+           let jsonStr = String(data: jsonData, encoding: .utf8) {
+            return jsonStr
+        }
+        let dataStr = data.map { ",\"data\":\"\($0)\"" } ?? ""
+        return "{\"code\":\(code),\"error\":{\"code\":\(code)\(dataStr),\"message\":\"\(message)\"},\"id\":null,\"jsonrpc\":\"2.0\",\"message\":\"\(message)\",\"status\":\"error\"}"
+    }
+
+    private func collectTabGroups(from node: DwindleNode) -> [TabGroupPayload] {
+        var groups: [TabGroupPayload] = []
+        if node.isTabbed, let winID = node.windowID {
+            groups.append(TabGroupPayload(
+                nodeID: node.id.uuidString,
+                activeWindowID: winID,
+                activeIndex: node.activeTabIndex,
+                windowIDs: node.tabbedWindowIDs
+            ))
+        }
+        if let first = node.firstChild {
+            groups.append(contentsOf: collectTabGroups(from: first))
+        }
+        if let second = node.secondChild {
+            groups.append(contentsOf: collectTabGroups(from: second))
+        }
+        return groups
+    }
+
+    private func buildSystemStateJSON(id: JSONRPCID? = nil) -> String {
+        guard let wm = windowManager else {
+            let emptyState = SystemStateResponse(
+                jsonrpc: "2.0",
+                id: id,
+                status: "ok",
+                focusedWindowID: nil,
+                managedCount: 0,
+                displays: [],
+                activeWorkspaces: [:],
+                trees: [:],
+                tabGroups: [],
+                floatingWindows: [],
+                windows: [],
+                bordersEnabled: true,
+                borderWidth: 2.0,
+                borderColor: "#33D17A"
+            )
+            let enc = JSONEncoder()
+            enc.outputFormatting = [.sortedKeys]
+            if let data = try? enc.encode(emptyState),
+               var emptyDict = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+                if let id = id, id != .null {
+                    var responseDict: [String: Any] = [
+                        "jsonrpc": "2.0",
+                        "status": "ok",
+                        "result": emptyDict
+                    ]
+                    switch id {
+                    case .int(let i): responseDict["id"] = i
+                    case .string(let s): responseDict["id"] = s
+                    case .null: responseDict["id"] = NSNull()
+                    }
+                    for (k, v) in emptyDict {
+                        if responseDict[k] == nil {
+                            responseDict[k] = v
+                        }
+                    }
+                    if let outData = try? JSONSerialization.data(withJSONObject: responseDict, options: [.sortedKeys]),
+                       let str = String(data: outData, encoding: .utf8) {
+                        return str
+                    }
+                }
+                if let outData = try? JSONSerialization.data(withJSONObject: emptyDict, options: [.sortedKeys]),
+                   let str = String(data: outData, encoding: .utf8) {
+                    return str
+                }
+            }
+            return "{\"jsonrpc\":\"2.0\",\"status\":\"ok\",\"focusedWindowID\":null,\"managedCount\":0,\"windows\":[]}"
+        }
+
+        let windows = wm.getAllManagedWindows()
+        let focusedID = wm.currentFocusedWindowID
+        let activeWorkspaces = wm.getAllActiveWorkspaces()
+        let displayAreas = wm.getAllDisplayTilingAreas()
+        let floatingWindowIDs = wm.getAllFloatingWindowIDs()
+
+        var displayPayloads: [DisplayPayload] = []
+        var activeWorkspacesDict: [String: UInt64] = [:]
+        var treesDict: [String: TreeNodePayload] = [:]
+        var tabGroupsList: [TabGroupPayload] = []
+
+        let areas = displayAreas.isEmpty ? [0: CGRect(x: 0, y: 0, width: 1920, height: 1080)] : displayAreas
+        for (did, area) in areas {
+            let ws = activeWorkspaces[did] ?? 0
+            activeWorkspacesDict[String(did)] = ws
+            displayPayloads.append(DisplayPayload(
+                id: did,
+                activeWorkspaceID: ws,
+                bounds: area,
+                tilingArea: area
+            ))
+
+            let tree = wm.engine.tree(for: ws)
+            if let root = tree.root {
+                treesDict[String(ws)] = TreeNodePayload(node: root)
+                tabGroupsList.append(contentsOf: collectTabGroups(from: root))
+            }
+        }
+
+        let payloads = windows.map { w in
+            let isTiled = w.decision.isTiled
+            let isFloating = w.decision.isFloating || wm.engine.isFloating(windowID: w.id)
+            let isFullscreen = wm.engine.tree(for: w.workspaceID).root?.findNode(for: w.id)?.isFullscreen ?? false
+            let isTabbed = wm.engine.tree(for: w.workspaceID).isTabbed(windowID: w.id)
+            let tabCount = wm.engine.tree(for: w.workspaceID).tabbedWindows(for: w.id)?.count ?? 1
+            let activeIdx = wm.engine.tree(for: w.workspaceID).root?.findNode(for: w.id)?.activeTabIndex ?? 0
+
+            return WindowStatePayload(
+                id: w.id,
+                owningPID: w.info.owningPID,
+                ownerName: w.ownerName,
+                title: w.info.title,
+                workspaceID: w.workspaceID,
+                displayID: w.displayID,
+                isTiled: isTiled,
+                isFocused: (w.id == focusedID),
+                isFullscreen: isFullscreen,
+                isFloating: isFloating,
+                isTabbed: isTabbed,
+                tabCount: tabCount,
+                activeTabIndex: activeIdx,
+                bounds: w.info.bounds
+            )
+        }
+
+        let cfg = currentConfigProvider?() ?? OmniConfig.default
+        let borderPayload = BorderConfigPayload(
+            enabled: cfg.borders.enabled,
+            width: Double(cfg.borders.width),
+            color: cfg.borders.color,
+            radius: Double(cfg.borders.radius),
+            followSystemAXBorders: cfg.borders.followSystemAXBorders
+        )
+
+        let state = SystemStateResponse(
+            jsonrpc: "2.0",
+            id: id,
+            status: "ok",
+            focusedWindowID: focusedID,
+            managedCount: payloads.count,
+            displays: displayPayloads,
+            activeWorkspaces: activeWorkspacesDict,
+            trees: treesDict,
+            tabGroups: tabGroupsList,
+            floatingWindows: floatingWindowIDs,
+            windows: payloads,
+            bordersEnabled: cfg.borders.enabled,
+            borderWidth: Double(cfg.borders.width),
+            borderColor: cfg.borders.color,
+            border: borderPayload
+        )
+
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        guard let stateData = try? encoder.encode(state),
+              var stateDict = (try? JSONSerialization.jsonObject(with: stateData)) as? [String: Any] else {
+            return "{\"jsonrpc\":\"2.0\",\"status\":\"ok\",\"managedCount\":\(payloads.count)}"
+        }
+
+        if let id = id, id != .null {
+            var responseDict: [String: Any] = [
+                "jsonrpc": "2.0",
+                "status": "ok",
+                "result": stateDict
+            ]
+            switch id {
+            case .int(let i): responseDict["id"] = i
+            case .string(let s): responseDict["id"] = s
+            case .null: responseDict["id"] = NSNull()
+            }
+            for (k, v) in stateDict {
+                if responseDict[k] == nil {
+                    responseDict[k] = v
+                }
+            }
+            if let outData = try? JSONSerialization.data(withJSONObject: responseDict, options: [.sortedKeys]),
+               let jsonStr = String(data: outData, encoding: .utf8) {
+                return jsonStr
+            }
+        }
+
+        if let outData = try? JSONSerialization.data(withJSONObject: stateDict, options: [.sortedKeys]),
+           let jsonStr = String(data: outData, encoding: .utf8) {
+            return jsonStr
+        }
+
+        return "{\"jsonrpc\":\"2.0\",\"status\":\"ok\",\"managedCount\":\(payloads.count)}"
+    }
+}
+
+// MARK: - IPCSocketClient
+
+/// Lightweight client for communicating with `IPCSocketServer` via UNIX domain socket.
+public enum IPCSocketClient {
+    /// Sends a raw command string to the OmniBlack daemon socket and returns the response string.
+    public static func send(
+        command: String,
+        socketPath: String = IPCSocketServer.defaultSocketPath,
+        timeoutSeconds: Double = 2.0
+    ) throws -> String {
+        let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+        guard fd >= 0 else {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
+        defer { close(fd) }
+
+        var nosigpipe: Int32 = 1
+        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &nosigpipe, socklen_t(MemoryLayout<Int32>.size))
+
+        var tv = timeval(tv_sec: Int(timeoutSeconds), tv_usec: Int32((timeoutSeconds.truncatingRemainder(dividingBy: 1.0)) * 1_000_000))
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+
+        var addr = sockaddr_un()
+        addr.sun_family = sa_family_t(AF_UNIX)
+
+        let pathBytes = socketPath.utf8CString
+        guard pathBytes.count <= MemoryLayout.size(ofValue: addr.sun_path) else {
+            throw POSIXError(.ENAMETOOLONG)
+        }
+
+        withUnsafeMutablePointer(to: &addr.sun_path) { ptr in
+            let raw = UnsafeMutableRawPointer(ptr)
+            pathBytes.withUnsafeBytes { src in
+                raw.copyMemory(from: src.baseAddress!, byteCount: src.count)
+            }
+        }
+        #if canImport(Darwin)
+        addr.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
+        #endif
+
+        let connectResult = withUnsafePointer(to: &addr) { ptr in
+            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
+                connect(fd, sa, socklen_t(MemoryLayout<sockaddr_un>.size))
+            }
+        }
+
+        guard connectResult == 0 else {
+            let err = errno
+            throw POSIXError(POSIXErrorCode(rawValue: err) ?? .ECONNREFUSED)
+        }
+
+        // Send command
+        let payload = command.hasSuffix("\n") ? command : command + "\n"
+        let count = payload.utf8.count
+        try payload.utf8CString.withUnsafeBufferPointer { ptr in
+            guard let base = ptr.baseAddress else { return }
+            var totalWritten = 0
+            while totalWritten < count {
+                let written = write(fd, base + totalWritten, count - totalWritten)
+                if written <= 0 {
+                    let err = errno
+                    if err == EINTR { continue }
+                    throw POSIXError(POSIXErrorCode(rawValue: err) ?? .EIO)
+                }
+                totalWritten += written
+            }
+        }
+
+        // Read response
+        var buffer = [UInt8](repeating: 0, count: 65536)
+        let bytesRead = read(fd, &buffer, buffer.count - 1)
+        guard bytesRead >= 0 else {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .ETIMEDOUT)
+        }
+        return String(decoding: buffer.prefix(bytesRead), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}

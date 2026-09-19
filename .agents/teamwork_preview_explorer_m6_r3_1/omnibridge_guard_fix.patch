@@ -1,0 +1,114 @@
+--- a/Sources/OmniBridge/OmniBridge.c
++++ b/Sources/OmniBridge/OmniBridge.c
+@@ -825,7 +825,7 @@
+         }
+         kr = mach_port_insert_right(mach_task_self(), port, port, MACH_MSG_TYPE_MAKE_SEND);
+         if (kr != KERN_SUCCESS) {
+-            mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
++            OmniBridge_DeallocateReceivePort(port);
+             pthread_mutex_unlock(&s_dock_server_mutex);
+             return (int)kr;
+         }
+@@ -869,7 +869,7 @@
+         s_dock_server_thread = NULL;
+     }
+     if (s_dock_server_port != MACH_PORT_NULL) {
+-        mach_port_mod_refs(mach_task_self(), s_dock_server_port, MACH_PORT_RIGHT_RECEIVE, -1);
++        OmniBridge_RecoverMachPort(NULL, s_dock_server_port);
+         s_dock_server_port = MACH_PORT_NULL;
+     }
+     pthread_mutex_unlock(&s_dock_server_mutex);
+@@ -1031,7 +1031,6 @@
+     mach_port_type_t ptype = 0;
+     kr = mach_port_type(mach_task_self(), port, &ptype);
+     if (kr != KERN_SUCCESS) {
+-        mach_port_deallocate(mach_task_self(), port);
+         if (outPort) *outPort = MACH_PORT_NULL;
+         return kr;
+     }
+@@ -1081,7 +1080,7 @@
+         mach_port_deallocate(mach_task_self(), current_bp);
+     }
+ 
+-    if (target == MACH_PORT_NULL || target == mach_task_self() || target == bootstrap_port) {
++    if (target == MACH_PORT_NULL || target == MACH_PORT_DEAD || target == mach_task_self() || target == bootstrap_port) {
+         return KERN_SUCCESS;
+     }
+ 
+@@ -1096,33 +1095,48 @@
+         mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_RECEIVE, -1);
+     }
+ 
++    // Re-validate port type before inspecting send right
++    ptype = 0;
++    kr = mach_port_type(mach_task_self(), target, &ptype);
++    if (kr != KERN_SUCCESS) {
++        return (kr == KERN_INVALID_NAME) ? KERN_SUCCESS : kr;
++    }
++
+     // 2. Deallocate send right if present (exhaust all urefs)
+     if (ptype & MACH_PORT_TYPE_SEND) {
+         mach_port_urefs_t srefs = 0;
+         if (mach_port_get_refs(mach_task_self(), target, MACH_PORT_RIGHT_SEND, &srefs) == KERN_SUCCESS && srefs > 0) {
+             mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_SEND, -((mach_port_delta_t)srefs));
+-        } else {
+-            mach_port_deallocate(mach_task_self(), target);
+         }
+     }
+ 
++    // Re-validate port type before inspecting send-once right
++    ptype = 0;
++    kr = mach_port_type(mach_task_self(), target, &ptype);
++    if (kr != KERN_SUCCESS) {
++        return (kr == KERN_INVALID_NAME) ? KERN_SUCCESS : kr;
++    }
++
+     // 3. Deallocate send-once right if present (exhaust all urefs)
+     if (ptype & MACH_PORT_TYPE_SEND_ONCE) {
+         mach_port_urefs_t sorefs = 0;
+         if (mach_port_get_refs(mach_task_self(), target, MACH_PORT_RIGHT_SEND_ONCE, &sorefs) == KERN_SUCCESS && sorefs > 0) {
+             mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_SEND_ONCE, -((mach_port_delta_t)sorefs));
+-        } else {
+-            mach_port_deallocate(mach_task_self(), target);
+         }
+     }
+ 
++    // Re-validate port type before inspecting dead-name right
++    ptype = 0;
++    kr = mach_port_type(mach_task_self(), target, &ptype);
++    if (kr != KERN_SUCCESS) {
++        return (kr == KERN_INVALID_NAME) ? KERN_SUCCESS : kr;
++    }
++
+     // 4. Deallocate dead-name right if present (exhaust all urefs to eliminate kernel leaks)
+     if (ptype & MACH_PORT_TYPE_DEAD_NAME) {
+         mach_port_urefs_t drefs = 0;
+         if (mach_port_get_refs(mach_task_self(), target, MACH_PORT_RIGHT_DEAD_NAME, &drefs) == KERN_SUCCESS && drefs > 0) {
+             mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_DEAD_NAME, -((mach_port_delta_t)drefs));
+-        } else {
+-            mach_port_deallocate(mach_task_self(), target);
+         }
+     }
+ 
+@@ -1135,8 +1149,19 @@
+ }
+ 
+ kern_return_t OmniBridge_DeallocateReceivePort(mach_port_t port) {
+-    if (port == MACH_PORT_NULL) return KERN_SUCCESS;
+-    return mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
++    if (port == MACH_PORT_NULL || port == MACH_PORT_DEAD) return KERN_SUCCESS;
++
++    mach_port_type_t ptype = 0;
++    kern_return_t kr = mach_port_type(mach_task_self(), port, &ptype);
++    if (kr != KERN_SUCCESS || !(ptype & MACH_PORT_TYPE_RECEIVE)) {
++        return KERN_SUCCESS;
++    }
++
++    kr = mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
++    if (kr == KERN_INVALID_NAME || kr == KERN_INVALID_RIGHT) {
++        return KERN_SUCCESS;
++    }
++    return kr;
+ }
+ 
+ kern_return_t OmniBridge_RequestDeadNameNotification(mach_port_t targetPort, mach_port_t notifyPort, mach_port_t *outPrevious) {

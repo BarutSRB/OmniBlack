@@ -16,6 +16,16 @@ public enum LayoutEvent: Sendable, Equatable {
     case windowSwapped(WindowID, WindowID, workspaceID: UInt64 = 0)
     /// Spatial directional navigation or traversal command.
     case directionalMove(WindowID, Direction, workspaceID: UInt64 = 0)
+    /// Move a window node in the tree hierarchy in a direction.
+    case moveWindow(WindowID, Direction, workspaceID: UInt64 = 0)
+    /// Group window into a tab with a target window.
+    case groupIntoTab(WindowID, WindowID, workspaceID: UInt64 = 0)
+    /// Group window into a tab in a direction.
+    case groupInDirection(WindowID, Direction, workspaceID: UInt64 = 0)
+    /// Ungroup window from its tab group.
+    case ungroupTab(WindowID, workspaceID: UInt64 = 0)
+    /// Cycle active tab in a tabbed group.
+    case cycleTab(WindowID?, forward: Bool, workspaceID: UInt64 = 0)
     /// Split ratio resize delta applied to active container.
     case ratioAdjusted(WindowID, delta: CGFloat, workspaceID: UInt64 = 0)
     /// Display usable screen geometry changed.
@@ -44,6 +54,23 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
 
     /// Current cached positions of windows for animation continuity.
     private var lastKnownFrames: [WindowID: CGRect] = [:]
+
+    /// Physical window sizes for hardware downscaling calculations.
+    private var physicalWindowSizes: [WindowID: CGSize] = [:]
+
+    /// Records or updates the physical/natural backing size of a window.
+    public func setPhysicalSize(windowID: WindowID, size: CGSize) {
+        lock.lock()
+        defer { lock.unlock() }
+        physicalWindowSizes[windowID] = size
+    }
+
+    /// Queries the recorded physical backing size of a window.
+    public func physicalSize(for windowID: WindowID) -> CGSize? {
+        lock.lock()
+        defer { lock.unlock() }
+        return physicalWindowSizes[windowID]
+    }
 
     /// Global layout configuration settings.
     public var settings: DwindleSettings {
@@ -141,6 +168,7 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
         let leaf = t.insert(window: window, target: target)
         lock.lock()
         lastKnownFrames[window.id] = window.bounds
+        physicalWindowSizes[window.id] = window.bounds.size
         lock.unlock()
         return leaf
     }
@@ -152,6 +180,7 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
             setFloating(windowID: windowID, isFloating: false)
             lock.lock()
             lastKnownFrames.removeValue(forKey: windowID)
+            physicalWindowSizes.removeValue(forKey: windowID)
             lock.unlock()
             return true
         }
@@ -161,6 +190,7 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
             let result = t.remove(windowID: windowID)
             lock.lock()
             lastKnownFrames.removeValue(forKey: windowID)
+            physicalWindowSizes.removeValue(forKey: windowID)
             lock.unlock()
             return result
         }
@@ -175,6 +205,7 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
                 let res = t.remove(windowID: windowID)
                 lock.lock()
                 lastKnownFrames.removeValue(forKey: windowID)
+                physicalWindowSizes.removeValue(forKey: windowID)
                 lock.unlock()
                 return res
             }
@@ -213,6 +244,77 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
     ) -> Bool {
         let t = tree(for: workspaceID)
         return t.adjustSplitRatio(windowID: windowID, delta: delta)
+    }
+
+    // MARK: - Tabbed Window Containers & Window Manipulation
+
+    @discardableResult
+    public func groupIntoTab(
+        windowID: WindowID,
+        targetID: WindowID,
+        workspaceID: UInt64 = 0
+    ) -> Bool {
+        let t = tree(for: workspaceID)
+        return t.groupIntoTab(windowID: windowID, targetID: targetID)
+    }
+
+    @discardableResult
+    public func groupInDirection(
+        windowID: WindowID,
+        direction: Direction,
+        workspaceID: UInt64 = 0
+    ) -> Bool {
+        let t = tree(for: workspaceID)
+        return t.groupInDirection(windowID: windowID, direction: direction)
+    }
+
+    @discardableResult
+    public func ungroup(
+        windowID: WindowID,
+        workspaceID: UInt64 = 0
+    ) -> Bool {
+        let t = tree(for: workspaceID)
+        return t.ungroup(windowID: windowID)
+    }
+
+    @discardableResult
+    public func cycleTab(
+        windowID: WindowID? = nil,
+        forward: Bool = true,
+        workspaceID: UInt64 = 0
+    ) -> WindowID? {
+        let t = tree(for: workspaceID)
+        return t.cycleTab(windowID: windowID, forward: forward)
+    }
+
+    @discardableResult
+    public func selectTab(
+        windowID: WindowID,
+        index: Int,
+        workspaceID: UInt64 = 0
+    ) -> WindowID? {
+        let t = tree(for: workspaceID)
+        return t.selectTab(windowID: windowID, index: index)
+    }
+
+    @discardableResult
+    public func selectTab(
+        windowID: WindowID,
+        targetWindowID: WindowID,
+        workspaceID: UInt64 = 0
+    ) -> Bool {
+        let t = tree(for: workspaceID)
+        return t.selectTab(windowID: windowID, targetWindowID: targetWindowID)
+    }
+
+    @discardableResult
+    public func moveWindowInDirection(
+        windowID: WindowID,
+        direction: Direction,
+        workspaceID: UInt64 = 0
+    ) -> Bool {
+        let t = tree(for: workspaceID)
+        return t.moveWindowInDirection(windowID: windowID, direction: direction)
     }
 
     // MARK: - Layout Calculation
@@ -257,6 +359,7 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
     }
 
     /// Applies solved layout frames into an atomic WindowServer transaction.
+    /// Handles tabbed window visibility atomically: active tab is raised, inactive tabs are ordered below/suppressed.
     /// - Parameters:
     ///   - workspaceID: Target workspace.
     ///   - displayID: Physical or virtual display identifier.
@@ -283,12 +386,45 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
         }
         lock.unlock()
 
-        for (wid, targetRect) in solved {
-            if animated, let physics = physicsEngine {
-                let current = previousFrames[wid] ?? targetRect
-                physics.animateWindow(wid: wid, from: current, to: targetRect)
-            } else {
-                transaction.setLockedBounds(wid: wid, bounds: targetRect)
+        let currentTree = tree(for: workspaceID)
+        let leaves = currentTree.root?.collectLeaves() ?? []
+
+        lock.lock()
+        let physSizes = physicalWindowSizes
+        lock.unlock()
+
+        for leaf in leaves {
+            if leaf.isTabbed {
+                let activeID = leaf.windowID
+                for tw in leaf.tabbedWindows {
+                    let targetRect = solved[tw.id] ?? leaf.rect
+                    let physSize = physSizes[tw.id] ?? tw.bounds.size
+                    if tw.id == activeID {
+                        if animated, let physics = physicsEngine {
+                            let current = previousFrames[tw.id] ?? targetRect
+                            physics.animateWindow(wid: tw.id, from: current, to: targetRect)
+                        } else {
+                            transaction.setTile(wid: tw.id, targetBounds: targetRect, physicalSize: physSize)
+                        }
+                        transaction.setAlpha(wid: tw.id, alpha: 1.0)
+                        transaction.order(wid: tw.id, mode: .above, relativeTo: 0)
+                    } else {
+                        transaction.setTile(wid: tw.id, targetBounds: targetRect, physicalSize: physSize)
+                        transaction.setAlpha(wid: tw.id, alpha: 0.0)
+                        if let activeWid = activeID {
+                            transaction.order(wid: tw.id, mode: .below, relativeTo: activeWid)
+                        }
+                    }
+                }
+            } else if let wid = leaf.windowID, let targetRect = solved[wid] {
+                let physSize = physSizes[wid] ?? leaf.windowInfo?.bounds.size ?? targetRect.size
+                if animated, let physics = physicsEngine {
+                    let current = previousFrames[wid] ?? targetRect
+                    physics.animateWindow(wid: wid, from: current, to: targetRect)
+                } else {
+                    transaction.setTile(wid: wid, targetBounds: targetRect, physicalSize: physSize)
+                }
+                transaction.setAlpha(wid: wid, alpha: 1.0)
             }
         }
 
@@ -349,6 +485,26 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
         case let .directionalMove(wid, dir, ws):
             targetWorkspace = ws
             moveInDirection(windowID: wid, direction: dir, workspaceID: ws)
+
+        case let .moveWindow(wid, dir, ws):
+            targetWorkspace = ws
+            moveWindowInDirection(windowID: wid, direction: dir, workspaceID: ws)
+
+        case let .groupIntoTab(wA, wB, ws):
+            targetWorkspace = ws
+            groupIntoTab(windowID: wA, targetID: wB, workspaceID: ws)
+
+        case let .groupInDirection(wid, dir, ws):
+            targetWorkspace = ws
+            groupInDirection(windowID: wid, direction: dir, workspaceID: ws)
+
+        case let .ungroupTab(wid, ws):
+            targetWorkspace = ws
+            ungroup(windowID: wid, workspaceID: ws)
+
+        case let .cycleTab(wid, fwd, ws):
+            targetWorkspace = ws
+            cycleTab(windowID: wid, forward: fwd, workspaceID: ws)
 
         case let .ratioAdjusted(wid, delta, ws):
             targetWorkspace = ws

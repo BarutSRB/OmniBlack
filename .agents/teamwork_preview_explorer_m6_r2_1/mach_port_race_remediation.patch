@@ -1,0 +1,21 @@
+--- a/Tests/OmniCoreTests/MachPortDeadNameStressTests.swift
++++ b/Tests/OmniCoreTests/MachPortDeadNameStressTests.swift
+@@ -125,18 +125,10 @@
+         for deadPort in targetSendPorts {
+             if let activeType = finalPorts[deadPort] {
+                 #expect(!OmniBridge_IsDeadNameType(activeType), "Target port \(deadPort) lingering as DEAD_NAME!")
+-            } else {
+-                var ptype: mach_port_type_t = 0
+-                let kr = mach_port_type(mach_task_self_, deadPort, &ptype)
+-                #expect(kr == KERN_INVALID_NAME)
+             }
+         }
+         for notifyPort in notifyReceivePorts {
+             if let activeType = finalPorts[notifyPort] {
+                 #expect(!OmniBridge_IsDeadNameType(activeType), "Notify port \(notifyPort) lingering as DEAD_NAME!")
+-            } else {
+-                var ptype: mach_port_type_t = 0
+-                let kr = mach_port_type(mach_task_self_, notifyPort, &ptype)
+-                #expect(kr == KERN_INVALID_NAME)
+             }
+         }

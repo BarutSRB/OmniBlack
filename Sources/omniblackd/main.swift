@@ -24,9 +24,9 @@ struct CLIConfig {
     var borderWidth: CGFloat? = nil
     var borderRadius: CGFloat? = nil
     var followSystemAXBorders: Bool = false
-    var singleBorderOnly: Bool = true
     var runWatchdog: Bool = false
     var restoreDockImmediately: Bool = false
+    var enableTiling: Bool = true
 }
 
 func parseArguments() -> CLIConfig {
@@ -49,6 +49,8 @@ func parseArguments() -> CLIConfig {
             config.enableMachDummy = false
         case "--no-universal-owner":
             config.enableUniversalOwner = false
+        case "--no-tiling":
+            config.enableTiling = false
         case "--desktop-shell":
             config.enableDesktopShell = true
         case "--status-bar":
@@ -81,8 +83,6 @@ func parseArguments() -> CLIConfig {
             }
         case "--border-follow-system-ax":
             config.followSystemAXBorders = true
-        case "--multi-border":
-            config.singleBorderOnly = false
         case "--no-compositor":
             config.enableCompositor = false
         case "--simulate-owner":
@@ -128,10 +128,14 @@ func parseArguments() -> CLIConfig {
 
 func printUsage() {
     print("""
-    Usage: omniblackd [OPTIONS]
+    Usage: omniblackd [COMMAND] [OPTIONS]
 
     OmniBlack — Standalone macOS Tiling Window Manager & Universal Owner Desktop Shell
     (The Hyprland of macOS)
+
+    Commands:
+      msg <command> [args...]  Send an IPC control message to running omniblackd daemon
+                               (e.g., msg focus left, msg swap right, msg group-tab, msg get-state)
 
     Options:
       watchdog, --watchdog     Run in supervisor watchdog mode, monitoring omniblackd and protecting against crashes.
@@ -140,6 +144,7 @@ func printUsage() {
       --dry-run                Perform startup initialization without claiming Universal Owner.
       --no-mach-dummy          Disable Mach IPC dummy responder for com.apple.dock.server.
       --no-universal-owner     Skip claiming SLSSetUniversalOwner.
+      --no-tiling              Disable automatic Dwindle BSP window tiling (run in floating mode).
       --no-compositor          Disable 120Hz VBlank compositor animation loop.
       --desktop-shell          Spawn native dark desktop wallpaper window at kCGDesktopWindowLevel.
       --status-bar             Launch minimalist status bar at kCGStatusWindowLevel.
@@ -148,7 +153,6 @@ func printUsage() {
       --border-width <pt>      Set border rim width in points (default: 2.5).
       --border-radius <pt>     Set border corner radius in points (default: 10.0).
       --border-follow-system-ax Synchronize with macOS Accessibility 'Show Borders' (AXShowBorders).
-      --multi-border           Enable borders on all windows simultaneously (legacy multi-border mode).
       --simulate-owner         Simulate Universal Owner state without kernel entitlement.
       --overview-toggle        Demonstrate Mission Control overview toggle animation and exit.
       --overview-open          Demonstrate Mission Control overview open animation and exit.
@@ -159,6 +163,135 @@ func printUsage() {
       -v, --version            Display version information and exit.
       -h, --help               Display this help text and exit.
     """)
+}
+
+// MARK: - IPC Message Client Mode (Subcommand 'msg')
+
+func printIPCClientUsage() {
+    print("""
+    Usage: omniblackd msg [OPTIONS] <command> [args...]
+
+    Send IPC control commands to the running omniblackd daemon via UNIX domain socket.
+
+    Commands:
+      focus <left|right|up|down|id>   Focus adjacent window in direction or by window ID
+      swap <left|right|up|down|id>    Swap focused window with adjacent window or target ID
+      move <left|right|up|down>       Move window branch in layout tree
+      group-tab [direction|id]        Group focused window into tabbed container
+      ungroup-tab [id]                Extract active window from tab container
+      cycle-tab [next|prev]           Cycle active tab within focused tab container
+      select-tab <index>              Select specific tab by 0-based index
+      toggle-fullscreen [id]          Toggle fullscreen state of focused window
+      toggle-floating [id]            Toggle floating state (resets HW affine scale)
+      toggle-overview                 Toggle Mission Control overview grid
+      get-state                       Retrieve live window manager state as JSON
+      set-border [--width W] [--color HEX] [--radius R] [--enabled B]
+                                      Dynamically update focused window border
+      reload-config                   Hot-reload ~/.config/omniblack/config.toml
+      ping                            Test IPC socket liveness
+
+    Options:
+      -s, --socket <path>             Custom socket path (default: ~/.config/omniblack/omniblack.sock)
+      -t, --timeout <seconds>         Connection & read timeout in seconds (default: 2.0)
+      -j, --json                      Output response formatted as JSON
+      -h, --help                      Show this help message and exit
+    """)
+}
+
+if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "msg" {
+    let rawArgs = Array(CommandLine.arguments.dropFirst(2))
+
+    if rawArgs.isEmpty || rawArgs.contains("-h") || rawArgs.contains("--help") || rawArgs.first == "help" {
+        printIPCClientUsage()
+        exit(0)
+    }
+
+    var socketPath = IPCSocketServer.defaultSocketPath
+    var timeoutSeconds: Double = 2.0
+    var forceJSON = false
+    var commandTokens: [String] = []
+
+    var idx = 0
+    while idx < rawArgs.count {
+        let arg = rawArgs[idx]
+        switch arg {
+        case "-s", "--socket":
+            if idx + 1 < rawArgs.count {
+                socketPath = rawArgs[idx + 1]
+                idx += 1
+            }
+        case "-t", "--timeout":
+            if idx + 1 < rawArgs.count, let t = Double(rawArgs[idx + 1]) {
+                timeoutSeconds = t
+                idx += 1
+            }
+        case "-j", "--json":
+            forceJSON = true
+        default:
+            commandTokens.append(arg)
+        }
+        idx += 1
+    }
+
+    if commandTokens.isEmpty {
+        printIPCClientUsage()
+        exit(1)
+    }
+
+    let commandStr = commandTokens.joined(separator: " ")
+
+    do {
+        let response = try IPCSocketClient.send(command: commandStr, socketPath: socketPath, timeoutSeconds: timeoutSeconds)
+
+        // Parse JSON response to verify success/error status
+        if let data = response.data(using: .utf8),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+
+            if let status = json["status"] as? String, status == "error" {
+                let err = (json["message"] as? String) ?? (json["error"] as? String) ?? "Command failed"
+                fputs("[-] Error: \(err)\n", stderr)
+                exit(1)
+            }
+            if let rpcError = json["error"] as? [String: Any] {
+                let msg = (rpcError["data"] as? String) ?? (rpcError["message"] as? String) ?? "JSON-RPC error"
+                fputs("[-] Error: \(msg)\n", stderr)
+                exit(1)
+            }
+
+            let primaryCommand = commandTokens.first?.lowercased().replacingOccurrences(of: "-", with: "_") ?? ""
+            if forceJSON || primaryCommand == "get_state" || primaryCommand == "status" {
+                if let prettyData = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]),
+                   let prettyStr = String(data: prettyData, encoding: .utf8) {
+                    print(prettyStr)
+                } else {
+                    print(response)
+                }
+                exit(0)
+            }
+        }
+
+        print(response)
+        exit(0)
+
+    } catch let error as POSIXError {
+        switch error.code {
+        case .ENOENT:
+            fputs("[-] Error: omniblackd socket not found at \(socketPath)\n", stderr)
+            fputs("[i] Ensure omniblackd daemon is running. Start with: omniblackd\n", stderr)
+        case .ECONNREFUSED:
+            fputs("[-] Error: Connection refused at \(socketPath)\n", stderr)
+            fputs("[i] omniblackd daemon may have stopped or socket is stale.\n", stderr)
+        case .ETIMEDOUT, .EAGAIN:
+            fputs("[-] Error: Request timed out after \(timeoutSeconds)s waiting for omniblackd.\n", stderr)
+        default:
+            fputs("[-] Error: IPC communication failed: \(error.localizedDescription) (code: \(error.code.rawValue))\n", stderr)
+        }
+        exit(1)
+    } catch {
+        fputs("[-] Error: IPC communication failed: \(error)\n", stderr)
+        fputs("[i] Is omniblackd running? Check \(socketPath)\n", stderr)
+        exit(1)
+    }
 }
 
 // MARK: - Main Execution
@@ -282,61 +415,106 @@ if config.enableUniversalOwner && !config.dryRun {
     }
 }
 
-// 3. Initialize Overview, Workspace, and Gesture Engines
+// 3. Setup Configuration Watcher, Spring Physics & Dwindle BSP Live Window Manager FIRST
+let configWatcher = ConfigWatcher()
+configWatcher.start()
+let initialOmniConfig = configWatcher.currentConfig
+print("[+] Loaded configuration from \(configWatcher.configURL.path)")
+
+let physics = HyprlandPhysicsEngine(configuration: .hyprlandSnappy)
+print("[+] Hyprland-style spring physics engine initialized (120Hz/ProMotion ready).")
+
+var windowManager: LiveWindowManager?
+var eventCoordinator: LiveEventCoordinator?
+
+if config.enableTiling && !config.dryRun {
+    print("[*] Initializing Dwindle BSP Layout Engine & Live Window Manager...")
+    let dwindleEngine = DwindleLayoutEngine(settings: initialOmniConfig.dwindle.toDwindleSettings())
+    var initialMatrix = WindowFilterMatrix()
+    initialMatrix.floatingBundleIDs.formUnion(initialOmniConfig.rules.float)
+    initialMatrix.blacklistedOwnerNames.formUnion(initialOmniConfig.rules.ignore)
+
+    let wm = LiveWindowManager(
+        engine: dwindleEngine,
+        physicsEngine: physics,
+        connection: connection,
+        filterMatrix: initialMatrix,
+        hasStatusBar: config.enableStatusBar,
+        statusBarHeight: 32.0,
+        menuBarHeight: 25.0
+    )
+    wm.refreshDisplayGeometries()
+
+    let initialCount = wm.discoverAndTileInitialWindows(animated: false)
+    print("[+] Discovered and tiled \(initialCount) active application window(s).")
+
+    let ec = LiveEventCoordinator(windowManager: wm)
+    ec.start()
+
+    windowManager = wm
+    eventCoordinator = ec
+    print("[+] Live window lifecycle event listeners active (NSWorkspace & AXObserver).")
+}
+
+// 4. Initialize Overview, Workspace, and Gesture Engines
 let overviewEngine = OverviewLayoutEngine()
 let workspaceCoordinator = WorkspaceSwipeCoordinator()
 let gestureEngine = MultiTouchGestureEngine(overviewEngine: overviewEngine, workspaceCoordinator: workspaceCoordinator)
-let physics = HyprlandPhysicsEngine(configuration: .hyprlandSnappy)
 let compositorLoop = CompositorAnimationLoop(
     connectionID: connection.connectionID,
     physicsEngine: physics,
     overviewEngine: overviewEngine,
     workspaceCoordinator: workspaceCoordinator
 )
+let touchListener = HardwareTouchListener(gestureEngine: gestureEngine)
 
-// Handle Overview Demonstration Commands
-if let testMode = config.testOverview {
-    print("[*] Running Mission Control overview demonstration (mode: \(testMode))...")
-    // Register 4 mock windows
-    overviewEngine.registerWindow(windowID: 1, closedFrame: CGRect(x: 50, y: 50, width: 800, height: 500), title: "Terminal", appName: "com.apple.Terminal")
-    overviewEngine.registerWindow(windowID: 2, closedFrame: CGRect(x: 900, y: 50, width: 950, height: 500), title: "Editor", appName: "com.microsoft.VSCode")
-    overviewEngine.registerWindow(windowID: 3, closedFrame: CGRect(x: 50, y: 600, width: 900, height: 420), title: "Browser", appName: "com.google.Chrome")
-    overviewEngine.registerWindow(windowID: 4, closedFrame: CGRect(x: 1000, y: 600, width: 850, height: 420), title: "Music", appName: "com.apple.Music")
-
-    if testMode == "open" || testMode == "toggle" {
-        overviewEngine.openOverview()
-    } else {
-        overviewEngine.closeOverview()
-    }
-
-    var frameCount = 0
-    let dt = 1.0 / 120.0
-    while frameCount < 60 {
-        let stepRes = overviewEngine.step(dt: dt)
-        if frameCount % 12 == 0 {
-            print(String(format: "  Frame %02d (t=%.3fs): Progress=%.3f, SpacesBarH=%.1f pt, WindowsAnimating=%d",
-                         frameCount, Double(frameCount) * dt, overviewEngine.currentProgress, stepRes.spacesBarFrame.height, stepRes.frames.count))
-        }
-        if stepRes.isSettled {
-            print(String(format: "[+] Overview settled cleanly at frame %d (Progress=%.3f, SpacesBarH=%.1f pt).",
-                         frameCount, overviewEngine.currentProgress, stepRes.spacesBarFrame.height))
-            break
-        }
-        frameCount += 1
-    }
-    exit(0)
+// Hook overviewEngine to sync live managed windows on demand
+let liveWM = windowManager
+overviewEngine.onWillOpen = { [weak liveWM, weak overviewEngine] in
+    guard let wm = liveWM, let oe = overviewEngine else { return }
+    wm.syncToOverview(engine: oe)
 }
 
-// Handle Simulated Gesture
+@MainActor
+func prepareLiveOverview() {
+    if let wm = windowManager {
+        wm.syncToOverview(engine: overviewEngine)
+    }
+}
+
+// 5. Handle Overview Mode (Without Mock Windows and Without Premature exit(0))
+if let testMode = config.testOverview {
+    print("[*] Configuring live Mission Control overview (mode: \(testMode))...")
+    prepareLiveOverview()
+    if testMode == "open" || testMode == "toggle" {
+        overviewEngine.openOverview()
+    } else if testMode == "close" {
+        overviewEngine.closeOverview()
+    }
+    print("[+] Mission Control overview active with \(overviewEngine.windowCount) live window(s).")
+}
+
+// 6. Handle Multi-Touch Hardware Ingestion & Simulation Handling
 if let gesture = config.simulatedGesture {
     print("[*] Simulating trackpad gesture: \(gesture.direction.rawValue) distance=\(gesture.distance) pt...")
+    prepareLiveOverview()
     gestureEngine.simulateGesture(direction: gesture.direction, distance: gesture.distance)
     print(String(format: "[+] Gesture simulation complete. Overview progress=%.3f, Active mode=%@",
                  overviewEngine.currentProgress, String(describing: gestureEngine.activeMode)))
     exit(0)
+} else {
+    // Production Daemon: Start live hardware multi-touch trackpad listener
+    if touchListener.start() {
+        print("[+] Live hardware multi-touch trackpad listener active (MultitouchSupport).")
+    } else {
+        print("[i] Multi-touch trackpad unavailable or not present (running in non-gesture mode).")
+    }
 }
 
-print("[+] Hyprland-style spring physics engine initialized (120Hz/ProMotion ready).")
+compositorLoop.physicalSizeProvider = { [weak windowManager] wid in
+    windowManager?.physicalSize(for: wid)
+}
+
 if config.enableCompositor {
     if compositorLoop.start() {
         print("[+] 120Hz VBlank CompositorAnimationLoop running.")
@@ -345,7 +523,7 @@ if config.enableCompositor {
     }
 }
 
-// 4. Register for System Gestures
+// 7. Register for System Gestures
 if connection.connectionID > 0 {
     let gestStatus = OmniBridge_RegisterForSystemGestures(connection.connectionID, 0, 0xFFFFFFFF)
     if gestStatus == .success {
@@ -355,7 +533,7 @@ if connection.connectionID > 0 {
     }
 }
 
-// 5. Setup UI Subsystems (Hardware Borders, Desktop Shell, Status Bar)
+// 8. Setup UI Subsystems (Hardware Borders, Desktop Shell, Status Bar)
 var desktopShellManager: DesktopShellManager?
 var statusBarWindow: StatusBarWindow?
 var borderManager: HardwareBorderManager?
@@ -367,39 +545,364 @@ if hasInteractiveUI {
     app.setActivationPolicy(.accessory)
 }
 
-if config.enableBorders {
+if config.enableBorders && initialOmniConfig.borders.enabled {
     print("[*] Initializing Native Hardware Borders...")
     let initialFocusedColor: CGColor
     if let hex = config.borderColorHex, let customColor = CGColor.parseHex(hex) {
+        initialFocusedColor = customColor
+    } else if let customColor = CGColor.parseHex(initialOmniConfig.borders.color) {
         initialFocusedColor = customColor
     } else {
         initialFocusedColor = HardwareBorderView.defaultFocusedColor
     }
 
-    let initialWidth = config.borderWidth ?? HardwareBorderView.defaultRimWidth
-    let initialRadius = config.borderRadius ?? HardwareBorderView.defaultCornerRadius
+    let initialWidth = config.borderWidth ?? CGFloat(initialOmniConfig.borders.width)
+    let initialRadius = config.borderRadius ?? CGFloat(initialOmniConfig.borders.radius)
 
     let bm = HardwareBorderManager(
         connectionID: connection.connectionID,
         cornerRadius: initialRadius,
         rimWidth: initialWidth,
         focusedColor: initialFocusedColor,
-        singleBorderOnly: config.singleBorderOnly,
-        followSystemAXShowBorders: config.followSystemAXBorders
+        followSystemAXShowBorders: config.followSystemAXBorders || initialOmniConfig.borders.followSystemAXBorders
     )
     bm.startTrackingFocus()
+    bm.refreshFocusedWindowFrame()
     borderManager = bm
-    let modeStr = config.singleBorderOnly ? "single active window only (zero background overhead)" : "all windows (multi-border)"
-    print("[+] Hardware borders active: width=\(initialWidth)pt, radius=\(initialRadius)pt, mode=\(modeStr).")
-    if config.followSystemAXBorders {
+    print("[+] Hardware borders active: width=\(initialWidth)pt, radius=\(initialRadius)pt, mode=single active window only (zero background overhead).")
+    if config.followSystemAXBorders || initialOmniConfig.borders.followSystemAXBorders {
         print("[+] Synchronizing with macOS Accessibility 'Show Borders' (AXShowBorders).")
     }
 }
 
-// 6. Setup Signal Handling
-let sigSource = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
-sigSource.setEventHandler {
-    print("\n[*] Received SIGINT. Shutting down OmniBlack cleanly...")
+// 9. Wire Global Overview Hotkeys and Interactive Mouse Selection Tap
+final class DaemonOverviewController: @unchecked Sendable {
+    let overviewEngine: OverviewLayoutEngine
+    let windowManager: LiveWindowManager?
+    let borderManager: HardwareBorderManager?
+
+    init(
+        overviewEngine: OverviewLayoutEngine,
+        windowManager: LiveWindowManager?,
+        borderManager: HardwareBorderManager?
+    ) {
+        self.overviewEngine = overviewEngine
+        self.windowManager = windowManager
+        self.borderManager = borderManager
+    }
+
+    func syncWindows() {
+        if let wm = windowManager {
+            wm.syncToOverview(engine: overviewEngine)
+        }
+    }
+
+    func toggle() {
+        if !overviewEngine.isOverviewActive {
+            syncWindows()
+            overviewEngine.openOverview()
+            for wid in overviewEngine.allWindowIDs() {
+                if let openFrame = overviewEngine.openFrame(for: wid) {
+                    windowManager?.applyPhysicalFrame(wid: wid, targetBounds: openFrame)
+                }
+            }
+        } else {
+            overviewEngine.closeOverview()
+            for wid in overviewEngine.allWindowIDs() {
+                if let closedFrame = overviewEngine.closedFrame(for: wid) {
+                    windowManager?.applyPhysicalFrame(wid: wid, targetBounds: closedFrame)
+                }
+            }
+        }
+        Task { @MainActor [weak borderManager] in
+            borderManager?.refreshFocusedWindowFrame()
+        }
+    }
+
+    func dismiss() {
+        overviewEngine.closeOverview()
+        for wid in overviewEngine.allWindowIDs() {
+            if let closedFrame = overviewEngine.closedFrame(for: wid) {
+                windowManager?.applyPhysicalFrame(wid: wid, targetBounds: closedFrame)
+            }
+        }
+        Task { @MainActor [weak borderManager] in
+            borderManager?.refreshFocusedWindowFrame()
+        }
+    }
+
+    func confirmSelection() {
+        let selectedWID = overviewEngine.selectedWindowID
+        overviewEngine.closeOverview()
+        for wid in overviewEngine.allWindowIDs() {
+            if let closedFrame = overviewEngine.closedFrame(for: wid) {
+                windowManager?.applyPhysicalFrame(wid: wid, targetBounds: closedFrame)
+            }
+        }
+        if let wid = selectedWID {
+            windowManager?.activateSelectedWindow(wid: wid)
+        }
+        Task { @MainActor [weak borderManager] in
+            borderManager?.refreshFocusedWindowFrame()
+        }
+    }
+
+    func handleNavigation(direction: MoveDirection) {
+        if let nextWID = overviewEngine.navigateSelection(direction: direction) {
+            if let frame = overviewEngine.currentFrame(for: nextWID) {
+                Task { @MainActor [weak borderManager] in
+                    borderManager?.focusWindow(id: nextWID, cgBounds: frame, animated: true)
+                }
+            }
+        }
+    }
+
+    func handleMouseDown(at location: CGPoint) -> Bool {
+        guard overviewEngine.isOverviewActive else { return false }
+        let selectedWID = overviewEngine.selectWindow(at: location)
+        overviewEngine.closeOverview()
+        for wid in overviewEngine.allWindowIDs() {
+            if let closedFrame = overviewEngine.closedFrame(for: wid) {
+                windowManager?.applyPhysicalFrame(wid: wid, targetBounds: closedFrame)
+            }
+        }
+        if let wid = selectedWID {
+            windowManager?.activateSelectedWindow(wid: wid)
+        }
+        Task { @MainActor [weak borderManager] in
+            borderManager?.refreshFocusedWindowFrame()
+        }
+        return true
+    }
+}
+
+let overviewController = DaemonOverviewController(
+    overviewEngine: overviewEngine,
+    windowManager: windowManager,
+    borderManager: borderManager
+)
+
+let overviewTapCallback: CGEventTapCallBack = { proxy, type, event, refcon in
+    guard let refcon = refcon else { return Unmanaged.passUnretained(event) }
+    let controller = Unmanaged<DaemonOverviewController>.fromOpaque(refcon).takeUnretainedValue()
+
+    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+        if let tap = overviewTapPort {
+            OmniBridge_EnableEventTap(tap, true)
+        }
+        return nil
+    }
+
+    if type == .leftMouseDown {
+        let location = event.location
+        if controller.handleMouseDown(at: location) {
+            return nil
+        }
+        return Unmanaged.passUnretained(event)
+    }
+
+    guard type == .keyDown else { return Unmanaged.passUnretained(event) }
+    let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
+    let flags = event.flags
+    let isCmd = flags.contains(.maskCommand)
+    let isAlt = flags.contains(.maskAlternate)
+
+    // Global Hotkeys: cmd+alt+space (49) or cmd+alt+o (31)
+    if isCmd && isAlt && (keyCode == 49 || keyCode == 31) {
+        controller.toggle()
+        return nil
+    }
+
+    // Active Overview Navigation & Dismissal
+    if controller.overviewEngine.isOverviewActive {
+        switch keyCode {
+        case 53: // Escape
+            controller.dismiss()
+            return nil
+        case 36: // Return
+            controller.confirmSelection()
+            return nil
+        case 123: // Left
+            controller.handleNavigation(direction: .left)
+            return nil
+        case 124: // Right
+            controller.handleNavigation(direction: .right)
+            return nil
+        case 126: // Up
+            controller.handleNavigation(direction: .up)
+            return nil
+        case 125: // Down
+            controller.handleNavigation(direction: .down)
+            return nil
+        default:
+            break
+        }
+    }
+
+    return Unmanaged.passUnretained(event)
+}
+
+var overviewTapPort: CFMachPort?
+let tapMask = (1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.leftMouseDown.rawValue)
+let contextPtr = Unmanaged.passRetained(overviewController).toOpaque()
+if let unmanagedTap = OmniBridge_CreateEventTap(
+    .cgSessionEventTap,
+    .headInsertEventTap,
+    .defaultTap,
+    CGEventMask(tapMask),
+    overviewTapCallback,
+    contextPtr
+) {
+    let tap = unmanagedTap.takeRetainedValue()
+    OmniBridge_SetEventTapTimeout(tap, 0.0)
+    OmniBridge_EnableEventTap(tap, true)
+    let tapSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+    CFRunLoopAddSource(CFRunLoopGetMain(), tapSource, .commonModes)
+    CFRunLoopAddSource(CFRunLoopGetMain(), tapSource, .defaultMode)
+    overviewTapPort = tap
+    print("[+] Restricted SkyLight overview hotkeys (cmd+alt+space, cmd+alt+o) and mouse selection tap active.")
+}
+
+// Hook Compositor Frame Commits to Hardware Border Manager
+compositorLoop.onFrameCommitted = { @Sendable frames in
+    Task { @MainActor in
+        guard let bm = borderManager,
+              let wid = bm.currentlyFocusedWindowID,
+              let cgBounds = frames[wid] else { return }
+        let cocoaBounds = HardwareBorderManager.cgToCocoa(cgBounds: cgBounds)
+        bm.updateWindowFrame(id: wid, frame: cocoaBounds, animated: false)
+    }
+}
+
+// Hook window manager layout and focus changes
+if let wm = windowManager {
+    wm.onLayoutUpdated = { [weak borderManager] _ in
+        Task { @MainActor in
+            borderManager?.refreshFocusedWindowFrame()
+        }
+    }
+    wm.onFocusChanged = { wid, appName, title in
+        Task { @MainActor in
+            if let bm = borderManager {
+                if wid != 0 {
+                    bm.focusWindow(id: wid)
+                } else {
+                    bm.unfocusActiveWindow()
+                }
+            }
+            statusBarWindow?.updateFocusedWindow(title: title, appName: appName)
+        }
+    }
+}
+
+// 10. Restricted SkyLight Hotkey Engine & Runtime IPC Control Socket
+var hotkeyEngine: SkyLightHotkeyEngine?
+var ipcSocketServer: IPCSocketServer?
+
+let hkEngine = SkyLightHotkeyEngine(
+    windowManager: windowManager,
+    config: initialOmniConfig,
+    connectionID: connection.connectionID
+)
+hkEngine.onOverviewToggle = {
+    overviewController.toggle()
+}
+hkEngine.onConfigReloadRequested = {
+    _ = configWatcher.reloadNow()
+}
+if hkEngine.start() {
+    print("[+] Restricted SkyLight hotkey engine active (\(hkEngine.registeredBindingCount) shortcuts registered, timeout=0.0s).")
+}
+hotkeyEngine = hkEngine
+
+let socketServer = IPCSocketServer(
+    windowManager: windowManager
+)
+socketServer.onOverviewToggle = {
+    overviewController.toggle()
+}
+socketServer.onConfigReload = {
+    _ = configWatcher.reloadNow()
+}
+socketServer.onBorderUpdate = { width, hex in
+    Task { @MainActor in
+        if let w = width {
+            borderManager?.rimWidth = CGFloat(w)
+        }
+        if let h = hex, let color = CGColor.parseHex(h) {
+            borderManager?.focusedColor = color
+        }
+        borderManager?.refreshFocusedWindowFrame()
+    }
+}
+socketServer.onFullBorderUpdate = { enabled, width, hex, radius in
+    Task { @MainActor in
+        if let e = enabled {
+            borderManager?.isEnabled = e
+        }
+        if let w = width {
+            borderManager?.rimWidth = CGFloat(w)
+        }
+        if let h = hex, let color = CGColor.parseHex(h) {
+            borderManager?.focusedColor = color
+        }
+        if let r = radius {
+            borderManager?.cornerRadius = CGFloat(r)
+        }
+        borderManager?.refreshFocusedWindowFrame()
+    }
+}
+socketServer.currentConfigProvider = {
+    configWatcher.currentConfig
+}
+do {
+    try socketServer.start()
+    print("[+] Runtime IPC control socket active at \(socketServer.socketPath)")
+} catch {
+    print("[-] Failed to start IPC socket server: \(error)")
+}
+ipcSocketServer = socketServer
+
+// 11. Wire Configuration Hot-Reloading
+configWatcher.onConfigReloaded = { [weak windowManager, weak borderManager, weak hotkeyEngine] reloaded in
+    print("[+] Configuration hot-reloaded from \(configWatcher.configURL.path)")
+    hotkeyEngine?.loadBindings(from: reloaded.hotkeys)
+    if let wm = windowManager {
+        wm.engine.settings = reloaded.dwindle.toDwindleSettings()
+        wm.filterMatrix.floatingBundleIDs = WindowFilterMatrix.defaultFloatingBundleIDs.union(reloaded.rules.float)
+        wm.filterMatrix.blacklistedOwnerNames = WindowFilterMatrix.defaultBlacklistedOwnerNames.union(reloaded.rules.ignore)
+        wm.refreshDisplayGeometries()
+        _ = try? wm.syncWithSystem(animated: true)
+    }
+    Task { @MainActor in
+        if let bm = borderManager {
+            bm.rimWidth = reloaded.borders.width
+            bm.cornerRadius = reloaded.borders.radius
+            if let color = CGColor.parseHex(reloaded.borders.color) {
+                bm.focusedColor = color
+            }
+            if !reloaded.borders.enabled {
+                bm.removeAllBorders()
+            } else {
+                bm.refreshFocusedWindowFrame()
+            }
+        }
+    }
+}
+
+// 12. Setup Signal Handling
+@MainActor
+func shutdownDaemon(sig: Int32) {
+    let sigName = (sig == SIGTERM) ? "SIGTERM" : "SIGINT"
+    print("\n[*] Received \(sigName). Shutting down OmniBlack cleanly...")
+    if let tap = overviewTapPort {
+        CGEvent.tapEnable(tap: tap, enable: false)
+    }
+    hotkeyEngine?.stop()
+    ipcSocketServer?.stop()
+    configWatcher.stop()
+    eventCoordinator?.stop()
+    touchListener.stop()
     compositorLoop.stop()
     desktopShellManager?.stop()
     statusBarWindow?.stopAutoRefresh()
@@ -410,8 +913,16 @@ sigSource.setEventHandler {
         exit(0)
     }
 }
+
+let sigSource = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
+sigSource.setEventHandler { shutdownDaemon(sig: SIGINT) }
 signal(SIGINT, SIG_IGN)
 sigSource.resume()
+
+let sigtermSource = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+sigtermSource.setEventHandler { shutdownDaemon(sig: SIGTERM) }
+signal(SIGTERM, SIG_IGN)
+sigtermSource.resume()
 
 // 7. Daemon Execution Loop
 if hasInteractiveUI {

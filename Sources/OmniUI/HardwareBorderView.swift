@@ -51,6 +51,16 @@ public final class HardwareBorderView: NSView {
         didSet { applyStyles(animated: false) }
     }
 
+    public var borderWidth: CGFloat {
+        get { rimWidth }
+        set { rimWidth = newValue }
+    }
+
+    public var activeColor: CGColor {
+        get { focusedColor }
+        set { focusedColor = newValue }
+    }
+
     public init(
         frame: CGRect,
         cornerRadius: CGFloat = HardwareBorderView.defaultCornerRadius,
@@ -166,6 +176,21 @@ public final class HardwareBorderWindow: NSWindow {
         set { borderView.updateFocusState(newValue) }
     }
 
+    public var borderWidth: CGFloat {
+        get { borderView.rimWidth }
+        set { borderView.rimWidth = newValue }
+    }
+
+    public var cornerRadius: CGFloat {
+        get { borderView.cornerRadius }
+        set { borderView.cornerRadius = newValue }
+    }
+
+    public var activeColor: CGColor {
+        get { borderView.focusedColor }
+        set { borderView.focusedColor = newValue }
+    }
+
     public init(
         frame: CGRect = .zero,
         connectionID: Int32 = WindowServerConnection.current.connectionID,
@@ -237,8 +262,6 @@ public final class HardwareBorderWindow: NSWindow {
 
     /// Detaches the border from the target window and hides it.
     public func detach() {
-        guard isAttached else { return }
-
         let borderWID = UInt32(self.windowNumber)
         let oldTarget = targetWindowID
         self.targetWindowID = 0

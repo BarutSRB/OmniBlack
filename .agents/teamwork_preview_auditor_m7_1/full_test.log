@@ -1,0 +1,1159 @@
+Another instance of SwiftPM (PID: 13501) is already running using '/Users/barut/OmniBlack/.build', waiting until that process has finished execution...Building for debugging...
+[1 / 8] OmniUI
+Build complete! (0.23 secs.)
+Test Suite 'All tests' started at 2026-09-19 00:35:46.806.
+Test Suite 'OmniCoreTests.xctest' started at 2026-09-19 00:35:46.807.
+Test Suite 'IPCSocketTests' started at 2026-09-19 00:35:46.807.
+Test Case '-[OmniCoreTests.IPCSocketTests testSocketServerCommandProcessing]' started.
+Test Case '-[OmniCoreTests.IPCSocketTests testSocketServerCommandProcessing]' passed (0.027 seconds).
+Test Case '-[OmniCoreTests.IPCSocketTests testSocketServerEndToEndCommunication]' started.
+Test Case '-[OmniCoreTests.IPCSocketTests testSocketServerEndToEndCommunication]' passed (0.001 seconds).
+Test Suite 'IPCSocketTests' passed at 2026-09-19 00:35:46.835.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.028 (0.028) seconds
+Test Suite 'OmniConfigTests' started at 2026-09-19 00:35:46.835.
+Test Case '-[OmniCoreTests.OmniConfigTests testArbitrarySectionOrdering]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testArbitrarySectionOrdering]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testBooleanParsingVariations]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testBooleanParsingVariations]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testCommentsHandling]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testCommentsHandling]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testCustomConfigParsing]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testCustomConfigParsing]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testDefaultConfigSerializationAndParsing]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testDefaultConfigSerializationAndParsing]' passed (0.001 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testDefaultFieldFallbacksOnOmission]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testDefaultFieldFallbacksOnOmission]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testDwindleSettingsConversion]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testDwindleSettingsConversion]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testEmptyArraysAndWhitespaceTolerance]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testEmptyArraysAndWhitespaceTolerance]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testHexColorParsingFormats]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testHexColorParsingFormats]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testHotkeyParserKeyChords]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testHotkeyParserKeyChords]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testHotkeysArrayOfTables]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testHotkeysArrayOfTables]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testMultilineArraysWithTrailingCommas]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testMultilineArraysWithTrailingCommas]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testNumericFormatInterchangeability]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testNumericFormatInterchangeability]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testRoundTripCustomConfigIdempotency]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testRoundTripCustomConfigIdempotency]' passed (0.001 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testRoundTripDefaultConfigEquality]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testRoundTripDefaultConfigEquality]' passed (0.001 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testSkyLightHotkeyEngineDispatch]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testSkyLightHotkeyEngineDispatch]' passed (0.001 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testSnakeCaseAndAliases]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testSnakeCaseAndAliases]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testStringEscapeSequences]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testStringEscapeSequences]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testStringLiteralHashPreservation]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testStringLiteralHashPreservation]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testValidFullConfigParsing]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testValidFullConfigParsing]' passed (0.000 seconds).
+Test Case '-[OmniCoreTests.OmniConfigTests testWindowRulesArrayOfTables]' started.
+Test Case '-[OmniCoreTests.OmniConfigTests testWindowRulesArrayOfTables]' passed (0.000 seconds).
+Test Suite 'OmniConfigTests' passed at 2026-09-19 00:35:46.843.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'OmniCoreTests.xctest' passed at 2026-09-19 00:35:46.843.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.035 (0.036) seconds
+Test Suite 'All tests' passed at 2026-09-19 00:35:46.843.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.035 (0.037) seconds
+◇ Test run started.
+↳ Testing Library Version: 2070
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Milestone M6 Challenger: Empirical Socket Concurrency & Stress Harness" started.
+◇ Suite "OmniCore Milestone 5: Overview Layout Engine, Dynamic Grid & Selection Tests" started.
+◇ Suite "OmniCore Milestone 5_2: Live Tiling Churn, Floating Transitions & Compositor Stress Suite" started.
+◇ Suite "OmniCore: SkyLight Hotkey Engine & Window Downscaling Tests" started.
+◇ Suite "OmniCore Phase 3: Gestures, Overview & Compositor Tests" started.
+◇ Suite "OmniCore Phase 5: Stress, Watchdog & End-to-End Integration Tests" started.
+◇ Suite "OmniCore Physics & Architecture Tests" started.
+◇ Suite "Milestone M6 Challenger 1: JSON-RPC 2.0 Protocol & Error Code Adversarial Suite" started.
+◇ Suite "Milestone M3 Challenger: TOML Parser Stress & Fuzzing Suite" started.
+◇ Suite "OmniCore Milestone M3 Challenger: TOML Syntax Errors & Adversarial Resilience" started.
+◇ Suite "OmniCore Milestone M2 Challenger: Single-Border Invariants & Adversarial Churn" started.
+◇ Suite "OmniCore Milestone 2: Live Multi-Touch Trackpad Hardware Ingestion & Routing Tests" started.
+◇ Suite "OmniCore Milestone M7: Cross-Feature Interactions & Adversarial Invariant Oracles" started.
+◇ Suite "OmniCore Milestone 3: Watchdog Supervisor Exponential Backoff & Fault Resilience Tests" started.
+◇ Suite "OmniCore Tabbed Window Containers & Window Manipulation Tests" started.
+◇ Suite "OmniCore Milestone M3: ConfigWatcher Hot-Reload & Debouncing" started.
+◇ Suite "Milestone M1 Challenger: Tabbed Containers Stress & Invariant Suite" started.
+◇ Suite "OmniCore: Hardware Downscaling Mathematics & Matrix Geometry Adversarial Stress Suite" started.
+◇ Suite "Milestone 4: Window Filtering Matrix & Coordinate Tests" started.
+◇ Suite "OmniCore: SkyLight Hotkey Engine Comprehensive Test Suite" started.
+◇ Suite "Milestone M1 Challenger: Tabbed Containers Adversarial Concurrency & Invariants Suite" started.
+◇ Suite "OmniCore Milestone 3: Mach IPC Dead-Name Kernel Port Table Stress Tests" started.
+◇ Suite "OmniCore: SkyLight Hotkey Engine Adversarial Challenge & Stress Suite" started.
+◇ Suite "OmniCore Milestone M6: IPC Socket Concurrency, Slow Client & Churn Stress" started.
+◇ Suite "OmniCore Milestone M2: Strict Single-Border Enforcement Tests" started.
+◇ Suite "Milestone 4 Challenger: LiveWindowManager Concurrency & Latency Stress Tests" started.
+◇ Suite "OmniCore Milestone 5: Overview Layout Engine Adversarial Stress Tests" started.
+◇ Suite "OmniCore Milestone M6: IPC Socket Integration & Stress Tests" started.
+◇ Suite "OmniCore Milestone M3 Challenger: ConfigWatcher Adversarial Stress & Invariants" started.
+◇ Suite "Milestone 4: LiveWindowManager & Coordinator Tests" started.
+◇ Suite "OmniCore Dwindle Layout Engine Tests" started.
+◇ Suite "OmniCore Mach IPC Adversarial & Stress Challenge" started.
+◇ Suite "OmniCore: Hardware Downscale Integration & Transform Reset Tests" started.
+◇ Test "Concurrency: Multi-Threaded Registration, Hit-Testing and Frame Stepping" started.
+◇ Test "Lifecycle Restoration: Full Round-Trip Frame Restoration (< 1e-3 pt drift)" started.
+◇ Suite "OmniCore Milestone 5: Overview Layout Engine Empirical Adversarial Stress Suite" started.
+◇ Test "Dynamic Grid: Solver Handles N in [0, 1, 2, 3, 4, 7, 16, 32] with Zero Pairwise Overlaps" started.
+◇ Test "Spatial Navigation: 2D Directional Traversal and Boundary Clamping" started.
+◇ Test "OverviewLayoutEngine: Dual-Rate Spring Settling (Spaces Bar vs Windows)" started.
+◇ Test "Aspect Ratio: Native Aspect Ratios Preserved Across Diverse Window Form Factors" started.
+◇ Suite "Milestone M2 Challenger: Single-Border Concurrency & Leak Stress Tests" started.
+◇ Test "Hit-Testing: Accurate Window Tile, Spaces Bar, and Background Detection" started.
+◇ Test "Gestures: Multi-Touch Swipe Up/Down, Continuous Progress & Velocity Handoff" started.
+◇ Test "MultiTouchGestureEngine: Discards Gestures Exceeding Gating Timeout (500ms)" started.
+◇ Test "MultiTouchGestureEngine: Correctly Classifies Horizontal vs Vertical Gestures" started.
+◇ Suite "OmniCore Adversarial Challenge: Watchdog Backoff Curves & Cancellation Latency" started.
+◇ Test "OverviewLayoutEngine: Single Window Centers and Preserves Aspect Ratio" started.
+◇ Test "OverviewLayoutEngine: Multi-Window Grids (2, 4, 6, 8, 12) Never Overlap" started.
+◇ Test "Delayed Writes: Multiple delay intervals (10ms, 50ms, 150ms, 300ms, 600ms, 1200ms) block properly without EPIPE" started.
+◇ Test "MultiTouchGestureEngine: Discards Sub-Threshold Movement (<10pt Hysteresis)" started.
+◇ Test "CompositorAnimationLoop: Steps Subsystems and Commits Frames" started.
+◇ Test "Zero-Discontinuity: Velocity and Position Match Release State (|Δp| < 10^-12, |Δv| < 10^-12)" started.
+◇ Suite "OmniCore Phase 4: Hardware UI, Obsidian Shell & Status Bar Tests" started.
+◇ Test "KeyChord: Normalizes Modifier Flags and Discards Device-Dependent Bits" started.
+◇ Test "Adversarial Churn: 200 rapid toggleFloating cycles with oversized window maintain zero residual scale" started.
+◇ Test "WindowServerConnection Validity" started.
+◇ Test "Live Synchronization: Bulk populate and LiveWindowManager Integration" started.
+◇ Test "SpaceManager Queries Live WindowServer Displays" started.
+◇ Test "HyprlandPhysicsEngine Snappy Spring Settles on Target" started.
+◇ Test "HyprlandPhysicsEngine Preserves Velocity on Retargeting (C1 Continuity)" started.
+◇ Test "WorkspaceSwipeCoordinator: Fast Flick Overrides Displacement Threshold" started.
+◇ Test "Mach IPC Demux for GetRectAndOrientation (96519) Matches Real Dock Layout" started.
+◇ Test "WorkspaceSwipeCoordinator: Resists Overscroll at Workspace Boundaries" started.
+◇ Suite "OmniCore Milestone 2: Hardware Touch Ingestion Empirical Adversarial Stress Suite" started.
+◇ Test "WindowTransaction withTransaction Context Batching" started.
+◇ Test "OverviewLayoutEngine: Linear Frame Interpolation at Progress p" started.
+◇ Test "SIPStatus and WindowServerAuthenticator Live Verification" started.
+◇ Test "Adversarial: Deeply nested table headers (20 levels) parse correctly" started.
+◇ Test "Lifecycle: Start / Stop Idempotency & Clean Re-entry" started.
+◇ Test "Vertical Overview: Interactive Progress Scales Smoothly" started.
+◇ Test "Horizontal Swipe: 3 Fingers Lock Horizontal Workspace Mode" started.
+◇ Test "HyprlandPhysicsEngine Preserves Width and Height Velocities on Mid-flight Retargeting" started.
+◇ Test "Adversarial: Malformed JSON strings return structured -32700 Parse error without crashing" started.
+◇ Test "SpaceManager Parses Custom Spaces Dict with Full Bounds and Convenience Properties" started.
+◇ Test "Hardware Border Layer Runtime Check" started.
+◇ Test "Mach IPC Demux for Generic Dock Routine and Bad Msg ID" started.
+◇ Test "Vertical Overview: 3 Fingers Swipe Up Locks Vertical Overview" started.
+◇ Test "Centroid Math: Three Collinear Fingers Compute Exact Mean" started.
+◇ Test "ASan & Throughput: 10,000 High-Throughput Touch Frames Burst" started.
+◇ Test "Vertical Overview: Upward Release Commits to Fully Open" started.
+◇ Test "Lifecycle: Graceful Fallback When Physical Hardware Not Present" started.
+◇ Test "Horizontal Swipe: Swiping Left Switches to Next Workspace" started.
+◇ Test "Centroid Math: Finger Liftoff Dispatches touchEnded With Velocity" started.
+◇ Test "MissionControl Spring Physics Analytical Step" started.
+◇ Test "Vertical Overview: Bidirectional Tracking Reverses Cleanly" started.
+◇ Test "Centroid Math: Four Rectangle Fingers Compute Exact Center" started.
+◇ Test "Lifecycle: C Bridge Null Pointer Safety" started.
+◇ Test "Mid-Flight Interruption: Preserves Position and Velocity Without Double-Resistance Pop" started.
+◇ Test "Vertical Overview: 4 Fingers Swipe Up Engages Overview" started.
+◇ Test "Challenger: Rapid focus churn across 100 windows strictly preserves singleton pointer identity" started.
+◇ Test "Direct Tab Selection By Index and Window ID" started.
+◇ Test "Move Window In Direction Repositions Window Beside Neighbor" started.
+◇ Test "Horizontal Swipe: Swiping Right Switches to Previous Workspace" started.
+◇ Test "Watchdog: Pure Arithmetic Backoff Calculation and Ceiling Capping" started.
+◇ Test "Removing One Tab From 3-Tab Group Preserves Remaining 2 Tabs" started.
+◇ Test "Cycle Tabs Forward and Backward in Tabbed Container" started.
+◇ Test "Group In Direction Merges Neighboring Window Into Tab" started.
+◇ Test "addTab with existing window selects existing index instead of appending duplicate" started.
+◇ Test "Filter Layer 2: Foreign PID passes self-PID check" started.
+◇ Test "Lifecycle: Custom Travel Distance and Gain Scaling" started.
+◇ Test "Adversarial Invariant: LiveWindowManager handleWindowCreated on inactive tab preserves container and active tab" started.
+◇ Test "ConfigWatcher: Auto-creates directory and default config file if missing" started.
+◇ Test "Group Two Windows Into A Tab Container" started.
+◇ Test "Cross-Feature: Tabbed containers with oversized windows maintain unified geometry and valid downscale transforms across active tab switches" started.
+◇ Test "Filter Layer 4: Alpha transparency below 0.1 is excluded" started.
+◇ Test "Filter Layer 1: Non-zero layers (desktop, panels, dock, menubar) are excluded" started.
+◇ Test "Layout Solver & Transaction: Inactive tabs share exact geometry and are placed below with alpha 0.0" started.
+◇ Test "Ungroup Tab Extracts Window Into Separate Tile" started.
+◇ Test "focusedWindowID didSet automatically synchronizes active tab in container" started.
+◇ Test "WindowDiscoveryParser: Missing required keys returns nil" started.
+◇ Test "Filter Layer 4: Dimensions below 100x100 are excluded as degenerate" started.
+◇ Test "Tab removal shifts activeTabIndex correctly when removed tab precedes active tab" started.
+◇ Test "Adversarial Invariant: Updating inactive tab windowInfo preserves container and does not duplicate or orphan" started.
+◇ Test "findNeighbor from inactive tab in container excludes its own container" started.
+◇ Test "Concurrency: Multi-Task Concurrent Touch Frame Ingestion Under Contention" started.
+◇ Test "Filter Layer 1: Normal window layer (0) passes to next layer" started.
+◇ Test "Adversarial Edge Cases: Self-grouping, out-of-bounds selection, 1-window ungroup" started.
+◇ Test "LiveWindowManager: Rapid tab permutations maintain tracking and layout consistency" started.
+◇ Test "Display Mapping: Target display ID resolved from Quartz point" started.
+◇ Test "Filter Layer 6: Dialogs, sheets, and floating windows are marked floating" started.
+◇ Test "Filter Layer 3: All 12 blacklisted macOS system daemons are excluded" started.
+◇ Test "Quartz Coordinates: Top-left origin and usable screen calculation" started.
+◇ Test "Concurrency: Rapid Start / Stop Churn During Concurrent Frame Streaming" started.
+◇ Test "Horizontal Swipe: Boundary Rubber-Banding Resists Overshoot" started.
+◇ Test "Filter Layer 5: Known utility bundle IDs are marked floating" started.
+◇ Test "Filter Layer 3: System daemons identified by bundle ID are excluded" started.
+◇ Test "Test 1: KeyChord String Parsing for Modifiers, Single Keys, Arrows, Symbols, Brackets, Aliases" started.
+◇ Test "Mach IPC Stress: 100-Cycle Rapid Dead-Name Notification Creation and Recovery (Zero Leaks)" started.
+◇ Test "Concurrency Burst: 30 simultaneous clients issuing diverse commands in parallel via TaskGroup" started.
+◇ Test "Adversarial: Unclosed string quote throws TOMLError with exact line and column" started.
+◇ Test "Filter Layer 2: Window owned by current daemon process is excluded" started.
+◇ Test "Adversarial 1.1: Degenerate, Empty, and Whitespace-Only Bindings" started.
+◇ Test "Lifecycle: Socket server binds, creates socket file with 0600 permissions, directory with 0700, responds to ping, and unlinks on stop" started.
+◇ Test "Rapid Permutation Fuzzing: groupIntoTab, cycleTab, selectTab, ungroup, move across N=2, 3, 5, 10" started.
+◇ Test "Centroid Math: Filters Out Hover, Lifted, and Palm Contacts" started.
+◇ Test "Dynamic Grid Stress: Continuous N from 1 to 64 Step-by-Step on 1080p Display" started.
+◇ Test "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+◇ Test "Adversarial: 30 rapid sequential atomic renames coalesce and reload final state" started.
+◇ Test "Aspect Ratio Stress: 64 Windows with Aspect Ratios Ranging from 1:4 to 32:9" started.
+◇ Test "Adversarial Aspect Ratios: Extremely wide window (10000x100) downscaled into tall narrow tile (100x500)" started.
+◇ Test "Concurrency Stress: 100 Concurrent Mutators, Query Tasks & Steppers Under Animation" started.
+◇ Test "WindowFilterEngine: Static evaluation matches matrix evaluation" started.
+◇ Test "Hit-Testing Stress: Window Centers, Inset Boundaries, Corners, Gaps & Outside Points" started.
+◇ Test "WindowDiscoveryParser: Valid CoreGraphics dictionary parsing" started.
+◇ Test "Challenger Concurrency: 12-thread concurrent tab mutations, queries, and solve passes" started.
+◇ Test "Spatial Navigation Stress: All Directions from Every Window for N in [2..16] without Out-of-Bounds" started.
+◇ Test "LiveWindowManager: Rapid Churn (100 Operations) preserves non-overlapping invariants" started.
+◇ Test "LiveWindowManager: 2,000 discovery, filtering, and teardown cycles without leaks" started.
+◇ Test "LiveWindowManager: Focus shifts invoke onFocusChanged callback" started.
+◇ Test "Challenger: 12-thread concurrent lifecycle contention (creation, destruction, focus, display changes)" started.
+◇ Test "Single Window Tiled Mode Respects Outer Gaps" started.
+◇ Test "Fullscreen Window Overrides Other Partitions" started.
+◇ Test "LiveWindowManager: Discovers and tiles valid windows from synthetic dictionaries" started.
+◇ Test "LiveWindowManager: Rapid churn (200+ insertions/removals) maintains tree consistency and zero crash" started.
+◇ Test "Single-Border: Window instance identity (===) is preserved across rapid focus churn" started.
+◇ Test "LiveWindowManager: Screen parameters changed updates display geometries" started.
+◇ Test "Removing First Child Promotes Second Child Correctly" started.
+◇ Test "LiveWindowManager: Deep nesting (60 windows) and solveIterative eliminates stack overflow under ASan" started.
+◇ Test "Sibling Promotion Refreshes Geometry for Subsequent Splits" started.
+◇ Test "Removing Windows Promotes Siblings and Collapses Branches Cleanly" started.
+◇ Test "Gaps Guarantee Non-overlapping Window Rectangles" started.
+◇ Test "LiveWindowManager: handleGroupIntoTab groups windows, updates focus, and shares solved bounds" started.
+◇ Test "LiveWindowManager: Focus callbacks trigger properly on handleGroupIntoTab and handleSelectTab" started.
+◇ Test "LiveWindowManager: 2,500 direct lifecycle cycles under ASan without memory corruption" started.
+◇ Test "Batch Insertion Without Solves Maintains Node Identity and Correct Spiral" started.
+◇ Test "LiveWindowManager: Concurrent multi-task stress dispatch without race or deadlock" started.
+◇ Test "Single Window Fullscreen Mode Takes Full Tiling Area" started.
+◇ Test "Dispatch Resolves Non-Zero Display IDs Automatically" started.
+◇ Test "Floating Windows Excluded from Tiling Engine" started.
+◇ Test "LiveWindowManager: Progressive window creation and branch collapse on destruction" started.
+◇ Test "Two Windows With Inner and Outer Gaps" started.
+◇ Test "LiveWindowManager: Reset splits resets all node ratios to 1.0" started.
+◇ Test "Pseudo-Tiled Window Preserves Natural Bounds Centered in Tile" started.
+◇ Test "LiveWindowManager: handleSelectTab by targetWindowID switches active tab and updates focus" started.
+◇ Test "LiveWindowManager: Tabbed layout solve maintains shared frame across active and inactive tabs" started.
+◇ Test "Swapping Windows Swaps Solved Frames" started.
+◇ Test "Two Windows Split Horizontally on Landscape Screen" started.
+◇ Test "LiveWindowManager: Adversarial edge cases (duplicate creation, non-existent destruction, empty moves)" started.
+◇ Test "DwindleLayoutEngine Multi-Workspace Integration" started.
+◇ Test "LiveWindowManager: Toggle fullscreen and toggle floating" started.
+◇ Test "LiveWindowManager: Directional spatial navigation and window swapping" started.
+◇ Test "Single Window Fit Mode Maintains Aspect Square" started.
+◇ Test "ApplyLayout with PhysicsEngine Sets Up Animated Windows" started.
+◇ Test "Ultra-wide Display Layout Correctly Places 12 Windows Without Overlap" started.
+◇ Test "Directional Down Movement Chooses Directly Aligned Window Over Disjoint Window" started.
+◇ Test "Four Windows Complete Spiral Cycle Clockwise" started.
+◇ Test "DwindleLayoutEngine Event Dispatch Loop" started.
+◇ Test "Adversarial 96501: Empty Bundle ID" started.
+◇ Test "Layout Solver Never Emits Negative Dimensions in Constrained Area" started.
+◇ Test "Spatial Directional Navigation in 4-Window Spiral" started.
+◇ Test "ToggleSplit on Single Window Preserves Orientation on Next Insertion" started.
+◇ Test "Adjusting Split Ratio Resizes Active Container" started.
+◇ Test "Three Windows Form Dwindle Fibonacci Spiral" started.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+◇ Test "Test 1: Oversized window scale calculation and target bounds locking in setTile" started.
+◇ Test "Gesture Continuity: 1:1 Continuous Frame Interpolation Sweeping 0.0 -> 1.0 -> 0.0" started.
+◇ Test case passing 5 arguments width → 800.0, height → 600.0, originX → 0.0, originY → 0.0, desc → "SVGA 800x600 Legacy" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+◇ Test case passing 5 arguments width → 1024.0, height → 768.0, originX → 0.0, originY → 0.0, desc → "XGA 1024x768 Classic" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+◇ Test "Challenger Concurrency: 500 rapid concurrent focus and unfocus operations maintain singleton invariant without race or deadlock" started.
+◇ Test case passing 5 arguments width → 1920.0, height → 1080.0, originX → 0.0, originY → 0.0, desc → "FHD 1920x1080 Standard" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+◇ Test case passing 5 arguments width → 3840.0, height → 2160.0, originX → 0.0, originY → 0.0, desc → "4K UHD 3840x2160 High-DPI" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+◇ Test case passing 5 arguments width → 5120.0, height → 1440.0, originX → 0.0, originY → 0.0, desc → "Ultrawide 5120x1440 32:9" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+◇ Test "Empirical Curve: Wall-Clock Progression Across Consecutive Simulated Crashes" started.
+◇ Test case passing 5 arguments width → 1440.0, height → 2560.0, originX → 0.0, originY → 0.0, desc → "Portrait 1440x2560 Vertical" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+◇ Test case passing 5 arguments width → 2560.0, height → 1440.0, originX → -2560.0, originY → -200.0, desc → "Multi-Monitor Secondary Left Negative Origin" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+✔ Test "Spatial Navigation: 2D Directional Traversal and Boundary Clamping" passed after 0.034 seconds.
+✔ Test "OverviewLayoutEngine: Single Window Centers and Preserves Aspect Ratio" passed after 0.034 seconds.
+◇ Test case passing 5 arguments width → 1920.0, height → 1080.0, originX → 1920.0, originY → 0.0, desc → "Multi-Monitor Secondary Right Positive Offset" to "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" started.
+✔ Test "MultiTouchGestureEngine: Discards Gestures Exceeding Gating Timeout (500ms)" passed after 0.040 seconds.
+✔ Test "Zero-Discontinuity: Velocity and Position Match Release State (|Δp| < 10^-12, |Δv| < 10^-12)" passed after 0.040 seconds.
+✔ Test "MultiTouchGestureEngine: Discards Sub-Threshold Movement (<10pt Hysteresis)" passed after 0.040 seconds.
+✔ Test "CompositorAnimationLoop: Steps Subsystems and Commits Frames" passed after 0.040 seconds.
+✔ Test "Hit-Testing: Accurate Window Tile, Spaces Bar, and Background Detection" passed after 0.040 seconds.
+✔ Test "Gestures: Multi-Touch Swipe Up/Down, Continuous Progress & Velocity Handoff" passed after 0.046 seconds.
+✔ Test "Aspect Ratio: Native Aspect Ratios Preserved Across Diverse Window Form Factors" passed after 0.046 seconds.
+✔ Test "MultiTouchGestureEngine: Correctly Classifies Horizontal vs Vertical Gestures" passed after 0.048 seconds.
+✔ Test "OverviewLayoutEngine: Dual-Rate Spring Settling (Spaces Bar vs Windows)" passed after 0.048 seconds.
+✔ Test "Live Synchronization: Bulk populate and LiveWindowManager Integration" passed after 0.048 seconds.
+✔ Test "HyprlandPhysicsEngine Preserves Velocity on Retargeting (C1 Continuity)" passed after 0.050 seconds.
+◇ Test "HardwareBorderView: Initializes Layer With Native Rim Properties" started.
+✔ Test "KeyChord: Normalizes Modifier Flags and Discards Device-Dependent Bits" passed after 0.052 seconds.
+✔ Test "WorkspaceSwipeCoordinator: Fast Flick Overrides Displacement Threshold" passed after 0.052 seconds.
+✔ Test "Mach IPC Demux for GetRectAndOrientation (96519) Matches Real Dock Layout" passed after 0.052 seconds.
+◇ Test "Extreme Inputs: Greater Than 32 Contacts (Stack Buffer Saturation Guard)" started.
+✔ Test "WorkspaceSwipeCoordinator: Resists Overscroll at Workspace Boundaries" passed after 0.053 seconds.
+◇ Test "Extreme Inputs: Exactly 32 Contacts (Maximum Buffer Limit)" started.
+◇ Test "Pathological Timing: Zero and Negative dt (Identical or Reversed Timestamps)" started.
+◇ Test "Invalid States: Non-Tracking States (Hover, BreakTouch, OutOfRange, Negative, Out-of-Enum)" started.
+✔ Test "HyprlandPhysicsEngine Snappy Spring Settles on Target" passed after 0.053 seconds.
+◇ Test "Extreme Inputs: Zero Contacts Ingestion When Idle and When Active" started.
+◇ Test "Lifecycle Stress: 500 Rapid C-Bridge Mock Creation & Destruction Cycles" started.
+◇ Test "Lifecycle Stress: High-Contention Multi-Threaded Start / Stop / Frame Ingestion Race" started.
+◇ Test "Pathological Coordinates: Infinity Position and Velocity Values" started.
+◇ Test "Pathological Coordinates: NaN Position and Velocity Values" started.
+◇ Test "Extreme Inputs: Two Contacts (Scroll Simulation) Never Triggers Gesture" started.
+◇ Test "Lifecycle Stress: 200 Sequential Start / Stop Cycles on Single HardwareTouchListener" started.
+◇ Test "Lifecycle Stress: 50 Rapid Physical Device Hardware Creation & Destruction Cycles" started.
+◇ Test "Lifecycle Stress: 200 Deallocations Without Explicit Stop (Deinit Integrity)" started.
+◇ Test "Lifecycle Stress: Idempotency Under Multiple Consecutive Starts and Stops" started.
+◇ Test "Extreme Inputs: Negative Contact Count Guard" started.
+◇ Test "Extreme Inputs: Single Contact Never Triggers Multi-Touch Gesture" started.
+✔ Test "OverviewLayoutEngine: Multi-Window Grids (2, 4, 6, 8, 12) Never Overlap" passed after 0.053 seconds.
+✔ Test "OverviewLayoutEngine: Linear Frame Interpolation at Progress p" passed after 0.053 seconds.
+✔ Test "Lifecycle Restoration: Full Round-Trip Frame Restoration (< 1e-3 pt drift)" passed after 0.053 seconds.
+✔ Test "Lifecycle: Start / Stop Idempotency & Clean Re-entry" passed after 0.055 seconds.
+✔ Test "HyprlandPhysicsEngine Preserves Width and Height Velocities on Mid-flight Retargeting" passed after 0.055 seconds.
+✔ Test "Horizontal Swipe: 3 Fingers Lock Horizontal Workspace Mode" passed after 0.057 seconds.
+✔ Test "Vertical Overview: Interactive Progress Scales Smoothly" passed after 0.057 seconds.
+✔ Test "Mach IPC Demux for Generic Dock Routine and Bad Msg ID" passed after 0.061 seconds.
+✔ Test "Centroid Math: Three Collinear Fingers Compute Exact Mean" passed after 0.061 seconds.
+✔ Test "Hardware Border Layer Runtime Check" passed after 0.061 seconds.
+✔ Test "Vertical Overview: 3 Fingers Swipe Up Locks Vertical Overview" passed after 0.061 seconds.
+✔ Test "Centroid Math: Finger Liftoff Dispatches touchEnded With Velocity" passed after 0.061 seconds.
+✔ Test "Vertical Overview: Upward Release Commits to Fully Open" passed after 0.061 seconds.
+✔ Test "Horizontal Swipe: Swiping Left Switches to Next Workspace" passed after 0.061 seconds.
+✔ Test "MissionControl Spring Physics Analytical Step" passed after 0.061 seconds.
+✔ Test "Centroid Math: Four Rectangle Fingers Compute Exact Center" passed after 0.061 seconds.
+✔ Test "SpaceManager Parses Custom Spaces Dict with Full Bounds and Convenience Properties" passed after 0.061 seconds.
+✔ Test "Vertical Overview: Bidirectional Tracking Reverses Cleanly" passed after 0.061 seconds.
+✔ Test "Adversarial: Deeply nested table headers (20 levels) parse correctly" passed after 0.061 seconds.
+✔ Test "Mid-Flight Interruption: Preserves Position and Velocity Without Double-Resistance Pop" passed after 0.061 seconds.
+✔ Test "Lifecycle: C Bridge Null Pointer Safety" passed after 0.061 seconds.
+✔ Test "Vertical Overview: 4 Fingers Swipe Up Engages Overview" passed after 0.061 seconds.
+✔ Test "Horizontal Swipe: Swiping Right Switches to Previous Workspace" passed after 0.062 seconds.
+✔ Test "Watchdog: Pure Arithmetic Backoff Calculation and Ceiling Capping" passed after 0.062 seconds.
+✔ Test "Direct Tab Selection By Index and Window ID" passed after 0.062 seconds.
+✔ Test "Cycle Tabs Forward and Backward in Tabbed Container" passed after 0.062 seconds.
+✔ Test "Move Window In Direction Repositions Window Beside Neighbor" passed after 0.062 seconds.
+✔ Test "Removing One Tab From 3-Tab Group Preserves Remaining 2 Tabs" passed after 0.062 seconds.
+✔ Test "Group In Direction Merges Neighboring Window Into Tab" passed after 0.062 seconds.
+✔ Test "addTab with existing window selects existing index instead of appending duplicate" passed after 0.062 seconds.
+✔ Test "Lifecycle: Custom Travel Distance and Gain Scaling" passed after 0.062 seconds.
+✔ Test "Filter Layer 2: Foreign PID passes self-PID check" passed after 0.062 seconds.
+✔ Test "Filter Layer 4: Alpha transparency below 0.1 is excluded" passed after 0.062 seconds.
+✔ Test "Group Two Windows Into A Tab Container" passed after 0.062 seconds.
+✔ Test "Filter Layer 1: Non-zero layers (desktop, panels, dock, menubar) are excluded" passed after 0.062 seconds.
+✔ Test "Cross-Feature: Tabbed containers with oversized windows maintain unified geometry and valid downscale transforms across active tab switches" passed after 0.062 seconds.
+✔ Test "WindowDiscoveryParser: Missing required keys returns nil" passed after 0.062 seconds.
+✔ Test "Filter Layer 4: Dimensions below 100x100 are excluded as degenerate" passed after 0.062 seconds.
+✔ Test "Tab removal shifts activeTabIndex correctly when removed tab precedes active tab" passed after 0.062 seconds.
+✔ Test "focusedWindowID didSet automatically synchronizes active tab in container" passed after 0.062 seconds.
+✔ Test "Adversarial Invariant: Updating inactive tab windowInfo preserves container and does not duplicate or orphan" passed after 0.062 seconds.
+✔ Test "Ungroup Tab Extracts Window Into Separate Tile" passed after 0.062 seconds.
+✔ Test "findNeighbor from inactive tab in container excludes its own container" passed after 0.062 seconds.
+✔ Test "Filter Layer 1: Normal window layer (0) passes to next layer" passed after 0.064 seconds.
+✔ Test "Adversarial Edge Cases: Self-grouping, out-of-bounds selection, 1-window ungroup" passed after 0.064 seconds.
+✔ Test "Dynamic Grid: Solver Handles N in [0, 1, 2, 3, 4, 7, 16, 32] with Zero Pairwise Overlaps" passed after 0.065 seconds.
+✔ Test "Display Mapping: Target display ID resolved from Quartz point" passed after 0.064 seconds.
+✔ Test "Filter Layer 6: Dialogs, sheets, and floating windows are marked floating" passed after 0.064 seconds.
+✔ Test "Filter Layer 3: All 12 blacklisted macOS system daemons are excluded" passed after 0.064 seconds.
+✔ Test "Quartz Coordinates: Top-left origin and usable screen calculation" passed after 0.064 seconds.
+✔ Test "Filter Layer 5: Known utility bundle IDs are marked floating" passed after 0.064 seconds.
+✔ Test "Filter Layer 3: System daemons identified by bundle ID are excluded" passed after 0.064 seconds.
+✔ Test "Horizontal Swipe: Boundary Rubber-Banding Resists Overshoot" passed after 0.064 seconds.
+✔ Test "Test 1: KeyChord String Parsing for Modifiers, Single Keys, Arrows, Symbols, Brackets, Aliases" passed after 0.064 seconds.
+✔ Test "Mach IPC Stress: 100-Cycle Rapid Dead-Name Notification Creation and Recovery (Zero Leaks)" passed after 0.064 seconds.
+✔ Test "Lifecycle: Graceful Fallback When Physical Hardware Not Present" passed after 0.064 seconds.
+✔ Test "Filter Layer 2: Window owned by current daemon process is excluded" passed after 0.064 seconds.
+✔ Test "Adversarial 1.1: Degenerate, Empty, and Whitespace-Only Bindings" passed after 0.064 seconds.
+✔ Test "Adversarial: Malformed JSON strings return structured -32700 Parse error without crashing" passed after 0.065 seconds.
+✔ Test "ConfigWatcher: Auto-creates directory and default config file if missing" passed after 0.064 seconds.
+✔ Test "Adversarial: Unclosed string quote throws TOMLError with exact line and column" passed after 0.064 seconds.
+✔ Test "Centroid Math: Filters Out Hover, Lifted, and Palm Contacts" passed after 0.065 seconds.
+✔ Test "ASan & Throughput: 10,000 High-Throughput Touch Frames Burst" passed after 0.065 seconds.
+✔ Test "Aspect Ratio Stress: 64 Windows with Aspect Ratios Ranging from 1:4 to 32:9" passed after 0.064 seconds.
+✔ Test "Adversarial Aspect Ratios: Extremely wide window (10000x100) downscaled into tall narrow tile (100x500)" passed after 0.064 seconds.
+✔ Test "WindowTransaction withTransaction Context Batching" passed after 0.065 seconds.
+✔ Test "WindowServerConnection Validity" passed after 0.065 seconds.
+✔ Test "Hit-Testing Stress: Window Centers, Inset Boundaries, Corners, Gaps & Outside Points" passed after 0.072 seconds.
+✔ Test "WindowFilterEngine: Static evaluation matches matrix evaluation" passed after 0.072 seconds.
+✔ Test "Adversarial Invariant: LiveWindowManager handleWindowCreated on inactive tab preserves container and active tab" passed after 0.073 seconds.
+✔ Test "WindowDiscoveryParser: Valid CoreGraphics dictionary parsing" passed after 0.072 seconds.
+✔ Test "Lifecycle: Socket server binds, creates socket file with 0600 permissions, directory with 0700, responds to ping, and unlinks on stop" passed after 0.072 seconds.
+✔ Test "Rapid Permutation Fuzzing: groupIntoTab, cycleTab, selectTab, ungroup, move across N=2, 3, 5, 10" passed after 0.073 seconds.
+✔ Test "Layout Solver & Transaction: Inactive tabs share exact geometry and are placed below with alpha 0.0" passed after 0.091 seconds.
+✔ Test "SpaceManager Queries Live WindowServer Displays" passed after 0.091 seconds.
+✔ Test "LiveWindowManager: Rapid tab permutations maintain tracking and layout consistency" passed after 0.091 seconds.
+✔ Test "Spatial Navigation Stress: All Directions from Every Window for N in [2..16] without Out-of-Bounds" passed after 0.095 seconds.
+✔ Test "SIPStatus and WindowServerAuthenticator Live Verification" passed after 0.096 seconds.
+✔ Test "LiveWindowManager: Focus shifts invoke onFocusChanged callback" passed after 0.095 seconds.
+✔ Test "Single Window Tiled Mode Respects Outer Gaps" passed after 0.676 seconds.
+✔ Test "Fullscreen Window Overrides Other Partitions" passed after 0.676 seconds.
+✔ Test "LiveWindowManager: Discovers and tiles valid windows from synthetic dictionaries" passed after 0.676 seconds.
+✔ Test "Dynamic Grid Stress: Exhaustive N in [1..64] Across Extreme Container Form Factors with 0 Pairwise Overlaps" with 8 test cases passed after 0.677 seconds.
+✔ Test "LiveWindowManager: Screen parameters changed updates display geometries" passed after 0.676 seconds.
+✔ Test "Removing First Child Promotes Second Child Correctly" passed after 0.676 seconds.
+✔ Test "Sibling Promotion Refreshes Geometry for Subsequent Splits" passed after 0.676 seconds.
+✔ Test "Removing Windows Promotes Siblings and Collapses Branches Cleanly" passed after 0.676 seconds.
+✔ Test "Gaps Guarantee Non-overlapping Window Rectangles" passed after 0.676 seconds.
+✔ Test "LiveWindowManager: handleGroupIntoTab groups windows, updates focus, and shares solved bounds" passed after 0.676 seconds.
+✔ Test "Batch Insertion Without Solves Maintains Node Identity and Correct Spiral" passed after 1.230 seconds.
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+*** Recognized (0x81) family*** (30 cols X 22 rows)
+✔ Test "Single Window Fullscreen Mode Takes Full Tiling Area" passed after 1.246 seconds.
+✔ Test "Floating Windows Excluded from Tiling Engine" passed after 1.246 seconds.
+✔ Test "Dispatch Resolves Non-Zero Display IDs Automatically" passed after 1.246 seconds.
+✔ Test "Two Windows With Inner and Outer Gaps" passed after 1.246 seconds.
+✔ Test "LiveWindowManager: Reset splits resets all node ratios to 1.0" passed after 1.246 seconds.
+✔ Test "Pseudo-Tiled Window Preserves Natural Bounds Centered in Tile" passed after 1.246 seconds.
+✔ Test "LiveWindowManager: Progressive window creation and branch collapse on destruction" passed after 1.246 seconds.
+✔ Test "Swapping Windows Swaps Solved Frames" passed after 1.246 seconds.
+✔ Test "Two Windows Split Horizontally on Landscape Screen" passed after 1.246 seconds.
+✔ Test "DwindleLayoutEngine Multi-Workspace Integration" passed after 1.246 seconds.
+✔ Test "LiveWindowManager: Adversarial edge cases (duplicate creation, non-existent destruction, empty moves)" passed after 1.246 seconds.
+✔ Test "Single Window Fit Mode Maintains Aspect Square" passed after 1.246 seconds.
+✔ Test "ApplyLayout with PhysicsEngine Sets Up Animated Windows" passed after 1.246 seconds.
+✔ Test "Ultra-wide Display Layout Correctly Places 12 Windows Without Overlap" passed after 1.246 seconds.
+✔ Test "Directional Down Movement Chooses Directly Aligned Window Over Disjoint Window" passed after 1.246 seconds.
+✔ Test "Four Windows Complete Spiral Cycle Clockwise" passed after 1.246 seconds.
+✔ Test "DwindleLayoutEngine Event Dispatch Loop" passed after 1.246 seconds.
+✔ Test "Adversarial 96501: Empty Bundle ID" passed after 1.246 seconds.
+✔ Test "LiveWindowManager: handleSelectTab by targetWindowID switches active tab and updates focus" passed after 1.246 seconds.
+✔ Test "Layout Solver Never Emits Negative Dimensions in Constrained Area" passed after 1.246 seconds.
+✔ Test "ToggleSplit on Single Window Preserves Orientation on Next Insertion" passed after 1.246 seconds.
+✔ Test "Adjusting Split Ratio Resizes Active Container" passed after 1.246 seconds.
+✔ Test "Spatial Directional Navigation in 4-Window Spiral" passed after 1.246 seconds.
+✔ Test "Three Windows Form Dwindle Fibonacci Spiral" passed after 1.246 seconds.
+✔ Test "Test 1: Oversized window scale calculation and target bounds locking in setTile" passed after 1.238 seconds.
+✔ Test "LiveWindowManager: Focus callbacks trigger properly on handleGroupIntoTab and handleSelectTab" passed after 1.247 seconds.
+✔ Test "LiveWindowManager: Directional spatial navigation and window swapping" passed after 1.247 seconds.
+✔ Test "LiveWindowManager: Toggle fullscreen and toggle floating" passed after 1.247 seconds.
+✔ Test "LiveWindowManager: Tabbed layout solve maintains shared frame across active and inactive tabs" passed after 1.247 seconds.
+✔ Test "Dynamic Grid Stress: Continuous N from 1 to 64 Step-by-Step on 1080p Display" passed after 1.248 seconds.
+✔ Test "Gesture Continuity: 1:1 Continuous Frame Interpolation Sweeping 0.0 -> 1.0 -> 0.0" passed after 1.232 seconds.
+✔ Suite "OmniCore Phase 3: Gestures, Overview & Compositor Tests" passed after 1.249 seconds.
+✔ Test "Adversarial Churn: 200 rapid toggleFloating cycles with oversized window maintain zero residual scale" passed after 1.249 seconds.
+✔ Test "LiveWindowManager: Rapid Churn (100 Operations) preserves non-overlapping invariants" passed after 1.248 seconds.
+✔ Suite "OmniCore Physics & Architecture Tests" passed after 1.255 seconds.
+✔ Test "Extreme Inputs: Exactly 32 Contacts (Maximum Buffer Limit)" passed after 1.201 seconds.
+✔ Test "Extreme Inputs: Greater Than 32 Contacts (Stack Buffer Saturation Guard)" passed after 1.201 seconds.
+✔ Test "Pathological Timing: Zero and Negative dt (Identical or Reversed Timestamps)" passed after 1.201 seconds.
+✔ Test "Invalid States: Non-Tracking States (Hover, BreakTouch, OutOfRange, Negative, Out-of-Enum)" passed after 1.201 seconds.
+✔ Test "Extreme Inputs: Zero Contacts Ingestion When Idle and When Active" passed after 1.201 seconds.
+✔ Test "Pathological Coordinates: Infinity Position and Velocity Values" passed after 1.201 seconds.
+✔ Test "Pathological Coordinates: NaN Position and Velocity Values" passed after 1.201 seconds.
+✔ Test "Lifecycle Stress: 500 Rapid C-Bridge Mock Creation & Destruction Cycles" passed after 1.201 seconds.
+✔ Test "LiveWindowManager: Deep nesting (60 windows) and solveIterative eliminates stack overflow under ASan" passed after 1.254 seconds.
+✔ Test "Extreme Inputs: Two Contacts (Scroll Simulation) Never Triggers Gesture" passed after 1.201 seconds.
+✔ Test "Lifecycle Stress: 200 Sequential Start / Stop Cycles on Single HardwareTouchListener" passed after 1.201 seconds.
+✔ Test "Lifecycle Stress: 200 Deallocations Without Explicit Stop (Deinit Integrity)" passed after 1.201 seconds.
+✔ Test "Lifecycle Stress: 50 Rapid Physical Device Hardware Creation & Destruction Cycles" passed after 1.201 seconds.
+✔ Test "Lifecycle Stress: Idempotency Under Multiple Consecutive Starts and Stops" passed after 1.201 seconds.
+✔ Test "Extreme Inputs: Negative Contact Count Guard" passed after 1.201 seconds.
+✔ Test "Extreme Inputs: Single Contact Never Triggers Multi-Touch Gesture" passed after 1.201 seconds.
+✔ Suite "OmniCore Tabbed Window Containers & Window Manipulation Tests" passed after 1.255 seconds.
+✔ Suite "Milestone 4: Window Filtering Matrix & Coordinate Tests" passed after 1.255 seconds.
+✔ Suite "Milestone M1 Challenger: Tabbed Containers Stress & Invariant Suite" passed after 1.255 seconds.
+✔ Test "Concurrency: Multi-Task Concurrent Touch Frame Ingestion Under Contention" passed after 1.254 seconds.
+✔ Test "Concurrency Stress: 100 Concurrent Mutators, Query Tasks & Steppers Under Animation" passed after 1.254 seconds.
+✔ Test "Challenger Concurrency: 12-thread concurrent tab mutations, queries, and solve passes" passed after 1.254 seconds.
+✔ Test "Concurrency Burst: 30 simultaneous clients issuing diverse commands in parallel via TaskGroup" passed after 1.254 seconds.
+✔ Suite "OmniCore Dwindle Layout Engine Tests" passed after 1.255 seconds.
+✔ Suite "OmniCore Milestone 5: Overview Layout Engine Adversarial Stress Tests" passed after 1.255 seconds.
+◇ Test "KeyChord Parsing: Arrow Keys, Hyphenated Aliases, and Editing Keys" started.
+✔ Test "Lifecycle Stress: High-Contention Multi-Threaded Start / Stop / Frame Ingestion Race" passed after 1.202 seconds.
+◇ Test "Adversarial: Deeply nested inline tables (10 levels) parse correctly" started.
+◇ Test "Watchdog: Wall-Clock Scaled Backoff Timing Progression (0.05s -> 0.10s -> 0.20s)" started.
+◇ Test "Cross-Feature: Strict single border tracking on active tab changes and floating transitions" started.
+◇ Test "Test 2: Event Tap Callback Invocation: Handled Events Swallowed (nil), Unhandled Passed Through" started.
+◇ Test "Mach IPC Stress: 100-Port Burst Dead-Name Flooding on Shared Notification Port" started.
+◇ Test "Adversarial 1.2: Plus Delimiter Edge Cases and Malformed Sequences" started.
+◇ Test "Adversarial: Non-object JSON roots (arrays, primitives) return structured error without crashing" started.
+◇ Test "ConfigWatcher: Start and stop lifecycle transitions and idempotent calls" started.
+◇ Test "Adversarial: Malformed table headers (unclosed brackets, empty headers, mismatched brackets)" started.
+◇ Test "Adversarial Aspect Ratios: Extremely tall window (50x4000) downscaled into wide tile (800x600)" started.
+◇ Test "Lifecycle: Idempotent start and stop do not throw or leak" started.
+◇ Test "Adversarial 96501: 200-Byte Bundle ID Buffer Overrun Resistance" started.
+◇ Test "Test 2: Asymmetric constraints (width-only or height-only downscaling preserving 1.0 on unconstrained axis)" started.
+◇ Test "Gesture Tracking: Live Gesture Incremental Displacement and Reversal" started.
+◇ Test "Adversarial Churn: Multi-window interleaved floating churn preserves individual transform invariants" started.
+✔ Test "KeyChord Parsing: Arrow Keys, Hyphenated Aliases, and Editing Keys" passed after 0.007 seconds.
+✔ Suite "OmniCore Milestone 2: Hardware Touch Ingestion Empirical Adversarial Stress Suite" passed after 1.263 seconds.
+✔ Test "Adversarial: Deeply nested inline tables (10 levels) parse correctly" passed after 0.007 seconds.
+✔ Test "Test 2: Event Tap Callback Invocation: Handled Events Swallowed (nil), Unhandled Passed Through" passed after 0.007 seconds.
+✔ Test "Mach IPC Stress: 100-Port Burst Dead-Name Flooding on Shared Notification Port" passed after 0.007 seconds.
+✔ Test "Adversarial 1.2: Plus Delimiter Edge Cases and Malformed Sequences" passed after 0.007 seconds.
+✔ Test "Adversarial: Non-object JSON roots (arrays, primitives) return structured error without crashing" passed after 0.007 seconds.
+✔ Test "ConfigWatcher: Start and stop lifecycle transitions and idempotent calls" passed after 0.007 seconds.
+✔ Test "Adversarial: Malformed table headers (unclosed brackets, empty headers, mismatched brackets)" passed after 0.007 seconds.
+✔ Test "Adversarial Aspect Ratios: Extremely tall window (50x4000) downscaled into wide tile (800x600)" passed after 0.007 seconds.
+✔ Test "Lifecycle: Idempotent start and stop do not throw or leak" passed after 0.007 seconds.
+◇ Test "Challenger Edge Cases: Ungrouping single window, empty container, and non-existent IDs" started.
+◇ Test "DoS Resilience: Stalled client connecting without sending data does NOT block active clients" started.
+✔ Test "Adversarial 96501: 200-Byte Bundle ID Buffer Overrun Resistance" passed after 0.037 seconds.
+✔ Test "Test 2: Asymmetric constraints (width-only or height-only downscaling preserving 1.0 on unconstrained axis)" passed after 0.030 seconds.
+✔ Test "Gesture Tracking: Live Gesture Incremental Displacement and Reversal" passed after 0.029 seconds.
+✔ Test "Challenger Edge Cases: Ungrouping single window, empty container, and non-existent IDs" passed after 0.029 seconds.
+✔ Test "DoS Resilience: Stalled client connecting without sending data does NOT block active clients" passed after 0.029 seconds.
+◇ Test "KeyChord Parsing: Plus, Minus, Equal, and Bracket Edge Cases" started.
+◇ Test "Adversarial: Deeply nested inline arrays with whitespace parse correctly" started.
+◇ Test "Test 3: Auto-Recovery Callback: Recovers on tapDisabledByTimeout and tapDisabledByUserInput and Returns nil" started.
+◇ Test "Mach IPC Stress: Multi-UserRef Dead Port (urefs=5) Relinquishment Transitions to KERN_INVALID_NAME" started.
+◇ Test "Adversarial 1.3: Modifier Synonyms, Case-Insensitivity, and Whitespace Padded Variations" started.
+◇ Test "Adversarial: Unicode edge cases and RTL overrides handled cleanly" started.
+◇ Test "ConfigWatcher: Synchronous reloadNow updates currentConfig and fires callback" started.
+◇ Test "Adversarial: Missing equals sign in key-value pair reports line number" started.
+◇ Test "Adversarial Aspect Ratios: Asymmetric bidirectional overflow (both axes exceed tile with different aspect ratios)" started.
+◇ Test "Commands: All 13 IPC commands execute successfully over socket connection" started.
+✔ Test "Challenger: 12-thread concurrent lifecycle contention (creation, destruction, focus, display changes)" passed after 1.296 seconds.
+◇ Test "Adversarial 96501: Extreme Negative / Zero Operation Codes" started.
+◇ Test "Test 3: Clamping of degenerate/zero/negative dimensions with max(0.001, ...) guaranteeing non-singular matrix" started.
+◇ Test "Velocity Handoff: Flick Thresholds vy >= +150 Commit to 1.0, vy <= -150 Cancel to 0.0" started.
+✔ Test "KeyChord Parsing: Plus, Minus, Equal, and Bracket Edge Cases" passed after 0.004 seconds.
+✔ Test "Adversarial: Deeply nested inline arrays with whitespace parse correctly" passed after 0.004 seconds.
+✔ Test "Test 3: Auto-Recovery Callback: Recovers on tapDisabledByTimeout and tapDisabledByUserInput and Returns nil" passed after 0.004 seconds.
+✔ Test "Mach IPC Stress: Multi-UserRef Dead Port (urefs=5) Relinquishment Transitions to KERN_INVALID_NAME" passed after 0.004 seconds.
+✔ Test "Adversarial 1.3: Modifier Synonyms, Case-Insensitivity, and Whitespace Padded Variations" passed after 0.004 seconds.
+✔ Test "Adversarial: Unicode edge cases and RTL overrides handled cleanly" passed after 0.004 seconds.
+✔ Test "Adversarial: Missing equals sign in key-value pair reports line number" passed after 0.004 seconds.
+✔ Test "Adversarial Aspect Ratios: Asymmetric bidirectional overflow (both axes exceed tile with different aspect ratios)" passed after 0.005 seconds.
+✔ Test "ConfigWatcher: Synchronous reloadNow updates currentConfig and fires callback" passed after 0.005 seconds.
+◇ Test "Challenger Invariant: Updating inactive tab windowInfo preserves active tab and avoids duplicate IDs" started.
+◇ Test "DoS Resilience: Multiple simultaneous hanging clients do not starve normal traffic" started.
+✔ Test "Adversarial 96501: Extreme Negative / Zero Operation Codes" passed after 0.005 seconds.
+✔ Test "Test 3: Clamping of degenerate/zero/negative dimensions with max(0.001, ...) guaranteeing non-singular matrix" passed after 0.001 seconds.
+✔ Test "Velocity Handoff: Flick Thresholds vy >= +150 Commit to 1.0, vy <= -150 Cancel to 0.0" passed after 0.001 seconds.
+✔ Test "Challenger Invariant: Updating inactive tab windowInfo preserves active tab and avoids duplicate IDs" passed after 0.004 seconds.
+✔ Test "LiveWindowManager: Rapid churn (200+ insertions/removals) maintains tree consistency and zero crash" passed after 1.306 seconds.
+◇ Test "Challenger: Re-entrant NSRecursiveLock execution under concurrent display and window churn" started.
+◇ Test "KeyChord Parsing: Overview Hotkeys (Option+Tab, Command+Option+Space, Cmd+Alt+o)" started.
+◇ Test "Adversarial: Nested array of tables across multiple segments" started.
+◇ Test "Test 4: Zero Timeout, Global Hotkey Operating Mode, and Dynamic Symbol Resolution via OmniBridge" started.
+◇ Test "Mach IPC Stress: Concurrent 100-Cycle Dead-Name Creation and Recovery" started.
+◇ Test "Adversarial 1.4: Unknown Modifiers, Unknown Keys, Unicode, and Conflicting Tokens" started.
+◇ Test "Adversarial: Incomplete JSON-RPC payloads return appropriate status and preserve IDs" started.
+◇ Test "Adversarial: Type mismatch errors for number, boolean, and array" started.
+◇ Test "Adversarial Dimensions: Determinant lower bound invariant (det >= 10^-6) under degenerate dimensions" started.
+◇ Test "ConfigWatcher: In-place write triggers background debounced reload" started.
+◇ Test "Adversarial 96507: Null OOL Title Descriptor Address Does Not Crash" started.
+◇ Test "Test 4: Identity transform restoration when window physical size fits within target bounds" started.
+◇ Test "Velocity Handoff: Zero Position Jump (C0) and Zero Velocity Jump (C1) at Release" started.
+✔ Test "DoS Resilience: Multiple simultaneous hanging clients do not starve normal traffic" passed after 0.028 seconds.
+✔ Test "Commands: All 13 IPC commands execute successfully over socket connection" passed after 0.034 seconds.
+✔ Test "KeyChord Parsing: Overview Hotkeys (Option+Tab, Command+Option+Space, Cmd+Alt+o)" passed after 0.024 seconds.
+✔ Test "Adversarial: Nested array of tables across multiple segments" passed after 0.024 seconds.
+✔ Test "Adversarial 1.4: Unknown Modifiers, Unknown Keys, Unicode, and Conflicting Tokens" passed after 0.024 seconds.
+✔ Test "Adversarial: Incomplete JSON-RPC payloads return appropriate status and preserve IDs" passed after 0.024 seconds.
+✔ Test "Adversarial: Type mismatch errors for number, boolean, and array" passed after 0.024 seconds.
+✔ Test "Adversarial Dimensions: Determinant lower bound invariant (det >= 10^-6) under degenerate dimensions" passed after 0.024 seconds.
+◇ Test "Challenger Edge Cases: Cycling empty containers, single windows, and invalid IDs" started.
+✔ Test "Adversarial 96507: Null OOL Title Descriptor Address Does Not Crash" passed after 0.011 seconds.
+✔ Test "Test 4: Identity transform restoration when window physical size fits within target bounds" passed after 0.002 seconds.
+✔ Test "Velocity Handoff: Zero Position Jump (C0) and Zero Velocity Jump (C1) at Release" passed after 0.001 seconds.
+✔ Test "Mach IPC Stress: Concurrent 100-Cycle Dead-Name Creation and Recovery" passed after 0.025 seconds.
+✔ Test "Challenger Edge Cases: Cycling empty containers, single windows, and invalid IDs" passed after 0.001 seconds.
+◇ Test "Churn: 120 consecutive rapid connect, write, and disconnect cycles" started.
+◇ Test "State Schema: get_state returns valid schema matching live window manager state" started.
+◇ Test "SkyLightHotkeyEngine: Event Interception Suppresses Handled Keys and Bypasses Unhandled" started.
+◇ Test "Adversarial: Multiline string with line-continuation backslash and escaped quotes" started.
+◇ Test "Adversarial 2.1: Strips Device-Dependent, Fn, CapsLock, and Numpad Flags" started.
+◇ Test "Adversarial: Unknown methods consistently return -32601 code" started.
+◇ Test "Adversarial: Duplicate key in same section triggers duplicateKey error" started.
+◇ Test "Adversarial Fuzzing: 2000 randomized iterations of degenerate combinations maintain invertibility" started.
+◇ Test "Adversarial 96507: Maximum Window ID (0xFFFFFFFF) and Negative Transaction ID" started.
+◇ Test "Test 5: Identity transform reset when window is toggled to floating in LiveWindowManager" started.
+◇ Test "Mid-Flight Interruption: Zero Position/Velocity Discontinuity on Gesture Takeover" started.
+✔ Test "Test 4: Zero Timeout, Global Hotkey Operating Mode, and Dynamic Symbol Resolution via OmniBridge" passed after 0.044 seconds.
+✔ Test "State Schema: get_state returns valid schema matching live window manager state" passed after 0.018 seconds.
+✔ Test "SkyLightHotkeyEngine: Event Interception Suppresses Handled Keys and Bypasses Unhandled" passed after 0.018 seconds.
+✔ Test "Adversarial: Multiline string with line-continuation backslash and escaped quotes" passed after 0.018 seconds.
+◇ Test "Mach IPC Fault Resilience: Idempotent Recovery on Already-Deallocated or Invalid Name" started.
+✔ Test "Adversarial 2.1: Strips Device-Dependent, Fn, CapsLock, and Numpad Flags" passed after 0.018 seconds.
+✔ Test "Adversarial: Unknown methods consistently return -32601 code" passed after 0.018 seconds.
+✔ Test "Adversarial: Duplicate key in same section triggers duplicateKey error" passed after 0.018 seconds.
+✔ Test "Adversarial Fuzzing: 2000 randomized iterations of degenerate combinations maintain invertibility" passed after 0.024 seconds.
+◇ Test "Challenger Concurrency: Removing windows while multiple threads actively cycle tabs" started.
+✔ Test "Adversarial 96507: Maximum Window ID (0xFFFFFFFF) and Negative Transaction ID" passed after 0.013 seconds.
+✔ Test "Test 5: Identity transform reset when window is toggled to floating in LiveWindowManager" passed after 0.012 seconds.
+✔ Test "Mid-Flight Interruption: Zero Position/Velocity Discontinuity on Gesture Takeover" passed after 0.006 seconds.
+✔ Test "Mach IPC Fault Resilience: Idempotent Recovery on Already-Deallocated or Invalid Name" passed after 0.006 seconds.
+✔ Test "Churn: 120 consecutive rapid connect, write, and disconnect cycles" passed after 0.026 seconds.
+◇ Test "Test 5: Live Hotkey Re-Binding Stress under NSRecursiveLock (loadBindings Dynamic Swap)" started.
+◇ Test "State Lifecycle: get_state dynamically reflects window destruction" started.
+◇ Test "SkyLightHotkeyEngine: Lifecycle Start and Stop Manages RunLoop and Tap" started.
+◇ Test "Adversarial: Multiline literal strings preserve raw characters without unescaping" started.
+✔ Suite "OmniCore Milestone 3: Mach IPC Dead-Name Kernel Port Table Stress Tests" passed after 1.360 seconds.
+◇ Test "Adversarial 2.2: Live Dispatch Matches Despite Active Hardware Flags" started.
+◇ Test "Adversarial: Invalid direction strings return -32602 across focus, swap, and move" started.
+◇ Test "Adversarial: Invalid hex color formats return nil without crashing" started.
+◇ Test "Coordinate Transforms: screenTransform combines scale with translation; setTile applies pure scale without double translation" started.
+◇ Test "Adversarial 96507: Zero Window ID Discarded Safely Without Dispatch" started.
+◇ Test "Test 6: CompositorAnimationLoop step execution with physicalSizeProvider and 120Hz display link simulation" started.
+◇ Test "Round-Trip Restoration: Precise Resting Frame Restoration Across N in [1..64] with Fractional Coordinates" started.
+✔ Test "SkyLightHotkeyEngine: Lifecycle Start and Stop Manages RunLoop and Tap" passed after 0.012 seconds.
+✔ Test "Adversarial: Multiline literal strings preserve raw characters without unescaping" passed after 0.012 seconds.
+✔ Test "Adversarial 2.2: Live Dispatch Matches Despite Active Hardware Flags" passed after 0.012 seconds.
+✔ Test "Adversarial: Invalid direction strings return -32602 across focus, swap, and move" passed after 0.012 seconds.
+✔ Test "Adversarial: Invalid hex color formats return nil without crashing" passed after 0.012 seconds.
+✔ Test "Coordinate Transforms: screenTransform combines scale with translation; setTile applies pure scale without double translation" passed after 0.012 seconds.
+✔ Test "State Lifecycle: get_state dynamically reflects window destruction" passed after 0.013 seconds.
+✔ Test "Adversarial 96507: Zero Window ID Discarded Safely Without Dispatch" passed after 0.013 seconds.
+✔ Test "Test 6: CompositorAnimationLoop step execution with physicalSizeProvider and 120Hz display link simulation" passed after 0.008 seconds.
+◇ Test "Churn: Parallel rapid churn across 5 concurrent workers executing 25 cycles each (125 total)" started.
+✔ Test "Test 5: Live Hotkey Re-Binding Stress under NSRecursiveLock (loadBindings Dynamic Swap)" passed after 0.013 seconds.
+◇ Test "Window Downscaling Math: Oversized Window Fits Strictly Inside Target Tile" started.
+◇ Test "Adversarial: Bare keys, quoted keys with symbols and dots, and comments" started.
+◇ Test "Adversarial 2.3: Extra Standard Modifiers Prevent False Positive Matches" started.
+◇ Test "Adversarial: Non-existent window IDs for focus return -32602 Window not found" started.
+◇ Test "Adversarial: Malformed TOML write preserves Last-Known-Good active configuration" started.
+◇ Test "Coordinate Transforms: Inverse screenTransform accurately maps screen clicks back to local window coordinates" started.
+✔ Test "Round-Trip Restoration: Precise Resting Frame Restoration Across N in [1..64] with Fractional Coordinates" passed after 0.015 seconds.
+◇ Test "Error Handling: Malformed JSON and garbage input return structured error without crashing" started.
+◇ Test "Adversarial 96507: Untrusted titleCnt Clamped Against OOL Descriptor Size" started.
+◇ Test "Concurrency Stress: Multi-threaded physical size mutations and compositor steps execute without data race" started.
+◇ Test "Test 6: Action Dispatch Mapping Verification for All Default Hotkeys" started.
+✔ Test "Window Downscaling Math: Oversized Window Fits Strictly Inside Target Tile" passed after 0.003 seconds.
+✔ Test "Adversarial: Bare keys, quoted keys with symbols and dots, and comments" passed after 0.003 seconds.
+✔ Test "Adversarial 2.3: Extra Standard Modifiers Prevent False Positive Matches" passed after 0.003 seconds.
+✔ Test "Coordinate Transforms: Inverse screenTransform accurately maps screen clicks back to local window coordinates" passed after 0.003 seconds.
+✔ Test "Error Handling: Malformed JSON and garbage input return structured error without crashing" passed after 0.004 seconds.
+✔ Test "Adversarial 96507: Untrusted titleCnt Clamped Against OOL Descriptor Size" passed after 0.004 seconds.
+✔ Test "Churn: Parallel rapid churn across 5 concurrent workers executing 25 cycles each (125 total)" passed after 0.011 seconds.
+✔ Test "Adversarial: Non-existent window IDs for focus return -32602 Window not found" passed after 0.005 seconds.
+◇ Test "Round-Trip Restoration: 50 Consecutive Open/Close Cycles Zero Drift Endurance" started.
+✔ Test "Concurrency Stress: Multi-threaded physical size mutations and compositor steps execute without data race" passed after 0.003 seconds.
+◇ Test "Window Downscaling Math: Asymmetric Constraints (Only Width Exceeds Tile)" started.
+◇ Test "Adversarial: Valid and edge-case numeric formats parse accurately" started.
+◇ Test "Adversarial 3.1: All Function Keys F1 through F12 Parse and Match" started.
+◇ Test "Geometric Invariant: Downscaled window bounds never clip 8 adjacent neighbor tiles (North, South, East, West, Corners)" started.
+✔ Test "Round-Trip Restoration: 50 Consecutive Open/Close Cycles Zero Drift Endurance" passed after 0.008 seconds.
+◇ Test "Error Handling: Unknown method and missing parameters return actionable errors" started.
+◇ Test "Adversarial 96508: Null OOL WIDs Descriptor Address Does Not Crash" started.
+◇ Test "Stale Socket: Non-blocking probe distinguishes active live daemon vs dead process socket" started.
+✔ Suite "OmniCore: Hardware Downscale Integration & Transform Reset Tests" passed after 1.395 seconds.
+◇ Test "Adversarial: Negative targetID or windowID crash vulnerability probe via separate process" started.
+✔ Test "Window Downscaling Math: Asymmetric Constraints (Only Width Exceeds Tile)" passed after 0.001 seconds.
+✔ Test "Adversarial: Valid and edge-case numeric formats parse accurately" passed after 0.001 seconds.
+✔ Test "Adversarial 3.1: All Function Keys F1 through F12 Parse and Match" passed after 0.001 seconds.
+✔ Test "Geometric Invariant: Downscaled window bounds never clip 8 adjacent neighbor tiles (North, South, East, West, Corners)" passed after 0.001 seconds.
+✔ Test "Error Handling: Unknown method and missing parameters return actionable errors" passed after 0.041 seconds.
+✔ Test "Adversarial 96508: Null OOL WIDs Descriptor Address Does Not Crash" passed after 0.041 seconds.
+✔ Test "Stale Socket: Non-blocking probe distinguishes active live daemon vs dead process socket" passed after 0.041 seconds.
+◇ Test "Concurrency: 10 Concurrent Worker Threads Stressed Under AddressSanitizer" started.
+◇ Test "Window Downscaling Math: Fitting Window Restores Identity Transform" started.
+◇ Test "Adversarial: Malformed numbers and underscore violations are rejected" started.
+◇ Test "Adversarial 3.2: Arrow Keys and Aliases" started.
+◇ Test "LiveWindowManager Integration: Downscaled oversized windows and normal windows tile without pairwise overlap" started.
+✔ Test "Challenger Concurrency: Removing windows while multiple threads actively cycle tabs" passed after 0.078 seconds.
+◇ Test "Protocol: Standard JSON-RPC 2.0 requests return conforming JSON-RPC responses" started.
+◇ Test "Adversarial 96508: Array of Boundary WIDs Dispatched Accurately" started.
+◇ Test "Stale Socket: Starting server over regular/corrupted non-socket file cleans up and rebinds" started.
+✔ Test "Window Downscaling Math: Fitting Window Restores Identity Transform" passed after 0.021 seconds.
+✔ Test "Adversarial: Malformed numbers and underscore violations are rejected" passed after 0.021 seconds.
+✔ Test "Adversarial 3.2: Arrow Keys and Aliases" passed after 0.021 seconds.
+✔ Test "LiveWindowManager Integration: Downscaled oversized windows and normal windows tile without pairwise overlap" passed after 0.022 seconds.
+✔ Test "Protocol: Standard JSON-RPC 2.0 requests return conforming JSON-RPC responses" passed after 0.022 seconds.
+✔ Test "Adversarial 96508: Array of Boundary WIDs Dispatched Accurately" passed after 0.022 seconds.
+✔ Test "Stale Socket: Starting server over regular/corrupted non-socket file cleans up and rebinds" passed after 0.021 seconds.
+✔ Suite "OmniCore: Hardware Downscaling Mathematics & Matrix Geometry Adversarial Stress Suite" passed after 1.459 seconds.
+◇ Test "Challenger: Rapid focus changes synchronize activeTab in container without race" started.
+◇ Test "Window Downscaling Math: Adversarial Degenerate and Zero Dimensions Clamped to Safe Lower Bound" started.
+◇ Test "Adversarial: Bare date/datetime formats throw TOMLError without crashing" started.
+◇ Test "Adversarial 3.3: Symbols, Brackets, and Punctuation Keycodes" started.
+◇ Test "Concurrency: 10 simultaneous clients complete without timeout or data race" started.
+◇ Test "Adversarial 96508: Untrusted widsCnt Clamped Against OOL Descriptor Size" started.
+◇ Test "Signal Handling: SO_NOSIGPIPE prevents broken pipe crashes when client abruptly disconnects mid-response" started.
+✔ Test "Window Downscaling Math: Adversarial Degenerate and Zero Dimensions Clamped to Safe Lower Bound" passed after 0.002 seconds.
+✔ Test "Adversarial Churn: Multi-window interleaved floating churn preserves individual transform invariants" passed after 0.198 seconds.
+✔ Test "Adversarial 3.3: Symbols, Brackets, and Punctuation Keycodes" passed after 0.002 seconds.
+✔ Test "Adversarial: Bare date/datetime formats throw TOMLError without crashing" passed after 0.005 seconds.
+✔ Test "Challenger: Rapid focus changes synchronize activeTab in container without race" passed after 0.005 seconds.
+[!] OmniBlack ConfigWatcher: Configuration syntax error in /var/folders/tx/9ws20px925l6q0v9px8j7gfm0000gn/T/ob_corrupt_9867BEA7-5DF7-4A0C-BDE4-4E22C22A6F18/config.toml: TOML Parse Error at line 2, column 9: unterminated string literal. Retaining active configuration.
+✔ Test "Adversarial 96508: Untrusted widsCnt Clamped Against OOL Descriptor Size" passed after 0.003 seconds.
+✔ Test "Concurrency: 10 simultaneous clients complete without timeout or data race" passed after 0.011 seconds.
+◇ Test "WindowTransactionContext: setTile Atomically Dispatches Scale Transform or Locked Bounds" started.
+◇ Test "Adversarial Resizing: 500 rapid dynamic split adjustments with oversized windows maintain non-singular matrices" started.
+◇ Test "Adversarial 3.4: Whitespace, Editing, and Navigation Keycodes" started.
+◇ Test "Adversarial: Unclosed delimiters and syntax errors throw descriptive TOMLError" started.
+◇ Test "Challenger Oracle: Full collapse of 8 windows into 1 tab container and clean expansion back to 8 leaves" started.
+◇ Test "Adversarial 96509: Max WID, Boundary Ordering, and Min/Max Transaction IDs" started.
+✔ Test "WindowTransactionContext: setTile Atomically Dispatches Scale Transform or Locked Bounds" passed after 0.030 seconds.
+✔ Test "Adversarial Resizing: 500 rapid dynamic split adjustments with oversized windows maintain non-singular matrices" passed after 0.030 seconds.
+✔ Test "Adversarial 3.4: Whitespace, Editing, and Navigation Keycodes" passed after 0.030 seconds.
+✔ Test "Adversarial: Unclosed delimiters and syntax errors throw descriptive TOMLError" passed after 0.030 seconds.
+✔ Test "Challenger Oracle: Full collapse of 8 windows into 1 tab container and clean expansion back to 8 leaves" passed after 0.030 seconds.
+✔ Test "Adversarial 96509: Max WID, Boundary Ordering, and Min/Max Transaction IDs" passed after 0.030 seconds.
+◇ Test "Concurrency: 50 sequential rapid connect and disconnect cycles leak zero resources" started.
+✔ Test "Concurrency: 50 sequential rapid connect and disconnect cycles leak zero resources" passed after 0.004 seconds.
+◇ Test "DwindleLayoutEngine: Tracks Physical Window Sizes and Applies Downscale in applyLayout" started.
+◇ Test "Adversarial Benchmark: 120Hz CompositorAnimationLoop step latency under 64-window load stays strictly < 8.33ms" started.
+◇ Test "Adversarial 3.5: All 26 Alphabet Letters and 10 Digits" started.
+◇ Test "Adversarial: Duplicate keys and collisions throw duplicateKey error" started.
+◇ Test "Challenger LiveWindowManager: Concurrent tab operations maintain atomic Z-order and alpha invariants" started.
+◇ Test "Adversarial 96548: Null OOL Wallpaper Descriptor Address Does Not Crash" started.
+✔ Test "DwindleLayoutEngine: Tracks Physical Window Sizes and Applies Downscale in applyLayout" passed after 0.010 seconds.
+✔ Test "Adversarial Benchmark: 120Hz CompositorAnimationLoop step latency under 64-window load stays strictly < 8.33ms" passed after 0.010 seconds.
+✔ Test "Adversarial 3.5: All 26 Alphabet Letters and 10 Digits" passed after 0.010 seconds.
+✔ Test "Adversarial: Duplicate keys and collisions throw duplicateKey error" passed after 0.010 seconds.
+✔ Test "Signal Handling: SO_NOSIGPIPE prevents broken pipe crashes when client abruptly disconnects mid-response" passed after 0.056 seconds.
+✔ Test "Adversarial 96548: Null OOL Wallpaper Descriptor Address Does Not Crash" passed after 0.010 seconds.
+◇ Test "Recovery: Starting server over existing/stale socket file unlinks and rebinds cleanly" started.
+✔ Test "Recovery: Starting server over existing/stale socket file unlinks and rebinds cleanly" passed after 0.001 seconds.
+◇ Test "CompositorAnimationLoop: Hardware Downscaling via physicalSizeProvider Under 120Hz Budget" started.
+◇ Test "Adversarial Concurrency: 16-task concurrent step(), size mutation, and floating toggle stress under TaskGroup" started.
+◇ Test "Adversarial 4.1: Nil Refcon Does Not Crash and Passes Through" started.
+◇ Test "Adversarial: Large configuration (1,500+ lines) parses in under 250ms" started.
+◇ Test "DoS & Timing Defect: Client writing after small delay within 2.0s SO_RCVTIMEO window must NOT be disconnected with broken pipe (EPIPE)" started.
+◇ Test "Adversarial 96547: Truncated 36-Byte Request Does Not Read Out-of-Bounds spaceUUIDLen" started.
+✔ Test "CompositorAnimationLoop: Hardware Downscaling via physicalSizeProvider Under 120Hz Budget" passed after 0.017 seconds.
+✔ Test "Adversarial 4.1: Nil Refcon Does Not Crash and Passes Through" passed after 0.017 seconds.
+✔ Test "Adversarial: Large configuration (1,500+ lines) parses in under 250ms" passed after 0.058 seconds.
+✔ Test "Adversarial 96547: Truncated 36-Byte Request Does Not Read Out-of-Bounds spaceUUIDLen" passed after 0.058 seconds.
+◇ Test "Recovery: Active daemon prevents second instance from binding (EADDRINUSE)" started.
+✔ Test "Adversarial: Negative targetID or windowID crash vulnerability probe via separate process" passed after 0.182 seconds.
+✔ Test "DoS & Timing Defect: Client writing after small delay within 2.0s SO_RCVTIMEO window must NOT be disconnected with broken pipe (EPIPE)" passed after 0.059 seconds.
+✔ Test "ConfigWatcher: In-place write triggers background debounced reload" passed after 0.271 seconds.
+✔ Test "Recovery: Active daemon prevents second instance from binding (EADDRINUSE)" passed after 0.001 seconds.
+✔ Suite "OmniCore Milestone M6: IPC Socket Concurrency, Slow Client & Churn Stress" passed after 1.579 seconds.
+◇ Test "LiveWindowManager: Queries Physical Size and Applies Scaled Tile Bounds" started.
+◇ Test "Adversarial 4.2: Non-KeyDown Event Types Pass Through Untouched" started.
+◇ Test "Adversarial: Round-trip serialization idempotency across 100 variations" started.
+◇ Test "Adversarial 96547: Integer Wrap-Around Protection on spaceUUIDLen 0xFFFFFFF0" started.
+◇ Test "Adversarial: Negative targetID in params does not crash server and returns -32602" started.
+✔ Test "LiveWindowManager: Queries Physical Size and Applies Scaled Tile Bounds" passed after 0.016 seconds.
+✔ Test "Adversarial 4.2: Non-KeyDown Event Types Pass Through Untouched" passed after 0.016 seconds.
+◇ Test "ConfigWatcher: Rapid burst of 20 modifications triggers callback exactly once after debounce" started.
+✔ Test "Adversarial 96547: Integer Wrap-Around Protection on spaceUUIDLen 0xFFFFFFF0" passed after 0.028 seconds.
+◇ Test "Recovery: 20 consecutive start/stop cycles cause zero port collision or EADDRINUSE" started.
+✔ Test "Adversarial: Negative targetID in params does not crash server and returns -32602" passed after 0.015 seconds.
+✔ Test "Test 6: Action Dispatch Mapping Verification for All Default Hotkeys" passed after 0.234 seconds.
+◇ Test "OmniBridge: OmniBridge_SetWindowTransform Validates Parameters Gracefully" started.
+◇ Test "Adversarial 4.3: Auto-Recovery Types Drop Dummy Event and Re-Enable Tap" started.
+◇ Test "Adversarial: Complete 52-Routine Bare Header Request Sweep Fallback to KERN_SUCCESS" started.
+◇ Test "Adversarial: Out-of-range tab indices return -32602 Invalid params" started.
+✔ Test "OmniBridge: OmniBridge_SetWindowTransform Validates Parameters Gracefully" passed after 0.001 seconds.
+✔ Test "Adversarial 4.3: Auto-Recovery Types Drop Dummy Event and Re-Enable Tap" passed after 0.001 seconds.
+◇ Test "Test 7: Adversarial: Burst Disabled Cycles (.tapDisabledByTimeout & .tapDisabledByUserInput) Unconditionally Return Nil with Zero Dummy Event Leakage" started.
+✔ Test "Adversarial: Complete 52-Routine Bare Header Request Sweep Fallback to KERN_SUCCESS" passed after 0.001 seconds.
+✔ Test "Recovery: 20 consecutive start/stop cycles cause zero port collision or EADDRINUSE" passed after 0.012 seconds.
+✔ Suite "OmniCore: SkyLight Hotkey Engine & Window Downscaling Tests" passed after 1.620 seconds.
+✔ Suite "OmniCore Milestone M6: IPC Socket Integration & Stress Tests" passed after 1.621 seconds.
+◇ Test "Adversarial 4.4: Unregistered Keypress Passes Through To Applications" started.
+✔ Test "Test 7: Adversarial: Burst Disabled Cycles (.tapDisabledByTimeout & .tapDisabledByUserInput) Unconditionally Return Nil with Zero Dummy Event Leakage" passed after 0.001 seconds.
+◇ Test "Adversarial: Out-of-Range Message IDs Safely Rejected with MIG_BAD_ID" started.
+✔ Test "Adversarial 4.4: Unregistered Keypress Passes Through To Applications" passed after 0.001 seconds.
+✔ Test "Adversarial: Out-of-Range Message IDs Safely Rejected with MIG_BAD_ID" passed after 0.001 seconds.
+◇ Test "Test 8: Adversarial: High-Concurrency Multithreaded Hot-Reloading: loadBindings vs Concurrent Callbacks" started.
+◇ Test "Adversarial 4.5: Re-Entrancy and Recursive Locking Under Custom Handlers" started.
+◇ Test "Adversarial: 500-Cycle Pseudo-Random Mach Message Mutation Fuzz Harness" started.
+✔ Test "Adversarial: Out-of-range tab indices return -32602 Invalid params" passed after 0.065 seconds.
+✔ Test "Adversarial: Round-trip serialization idempotency across 100 variations" passed after 0.113 seconds.
+✔ Test "Challenger: Re-entrant NSRecursiveLock execution under concurrent display and window churn" passed after 0.386 seconds.
+✔ Test "Adversarial Concurrency: 16-task concurrent step(), size mutation, and floating toggle stress under TaskGroup" passed after 0.174 seconds.
+✔ Test "Challenger LiveWindowManager: Concurrent tab operations maintain atomic Z-order and alpha invariants" passed after 0.185 seconds.
+✔ Test "Adversarial: Malformed TOML write preserves Last-Known-Good active configuration" passed after 0.313 seconds.
+✔ Test "Watchdog: Wall-Clock Scaled Backoff Timing Progression (0.05s -> 0.10s -> 0.20s)" passed after 0.438 seconds.
+◇ Test "Adversarial: Non-existent window ID for swap returns -32602" started.
+◇ Test "Adversarial: Fuzzing parser with 500 mutated, corrupted, and randomized inputs" started.
+◇ Test "Challenger: Dwindle layout engine solve latency is strictly < 50µs per solve" started.
+✔ Test "Adversarial: Non-existent window ID for swap returns -32602" passed after 0.004 seconds.
+◇ Test "Adversarial Math: Extreme aspect ratios and degenerate dimensions maintain mathematical stability" started.
+◇ Test "Challenger Concurrency: Rapid concurrent background window updates on inactive tabs do not induce deadlocks or race conditions" started.
+◇ Test "Adversarial: Non-UTF8 binary garbage write does not crash watcher and preserves config" started.
+✔ Test "Adversarial 4.5: Re-Entrancy and Recursive Locking Under Custom Handlers" passed after 0.082 seconds.
+◇ Test "Watchdog: Wall-Clock Backoff Delay Capped at maxBackoffSeconds" started.
+✔ Test "Adversarial Math: Extreme aspect ratios and degenerate dimensions maintain mathematical stability" passed after 0.005 seconds.
+✔ Test "Adversarial: 500-Cycle Pseudo-Random Mach Message Mutation Fuzz Harness" passed after 0.039 seconds.
+✔ Test "Test 8: Adversarial: High-Concurrency Multithreaded Hot-Reloading: loadBindings vs Concurrent Callbacks" passed after 0.093 seconds.
+◇ Test "Protocol: get_state wraps structured payload inside result member for JSON-RPC 2.0" started.
+✔ Suite "OmniCore Milestone 5_2: Live Tiling Churn, Floating Transitions & Compositor Stress Suite" passed after 1.716 seconds.
+✔ Suite "OmniCore Mach IPC Adversarial & Stress Challenge" passed after 1.719 seconds.
+◇ Test "Adversarial 4.6: Concurrent Stress Storm Under Multi-Threaded Dispatch" started.
+✔ Test "Protocol: get_state wraps structured payload inside result member for JSON-RPC 2.0" passed after 0.003 seconds.
+◇ Suite "OmniCore Mach IPC Concurrency, Throughput & Churn Challenge Tests" started.
+◇ Test "Test 9: Adversarial: Start / Stop Idempotency, Repeated Cycles & Concurrent Race Resilience" started.
+[Challenger Benchmark] Dwindle 8-window solve: avg=11.523µs, p50=10.041µs, p99=23.667µs
+[-] OmniBlack ConfigWatcher: File at /var/folders/tx/9ws20px925l6q0v9px8j7gfm0000gn/T/ob_binary_909FF991-4B27-41A3-8D6B-B098B6E79ED6/config.toml is not valid UTF-8. Retaining active configuration.
+✔ Test "Challenger: Dwindle layout engine solve latency is strictly < 50µs per solve" passed after 0.138 seconds.
+✔ Test "Adversarial: Fuzzing parser with 500 mutated, corrupted, and randomized inputs" passed after 0.141 seconds.
+◇ Test "Concurrent Multi-Thread Demux: Lockless Atomic Counters & Callback Consistency" started.
+◇ Test "Adversarial: Dual-mode raw token parsing of empty strings, excess whitespace, and unknown commands" started.
+✔ Test "Adversarial: 30 rapid sequential atomic renames coalesce and reload final state" passed after 1.835 seconds.
+✔ Test "Test 9: Adversarial: Start / Stop Idempotency, Repeated Cycles & Concurrent Race Resilience" passed after 0.132 seconds.
+✔ Test "Adversarial: Dual-mode raw token parsing of empty strings, excess whitespace, and unknown commands" passed after 0.015 seconds.
+◇ Test "Challenger: CompositorAnimationLoop step latency is strictly < 0.5ms (well within 8.33ms 120Hz VBlank budget)" started.
+◇ Test "Challenger Oracle 1: Lexer correctly parses hexadecimal integers with alpha digits c, d, A, F" started.
+✔ Test "Concurrent Multi-Thread Demux: Lockless Atomic Counters & Callback Consistency" passed after 0.016 seconds.
+◇ Test "Adversarial: File deletion retains active config, recreation re-arms watcher" started.
+✔ Test "Challenger Oracle 1: Lexer correctly parses hexadecimal integers with alpha digits c, d, A, F" passed after 0.001 seconds.
+◇ Test "Test 10: Adversarial: Dynamic Symbol Resolution Fallback Safety & C Bridge Invariants" started.
+◇ Test "Adversarial: Oversized payload (100KB+) is rejected or handled cleanly without server crash" started.
+[Challenger Benchmark] CompositorAnimationLoop 16-spring step: avg=0.0056ms (5.6µs), p50=0.0072ms, p99=0.0175ms, max=0.0247ms
+◇ Test "High-Throughput Burst: >10,000 req/sec Through Demuxer With Live Callbacks" started.
+✔ Test "Challenger: CompositorAnimationLoop step latency is strictly < 0.5ms (well within 8.33ms 120Hz VBlank budget)" passed after 0.009 seconds.
+◇ Test "Challenger Oracle 2: Lexer and parser correctly parse nested inline arrays without whitespace [[1, 2]]" started.
+✔ Test "Test 10: Adversarial: Dynamic Symbol Resolution Fallback Safety & C Bridge Invariants" passed after 0.010 seconds.
+✔ Test "Adversarial 4.6: Concurrent Stress Storm Under Multi-Threaded Dispatch" passed after 0.145 seconds.
+✔ Test "Challenger Oracle 2: Lexer and parser correctly parse nested inline arrays without whitespace [[1, 2]]" passed after 0.001 seconds.
+◇ Test "Challenger: Concurrent window creation maintains non-overlapping geometry invariant" started.
+✔ Suite "OmniCore: SkyLight Hotkey Engine Adversarial Challenge & Stress Suite" passed after 1.865 seconds.
+◇ Test "Test 11: Adversarial: KeyChord Adversarial Fuzzing & Boundary Parsing" started.
+[i] OmniBlack ConfigWatcher: Config file temporarily absent at /var/folders/tx/9ws20px925l6q0v9px8j7gfm0000gn/T/ob_adv_del_5BF87269-EC05-4A60-8ED5-60590FB97548/config.toml. Retaining active configuration.
+◇ Test "Challenger Oracle 3: Float underscore validation strictly rejects underscores adjacent to decimal/exponent" started.
+✔ Test "High-Throughput Burst: >10,000 req/sec Through Demuxer With Live Callbacks" passed after 0.087 seconds.
+✔ Test "Adversarial: Oversized payload (100KB+) is rejected or handled cleanly without server crash" passed after 0.093 seconds.
+✔ Test "Test 11: Adversarial: KeyChord Adversarial Fuzzing & Boundary Parsing" passed after 0.083 seconds.
+✔ Test "Challenger Oracle 3: Float underscore validation strictly rejects underscores adjacent to decimal/exponent" passed after 0.001 seconds.
+✔ Suite "OmniCore: SkyLight Hotkey Engine Comprehensive Test Suite" passed after 1.949 seconds.
+◇ Test "Callback Churn Resilience: Concurrent Set/Clear Under Message Storm Never Crashes or Deadlocks" started.
+◇ Test "Adversarial: Negative targetID (-1, -999999, Int64.min) across all commands returns -32602 without SIGTRAP" started.
+◇ Test "Challenger Oracle 4: Serializer correctly escapes backslashes in regex strings for round-trip parsing" started.
+✔ Test "Challenger Oracle 4: Serializer correctly escapes backslashes in regex strings for round-trip parsing" passed after 0.008 seconds.
+✔ Test "Adversarial: Non-UTF8 binary garbage write does not crash watcher and preserves config" passed after 0.265 seconds.
+✔ Test "Callback Churn Resilience: Concurrent Set/Clear Under Message Storm Never Crashes or Deadlocks" passed after 0.015 seconds.
+◇ Test "Challenger Oracle 5: Unsigned inf and nan are correctly parsed as float constants" started.
+◇ Test "Adversarial: Zero-byte file write preserves active configuration without crashing" started.
+✔ Test "Challenger Oracle 5: Unsigned inf and nan are correctly parsed as float constants" passed after 0.001 seconds.
+◇ Test "Live Mach RPC Burst: >10,000 req/sec Across Mach Ports to MachDockServer with Event Ingestion" started.
+✔ Test "Adversarial: Negative targetID (-1, -999999, Int64.min) across all commands returns -32602 without SIGTRAP" passed after 0.015 seconds.
+◇ Test "Challenger Oracle 6: Hex integers with valid digit separators adjacent to B, b, E, e parse correctly (0xCAFE_BABE, 0x1E_2F)" started.
+◇ Test "Adversarial: Float edge cases (NaN, Infinity, extreme float values) are handled without crashing" started.
+✔ Test "Challenger Oracle 6: Hex integers with valid digit separators adjacent to B, b, E, e parse correctly (0xCAFE_BABE, 0x1E_2F)" passed after 0.001 seconds.
+◇ Test "Challenger Oracle 7: TOMLLexer does not swallow invalidNumber errors with try? into ghost bareKey tokens" started.
+✔ Test "Challenger Oracle 7: TOMLLexer does not swallow invalidNumber errors with try? into ghost bareKey tokens" passed after 0.001 seconds.
+◇ Test "Adversarial: Deeply nested inline arrays without whitespace up to 20 levels" started.
+✔ Test "Adversarial: Deeply nested inline arrays without whitespace up to 20 levels" passed after 0.001 seconds.
+◇ Test "Adversarial: Multiline regex strings and complex escape sequences" started.
+✔ Test "Adversarial: Multiline regex strings and complex escape sequences" passed after 0.001 seconds.
+◇ Test "Adversarial: Special floats (inf/nan), keys, and scientific notation" started.
+✔ Test "Adversarial: Special floats (inf/nan), keys, and scientific notation" passed after 0.001 seconds.
+◇ Test "Adversarial: Fuzzing TOML parser with 200 combinations of extreme hex, arrays, regex, and floats" started.
+✔ Test "Adversarial: Fuzzing TOML parser with 200 combinations of extreme hex, arrays, regex, and floats" passed after 0.005 seconds.
+✔ Suite "Milestone M3 Challenger: TOML Parser Stress & Fuzzing Suite" passed after 1.975 seconds.
+✔ Test "Adversarial: Float edge cases (NaN, Infinity, extreme float values) are handled without crashing" passed after 0.024 seconds.
+◇ Test "Adversarial: Unknown methods return standard 'Method not found' in error.message with code -32601" started.
+✔ Test "Adversarial: Unknown methods return standard 'Method not found' in error.message with code -32601" passed after 0.001 seconds.
+◇ Test "Adversarial: Non-existent window IDs across all window commands return -32602 Invalid params" started.
+✔ Test "Adversarial: Non-existent window IDs across all window commands return -32602 Invalid params" passed after 0.005 seconds.
+◇ Test "Adversarial: Massive oversized payload (250KB) handled cleanly without server stall or crash" started.
+
+[EMPIRICAL BACKOFF CURVE TELEMETRY]
+- Attempt 1 (target 0.040s): 0.0463s
+- Attempt 2 (target 0.080s): 0.0845s (growth ratio: 1.82x)
+- Attempt 3 (target 0.160s, cap): 0.1928s (growth ratio: 2.28x)
+- Attempt 4 (target 0.160s, cap): 0.2577s (plateau ratio: 1.34x)
+- Attempt 5 (target 0.160s, cap): 0.1756s (plateau ratio: 0.68x)
+✔ Test "Empirical Curve: Wall-Clock Progression Across Consecutive Simulated Crashes" passed after 1.981 seconds.
+◇ Test "Empirical Latency: requestCleanShutdown() Cancellation Latency Benchmark Under ASan" started.
+✔ Test "Adversarial: Massive oversized payload (250KB) handled cleanly without server stall or crash" passed after 0.017 seconds.
+✔ Suite "Milestone M6 Challenger 1: JSON-RPC 2.0 Protocol & Error Code Adversarial Suite" passed after 2.015 seconds.
+✔ Test "ConfigWatcher: Rapid burst of 20 modifications triggers callback exactly once after debounce" passed after 0.411 seconds.
+◇ Test "ConfigWatcher: Debounce delay respects configured window" started.
+✔ Test "Watchdog: Wall-Clock Backoff Delay Capped at maxBackoffSeconds" passed after 0.315 seconds.
+◇ Test "Watchdog: Budget Exhaustion Triggers Immediate Zero-Delay Dock Fallback" started.
+✔ Test "Challenger: Concurrent window creation maintains non-overlapping geometry invariant" passed after 0.161 seconds.
+✔ Suite "Milestone 4 Challenger: LiveWindowManager Concurrency & Latency Stress Tests" passed after 2.026 seconds.
+[i] OmniBlack ConfigWatcher: File is 0 bytes (transient editor write). Retaining active configuration.
+✔ Test "Live Mach RPC Burst: >10,000 req/sec Across Mach Ports to MachDockServer with Event Ingestion" passed after 0.086 seconds.
+◇ Test "Desktop Resolver: Serial Invocations Allocate Independent Pointers" started.
+✔ Test "Desktop Resolver: Serial Invocations Allocate Independent Pointers" passed after 0.001 seconds.
+◇ Test "Desktop Resolver: Concurrent Multi-Threaded Invocations Guard Against Use-After-Free and Heap Corruption" started.
+✔ Test "Desktop Resolver: Concurrent Multi-Threaded Invocations Guard Against Use-After-Free and Heap Corruption" passed after 0.009 seconds.
+◇ Test "Desktop Resolver: Concurrent Dynamic Reconfiguration and Multi-Threaded Queries Guard Against Races and Leaks" started.
+✔ Test "Desktop Resolver: Concurrent Dynamic Reconfiguration and Multi-Threaded Queries Guard Against Races and Leaks" passed after 0.010 seconds.
+✔ Suite "OmniCore Mach IPC Concurrency, Throughput & Churn Challenge Tests" passed after 0.351 seconds.
+◇ Suite "OmniCore Mach IPC Real Deserialization & Dispatch Tests" started.
+◇ Test "MIG 96501: Deserializes Bundle ID String and Bounce Operation" started.
+✔ Test "MIG 96501: Deserializes Bundle ID String and Bounce Operation" passed after 0.001 seconds.
+◇ Test "MIG 96501: Deserializes Legacy PSN Bounce Request" started.
+✔ Test "MIG 96501: Deserializes Legacy PSN Bounce Request" passed after 0.001 seconds.
+◇ Test "MIG 96507: Deserializes Complex Message with OOL Window Title Descriptor" started.
+✔ Test "MIG 96507: Deserializes Complex Message with OOL Window Title Descriptor" passed after 0.001 seconds.
+◇ Test "MIG 96508: Deserializes Complex Message with OOL Window IDs Descriptor" started.
+✔ Test "MIG 96508: Deserializes Complex Message with OOL Window IDs Descriptor" passed after 0.001 seconds.
+◇ Test "MIG 96509: Deserializes Target WID, Order WID, Operation, and Transaction ID" started.
+✔ Test "MIG 96509: Deserializes Target WID, Order WID, Operation, and Transaction ID" passed after 0.001 seconds.
+◇ Test "MIG 96547: Returns Complex Reply with Out-Of-Line Wallpaper Path Descriptor" started.
+✔ Test "MIG 96547: Returns Complex Reply with Out-Of-Line Wallpaper Path Descriptor" passed after 0.001 seconds.
+◇ Test "MIG 96548: Deserializes Display ID, Space UUID, and OOL Wallpaper Path" started.
+✔ Test "MIG 96548: Deserializes Display ID, Space UUID, and OOL Wallpaper Path" passed after 0.001 seconds.
+◇ Test "Lockless Atomic MIG Request Counters Track Active Ingestion" started.
+✔ Test "Lockless Atomic MIG Request Counters Track Active Ingestion" passed after 0.001 seconds.
+✔ Suite "OmniCore Mach IPC Real Deserialization & Dispatch Tests" passed after 0.001 seconds.
+◇ Test "MachDockServer: Lifecycle Start and Stop" started.
+✔ Test "MachDockServer: Lifecycle Start and Stop" passed after 0.001 seconds.
+◇ Test "MachDockServer: Burst GetRectAndOrientation (96519) Returns Standard Geometry" started.
+✔ Test "MachDockServer: Burst GetRectAndOrientation (96519) Returns Standard Geometry" passed after 0.010 seconds.
+◇ Test "MachDockServer: Burst Generic Routines Return Success" started.
+✔ Test "MachDockServer: Burst Generic Routines Return Success" passed after 0.005 seconds.
+◇ Test "MachDockServer: Invalid Msg IDs Return MIG_BAD_ID" started.
+✔ Test "MachDockServer: Invalid Msg IDs Return MIG_BAD_ID" passed after 0.001 seconds.
+◇ Test "MachDockServer: High-Throughput 10,000 Request Rapid Stress Burst" started.
+✔ Test "Concurrency: Multi-Threaded Registration, Hit-Testing and Frame Stepping" passed after 2.134 seconds.
+✔ Suite "OmniCore Milestone 5: Overview Layout Engine, Dynamic Grid & Selection Tests" passed after 2.135 seconds.
+✔ Test "Concurrency: Rapid Start / Stop Churn During Concurrent Frame Streaming" passed after 2.134 seconds.
+✔ Suite "OmniCore Milestone 2: Live Multi-Touch Trackpad Hardware Ingestion & Routing Tests" passed after 2.135 seconds.
+✔ Test "Challenger: Rapid focus churn across 100 windows strictly preserves singleton pointer identity" passed after 2.161 seconds.
+◇ Test "Challenger: Focus loss via focusWindow(0), focusWindow(nil), and unfocusActiveWindow triggers orderOut" started.
+✔ Test "MachDockServer: High-Throughput 10,000 Request Rapid Stress Burst" passed after 0.081 seconds.
+◇ Test "MachDockServer: Concurrent Multi-Task Rapid Burst" started.
+✔ Test "Watchdog: Budget Exhaustion Triggers Immediate Zero-Delay Dock Fallback" passed after 0.151 seconds.
+◇ Test "Watchdog: Full Supervisor Loop Survives Consecutive Crashes with Backoff Until Exit" started.
+✔ Test "ConfigWatcher: Debounce delay respects configured window" passed after 0.152 seconds.
+◇ Test "ConfigWatcher: Detects atomic replacement via rename and reloads new configuration" started.
+✔ Test "Concurrency: 10 Concurrent Worker Threads Stressed Under AddressSanitizer" passed after 0.753 seconds.
+◇ Test "Performance Benchmark: 120Hz Compositor Step Latency strictly < 0.5ms (500µs)" started.
+[BENCHMARK] N=1 Compositor Step Latency: Avg = 0.0005 ms (0.5 µs), P99 = 0.0010 ms
+[BENCHMARK] N=4 Compositor Step Latency: Avg = 0.0012 ms (1.2 µs), P99 = 0.0021 ms
+✔ Test "Challenger Concurrency: Rapid concurrent background window updates on inactive tabs do not induce deadlocks or race conditions" passed after 0.496 seconds.
+✔ Suite "Milestone M1 Challenger: Tabbed Containers Adversarial Concurrency & Invariants Suite" passed after 2.196 seconds.
+[BENCHMARK] N=16 Compositor Step Latency: Avg = 0.0036 ms (3.6 µs), P99 = 0.0065 ms
+✔ Test "MachDockServer: Concurrent Multi-Task Rapid Burst" passed after 0.035 seconds.
+◇ Test "MachDockServer: Streams Live MIG Events to AsyncStream Consumer" started.
+✔ Test "MachDockServer: Streams Live MIG Events to AsyncStream Consumer" passed after 0.001 seconds.
+◇ Test "MachDockServer: Synchronous Desktop Path Resolution via RPC" started.
+✔ Test "MachDockServer: Synchronous Desktop Path Resolution via RPC" passed after 0.001 seconds.
+◇ Test "WindowTransaction: Complex Atomic Batching Across All Mutation Primitives" started.
+✔ Test "WindowTransaction: Complex Atomic Batching Across All Mutation Primitives" passed after 0.001 seconds.
+◇ Test "WindowTransaction: Explicit Throwing Variants Propagate Successfully" started.
+✔ Test "WindowTransaction: Explicit Throwing Variants Propagate Successfully" passed after 0.001 seconds.
+◇ Test "WindowTransaction: Synchronous Frame Commit Flag" started.
+✔ Test "WindowTransaction: Synchronous Frame Commit Flag" passed after 0.001 seconds.
+◇ Test "SpaceManager: Comprehensive Display Spaces Live Inspection" started.
+✔ Test "SpaceManager: Comprehensive Display Spaces Live Inspection" passed after 0.001 seconds.
+◇ Test "SpaceManager: Batch Move Windows to Space" started.
+✔ Test "SpaceManager: Batch Move Windows to Space" passed after 0.001 seconds.
+◇ Test "SpaceManager: Complex Display Dictionary Parsing Edge Cases" started.
+✔ Test "SpaceManager: Complex Display Dictionary Parsing Edge Cases" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Clean Exit Process Handling" started.
+[BENCHMARK] N=32 Compositor Step Latency: Avg = 0.0064 ms (6.4 µs), P99 = 0.0153 ms
+OmniBlack Clean Test
+✔ Test "WatchdogSupervisor: Clean Exit Process Handling" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Abnormal Exit Triggers Recovery Actions" started.
+✔ Test "WatchdogSupervisor: Abnormal Exit Triggers Recovery Actions" passed after 0.003 seconds.
+◇ Test "WatchdogSupervisor: Signal Termination Detection" started.
+✔ Test "WatchdogSupervisor: Signal Termination Detection" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Auto-Restart Budget and Exhaustion" started.
+✔ Test "WatchdogSupervisor: Auto-Restart Budget and Exhaustion" passed after 0.001 seconds.
+◇ Test "FailSafeRecovery: Mach Port Service Probing and Port Recovery" started.
+✔ Test "FailSafeRecovery: Mach Port Service Probing and Port Recovery" passed after 0.001 seconds.
+◇ Test "FailSafeRecovery: Bootstrap Named Service Recovery With Null Port" started.
+✔ Test "FailSafeRecovery: Bootstrap Named Service Recovery With Null Port" passed after 0.001 seconds.
+◇ Test "MachDockServer: Ephemeral Reply Port Handling When Reply Port is NULL" started.
+✔ Test "MachDockServer: Ephemeral Reply Port Handling When Reply Port is NULL" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Full Supervisor Loop Survives Rapid Crashes Until Budget Exhaustion" started.
+✔ Test "Adversarial: Zero-byte file write preserves active configuration without crashing" passed after 0.252 seconds.
+◇ Test "Adversarial: 50 concurrent tasks invoking reloadNow under Swift 6 strict concurrency" started.
+[BENCHMARK] N=64 Compositor Step Latency: Avg = 0.0113 ms (11.3 µs), P99 = 0.0242 ms
+✔ Test "Performance Benchmark: 120Hz Compositor Step Latency strictly < 0.5ms (500µs)" passed after 0.038 seconds.
+◇ Test "Performance Benchmark: Dynamic Grid Solve Time strictly < 50µs" started.
+[BENCHMARK] N=1 Grid Solve Latency: Avg = 1.07 µs, P99 = 15.08 µs
+✔ Test "Adversarial: 50 concurrent tasks invoking reloadNow under Swift 6 strict concurrency" passed after 0.012 seconds.
+✔ Suite "OmniCore Milestone M3 Challenger: TOML Syntax Errors & Adversarial Resilience" passed after 2.230 seconds.
+[BENCHMARK] N=4 Grid Solve Latency: Avg = 1.30 µs, P99 = 1.58 µs
+[BENCHMARK] N=16 Grid Solve Latency: Avg = 4.75 µs, P99 = 9.88 µs
+✔ Test "WatchdogSupervisor: Full Supervisor Loop Survives Rapid Crashes Until Budget Exhaustion" passed after 0.023 seconds.
+◇ Test "WatchdogSupervisor: Asynchronous Signal Clean Shutdown Without Deadlock" started.
+[BENCHMARK] N=32 Grid Solve Latency: Avg = 9.17 µs, P99 = 20.58 µs
+✔ Test "Watchdog: Full Supervisor Loop Survives Consecutive Crashes with Backoff Until Exit" passed after 0.075 seconds.
+◇ Test "Watchdog: Sliding Window Expiration Resets Attempt Counter and Delay" started.
+[BENCHMARK] N=64 Grid Solve Latency: Avg = 18.60 µs, P99 = 52.54 µs
+✔ Test "Performance Benchmark: Dynamic Grid Solve Time strictly < 50µs" passed after 0.021 seconds.
+✔ Suite "OmniCore Milestone 5: Overview Layout Engine Empirical Adversarial Stress Suite" passed after 2.250 seconds.
+
+[EMPIRICAL CANCELLATION LATENCY TELEMETRY (10 TRIALS UNDER ASAN)]
+- Target sleep: 60,000.00 ms (60 seconds)
+- Measured Min Latency: 0.02 ms
+- Measured Max Latency: 0.07 ms
+- Measured Mean Latency: 0.03 ms
+- Individual Trial Latencies: 0.03ms, 0.02ms, 0.02ms, 0.02ms, 0.03ms, 0.03ms, 0.02ms, 0.07ms, 0.03ms, 0.03ms
+✔ Test "Empirical Latency: requestCleanShutdown() Cancellation Latency Benchmark Under ASan" passed after 0.266 seconds.
+◇ Test "Adversarial Math: Boundary and Extreme Values in Backoff Calculation" started.
+✔ Test "Adversarial Math: Boundary and Extreme Values in Backoff Calculation" passed after 0.001 seconds.
+◇ Test "Adversarial Concurrency: Concurrent Multiple Clean Shutdown Calls During Backoff Sleep" started.
+✔ Test "WatchdogSupervisor: Asynchronous Signal Clean Shutdown Without Deadlock" passed after 0.050 seconds.
+◇ Test "WatchdogSupervisor: Launch Failure Triggers Recovery and Returns Code 1" started.
+✔ Test "WatchdogSupervisor: Launch Failure Triggers Recovery and Returns Code 1" passed after 0.001 seconds.
+◇ Test "FailSafeRecovery: Signal Name Translation" started.
+✔ Test "FailSafeRecovery: Signal Name Translation" passed after 0.001 seconds.
+✔ Suite "OmniCore Phase 5: Stress, Watchdog & End-to-End Integration Tests" passed after 2.287 seconds.
+✔ Test "Adversarial Concurrency: Concurrent Multiple Clean Shutdown Calls During Backoff Sleep" passed after 0.030 seconds.
+◇ Test "Adversarial Lifecycle: Pre-Emptive Clean Shutdown Before HandleTermination" started.
+✔ Test "Adversarial Lifecycle: Pre-Emptive Clean Shutdown Before HandleTermination" passed after 0.001 seconds.
+◇ Test "Adversarial Stress: Rapid Crash Loop Across Multiple Supervisors Leaves Zero Mach Port Leaks" started.
+✔ Test "Delayed Writes: Multiple delay intervals (10ms, 50ms, 150ms, 300ms, 600ms, 1200ms) block properly without EPIPE" passed after 2.332 seconds.
+◇ Test "Delayed Writes: 50 concurrent clients all delaying 50ms before writing achieve 100% success with zero EPIPE" started.
+✔ Test "Cross-Feature: Strict single border tracking on active tab changes and floating transitions" passed after 1.299 seconds.
+✔ Test "Challenger Concurrency: 500 rapid concurrent focus and unfocus operations maintain singleton invariant without race or deadlock" passed after 2.532 seconds.
+✔ Test "Single-Border: Window instance identity (===) is preserved across rapid focus churn" passed after 2.554 seconds.
+✔ Test "Adversarial: File deletion retains active config, recreation re-arms watcher" passed after 0.703 seconds.
+✔ Test "ConfigWatcher: Detects atomic replacement via rename and reloads new configuration" passed after 0.383 seconds.
+✔ Test "HardwareBorderView: Initializes Layer With Native Rim Properties" passed after 2.504 seconds.
+◇ Test "Cross-Feature: Config hot-reload concurrent with IPC socket command processing" started.
+◇ Test "Challenger Surface Integrity: Exactly ONE border window exists across 100 window transitions with zero background leaks" started.
+◇ Test "Single-Border: focusWindow(id: 0), focusWindow(id: nil), and unfocusActiveWindow() trigger orderOut" started.
+◇ Test "Adversarial: 20 concurrent workers rapidly writing, reading, and reloading" started.
+◇ Test "ConfigWatcher: Re-arms file descriptor on new inode after atomic rename for subsequent writes" started.
+◇ Test "HardwareBorderView: Focus State Transitions Update Rim Color and Opacity" started.
+✔ Test "Challenger: Focus loss via focusWindow(0), focusWindow(nil), and unfocusActiveWindow triggers orderOut" passed after 0.409 seconds.
+◇ Test "Challenger: WindowServer movement group attaches on focus and detaches cleanly on unfocus" started.
+✔ Test "Watchdog: Sliding Window Expiration Resets Attempt Counter and Delay" passed after 0.349 seconds.
+◇ Test "Watchdog: Zero Backoff Configuration Bypasses Asynchronous Sleep" started.
+✔ Test "Watchdog: Zero Backoff Configuration Bypasses Asynchronous Sleep" passed after 0.001 seconds.
+◇ Test "Mach Port Recovery: Dead Port Right Relinquishment Leaves Zero Leaks" started.
+✔ Test "Mach Port Recovery: Dead Port Right Relinquishment Leaves Zero Leaks" passed after 0.001 seconds.
+◇ Test "Mach Port Recovery: Kernel Dead-Name Notification Delivery (urefs=2) and Complete Deallocation" started.
+✔ Test "Mach Port Recovery: Kernel Dead-Name Notification Delivery (urefs=2) and Complete Deallocation" passed after 0.001 seconds.
+◇ Test "Mach Port Recovery: High-Volume 100-Cycle Dead Port Churn Leaves Zero Leaks" started.
+✔ Test "Mach Port Recovery: High-Volume 100-Cycle Dead Port Churn Leaves Zero Leaks" passed after 0.001 seconds.
+◇ Test "Watchdog: Backoff Sleep is Interrupted Immediately on Clean Shutdown Request" started.
+✔ Test "Adversarial Stress: Rapid Crash Loop Across Multiple Supervisors Leaves Zero Mach Port Leaks" passed after 0.299 seconds.
+✔ Suite "OmniCore Adversarial Challenge: Watchdog Backoff Curves & Cancellation Latency" passed after 2.609 seconds.
+✔ Test "Delayed Writes: 50 concurrent clients all delaying 50ms before writing achieve 100% success with zero EPIPE" passed after 0.295 seconds.
+◇ Test "Timeout: Client idling past 2.0s SO_RCVTIMEO is disconnected cleanly without crashing server" started.
+✔ Test "Watchdog: Backoff Sleep is Interrupted Immediately on Clean Shutdown Request" passed after 0.050 seconds.
+◇ Test "Watchdog: Backoff Sleep Responds Cleanly to Swift Task Cooperative Cancellation" started.
+✔ Test "LiveWindowManager: Concurrent multi-task stress dispatch without race or deadlock" passed after 2.674 seconds.
+✔ Test "Watchdog: Backoff Sleep Responds Cleanly to Swift Task Cooperative Cancellation" passed after 0.050 seconds.
+✔ Suite "OmniCore Milestone 3: Watchdog Supervisor Exponential Backoff & Fault Resilience Tests" passed after 2.699 seconds.
+✔ Test "Cross-Feature: Config hot-reload concurrent with IPC socket command processing" passed after 0.170 seconds.
+◇ Test "Cross-Feature: Hotkey engine key parsing and action dispatches concurrent with window manager mutations" started.
+✔ Test "Adversarial: 20 concurrent workers rapidly writing, reading, and reloading" passed after 0.219 seconds.
+◇ Test "Adversarial: 30 writes within 40ms coalesce into exactly 1 reload" started.
+✔ Test "LiveWindowManager: 2,500 direct lifecycle cycles under ASan without memory corruption" passed after 2.781 seconds.
+✔ Test "Cross-Feature: Hotkey engine key parsing and action dispatches concurrent with window manager mutations" passed after 0.115 seconds.
+◇ Test "Adversarial: Malformed TOML syntax, invalid IPC protocols, and degenerate geometry reject gracefully" started.
+✔ Test "Adversarial: Malformed TOML syntax, invalid IPC protocols, and degenerate geometry reject gracefully" passed after 0.002 seconds.
+✔ Suite "OmniCore Milestone M7: Cross-Feature Interactions & Adversarial Invariant Oracles" passed after 2.843 seconds.
+✔ Test "ConfigWatcher: Re-arms file descriptor on new inode after atomic rename for subsequent writes" passed after 0.413 seconds.
+✔ Suite "OmniCore Milestone M3: ConfigWatcher Hot-Reload & Debouncing" passed after 2.968 seconds.
+✔ Test "LiveWindowManager: 2,000 discovery, filtering, and teardown cycles without leaks" passed after 3.039 seconds.
+✔ Suite "Milestone 4: LiveWindowManager & Coordinator Tests" passed after 3.041 seconds.
+✔ Test "HardwareBorderView: Focus State Transitions Update Rim Color and Opacity" passed after 0.527 seconds.
+✔ Test "Single-Border: focusWindow(id: 0), focusWindow(id: nil), and unfocusActiveWindow() trigger orderOut" passed after 0.535 seconds.
+✔ Test "Challenger Surface Integrity: Exactly ONE border window exists across 100 window transitions with zero background leaks" passed after 0.535 seconds.
+◇ Test "Single-Border: Exactly ONE border overlay exists in WindowServer with zero background surfaces" started.
+◇ Test "HardwareBorderWindow: Configured at Floating Level Without Activating" started.
+◇ Test "Challenger Concurrency: Concurrent property mutation and focus shifts maintain consistent view state" started.
+✔ Test "Challenger: WindowServer movement group attaches on focus and detaches cleanly on unfocus" passed after 0.530 seconds.
+◇ Test "Challenger: Tabbed container integration updates single border to active tab and leaves zero borders on inactive tabs" started.
+✔ Test "HardwareBorderWindow: Configured at Floating Level Without Activating" passed after 0.126 seconds.
+✔ Test "Challenger Concurrency: Concurrent property mutation and focus shifts maintain consistent view state" passed after 0.126 seconds.
+✔ Test "Single-Border: Exactly ONE border overlay exists in WindowServer with zero background surfaces" passed after 0.126 seconds.
+◇ Test "HardwareBorderWindow: Attach and Detach Manages Target and Movement Group" started.
+◇ Test "Challenger Robustness: Inactive window frame updates and zero-dimension bounds do not corrupt active border" started.
+◇ Test "Single-Border: LiveWindowManager onFocusChanged integration updates border or unfocuses" started.
+✔ Test "Challenger: Tabbed container integration updates single border to active tab and leaves zero borders on inactive tabs" passed after 0.128 seconds.
+◇ Test "Challenger: Strict single-border invariant oracle asserts exactly one border surface exists" started.
+✔ Test "Challenger Robustness: Inactive window frame updates and zero-dimension bounds do not corrupt active border" passed after 0.033 seconds.
+✔ Test "HardwareBorderWindow: Attach and Detach Manages Target and Movement Group" passed after 0.033 seconds.
+◇ Test "Challenger Lifecycle: isEnabled toggle tears down borders, and property clamping prevents invalid values" started.
+◇ Test "HardwareBorderManager: Tracks and Switches Active Focused Window" started.
+✔ Test "Single-Border: LiveWindowManager onFocusChanged integration updates border or unfocuses" passed after 0.033 seconds.
+◇ Test "Single-Border: Property observers on borderWidth, activeColor, cornerRadius immediately update active border" started.
+✔ Test "Challenger: Strict single-border invariant oracle asserts exactly one border surface exists" passed after 0.030 seconds.
+◇ Test "Challenger: 500 consecutive focus/unfocus cycles preserve singleton identity and leak zero surfaces" started.
+✔ Test "HardwareBorderManager: Tracks and Switches Active Focused Window" passed after 0.041 seconds.
+◇ Test "HardwareBorderManager: Strict Single-Border Exclusively For Focused Window" started.
+✔ Test "Challenger Lifecycle: isEnabled toggle tears down borders, and property clamping prevents invalid values" passed after 0.042 seconds.
+✔ Test "Single-Border: Property observers on borderWidth, activeColor, cornerRadius immediately update active border" passed after 0.042 seconds.
+✔ Suite "Milestone M2 Challenger: Single-Border Concurrency & Leak Stress Tests" passed after 3.293 seconds.
+◇ Test "Single-Border: removeAllBorders tears down window and subsequent focus lazily recreates" started.
+✔ Test "Adversarial: 30 writes within 40ms coalesce into exactly 1 reload" passed after 0.626 seconds.
+◇ Test "Adversarial: 50 start/stop cycles and 30 re-arms leak ZERO file descriptors" started.
+✔ Test "Challenger: 500 consecutive focus/unfocus cycles preserve singleton identity and leak zero surfaces" passed after 0.695 seconds.
+◇ Test "Challenger: isEnabled = false immediately tears down borders and rejects new focus" started.
+✔ Test "HardwareBorderManager: Strict Single-Border Exclusively For Focused Window" passed after 0.770 seconds.
+◇ Test "HardwareBorderManager: Single-Border Invariant Guarantees Zero Background Window Overhead" started.
+✔ Test "Single-Border: removeAllBorders tears down window and subsequent focus lazily recreates" passed after 0.770 seconds.
+✔ Suite "OmniCore Milestone M2: Strict Single-Border Enforcement Tests" passed after 4.064 seconds.
+✔ Test "Challenger: isEnabled = false immediately tears down borders and rejects new focus" passed after 0.120 seconds.
+◇ Test "Challenger: Concurrent theming adjustments during rapid focus churn apply without state corruption" started.
+✔ Test "HardwareBorderManager: Single-Border Invariant Guarantees Zero Background Window Overhead" passed after 0.027 seconds.
+◇ Test "HardwareBorderManager: Hex Color Parsing and Dynamic Theming" started.
+✔ Test "Challenger: Concurrent theming adjustments during rapid focus churn apply without state corruption" passed after 0.050 seconds.
+✔ Test "HardwareBorderManager: Hex Color Parsing and Dynamic Theming" passed after 0.036 seconds.
+✔ Suite "OmniCore Milestone M2 Challenger: Single-Border Invariants & Adversarial Churn" passed after 4.129 seconds.
+◇ Test "HardwareBorderManager: Native macOS AXShowBorders Inspection" started.
+✔ Test "HardwareBorderManager: Native macOS AXShowBorders Inspection" passed after 0.001 seconds.
+◇ Test "StatusBarWindow: Anchored at Top of Screen at Status Window Level" started.
+✔ Test "StatusBarWindow: Anchored at Top of Screen at Status Window Level" passed after 0.010 seconds.
+◇ Test "WorkspaceIndicatorView: 1..10 Workspaces Selection and Clamping" started.
+✔ Test "WorkspaceIndicatorView: 1..10 Workspaces Selection and Clamping" passed after 0.001 seconds.
+◇ Test "StatusBarWindow: Focused Window Title and System Stats Update" started.
+✔ Test "StatusBarWindow: Focused Window Title and System Stats Update" passed after 0.003 seconds.
+◇ Test "SystemStatsProvider: Captures Live CPU, Memory, and Clock" started.
+✔ Test "SystemStatsProvider: Captures Live CPU, Memory, and Clock" passed after 0.001 seconds.
+◇ Test "DesktopShellWindow: Configured at Desktop Window Level" started.
+✔ Test "DesktopShellWindow: Configured at Desktop Window Level" passed after 0.001 seconds.
+◇ Test "DesktopShellWindow: Secondary Screen Frame Offset Uses Local Coordinates" started.
+✔ Test "DesktopShellWindow: Secondary Screen Frame Offset Uses Local Coordinates" passed after 0.001 seconds.
+◇ Test "DesktopShellManager: Manages Desktop Shells Across Connected Screens" started.
+✔ Test "DesktopShellManager: Manages Desktop Shells Across Connected Screens" passed after 0.012 seconds.
+◇ Test "OmniBridge: Movement Group APIs Reject Invalid Parameters Gracefully" started.
+✔ Test "OmniBridge: Movement Group APIs Reject Invalid Parameters Gracefully" passed after 0.001 seconds.
+◇ Test "OmniBridge: Movement Group APIs Attach and Detach Live Windows Successfully" started.
+✔ Test "OmniBridge: Movement Group APIs Attach and Detach Live Windows Successfully" passed after 0.006 seconds.
+◇ Test "HardwareBorderManager: CoreGraphics to Cocoa Screen Coordinates Roundtrip" started.
+✔ Test "HardwareBorderManager: CoreGraphics to Cocoa Screen Coordinates Roundtrip" passed after 0.001 seconds.
+◇ Test "HardwareBorderManager: Convenience cgBounds Focus, Unfocus Active, and Callbacks" started.
+✔ Test "HardwareBorderManager: Convenience cgBounds Focus, Unfocus Active, and Callbacks" passed after 0.005 seconds.
+◇ Test "StatusBarWindow: Dynamic Layout and Window Refresh" started.
+✔ Test "StatusBarWindow: Dynamic Layout and Window Refresh" passed after 0.005 seconds.
+✔ Suite "OmniCore Phase 4: Hardware UI, Obsidian Shell & Status Bar Tests" passed after 4.176 seconds.
+✔ Test "Adversarial: 50 start/stop cycles and 30 re-arms leak ZERO file descriptors" passed after 0.951 seconds.
+◇ Test "Adversarial Invariant: Watcher cancel handler does NOT close recycled file descriptor" started.
+✔ Test "Timeout: Client idling past 2.0s SO_RCVTIMEO is disconnected cleanly without crashing server" passed after 2.301 seconds.
+◇ Test "Churn: Exactly 120 rapid sequential cycles achieve 100% success rate with zero connection drops" started.
+✔ Test "Churn: Exactly 120 rapid sequential cycles achieve 100% success rate with zero connection drops" passed after 0.046 seconds.
+◇ Test "High Concurrency: 40 simultaneous clients issuing diverse JSON-RPC commands concurrently" started.
+✔ Test "High Concurrency: 40 simultaneous clients issuing diverse JSON-RPC commands concurrently" passed after 0.004 seconds.
+◇ Test "DoS Defense: Stalled slow clients do not block fast clients" started.
+✔ Test "DoS Defense: Stalled slow clients do not block fast clients" passed after 0.001 seconds.
+✔ Suite "Milestone M6 Challenger: Empirical Socket Concurrency & Stress Harness" passed after 4.982 seconds.
+✔ Test "Adversarial Invariant: Watcher cancel handler does NOT close recycled file descriptor" passed after 1.197 seconds.
+✔ Suite "OmniCore Milestone M3 Challenger: ConfigWatcher Adversarial Stress & Invariants" passed after 5.550 seconds.
+✔ Test run with 462 tests in 40 suites passed after 5.551 seconds.

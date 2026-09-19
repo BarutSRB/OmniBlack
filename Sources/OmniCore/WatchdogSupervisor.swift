@@ -32,6 +32,7 @@ public enum WatchdogTerminationReason: Sendable, Equatable {
 /// Actions taken by the supervisor in response to process lifecycle events.
 public enum WatchdogRecoveryAction: Sendable, Equatable {
     case restarted(pid: Int32, attempt: Int)
+    case backedOff(delaySeconds: Double, attempt: Int)
     case restoredDock(success: Bool)
     case machPortsRecovered(success: Bool)
     case exhaustedRetries(totalAttempts: Int)
@@ -45,6 +46,9 @@ public struct WatchdogConfig: Sendable, Equatable {
     public var autoRestart: Bool
     public var maxRestarts: Int
     public var restartWindowSeconds: TimeInterval
+    public var initialBackoffSeconds: Double
+    public var backoffMultiplier: Double
+    public var maxBackoffSeconds: Double
     public var restoreDockOnAbnormalExit: Bool
     public var restoreDockOnCleanExit: Bool
     public var dockScriptPath: String?
@@ -57,6 +61,9 @@ public struct WatchdogConfig: Sendable, Equatable {
         autoRestart: Bool = true,
         maxRestarts: Int = 3,
         restartWindowSeconds: TimeInterval = 30.0,
+        initialBackoffSeconds: Double = 1.0,
+        backoffMultiplier: Double = 2.0,
+        maxBackoffSeconds: Double = 8.0,
         restoreDockOnAbnormalExit: Bool = true,
         restoreDockOnCleanExit: Bool = false,
         dockScriptPath: String? = nil,
@@ -68,6 +75,9 @@ public struct WatchdogConfig: Sendable, Equatable {
         self.autoRestart = autoRestart
         self.maxRestarts = maxRestarts
         self.restartWindowSeconds = restartWindowSeconds
+        self.initialBackoffSeconds = initialBackoffSeconds
+        self.backoffMultiplier = backoffMultiplier
+        self.maxBackoffSeconds = maxBackoffSeconds
         self.restoreDockOnAbnormalExit = restoreDockOnAbnormalExit
         self.restoreDockOnCleanExit = restoreDockOnCleanExit
         self.dockScriptPath = dockScriptPath
@@ -104,9 +114,45 @@ public enum FailSafeRecovery: Sendable {
         return OmniBridge_ProbeMachService(serviceName, nil)
     }
 
-    /// Recovers and cleans up Mach bootstrap registration or dead name references.
-    public static func recoverMachPort(_ serviceName: String = DOCK_SERVICE_NAME, port: mach_port_t = 0) -> kern_return_t {
+    /// Recovers and cleanly deallocates Mach bootstrap registration or dead name references.
+    ///
+    /// Guarantees that all dead-name user reference counts are reduced to zero,
+    /// preventing kernel Mach port leaks on daemon crash.
+    @discardableResult
+    public static func recoverMachPort(_ serviceName: String? = DOCK_SERVICE_NAME, port: mach_port_t = 0) -> kern_return_t {
         return OmniBridge_RecoverMachPort(serviceName, port)
+    }
+
+    /// Allocates an ephemeral receive port for kernel dead-name notification receipt.
+    public static func allocateNotificationPort() -> mach_port_t {
+        return OmniBridge_AllocateReceivePort()
+    }
+
+    /// Deallocates an ephemeral notification receive port.
+    @discardableResult
+    public static func deallocateNotificationPort(_ port: mach_port_t) -> kern_return_t {
+        return OmniBridge_DeallocateReceivePort(port)
+    }
+
+    /// Requests a dead-name notification on the target Mach port.
+    @discardableResult
+    public static func requestDeadNameNotification(targetPort: mach_port_t, notifyPort: mach_port_t) -> kern_return_t {
+        return OmniBridge_RequestDeadNameNotification(targetPort, notifyPort, nil)
+    }
+
+    /// Drains a dead-name notification from the notification receive port.
+    ///
+    /// Returns the dead port name if a MACH_NOTIFY_DEAD_NAME message was received.
+    public static func drainDeadNameNotification(notifyPort: mach_port_t, timeoutMs: UInt32 = 50) -> mach_port_t? {
+        var deadPort: mach_port_t = 0
+        let kr = OmniBridge_ReceiveDeadNameNotification(notifyPort, timeoutMs, &deadPort)
+        return (kr == KERN_SUCCESS && deadPort != 0) ? deadPort : nil
+    }
+
+    /// Fully cleans stale bootstrap registrations and all local dead names for a given service.
+    @discardableResult
+    public static func cleanBootstrapNamespace(_ serviceName: String = DOCK_SERVICE_NAME) -> kern_return_t {
+        return OmniBridge_RecoverMachPort(serviceName, 0)
     }
 
     /// Executes restoration of Apple's native Dock.app to prevent display lockout.
@@ -208,7 +254,12 @@ public actor WatchdogSupervisor {
     public private(set) var isShuttingDown: Bool = false
     public private(set) var currentChildPID: pid_t = 0
 
+    // Monitored Mach Ports for Dead-Name Tracking
+    public private(set) var monitoredServicePort: mach_port_t = 0
+    public private(set) var deadNameNotifyPort: mach_port_t = 0
+
     private var activeProcess: Process? = nil
+    private var activeSleepTask: Task<Void, Error>? = nil
 
     public init(config: WatchdogConfig = WatchdogConfig()) {
         self.config = config
@@ -217,6 +268,109 @@ public actor WatchdogSupervisor {
     /// Updates the configuration settings.
     public func updateConfig(_ newConfig: WatchdogConfig) {
         self.config = newConfig
+    }
+
+    /// Returns the current recovery action history.
+    public func getRecoveryHistory() -> [WatchdogRecoveryAction] {
+        return recoveryHistory
+    }
+
+    /// Returns the current restart timestamps.
+    public func getRestartTimestamps() -> [Date] {
+        return restartTimestamps
+    }
+
+    /// Returns whether clean shutdown has been initiated.
+    public func isShutdownRequested() -> Bool {
+        return isShuttingDown
+    }
+
+    /// Calculates the exponential backoff delay in seconds for a given attempt index.
+    ///
+    /// - Parameter attempt: The 1-based restart attempt index.
+    /// - Returns: Delay in seconds clamped to maxBackoffSeconds. Returns 0.0 for attempt <= 0 or if backoff is disabled.
+    public func backoffDelay(forAttempt attempt: Int) -> Double {
+        guard attempt > 0 else { return 0.0 }
+        guard config.initialBackoffSeconds > 0 && config.maxBackoffSeconds > 0 else { return 0.0 }
+        let exponent = Double(attempt - 1)
+        let rawDelay = config.initialBackoffSeconds * pow(config.backoffMultiplier, exponent)
+        return max(0.0, min(config.maxBackoffSeconds, rawDelay))
+    }
+
+    /// Arms dead-name notification monitoring for the target Mach service.
+    @discardableResult
+    public func armMachPortMonitoring() -> Bool {
+        // In dryRun mode, avoid probing or mutating system bootstrap services (e.g. host Dock)
+        if config.dryRun {
+            return true
+        }
+
+        // 1. Allocate notification port if not yet held
+        if deadNameNotifyPort == 0 {
+            deadNameNotifyPort = FailSafeRecovery.allocateNotificationPort()
+            guard deadNameNotifyPort != 0 else { return false }
+        }
+
+        // 2. Look up daemon send right if not yet held
+        if monitoredServicePort == 0 {
+            var port: mach_port_t = 0
+            let kr = OmniBridge_ProbeMachService(config.serviceName, &port)
+            if kr == KERN_SUCCESS && port != 0 {
+                monitoredServicePort = port
+            } else {
+                // Roll back allocated notification port on probe failure
+                disarmMachPortMonitoring()
+                return false
+            }
+        }
+
+        // 3. Register for dead name notification
+        let kr = FailSafeRecovery.requestDeadNameNotification(
+            targetPort: monitoredServicePort,
+            notifyPort: deadNameNotifyPort
+        )
+        guard kr == KERN_SUCCESS else {
+            // Roll back on registration failure
+            disarmMachPortMonitoring()
+            return false
+        }
+        return true
+    }
+
+    /// Disarms Mach port monitoring and cleans up allocated receive ports.
+    @discardableResult
+    public func disarmMachPortMonitoring() -> Bool {
+        // 1. Atomically snapshot and reset handles so subsequent or concurrent calls see 0
+        let notifyPort = self.deadNameNotifyPort
+        self.deadNameNotifyPort = 0
+
+        let servicePort = self.monitoredServicePort
+        self.monitoredServicePort = 0
+
+        guard notifyPort != 0 || servicePort != 0 else {
+            return false
+        }
+
+        // 2. Drain any pending dead-name notification before destroying receive right
+        var drainedDeadPort: mach_port_t = 0
+        if notifyPort != 0 {
+            if let dead = FailSafeRecovery.drainDeadNameNotification(notifyPort: notifyPort, timeoutMs: 0) {
+                drainedDeadPort = dead
+            }
+            FailSafeRecovery.deallocateNotificationPort(notifyPort)
+        }
+
+        // 3. If a dead port was drained from the notification, recover/clear it
+        if drainedDeadPort != 0 {
+            FailSafeRecovery.recoverMachPort(nil, port: drainedDeadPort)
+        }
+
+        // 4. Clean monitoredServicePort ONLY if it was not already cleaned as drainedDeadPort
+        if servicePort != 0 && servicePort != drainedDeadPort {
+            FailSafeRecovery.recoverMachPort(nil, port: servicePort)
+        }
+
+        return true
     }
 
     /// Spawns a new instance of `omniblackd` and returns the process handle.
@@ -317,6 +471,18 @@ public actor WatchdogSupervisor {
     /// - Returns: True if an auto-restart was executed; false if execution should stop.
     @discardableResult
     public func handleTermination(_ reason: WatchdogTerminationReason) async -> Bool {
+        // Step 0. Atomically disarm Mach port monitoring and drain dead-name notifications
+        disarmMachPortMonitoring()
+
+        // Step 1. Recover Mach Ports & Clean Bootstrap Namespace
+        let machStatus: kern_return_t
+        if !config.dryRun {
+            machStatus = FailSafeRecovery.cleanBootstrapNamespace(config.serviceName)
+        } else {
+            machStatus = KERN_SUCCESS
+        }
+        recoveryHistory.append(.machPortsRecovered(success: machStatus == KERN_SUCCESS))
+
         if reason.isClean {
             recoveryHistory.append(.cleanExitAcknowledged)
             if config.restoreDockOnCleanExit {
@@ -326,11 +492,7 @@ public actor WatchdogSupervisor {
             return false
         }
 
-        // Abnormal termination: Step 1. Recover Mach Ports
-        let machStatus = FailSafeRecovery.recoverMachPort(config.serviceName)
-        recoveryHistory.append(.machPortsRecovered(success: machStatus == KERN_SUCCESS))
-
-        // Step 2. Check auto-restart eligibility
+        // Abnormal termination: Step 2. Check auto-restart eligibility with exponential backoff
         if config.autoRestart && !isShuttingDown {
             let now = Date()
             pruneOldRestartTimestamps(relativeTo: now)
@@ -339,9 +501,36 @@ public actor WatchdogSupervisor {
                 restartTimestamps.append(now)
                 let attempt = restartTimestamps.count
 
+                let delay = backoffDelay(forAttempt: attempt)
+                if delay > 0 {
+                    recoveryHistory.append(.backedOff(delaySeconds: delay, attempt: attempt))
+                    let sleepTask = Task {
+                        try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                    }
+                    self.activeSleepTask = sleepTask
+
+                    do {
+                        try await withTaskCancellationHandler {
+                            try await sleepTask.value
+                        } onCancel: {
+                            sleepTask.cancel()
+                        }
+                        self.activeSleepTask = nil
+                    } catch {
+                        self.activeSleepTask = nil
+                        return false
+                    }
+                }
+
+                // Guard against clean shutdown requested during the sleep duration
+                guard !isShuttingDown else {
+                    return false
+                }
+
                 do {
                     let newProc = try spawnDaemon()
                     recoveryHistory.append(.restarted(pid: newProc.processIdentifier, attempt: attempt))
+                    self.armMachPortMonitoring()
                     return true
                 } catch {
                     // If spawning failed, drop to dock restoration
@@ -370,6 +559,9 @@ public actor WatchdogSupervisor {
     /// Initiates clean shutdown of the supervisor, disabling auto-restart on exit.
     public func requestCleanShutdown() {
         self.isShuttingDown = true
+        activeSleepTask?.cancel()
+        activeSleepTask = nil
+        disarmMachPortMonitoring()
         if currentChildPID > 0 {
             kill(currentChildPID, SIGINT)
         }
@@ -377,33 +569,46 @@ public actor WatchdogSupervisor {
 
     /// Runs the primary supervisor loop, spawning and guarding the daemon until clean shutdown.
     public func runSupervisorLoop() async -> Int32 {
-        guard !isShuttingDown else { return 0 }
+        guard !isShuttingDown && !Task.isCancelled else { return 0 }
 
         do {
             var currentProc = try spawnDaemon()
-            while !isShuttingDown {
+            armMachPortMonitoring()
+
+            while !isShuttingDown && !Task.isCancelled {
                 let reason = await superviseProcess(currentProc)
 
-                if reason.isClean || isShuttingDown {
+                if reason.isClean || isShuttingDown || Task.isCancelled {
                     _ = await handleTermination(reason)
+                    disarmMachPortMonitoring()
                     return 0
                 }
 
                 let restarted = await handleTermination(reason)
                 if !restarted {
+                    disarmMachPortMonitoring()
+                    if isShuttingDown || Task.isCancelled {
+                        return 0
+                    }
                     return reason.exitCode
                 }
 
                 // handleTermination already spawned the replacement daemon in self.activeProcess
                 guard let nextProc = self.activeProcess else {
+                    disarmMachPortMonitoring()
+                    if isShuttingDown || Task.isCancelled {
+                        return 0
+                    }
                     return reason.exitCode
                 }
                 currentProc = nextProc
             }
+            disarmMachPortMonitoring()
             return 0
         } catch {
             let failReason = WatchdogTerminationReason.failedToLaunch(reason: "\(error)")
             _ = await handleTermination(failReason)
+            disarmMachPortMonitoring()
             return 1
         }
     }

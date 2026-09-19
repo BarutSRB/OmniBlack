@@ -1,0 +1,50 @@
+◇ Test run started.
+↳ Testing Library Version: 2070
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "OmniCore Phase 5: Stress, Watchdog & End-to-End Integration Tests" started.
+◇ Suite "OmniCore Adversarial Challenge: Watchdog Backoff Curves & Cancellation Latency" started.
+◇ Suite "OmniCore Milestone 3: Watchdog Supervisor Exponential Backoff & Fault Resilience Tests" started.
+◇ Test "WatchdogSupervisor: Clean Exit Process Handling" started.
+◇ Test "Empirical Curve: Wall-Clock Progression Across Consecutive Simulated Crashes" started.
+◇ Test "Watchdog: Pure Arithmetic Backoff Calculation and Ceiling Capping" started.
+✔ Test "Watchdog: Pure Arithmetic Backoff Calculation and Ceiling Capping" passed after 0.001 seconds.
+◇ Test "Watchdog: Wall-Clock Scaled Backoff Timing Progression (0.05s -> 0.10s -> 0.20s)" started.
+OmniBlack Clean Test
+✔ Test "WatchdogSupervisor: Clean Exit Process Handling" passed after 0.002 seconds.
+◇ Test "WatchdogSupervisor: Abnormal Exit Triggers Recovery Actions" started.
+✔ Test "WatchdogSupervisor: Abnormal Exit Triggers Recovery Actions" passed after 0.003 seconds.
+◇ Test "WatchdogSupervisor: Signal Termination Detection" started.
+✔ Test "WatchdogSupervisor: Signal Termination Detection" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Auto-Restart Budget and Exhaustion" started.
+✔ Test "WatchdogSupervisor: Auto-Restart Budget and Exhaustion" passed after 0.001 seconds.
+◇ Test "WatchdogSupervisor: Full Supervisor Loop Survives Rapid Crashes Until Budget Exhaustion" started.
+✔ Test "WatchdogSupervisor: Full Supervisor Loop Survives Rapid Crashes Until Budget Exhaustion" passed after 0.013 seconds.
+◇ Test "WatchdogSupervisor: Asynchronous Signal Clean Shutdown Without Deadlock" started.
+✔ Test "WatchdogSupervisor: Asynchronous Signal Clean Shutdown Without Deadlock" passed after 0.054 seconds.
+◇ Test "WatchdogSupervisor: Launch Failure Triggers Recovery and Returns Code 1" started.
+✔ Test "WatchdogSupervisor: Launch Failure Triggers Recovery and Returns Code 1" passed after 0.001 seconds.
+✔ Suite "OmniCore Phase 5: Stress, Watchdog & End-to-End Integration Tests" passed after 0.074 seconds.
+✔ Test "Watchdog: Wall-Clock Scaled Backoff Timing Progression (0.05s -> 0.10s -> 0.20s)" passed after 0.376 seconds.
+◇ Test "Watchdog: Wall-Clock Backoff Delay Capped at maxBackoffSeconds" started.
+✔ Test "Watchdog: Wall-Clock Backoff Delay Capped at maxBackoffSeconds" passed after 0.195 seconds.
+◇ Test "Watchdog: Budget Exhaustion Triggers Immediate Zero-Delay Dock Fallback" started.
+✔ Test "Watchdog: Budget Exhaustion Triggers Immediate Zero-Delay Dock Fallback" passed after 0.160 seconds.
+
+[EMPIRICAL BACKOFF CURVE TELEMETRY]
+- Attempt 1 (target 0.040s): 0.0414s
+- Attempt 2 (target 0.080s): 0.0859s (growth ratio: 2.07x)
+- Attempt 3 (target 0.160s, cap): 0.1659s (growth ratio: 1.93x)
+- Attempt 4 (target 0.160s, cap): 0.1616s (plateau ratio: 0.97x)
+- Attempt 5 (target 0.160s, cap): 0.1671s (plateau ratio: 1.03x)
+◇ Test "Watchdog: Full Supervisor Loop Survives Consecutive Crashes with Backoff Until Exit" started.
+✔ Test "Empirical Curve: Wall-Clock Progression Across Consecutive Simulated Crashes" passed after 0.733 seconds.
+◇ Test "Empirical Latency: requestCleanShutdown() Cancellation Latency Benchmark Under ASan" started.
+Note: Some test targets reported failures:
+  - OmniCoreTests (Swift Testing)
+
+Building for debugging...
+[Pre-planning 1 / 328]
+[Describing: 611 / 682]
+[1 / 1]
+[5 / 6] omniblackd-product
+Build complete! (0.76 secs.)

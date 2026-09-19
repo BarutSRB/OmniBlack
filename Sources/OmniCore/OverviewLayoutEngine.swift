@@ -39,6 +39,22 @@ public struct OverviewWindowItem: Sendable, Equatable {
 }
 
 // =============================================================================
+// MARK: - Overview Types & Enums
+// =============================================================================
+
+/// Direction alias for keyboard spatial navigation across overview grid tiles.
+public typealias MoveDirection = Direction
+
+/// Result of hit-testing a Quartz display coordinate point against overview elements.
+public enum OverviewHitResult: Sendable, Equatable {
+    case window(CGWindowID)
+    case spacesBar
+    case background
+}
+
+public typealias OverviewHitTestResult = OverviewHitResult
+
+// =============================================================================
 // MARK: - OverviewLayoutEngine
 // =============================================================================
 
@@ -59,6 +75,8 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
     private var windowOrder: [UInt32] = []
     public private(set) var displayBounds: CGRect
     public let stateMachine: MissionControlStateMachine
+    public private(set) var selectedWindowID: CGWindowID?
+    public var onWillOpen: (@Sendable () -> Void)?
 
     // Spaces Bar independent rapid exit spring (T_response = 0.125s)
     private var spacesBarExitSpring: MissionControlSpring?
@@ -102,6 +120,9 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
 
         if windows[windowID] == nil {
             windowOrder.append(windowID)
+            if selectedWindowID == nil {
+                selectedWindowID = windowID
+            }
         }
         windows[windowID] = OverviewWindowItem(
             windowID: windowID,
@@ -119,6 +140,9 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
         defer { lock.unlock() }
         windows.removeValue(forKey: windowID)
         windowOrder.removeAll { $0 == windowID }
+        if selectedWindowID == windowID {
+            selectedWindowID = windowOrder.first
+        }
         recalculateGridLocked()
     }
 
@@ -128,6 +152,21 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
         defer { lock.unlock() }
         windows.removeAll()
         windowOrder.removeAll()
+        selectedWindowID = nil
+    }
+
+    /// Returns the registered closed resting frame for a window.
+    public func closedFrame(for windowID: UInt32) -> CGRect? {
+        lock.lock()
+        defer { lock.unlock() }
+        return windows[windowID]?.closedFrame
+    }
+
+    /// Returns all registered window IDs in their layout order.
+    public func allWindowIDs() -> [UInt32] {
+        lock.lock()
+        defer { lock.unlock() }
+        return windowOrder
     }
 
     /// Returns the solved open frame for a registered window.
@@ -216,8 +255,15 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
             rows = Int(ceil(Double(count) / Double(cols)))
         }
 
-        let totalColGaps = cellSpacing * CGFloat(max(0, cols - 1))
-        let totalRowGaps = cellSpacing * CGFloat(max(0, rows - 1))
+        let effectiveCellSpacing: CGFloat
+        if cols <= 4 {
+            effectiveCellSpacing = cellSpacing
+        } else {
+            effectiveCellSpacing = max(8.0, cellSpacing * 4.0 / CGFloat(cols))
+        }
+
+        let totalColGaps = effectiveCellSpacing * CGFloat(max(0, cols - 1))
+        let totalRowGaps = effectiveCellSpacing * CGFloat(max(0, rows - 1))
         let cellW = max(10.0, (usableWidth - totalColGaps) / CGFloat(cols))
         let cellH = max(10.0, (usableHeight - totalRowGaps) / CGFloat(rows))
 
@@ -234,11 +280,11 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
                 itemsInThisRow = cols
             }
 
-            let rowWidth = CGFloat(itemsInThisRow) * cellW + CGFloat(itemsInThisRow - 1) * cellSpacing
+            let rowWidth = CGFloat(itemsInThisRow) * cellW + CGFloat(max(0, itemsInThisRow - 1)) * effectiveCellSpacing
             let rowStartX = usableOriginX + (usableWidth - rowWidth) / 2.0
 
-            let cellOriginX = rowStartX + CGFloat(c) * (cellW + cellSpacing)
-            let cellOriginY = usableOriginY + CGFloat(r) * (cellH + cellSpacing)
+            let cellOriginX = rowStartX + CGFloat(c) * (cellW + effectiveCellSpacing)
+            let cellOriginY = usableOriginY + CGFloat(r) * (cellH + effectiveCellSpacing)
             let cellRect = CGRect(x: cellOriginX, y: cellOriginY, width: cellW, height: cellH)
 
             // Aspect-fit window inside cellRect
@@ -264,12 +310,19 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
     /// Toggles Mission Control overview state.
     public func toggleOverview(slowMotion: Bool = false) {
         lock.lock()
-        defer { lock.unlock() }
-
         let willClose = stateMachine.currentProgress >= 0.5
+        lock.unlock()
+
+        if !willClose {
+            onWillOpen?()
+        }
+
+        lock.lock()
+        defer { lock.unlock() }
+        let isClosingNow = stateMachine.currentProgress >= 0.5
         stateMachine.triggerShortcut(slowMotion: slowMotion)
 
-        if willClose {
+        if isClosingNow {
             // Initiate rapid Spaces Bar collapse (T_response = 0.125s)
             startSpacesBarExitSpringLocked()
         } else {
@@ -281,9 +334,17 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
     /// Opens Mission Control overview non-interactively.
     public func openOverview(slowMotion: Bool = false) {
         lock.lock()
+        let willOpen = (stateMachine.state != .idleOpen)
+        spacesBarExitSpring = nil
+        lock.unlock()
+
+        if willOpen {
+            onWillOpen?()
+        }
+
+        lock.lock()
         defer { lock.unlock() }
         if stateMachine.state == .idleOpen { return }
-        spacesBarExitSpring = nil
         stateMachine.triggerShortcut(slowMotion: slowMotion)
     }
 
@@ -298,6 +359,14 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
 
     /// Multi-touch trackpad swipe began.
     public func gestureBegan() {
+        lock.lock()
+        let isAlreadyActive = stateMachine.isOverviewActive
+        lock.unlock()
+
+        if !isAlreadyActive {
+            onWillOpen?()
+        }
+
         lock.lock()
         defer { lock.unlock() }
         spacesBarExitSpring = nil
@@ -391,7 +460,16 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
     public var isOverviewActive: Bool {
         lock.lock()
         defer { lock.unlock() }
-        return stateMachine.isOverviewActive
+        switch stateMachine.state {
+        case .idleClosed:
+            return false
+        case .idleOpen, .springAnimatingToOpen:
+            return true
+        case .springAnimatingToClose:
+            return stateMachine.currentProgress > 0.001
+        case .gestureTracking, .rubberBanding, .interrupted:
+            return true
+        }
     }
 
     /// Current normalized overview progress [0.0, 1.0].
@@ -399,5 +477,210 @@ public final class OverviewLayoutEngine: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return stateMachine.currentProgress
+    }
+
+    // MARK: - Interactive Selection, Hit-Testing & Queries
+
+    /// Updates the currently selected window identifier.
+    public func setSelectedWindowID(_ wid: CGWindowID?) {
+        lock.lock()
+        defer { lock.unlock() }
+        selectedWindowID = wid
+    }
+
+    /// Performs hit-testing against overview elements in Quartz display coordinates (top-left origin).
+    public func hitTest(at point: CGPoint) -> OverviewHitResult {
+        lock.lock()
+        defer { lock.unlock() }
+
+        // 1. Check Spaces Bar region
+        let currentH = spacesBarHeight * CGFloat(spacesBarProgress)
+        let spacesRect = CGRect(
+            x: displayBounds.origin.x,
+            y: displayBounds.origin.y,
+            width: displayBounds.size.width,
+            height: max(0.0, currentH)
+        )
+        if currentH > 0.0 && spacesRect.contains(point) {
+            return .spacesBar
+        }
+
+        // 2. Check window frames in reverse order (frontmost z-order first)
+        let p = stateMachine.currentProgress
+        for wid in windowOrder.reversed() {
+            guard let item = windows[wid] else { continue }
+            let frame = item.interpolatedFrame(progress: p)
+            if frame.contains(point) {
+                return .window(wid)
+            }
+        }
+
+        return .background
+    }
+
+    /// Selects and returns the window at the specified Quartz point, updating `selectedWindowID`.
+    @discardableResult
+    public func selectWindow(at point: CGPoint) -> CGWindowID? {
+        lock.lock()
+        defer { lock.unlock() }
+
+        let p = stateMachine.currentProgress
+        for wid in windowOrder.reversed() {
+            guard let item = windows[wid] else { continue }
+            let frame = item.interpolatedFrame(progress: p)
+            if frame.contains(point) {
+                selectedWindowID = wid
+                return wid
+            }
+        }
+        return nil
+    }
+
+    /// Returns the window ID in the specified spatial direction from `currentWID`.
+    public func windowInDirection(from currentWID: CGWindowID, direction: Direction, wrap: Bool = false) -> CGWindowID? {
+        lock.lock()
+        defer { lock.unlock() }
+        return windowInDirectionLocked(from: currentWID, direction: direction, wrap: wrap)
+    }
+
+    private func windowInDirectionLocked(from currentWID: CGWindowID, direction: Direction, wrap: Bool = false) -> CGWindowID? {
+        let count = windowOrder.count
+        guard count > 1, let currentIndex = windowOrder.firstIndex(of: currentWID) else {
+            return nil
+        }
+
+        let cols: Int
+        let rows: Int
+        switch count {
+        case 2: cols = 2; rows = 1
+        case 3: cols = 3; rows = 1
+        case 4: cols = 2; rows = 2
+        case 5, 6: cols = 3; rows = 2
+        case 7, 8: cols = 4; rows = 2
+        case 9: cols = 3; rows = 3
+        case 10...12: cols = 4; rows = 3
+        case 13...16: cols = 4; rows = 4
+        default:
+            cols = Int(ceil(sqrt(Double(count))))
+            rows = Int(ceil(Double(count) / Double(cols)))
+        }
+
+        let r = currentIndex / cols
+        let c = currentIndex % cols
+
+        let itemsInThisRow: Int
+        if r == rows - 1 && (count % cols != 0) {
+            itemsInThisRow = count % cols
+        } else {
+            itemsInThisRow = cols
+        }
+
+        var targetIndex: Int?
+
+        switch direction {
+        case .left:
+            if c > 0 {
+                targetIndex = currentIndex - 1
+            } else if wrap {
+                targetIndex = r * cols + (itemsInThisRow - 1)
+            }
+        case .right:
+            if c < itemsInThisRow - 1 && (currentIndex + 1) < count {
+                targetIndex = currentIndex + 1
+            } else if wrap {
+                targetIndex = r * cols
+            }
+        case .up:
+            if r > 0 {
+                let target = (r - 1) * cols + c
+                targetIndex = min(count - 1, target)
+            } else if wrap {
+                let targetBottom = (rows - 1) * cols + c
+                targetIndex = min(count - 1, targetBottom)
+            }
+        case .down:
+            if r < rows - 1 {
+                let target = (r + 1) * cols + c
+                targetIndex = min(count - 1, target)
+            } else if wrap {
+                targetIndex = c
+            }
+        }
+
+        guard let idx = targetIndex, idx >= 0, idx < count else { return nil }
+        return windowOrder[idx]
+    }
+
+    /// Moves the active selection in the specified spatial direction, updating `selectedWindowID`.
+    @discardableResult
+    public func navigateSelection(direction: MoveDirection, wrap: Bool = false) -> CGWindowID? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !windowOrder.isEmpty else { return nil }
+        guard let current = selectedWindowID ?? windowOrder.first else { return nil }
+
+        if let next = windowInDirectionLocked(from: current, direction: direction, wrap: wrap) {
+            selectedWindowID = next
+            return next
+        }
+        return nil
+    }
+
+    /// Returns the OverviewWindowItem for a registered window if present.
+    public func windowItem(for windowID: UInt32) -> OverviewWindowItem? {
+        lock.lock()
+        defer { lock.unlock() }
+        return windows[windowID]
+    }
+
+    /// Returns all registered window items in layout order.
+    public var allWindows: [OverviewWindowItem] {
+        lock.lock()
+        defer { lock.unlock() }
+        return windowOrder.compactMap { windows[$0] }
+    }
+
+    /// Returns the total count of registered windows.
+    public var windowCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return windowOrder.count
+    }
+
+    /// Returns all registered window IDs in layout order.
+    public var registeredWindowIDs: [CGWindowID] {
+        lock.lock()
+        defer { lock.unlock() }
+        return windowOrder
+    }
+
+    /// Returns all registered window IDs in layout order (compatibility alias).
+    public var orderedWindowIDs: [CGWindowID] {
+        registeredWindowIDs
+    }
+
+    /// Bulk populates the overview grid from an array of managed windows within the specified container rectangle.
+    public func populate(windows managedList: [ManagedWindow], in containerRect: CGRect) {
+        lock.lock()
+        defer { lock.unlock() }
+
+        self.displayBounds = containerRect
+        self.windows.removeAll()
+        self.windowOrder.removeAll()
+
+        for w in managedList where w.decision.isManageable {
+            let wid = w.id
+            self.windowOrder.append(wid)
+            self.windows[wid] = OverviewWindowItem(
+                windowID: wid,
+                closedFrame: w.info.bounds,
+                openFrame: .zero,
+                title: w.info.title ?? "",
+                appName: w.ownerName
+            )
+        }
+
+        self.selectedWindowID = self.windowOrder.first
+        recalculateGridLocked()
     }
 }

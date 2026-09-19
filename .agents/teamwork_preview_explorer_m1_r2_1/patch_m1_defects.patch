@@ -1,0 +1,61 @@
+--- a/Sources/OmniBridge/OmniBridge.c
++++ b/Sources/OmniBridge/OmniBridge.c
+@@ -538,19 +538,28 @@ boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t
+         /* 96501: Routine BounceAppTile */
+         char bundleID[1024] = {0};
+         int32_t bounce_type = 1;
+-        if (request->msgh_size >= sizeof(OmniMIGBounceAppTilePSNRequest)) {
++        if (request->msgh_size == sizeof(OmniMIGBounceAppTilePSNRequest)) {
++            /* Legacy PSN request: exact 44-byte payload */
++            OmniMIGBounceAppTilePSNRequest *psnReq = (OmniMIGBounceAppTilePSNRequest *)request;
++            bounce_type = psnReq->bounce_type;
++            /* bundleID remains empty string "" */
++        } else if (request->msgh_size > sizeof(OmniMIGBounceAppTilePSNRequest)) {
++            /* String variant request: msgh_size > 44 bytes */
+             OmniMIGBounceAppTileRequest *bReq = (OmniMIGBounceAppTileRequest *)request;
+-            if (bReq->bundleIdLen > 0 && request->msgh_size >= (sizeof(mach_msg_header_t) + sizeof(NDR_record_t) + 8)) {
+-                uint32_t len = bReq->bundleIdLen;
+-                if (len >= sizeof(bundleID)) len = sizeof(bundleID) - 1;
++            uint32_t max_avail = (uint32_t)(request->msgh_size - 0x28);
++            uint32_t len = bReq->bundleIdLen;
++            if (len > max_avail) len = max_avail;
++            if (len >= sizeof(bundleID)) len = sizeof(bundleID) - 1;
++            if (len > 0) {
+                 memcpy(bundleID, bReq->bundleId, len);
+-                bundleID[len] = '\0';
++            }
++            bundleID[len] = '\0';
++            if (bReq->bundleIdLen <= max_avail) {
+                 uint32_t aligned_len = (bReq->bundleIdLen + 3) & ~3;
+-                if (0x28 + aligned_len + sizeof(int32_t) <= request->msgh_size) {
++                if (aligned_len <= max_avail && (max_avail - aligned_len >= sizeof(int32_t))) {
+                     bounce_type = *(int32_t *)((uintptr_t)request + 0x28 + aligned_len);
+                 }
+-            } else {
+-                OmniMIGBounceAppTilePSNRequest *psnReq = (OmniMIGBounceAppTilePSNRequest *)request;
+-                bounce_type = psnReq->bounce_type;
+             }
+         }
+         os_log(log, "MIG BounceAppTile (96501): bundleID=%{public}s op=%d", bundleID, bounce_type);
+@@ -571,8 +580,9 @@ boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t
+             OmniMIGMinimizeWindowRequest *minReq = (OmniMIGMinimizeWindowRequest *)request;
+             wid = minReq->wid;
+             txId = (int32_t)minReq->transaction_id;
+-            if (minReq->title_desc.address && minReq->titleCnt > 0) {
+-                uint32_t tlen = minReq->titleCnt;
++            if (minReq->title_desc.address && minReq->title_desc.size > 0 && minReq->titleCnt > 0) {
++                uint32_t max_title = (uint32_t)minReq->title_desc.size;
++                uint32_t tlen = minReq->titleCnt < max_title ? (uint32_t)minReq->titleCnt : max_title;
+                 if (tlen >= sizeof(title)) tlen = sizeof(title) - 1;
+                 memcpy(title, minReq->title_desc.address, tlen);
+                 title[tlen] = '\0';
+@@ -592,7 +602,8 @@ boolean_t OmniBridge_DockMachDemux(mach_msg_header_t *request, mach_msg_header_t
+         if (MACH_MSGH_BITS_IS_COMPLEX(request->msgh_bits) && request->msgh_size >= sizeof(OmniMIGMinimizeManyWindowsRequest)) {
+             OmniMIGMinimizeManyWindowsRequest *manyReq = (OmniMIGMinimizeManyWindowsRequest *)request;
+             txId = (int32_t)manyReq->transaction_id;
+-            uint32_t count = manyReq->widsCnt;
++            uint32_t max_wids = (uint32_t)(manyReq->wids_desc.size / sizeof(uint32_t));
++            uint32_t count = manyReq->widsCnt < max_wids ? (uint32_t)manyReq->widsCnt : max_wids;
+             const uint32_t *wids = (const uint32_t *)manyReq->wids_desc.address;
+             os_log(log, "MIG MinimizeManyWindowsWithTitle (96508): count=%u txId=%d", count, txId);
+             if (wids && callbacks.minimize) {

@@ -152,28 +152,31 @@ struct Phase4Tests {
         manager.removeAllBorders()
     }
 
-    @Test("HardwareBorderManager: Persistent Multi-Border Support")
-    func testHardwareBorderManagerMultiBorders() {
+    @Test("HardwareBorderManager: Strict Single-Border Exclusively For Focused Window")
+    func testHardwareBorderManagerStrictSingleBorderGuarantee() {
         let manager = HardwareBorderManager(connectionID: WindowServerConnection.current.connectionID)
 
         let frame1 = CGRect(x: 0, y: 0, width: 400, height: 400)
         let frame2 = CGRect(x: 400, y: 0, width: 400, height: 400)
 
-        manager.setPersistentBorder(for: 101, frame: frame1, isFocused: true)
-        manager.setPersistentBorder(for: 102, frame: frame2, isFocused: false)
+        // Focusing window 101 allocates the single border overlay
+        manager.focusWindow(id: 101, frame: frame1, animated: false)
+        #expect(manager.currentlyFocusedWindowID == 101)
+        #expect(manager.activeBorderWindow != nil)
+        #expect(manager.activeBorderWindow?.isAttached == true)
 
-        #expect(manager.managedBorders.count == 2)
-        #expect(manager.managedBorders[101]?.focusState == .focused)
-        #expect(manager.managedBorders[102]?.focusState == .unfocused)
+        // Switching focus to 102 transfers the exact same single border overlay to window 102
+        manager.focusWindow(id: 102, frame: frame2, animated: false)
+        #expect(manager.currentlyFocusedWindowID == 102)
+        #expect(manager.activeBorderWindow?.targetWindowID == 102)
 
-        // Remove single border
-        manager.removeBorder(for: 101)
-        #expect(manager.managedBorders.count == 1)
-        #expect(manager.managedBorders[101] == nil)
+        // Unfocused background window 101 has ZERO border surfaces
+        manager.unfocusWindow(id: 102)
+        #expect(manager.currentlyFocusedWindowID == 0)
+        #expect(manager.activeBorderWindow?.isAttached == false)
 
-        // Remove all
         manager.removeAllBorders()
-        #expect(manager.managedBorders.isEmpty == true)
+        #expect(manager.activeBorderWindow == nil)
     }
 
     @Test("HardwareBorderManager: Single-Border Invariant Guarantees Zero Background Window Overhead")
@@ -190,7 +193,6 @@ struct Phase4Tests {
         // Focus window 201
         manager.focusWindow(id: 201, frame: frame1, animated: false)
         #expect(manager.currentlyFocusedWindowID == 201)
-        #expect(manager.managedBorders.isEmpty == true)
         #expect(manager.activeBorderWindow != nil)
         #expect(manager.activeBorderWindow?.targetWindowID == 201)
 
@@ -198,7 +200,6 @@ struct Phase4Tests {
         manager.focusWindow(id: 202, frame: frame2, animated: false)
         #expect(manager.currentlyFocusedWindowID == 202)
         // Background window 201 has ZERO border overlay in WindowServer
-        #expect(manager.managedBorders.isEmpty == true)
         #expect(manager.activeBorderWindow?.targetWindowID == 202)
 
         manager.removeAllBorders()

@@ -46,7 +46,7 @@ log_warn()    { echo "${YELLOW}[WARNING]${RESET} $*" >&2; }
 log_error()   { echo "${RED}[ERROR]${RESET} $*" >&2; }
 log_step()    { echo -e "\n${BOLD}${BLUE}==>${RESET} ${BOLD}$*${RESET}"; }
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # ------------------------------------------------------------------------------
@@ -178,18 +178,20 @@ fi
 
 if [ "$SKIP_BUILD" -eq 0 ]; then
     log_step "Stage 2: Compiling Binaries ($BUILD_CONFIG mode)"
-    BUILD_FLAGS=()
-    if [ "$BUILD_CONFIG" = "release" ]; then
-        BUILD_FLAGS+=("-c" "release")
-    fi
+    BUILD_FLAGS=("-c" "$BUILD_CONFIG")
 
-    log_info "Executing: swift build ${BUILD_FLAGS[*]}"
-    (cd "$REPO_ROOT" && swift build "${BUILD_FLAGS[@]}")
+    if [ ${#BUILD_FLAGS[@]} -gt 0 ]; then
+        log_info "Executing: swift build ${BUILD_FLAGS[*]}"
+        (cd "$REPO_ROOT" && swift build "${BUILD_FLAGS[@]}")
+    else
+        log_info "Executing: swift build"
+        (cd "$REPO_ROOT" && swift build)
+    fi
     log_success "Swift build completed successfully."
 fi
 
 # Locate built products
-BIN_DIR="$(cd "$REPO_ROOT" && swift build "${BUILD_FLAGS[@]:-}" --show-bin-path)"
+BIN_DIR="$(cd "$REPO_ROOT" && swift build -c "$BUILD_CONFIG" --show-bin-path)"
 TARGETS=("omniblackd" "omniblack-watchdog")
 
 for target in "${TARGETS[@]}"; do

@@ -1,0 +1,105 @@
+# Progress — OmniBlack Full Production Implementation
+
+## Current Status
+Last visited: 2026-09-18T14:00:00Z
+- [x] Initialized orchestrator state (DISPATCH.md, BRIEFING.md, progress.md)
+- [x] Established heartbeat cron (task-18)
+- [x] Phase 0: Survey & Technical Exploration (All 3 Explorers completed reports and blueprints)
+- [x] Milestone 1: Mach IPC Real Dispatches, Payload Parsing & Logging (R2) [COMPLETED]
+  - [x] Iteration 1 worker_m1 implemented initial dispatches & logging
+  - [x] Iteration 1 verification: auditor CLEAN, reviewer 2 APPROVE, reviewer 1 REQUEST_CHANGES, challenger 1 & 2 REJECT (ASan 96501 stack buffer overflow, OOL bounds clamping, resolver UAF)
+  - [x] Iteration 2 Remediation:
+    - [x] explorer_m1_r2_1 (Buffer safety for 96501, 96507, 96508): COMPLETED
+    - [x] explorer_m1_r2_2 (Bounds check for 96547, resolver thread-safe memory): COMPLETED
+    - [x] explorer_m1_r2_3 (ASan test harness & regression verification plan): COMPLETED
+    - [x] worker_m1_r2 implementation: COMPLETED (128/128 tests pass, 0 ASan errors, release build clean)
+  - [x] Iteration 2 Gate Verification:
+    - [x] reviewer_m1_r2_1: APPROVE
+    - [x] reviewer_m1_r2_2: APPROVE
+    - [x] challenger_m1_r2_1: CONFIRMED
+    - [x] challenger_m1_r2_2: CONFIRMED
+    - [x] auditor_m1_r2: CLEAN
+  - [x] Gate Result: PASS (All criteria satisfied)
+- [x] Milestone 2: Live Multi-Touch Trackpad Event Ingestion via MultitouchSupport (R3) [COMPLETED]
+  - [x] explorer_m2_1 (MultitouchSupport C Bridge Plan): COMPLETED
+  - [x] explorer_m2_2 (Swift HardwareTouchListener Plan): COMPLETED
+  - [x] explorer_m2_3 (Daemon & Gesture Testing Plan): COMPLETED
+  - [x] worker_m2 implementation: COMPLETED (148/148 tests pass, 0 ASan errors, release build clean)
+  - [x] Iteration 1 Gate Verification:
+    - [x] reviewer_m2_1: APPROVE
+    - [x] reviewer_m2_2: APPROVE
+    - [x] challenger_m2_1: CONFIRMED
+    - [x] challenger_m2_2: CONFIRMED
+    - [x] auditor_m2: CLEAN
+  - [x] Gate Result: PASS (All criteria satisfied)
+- [x] Milestone 3: Watchdog Exponential Backoff & Dead-Name Deallocation (R5) [COMPLETED]
+  - [x] explorer_m3_1 (Watchdog Backoff Plan): COMPLETED
+  - [x] explorer_m3_2 (Dead-Name Deallocation Plan): COMPLETED
+  - [x] explorer_m3_3 (Test Suite Plan): COMPLETED
+  - [x] worker_m3 implementation: COMPLETED (176/176 tests pass, 0 ASan errors, release build clean)
+  - [x] reviewer_m3_1: APPROVE
+  - [x] reviewer_m3_2: APPROVE
+  - [x] challenger_m3_1: CONFIRMED (70µs cancellation latency, exact 2x growth, 0 ASan errors)
+  - [x] challenger_m3_2: CONFIRMED (100-cycle rapid dead-name stress passed, 0 port leaks, KERN_INVALID_NAME verified)
+  - [x] auditor_m3: CLEAN
+  - [x] Gate Result: PASS (All criteria satisfied)
+- [x] Milestone 4: Daemon Tiling Loop & Live Window Management in omniblackd (R1) [COMPLETED]
+  - [x] explorer_m4_1 (Live Window Discovery & Filtering Plan): COMPLETED
+  - [x] explorer_m4_2 (Event Ingestion & 120Hz Pipeline Plan): COMPLETED
+  - [x] explorer_m4_3 (Daemon Lifecycle & Test Suite Plan): COMPLETED
+  - [x] worker_m4 implementation: COMPLETED (212/212 tests pass, 0 ASan errors, release build clean)
+  - [x] reviewer_m4_1: APPROVE
+  - [x] reviewer_m4_2: APPROVE
+  - [x] challenger_m4_1: CONFIRMED (60-window deep nesting passed, 2,500 lifecycle cycles clean under ASan)
+  - [x] challenger_m4_2: CONFIRMED (12-thread contention stress passed, Dwindle 2.775µs, Compositor 0.7µs)
+  - [x] auditor_m4: CLEAN
+  - [x] Gate Result: PASS (All criteria satisfied)
+- [x] Milestone 5: Production Mission Control Overview Integration with Live Windows (R4) [COMPLETED]
+  - [x] explorer_m5_1 (Overview Grid & Live Window Plan): COMPLETED
+  - [x] explorer_m5_2 (Interactive Selection Plan): COMPLETED
+  - [x] explorer_m5_3 (Gesture Ingestion & Test Suite Plan): COMPLETED
+  - [x] worker_m5 implementation: COMPLETED (229/229 tests pass, 0 ASan errors, release build clean)
+  - [x] reviewer_m5_1: APPROVE
+  - [x] reviewer_m5_2: APPROVE
+  - [x] challenger_m5_1: CONFIRMED (41,664 pairs tested with 0 overlaps, 8 extreme form factors clean)
+  - [x] challenger_m5_2: CONFIRMED (Gesture continuity < 10^-6, C0/C1 velocity handoff, round-trip restoration clean)
+  - [x] auditor_m5: CLEAN
+  - [x] Gate Result: PASS (All criteria satisfied)
+- [ ] Milestone 6: Swift 6 Strict Concurrency, Full Test Suite Pass & Release Compilation (R6) [IN_PROGRESS]
+  - [x] Iteration 1:
+    - [x] explorer_m6_1 (Test Suite Catalog & Concurrency/ASan Coverage Specialist): COMPLETED
+    - [x] explorer_m6_2 (Release Build & Compiler Flags Specialist): COMPLETED
+    - [x] explorer_m6_3 (Repository-Wide Zero-Stub & Integrity Audit Specialist): COMPLETED
+    - [x] worker_m6 (E2E Verification & Release Build Execution): COMPLETED
+    - [x] reviewer_m6_1: REQUEST_CHANGES (Identified TOCTOU race in MachPortDeadNameStressTests.swift:131, 140)
+    - [x] reviewer_m6_2: APPROVE
+    - [x] challenger_m6_1: CONFIRMED
+    - [x] challenger_m6_2: CONFIRMED
+    - [x] auditor_m6: CLEAN
+    - [x] Gate Result: FAIL (reviewer_m6_1 REQUEST_CHANGES)
+  - [x] Iteration 2 (Remediation of Parallel Test Race Condition & Shell Compatibility):
+    - [x] explorer_m6_r2_1 (Mach Port Race Specialist): COMPLETED
+    - [x] explorer_m6_r2_2 (Port Lifecycle Audit Specialist): COMPLETED
+    - [x] explorer_m6_r2_3 (Shell Compatibility Specialist): COMPLETED
+    - [x] worker_m6_r2 (Parallel Test Determinism & Shell Polish Worker): COMPLETED
+    - [x] reviewer_m6_r2_1: APPROVE
+    - [x] reviewer_m6_r2_2: APPROVE
+    - [x] challenger_m6_r2_1: REJECT (Identified kernel EXC_GUARD AST SIGKILL on invalid port name mod_refs in OmniBridge.c)
+    - [x] challenger_m6_r2_2: CONFIRMED
+    - [x] auditor_m6_r2: CLEAN
+    - [x] Gate Result: FAIL (challenger_m6_r2_1 REJECT)
+  - [x] Iteration 3 (Kernel EXC_GUARD Elimination in OmniBridge.c & Watchdog Cleanup):
+    - [x] explorer_m6_r3_1 (Mach Port Guard Specialist): COMPLETED
+    - [x] explorer_m6_r3_2 (Watchdog Port Coordinator): COMPLETED
+    - [x] explorer_m6_r3_3 (Stress Harness Specialist): COMPLETED
+    - [x] worker_m6_r3 (Kernel Guard Safety Worker): COMPLETED (20/20 dual stress passed, 10/10 parallel passed, ASan clean)
+    - [x] reviewer_m6_r3_1 (APPROVE) & reviewer_m6_r3_2 (APPROVE): COMPLETED
+    - [x] challenger_m6_r3_1 (CONFIRMED) & challenger_m6_r3_2 (CONFIRMED): COMPLETED
+    - [x] auditor_m6_r3 (CLEAN — Zero-Stub Victory Verified across R1–R6): COMPLETED
+    - [x] Gate Result: PASS (All criteria satisfied)
+- [x] Milestone 6: Swift 6 Strict Concurrency, Full Test Suite Pass & Release Compilation (R6) [COMPLETED]
+- [ ] Phase 6: Final Victory Report & Notification to Sentinel
+
+## Iteration Status
+Current iteration: 3 / 32 (Milestone 6)
+Gate Status: M1 PASSED; M2 PASSED; M3 PASSED; M4 PASSED; M5 PASSED; M6 PASSED. All Milestones 1–6 complete!

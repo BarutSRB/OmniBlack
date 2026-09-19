@@ -1,0 +1,387 @@
+--- a/Sources/OmniCore/IPCSocketServer.swift
++++ b/Sources/OmniCore/IPCSocketServer.swift
+@@ -53,26 +53,45 @@
+ 
+     public var intValue: Int? {
+         switch self {
+-        case .int(let i): return i
+-        case .double(let d): return Int(d)
+-        default: return nil
++        case .int(let i):
++            guard i >= Int64(Int.min), i <= Int64(Int.max) else { return nil }
++            return Int(i)
++        case .double(let d):
++            guard !d.isNaN, !d.isInfinite, d >= Double(Int.min), d <= Double(Int.max) else { return nil }
++            return Int(d)
++        case .string(let s):
++            return Int(s)
++        default:
++            return nil
+         }
+     }
+ 
+     public var uint32Value: UInt32? {
+         switch self {
+-        case .int(let i): return UInt32(i)
+-        case .double(let d): return UInt32(d)
+-        case .string(let s): return UInt32(s)
+-        default: return nil
++        case .int(let i):
++            guard i >= 0, i <= Int64(UInt32.max) else { return nil }
++            return UInt32(i)
++        case .double(let d):
++            guard !d.isNaN, !d.isInfinite, d >= 0, d <= Double(UInt32.max) else { return nil }
++            return UInt32(d)
++        case .string(let s):
++            return UInt32(s)
++        default:
++            return nil
+         }
+     }
+ 
+     public var doubleValue: Double? {
+         switch self {
+-        case .double(let d): return d
+-        case .int(let i): return Double(i)
+-        default: return nil
++        case .double(let d):
++            guard !d.isNaN, !d.isInfinite else { return nil }
++            return d
++        case .int(let i):
++            return Double(i)
++        case .string(let s):
++            return Double(s)
++        default:
++            return nil
+         }
+     }
+ 
+@@ -180,8 +199,19 @@
+         self.params = nil
+     }
+ 
++    private enum ResultEnvelopeKeys: String, CodingKey {
++        case result
++    }
++
+     public init(from decoder: Decoder) throws {
+-        let container = try decoder.container(keyedBy: CodingKeys.self)
++        let container: KeyedDecodingContainer<CodingKeys>
++        if let root = try? decoder.container(keyedBy: ResultEnvelopeKeys.self),
++           root.contains(.result),
++           let nested = try? root.nestedContainer(keyedBy: CodingKeys.self, forKey: .result) {
++            container = nested
++        } else {
++            container = try decoder.container(keyedBy: CodingKeys.self)
++        }
+         self.jsonrpc = try? container.decodeIfPresent(String.self, forKey: .jsonrpc)
+         self.id = try? container.decodeIfPresent(JSONRPCID.self, forKey: .id)
+         self.method = try? container.decodeIfPresent(String.self, forKey: .method)
+@@ -374,10 +404,21 @@
+         self.y = Double(bounds.origin.y)
+         self.width = Double(bounds.width)
+         self.height = Double(bounds.height)
++    }
++
++    private enum ResultEnvelopeKeys: String, CodingKey {
++        case result
+     }
+ 
+     public init(from decoder: Decoder) throws {
+-        let container = try decoder.container(keyedBy: CodingKeys.self)
++        let container: KeyedDecodingContainer<CodingKeys>
++        if let root = try? decoder.container(keyedBy: ResultEnvelopeKeys.self),
++           root.contains(.result),
++           let nested = try? root.nestedContainer(keyedBy: CodingKeys.self, forKey: .result) {
++            container = nested
++        } else {
++            container = try decoder.container(keyedBy: CodingKeys.self)
++        }
+         self.id = try container.decode(UInt32.self, forKey: .id)
+         self.owningPID = try container.decode(Int32.self, forKey: .owningPID)
+         self.ownerName = try container.decode(String.self, forKey: .ownerName)
+@@ -455,8 +496,19 @@
+         )
+     }
+ 
++    private enum ResultEnvelopeKeys: String, CodingKey {
++        case result
++    }
++
+     public init(from decoder: Decoder) throws {
+-        let container = try decoder.container(keyedBy: CodingKeys.self)
++        let container: KeyedDecodingContainer<CodingKeys>
++        if let root = try? decoder.container(keyedBy: ResultEnvelopeKeys.self),
++           root.contains(.result),
++           let nested = try? root.nestedContainer(keyedBy: CodingKeys.self, forKey: .result) {
++            container = nested
++        } else {
++            container = try decoder.container(keyedBy: CodingKeys.self)
++        }
+         self.jsonrpc = (try? container.decodeIfPresent(String.self, forKey: .jsonrpc)) ?? "2.0"
+         self.id = try? container.decodeIfPresent(JSONRPCID.self, forKey: .id)
+         self.status = (try? container.decodeIfPresent(String.self, forKey: .status)) ?? "ok"
+@@ -698,6 +750,12 @@
+             var tv = timeval(tv_sec: 2, tv_usec: 0)
+             setsockopt(clientFD, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+             setsockopt(clientFD, SOL_SOCKET, SO_SNDTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
++
++            // Clear inherited O_NONBLOCK on Darwin so SO_RCVTIMEO (2.0s) takes effect
++            let clientFlags = fcntl(clientFD, F_GETFL, 0)
++            if clientFlags != -1 {
++                _ = fcntl(clientFD, F_SETFL, clientFlags & ~O_NONBLOCK)
++            }
+ 
+             // Handle client concurrently on background queue
+             DispatchQueue.global(qos: .userInteractive).async { [weak self] in
+@@ -724,7 +782,20 @@
+         }
+ 
+         let responseData = response.hasSuffix("\n") ? response : response + "\n"
+-        _ = write(fd, responseData, responseData.utf8.count)
++        responseData.utf8CString.withUnsafeBufferPointer { ptr in
++            guard let base = ptr.baseAddress else { return }
++            var totalWritten = 0
++            let count = ptr.count - 1
++            while totalWritten < count {
++                let written = write(fd, base + totalWritten, count - totalWritten)
++                if written <= 0 {
++                    let err = errno
++                    if err == EINTR { continue }
++                    break
++                }
++                totalWritten += written
++            }
++        }
+     }
+ 
+     // MARK: - Command Processing
+@@ -841,6 +912,16 @@
+         let dirStr = request.direction?.lowercased()
+         let wm = self.windowManager
+ 
++        // Validate against negative / unparseable numeric parameters passed in params dict
++        if let p = request.params {
++            if (p.keys.contains("targetID") || p.keys.contains("windowID")), request.targetID == nil {
++                return formatError(code: -32602, message: "Invalid params", data: "Invalid targetID or windowID parameter", id: request.id)
++            }
++            if p.keys.contains("index"), request.index == nil {
++                return formatError(code: -32602, message: "Invalid params", data: "Invalid tab index parameter", id: request.id)
++            }
++        }
++
+         switch cmd {
+         case "ping":
+             return formatResult(ActionResponse(status: "ok", message: "pong"), id: request.id, extraFields: ["message": "pong"])
+@@ -857,7 +938,7 @@
+             }
+             // 2. Directional focus
+             guard let dir = parseDirection(dirStr) else {
+-                return formatError(code: -32602, message: "Invalid direction (expected: left, right, up, down)", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
++                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
+             }
+             if let nextID = wm?.handleDirectionalMove(direction: dir) {
+                 return formatResult(ActionResponse(status: "ok", focusedWindowID: nextID), id: request.id, extraFields: ["focusedWindowID": nextID])
+@@ -866,32 +947,43 @@
+ 
+         case "swap":
+             if let tid = request.targetID {
++                guard wm?.isTracked(windowID: tid) == true else {
++                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
++                }
+                 let success = wm?.handleSwap(targetID: tid, animated: true) ?? false
+                 return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "swap"), id: request.id, extraFields: ["action": "swap"])
+             }
+             guard let dir = parseDirection(dirStr) else {
+-                return formatError(code: -32602, message: "Invalid direction", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
++                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
+             }
+             let success = wm?.handleSwap(direction: dir, animated: true) ?? false
+             return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "swap_\(dir.rawValue)"), id: request.id, extraFields: ["action": "swap_\(dir.rawValue)"])
+ 
+         case "move":
+             guard let dir = parseDirection(dirStr) else {
+-                return formatError(code: -32602, message: "Invalid direction", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
++                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
+             }
+             let success = wm?.handleMoveWindow(direction: dir, animated: true) ?? false
+             return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "move_\(dir.rawValue)"), id: request.id, extraFields: ["action": "move_\(dir.rawValue)"])
+ 
+         case "group_tab", "tab_group":
+             if let tid = request.targetID, let focused = wm?.currentFocusedWindowID {
++                guard wm?.isTracked(windowID: tid) == true else {
++                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
++                }
+                 let success = wm?.handleGroupIntoTab(windowID: focused, targetID: tid, animated: true) ?? false
+                 return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "group_tab"), id: request.id, extraFields: ["action": "group_tab"])
+             }
+-            let dir = parseDirection(dirStr) ?? .right
++            guard let dir = parseDirection(dirStr) else {
++                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction (expected: left, right, up, down)", id: request.id)
++            }
+             let success = wm?.handleGroupInDirection(direction: dir, animated: true) ?? false
+             return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "group_tab"), id: request.id, extraFields: ["action": "group_tab"])
+ 
+         case "ungroup_tab", "tab_ungroup":
++            if let tid = request.targetID, wm?.isTracked(windowID: tid) == false {
++                return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
++            }
+             let success = wm?.handleUngroup(windowID: request.targetID, animated: true) ?? false
+             return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "ungroup_tab"), id: request.id, extraFields: ["action": "ungroup_tab"])
+ 
+@@ -904,16 +996,25 @@
+ 
+         case "select_tab", "tab_select":
+             let idx = request.index ?? 0
++            guard idx >= 0 else {
++                return formatError(code: -32602, message: "Invalid params", data: "Tab index cannot be negative: \(idx)", id: request.id)
++            }
+             if let activeID = wm?.handleSelectTab(index: idx, animated: true) {
+                 return formatResult(ActionResponse(status: "ok", activeWindowID: activeID), id: request.id, extraFields: ["activeWindowID": activeID])
+             }
+-            return formatResult(ActionResponse(status: "noop", message: "Tab index \(idx) not found"), id: request.id, extraFields: ["message": "Tab index \(idx) not found"])
++            return formatError(code: -32602, message: "Invalid params", data: "Tab index \(idx) not found", id: request.id)
+ 
+         case "toggle_fullscreen", "fullscreen":
++            if let tid = request.targetID, wm?.isTracked(windowID: tid) == false {
++                return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
++            }
+             let isFull = wm?.toggleFullscreen(windowID: request.targetID, animated: true) ?? false
+             return formatResult(ActionResponse(status: "ok", isFullscreen: isFull), id: request.id, extraFields: ["isFullscreen": isFull])
+ 
+         case "toggle_floating", "float":
++            if let tid = request.targetID, wm?.isTracked(windowID: tid) == false {
++                return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
++            }
+             let isFloating = wm?.toggleFloating(windowID: request.targetID, animated: true) ?? false
+             return formatResult(ActionResponse(status: "ok", isFloating: isFloating), id: request.id, extraFields: ["isFloating": isFloating])
+ 
+@@ -993,7 +1094,7 @@
+     private func formatError(code: Int, message: String, data: String? = nil, id: JSONRPCID? = nil) -> String {
+         var errorDict: [String: Any] = [
+             "code": code,
+-            "message": data ?? message
++            "message": message
+         ]
+         if let d = data {
+             errorDict["data"] = d
+@@ -1002,9 +1103,12 @@
+             "jsonrpc": "2.0",
+             "status": "error",
+             "code": code,
+-            "message": data ?? message,
++            "message": message,
+             "error": errorDict
+         ]
++        if let d = data {
++            responseDict["data"] = d
++        }
+         if let id = id {
+             switch id {
+             case .int(let i): responseDict["id"] = i
+@@ -1019,7 +1123,8 @@
+            let jsonStr = String(data: jsonData, encoding: .utf8) {
+             return jsonStr
+         }
+-        return "{\"jsonrpc\":\"2.0\",\"status\":\"error\",\"code\":\(code),\"message\":\"\(data ?? message)\",\"error\":{\"code\":\(code),\"message\":\"\(data ?? message)\"}}"
++        let dataStr = data.map { ",\"data\":\"\($0)\"" } ?? ""
++        return "{\"code\":\(code),\"error\":{\"code\":\(code)\(dataStr),\"message\":\"\(message)\"},\"id\":null,\"jsonrpc\":\"2.0\",\"message\":\"\(message)\",\"status\":\"error\"}"
+     }
+ 
+     private func collectTabGroups(from node: DwindleNode) -> [TabGroupPayload] {
+@@ -1061,8 +1166,33 @@
+             )
+             let enc = JSONEncoder()
+             enc.outputFormatting = [.sortedKeys]
+-            if let data = try? enc.encode(emptyState), let str = String(data: data, encoding: .utf8) {
+-                return str
++            if let data = try? enc.encode(emptyState),
++               var emptyDict = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
++                if let id = id, id != .null {
++                    var responseDict: [String: Any] = [
++                        "jsonrpc": "2.0",
++                        "status": "ok",
++                        "result": emptyDict
++                    ]
++                    switch id {
++                    case .int(let i): responseDict["id"] = i
++                    case .string(let s): responseDict["id"] = s
++                    case .null: responseDict["id"] = NSNull()
++                    }
++                    for (k, v) in emptyDict {
++                        if responseDict[k] == nil {
++                            responseDict[k] = v
++                        }
++                    }
++                    if let outData = try? JSONSerialization.data(withJSONObject: responseDict, options: [.sortedKeys]),
++                       let str = String(data: outData, encoding: .utf8) {
++                        return str
++                    }
++                }
++                if let outData = try? JSONSerialization.data(withJSONObject: emptyDict, options: [.sortedKeys]),
++                   let str = String(data: outData, encoding: .utf8) {
++                    return str
++                }
+             }
+             return "{\"jsonrpc\":\"2.0\",\"status\":\"ok\",\"focusedWindowID\":null,\"managedCount\":0,\"windows\":[]}"
+         }
+@@ -1151,7 +1281,35 @@
+ 
+         let encoder = JSONEncoder()
+         encoder.outputFormatting = [.sortedKeys]
+-        if let data = try? encoder.encode(state), let jsonStr = String(data: data, encoding: .utf8) {
++        guard let stateData = try? encoder.encode(state),
++              var stateDict = (try? JSONSerialization.jsonObject(with: stateData)) as? [String: Any] else {
++            return "{\"jsonrpc\":\"2.0\",\"status\":\"ok\",\"managedCount\":\(payloads.count)}"
++        }
++
++        if let id = id, id != .null {
++            var responseDict: [String: Any] = [
++                "jsonrpc": "2.0",
++                "status": "ok",
++                "result": stateDict
++            ]
++            switch id {
++            case .int(let i): responseDict["id"] = i
++            case .string(let s): responseDict["id"] = s
++            case .null: responseDict["id"] = NSNull()
++            }
++            for (k, v) in stateDict {
++                if responseDict[k] == nil {
++                    responseDict[k] = v
++                }
++            }
++            if let outData = try? JSONSerialization.data(withJSONObject: responseDict, options: [.sortedKeys]),
++               let jsonStr = String(data: outData, encoding: .utf8) {
++                return jsonStr
++            }
++        }
++
++        if let outData = try? JSONSerialization.data(withJSONObject: stateDict, options: [.sortedKeys]),
++           let jsonStr = String(data: outData, encoding: .utf8) {
+             return jsonStr
+         }
+ 
+@@ -1213,9 +1371,19 @@
+ 
+         // Send command
+         let payload = command.hasSuffix("\n") ? command : command + "\n"
+-        let writeResult = write(fd, payload, payload.utf8.count)
+-        guard writeResult > 0 else {
+-            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
++        let count = payload.utf8.count
++        try payload.utf8CString.withUnsafeBufferPointer { ptr in
++            guard let base = ptr.baseAddress else { return }
++            var totalWritten = 0
++            while totalWritten < count {
++                let written = write(fd, base + totalWritten, count - totalWritten)
++                if written <= 0 {
++                    let err = errno
++                    if err == EINTR { continue }
++                    throw POSIXError(POSIXErrorCode(rawValue: err) ?? .EIO)
++                }
++                totalWritten += written
++            }
+         }
+ 
+         // Read response
