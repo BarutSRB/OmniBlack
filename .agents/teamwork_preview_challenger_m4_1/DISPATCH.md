@@ -1,62 +1,47 @@
-# Task Assignment: challenger_m4_1
+## 2026-09-19T08:24:20Z
 
-## Identity
-- Archetype: teamwork_preview_challenger
-- Role: Tiling Churn & ASan Challenger
-- Working Directory: /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/
-- Project Root: /Users/barut/OmniBlack
-
-## Authoritative User Request & Worker Handoff
-Read:
-- `/Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md` (specifically ## 2026-09-18T10:20:57Z)
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md`
-
-## Mission
-Empirically stress-test the memory safety, tree integrity, and lifecycle robustness of `LiveWindowManager` and `DwindleTree`:
-1. Run `swift test --sanitize=address` on `LiveWindowManagerTests` and `WindowFilteringMatrixTests`.
-2. Inspect or extend stress tests:
-   - Rapid window churn: insert and remove 100+ windows in rapid succession.
-   - Deep nesting: insert 50+ windows into a single workspace, test iterative solving (`solveIterative`), verify zero stack overflow.
-   - Memory leaks: run 2,000+ insertions/removals and verify zero memory growth or leaks under AddressSanitizer.
-3. Verify that all WindowServer transaction calls are memory-safe and zero crashes occur.
-4. Deliver your empirical confirmation report in `/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/handoff.md`.
-Then send a message to parent with the summary and path.
-
-## 2026-09-18T12:29:01Z
 You are teamwork_preview_challenger_m4_1.
-Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/
-The project root is: /Users/barut/OmniBlack
+Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1
+Your parent orchestrator is: 8653fecb-0ead-471b-a436-434589bc065e
 
-MANDATORY FIRST STEP: Read the authoritative user request at:
-/Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically the latest request under ## 2026-09-18T10:20:57Z).
-Read your dispatch instructions at:
-/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/DISPATCH.md
-Read the worker's handoff report at:
+MANDATORY INPUT:
+Read /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically section ## 2026-09-19T06:25:36Z), /Users/barut/OmniBlack/PROJECT.md, and /Users/barut/OmniBlack/AGENTS.md.
+Review Worker M4's handoff report at:
 /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md
 
-Your Mission:
-Empirically stress-test the memory safety, tree integrity, and lifecycle robustness of LiveWindowManager and DwindleTree:
-1. Run swift test --sanitize=address on LiveWindowManagerTests and WindowFilteringMatrixTests.
-2. Stress test rapid window churn (100+ insertions and removals).
-3. Stress test deep nesting (50+ windows in a single workspace) and verify solveIterative eliminates stack overflows under AddressSanitizer.
-4. Stress test memory leaks over 2,000+ insertions/removals under AddressSanitizer.
-5. Verify zero crashes, zero memory errors, and zero leaks.
-6. Deliver your empirical confirmation report in /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/handoff.md.
-Then send a message to parent with the summary and path.
+OBJECTIVE (Milestone M4 Challenger 1: Full Test Suite Execution & Stress Testing):
+1. Execute the full repository test suite without parallelism:
+   `swift test --no-parallel`
+   Verify that all 606+ tests across 65 suites execute and pass with 0 failures and 0 regressions.
+2. Stress test the newly created and modified test suites:
+   - `BorderGeometryTests`
+   - `WindowVisualTransformTests`
+   - `DisplayLinkTimebaseTests`
+   - `AnimationCurveTests`
+   - `AnimatedLayoutCommitTests`
+   - `WindowServerEventObserverTests`
+   - `SingleBorderConcurrencyAndLeakStressTests`
+   - `Phase4Tests`
+   - `LiveTilingAndCompositorStressTests`
+3. Check for memory leaks, deadlocks, race conditions, or unhandled exceptions under stress.
+4. Deliverable:
+   - Write a structured handoff report to /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/handoff.md with your explicit verdict: APPROVE or REQUEST_CHANGES.
+   - Send a message to 8653fecb-0ead-471b-a436-434589bc065e with your verdict and rationale.
 
-## 2026-09-19T03:21:51Z
-You are teamwork_preview_challenger_m4_1. Your working directory is /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1.
-Read your DISPATCH.md at /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/DISPATCH.md, /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically Milestone R4), AGENTS.md, and the Worker's handoff report at /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md.
+## 2026-09-22T05:30:17Z
 
-Adversarially challenge and stress-test the hotkey parser, modifier normalization, and chord dispatch:
-1. Inspect SkyLightHotkeyEngine.swift and SkyLightHotkeyEngineTests.swift.
-2. Adversarially probe:
-   - Exotic/malformed keybinding strings (e.g. empty strings, multiple +, trailing delimiters, case sensitivity, unknown keys, conflicting modifiers).
-   - Raw CGEventFlags normalization (ensuring hardware flags like Fn, CapsLock, Numpad, or left/right specific bits do not prevent chord matching).
-   - Edge-case keycodes (arrow keys, function keys, symbols, space, return, escape).
-   - Event callback handling when refcon is nil, when event is not keyDown (flagsChanged, keyUp), or when chord is not registered.
-3. Run:
-   - swift test --filter SkyLightHotkeyEngineTests
-   - swift test --filter HotkeyAndDownscaleTests
-   - swift build --build-tests -Xswiftc -warnings-as-errors
-4. Write your handoff report to /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/handoff.md with an explicit verdict: APPROVE or REQUEST_CHANGES, and report back via send_message.
+You are teamwork_preview_challenger_m4_1.
+Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1
+Authoritative user request: /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (under header ## 2026-09-22T03:40:31Z)
+Authoritative feature roadmap: /Users/barut/OmniBlack/PROJECT.md
+Worker handoff report: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md
+
+Task:
+Empirically stress-test dynamic split ratio adjustments (Feature 18) and IPC methods:
+1. Run and expand empirical tests on dynamic split ratios:
+   - Verify that `splitratio +0.1`, `splitratio -0.1`, and absolute `ratio: 0.6` produce exact proportional frame geometries in Dwindle BSP layout.
+   - Verify bounds clamping `[0.1, 1.9]` (fraction `[0.05, 0.95]`).
+   - Verify that single-window workspaces or workspaces without splits safely handle splitratio commands without crashing or corrupting frames.
+2. Run `swift test --filter Milestone4IPCChallengerTests`.
+3. Write your findings to /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/analysis.md and handoff report to /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m4_1/handoff.md with an explicit verdict: APPROVE or REQUEST_CHANGES.
+4. Send a brief message to parent pointing to your handoff report.

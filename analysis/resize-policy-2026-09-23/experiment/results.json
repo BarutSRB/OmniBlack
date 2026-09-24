@@ -1,0 +1,220 @@
+{
+  "mode": "isolated_self_process_OS_receiver_policy_experiment",
+  "external_backend_verified": false,
+  "cases": [
+    {
+      "command": "ax",
+      "client": [
+        "DRAW 8350 720 520 1",
+        "DRAW 8351 720 520 1",
+        "RESIZE_EVENT 8350",
+        "DRAW 8350 640 448 2",
+        "STATE 8350 100 252 640 480 640 448 640 480 2",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,708,640,480",
+        "DONE"
+      ]
+    },
+    {
+      "command": "native",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "DRAW 8350 300 168 3",
+        "STATE 8350 100 180 300 200 300 168 640 480 3",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,1060,300,200",
+        "DONE"
+      ]
+    },
+    {
+      "command": "reset",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "DRAW 8350 720 520 4",
+        "STATE 8350 100 180 720 552 720 520 640 480 4",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,708,720,552",
+        "DONE"
+      ]
+    },
+    {
+      "command": "wmframe",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "WM_COMPLETION 1",
+        "DRAW 8350 300 168 5",
+        "STATE 8350 100 1060 300 200 300 168 640 480 5",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,180,300,200",
+        "DONE"
+      ]
+    },
+    {
+      "command": "reset",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "DRAW 8350 720 520 6",
+        "STATE 8350 100 180 720 552 720 520 640 480 6",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,708,720,552",
+        "DONE"
+      ]
+    },
+    {
+      "command": "wmframefree",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "WM_COMPLETION 1",
+        "DRAW 8350 300 168 7",
+        "STATE 8350 100 1060 300 200 300 168 640 480 7",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,180,300,200",
+        "DONE"
+      ]
+    },
+    {
+      "command": "reset",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "DRAW 8350 720 520 8",
+        "STATE 8350 100 180 720 552 720 520 640 480 8",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,708,720,552",
+        "DONE"
+      ]
+    },
+    {
+      "command": "wmsize",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "WM_COMPLETION 1",
+        "DRAW 8350 300 168 9",
+        "STATE 8350 100 180 300 200 300 168 640 480 9",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,1060,300,200",
+        "DONE"
+      ]
+    },
+    {
+      "command": "reset",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "DRAW 8350 720 520 10",
+        "STATE 8350 100 180 720 552 720 520 640 480 10",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,708,720,552",
+        "DONE"
+      ]
+    },
+    {
+      "command": "wmsize",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "WM_COMPLETION 1",
+        "DRAW 8350 300 168 11",
+        "STATE 8350 100 180 300 200 300 168 640 480 11",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,1060,300,200",
+        "DONE"
+      ]
+    },
+    {
+      "command": "reset",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "DRAW 8350 720 520 12",
+        "STATE 8350 100 180 720 552 720 520 640 480 12",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,708,720,552",
+        "DONE"
+      ]
+    },
+    {
+      "command": "wmframe",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "WM_COMPLETION 1",
+        "DRAW 8350 300 168 13",
+        "STATE 8350 100 1060 300 200 300 168 640 480 13",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,180,300,200",
+        "DONE"
+      ]
+    },
+    {
+      "command": "reset",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "DRAW 8350 720 520 14",
+        "STATE 8350 100 180 720 552 720 520 640 480 14",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,708,720,552",
+        "DONE"
+      ]
+    },
+    {
+      "command": "ax",
+      "client": [
+        "RESIZE_EVENT 8350",
+        "DRAW 8350 640 448 15",
+        "STATE 8350 100 252 640 480 640 448 640 480 15",
+        "STATE 8351 180 260 720 552 720 520 640 480 1",
+        "DONE"
+      ],
+      "independent_server": [
+        "QUERY wid=8350 frame=100,708,640,480",
+        "DONE"
+      ]
+    }
+  ],
+  "initial": [
+    "POLICY_OWN_PROCESS_WRITE 0",
+    "POLICY_OWN_PROCESS_EXEC 0",
+    "POLICY_EXPERIMENT enabled",
+    "STATE 8350 100 180 720 552 720 520 640 480 0",
+    "STATE 8351 180 260 720 552 720 520 640 480 0",
+    "READY"
+  ],
+  "status": "passed",
+  "observer_exit": 0,
+  "target_exit": 0
+}

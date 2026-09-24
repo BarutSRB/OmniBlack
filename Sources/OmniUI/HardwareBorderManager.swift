@@ -60,9 +60,15 @@ public final class HardwareBorderManager {
         }
     }
 
+    /// Default ordering of the border relative to the target window (.below or .above).
+    public var orderMode: WindowOrderMode = .below
+
     /// Strictly ONE border overlay exists in WindowServer exclusively for the active focused window.
     /// Unfocused background windows have strictly ZERO overlay surfaces, maximizing compositor performance.
     public let singleBorderOnly: Bool = true
+
+    /// Tracks whether the active focused window is currently in fullscreen mode (native space or layout zoom).
+    public private(set) var isCurrentlyFullscreen: Bool = false
 
     /// When true, OmniBlack automatically monitors macOS Accessibility display preference changes
     /// (AXShowBorders) and synchronizes border visibility / emphasis accordingly.
@@ -85,7 +91,6 @@ public final class HardwareBorderManager {
     /// Callback invoked when active focus shifts to a new window or app.
     public var onFocusChanged: ((_ windowID: UInt32, _ appName: String?, _ title: String?) -> Void)?
 
-    private var appActivateObserver: NSObjectProtocol?
     private var axDisplayObserver: NSObjectProtocol?
     public private(set) var isTrackingFocus: Bool = false
 
@@ -113,15 +118,23 @@ public final class HardwareBorderManager {
     }
 
     isolated deinit {
-        if let token = appActivateObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(token)
-        }
         if let token = axDisplayObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(token)
         }
     }
 
-    // MARK: - Coordinate Conversions
+    // MARK: - Screen & Coordinate Conversions
+
+    /// Calculates the backing scale factor from the NSScreen containing the center of the window frame.
+    public static func backingScale(for frame: CGRect) -> CGFloat {
+        HardwareBorderWindow.backingScale(for: frame)
+    }
+
+    /// Convenience to calculate backing scale factor from CoreGraphics screen bounds.
+    public static func backingScale(forCGBounds cgBounds: CGRect) -> CGFloat {
+        let cocoaFrame = cgToCocoa(cgBounds: cgBounds)
+        return backingScale(for: cocoaFrame)
+    }
 
     /// Converts CoreGraphics screen bounds (origin at top-left of primary display)
     /// to Cocoa screen coordinates (origin at bottom-left of primary display).
@@ -148,14 +161,75 @@ public final class HardwareBorderManager {
         )
     }
 
+    /// Checks if the connection's active space is a native fullscreen space (type == 2).
+    public static func isCurrentSpaceFullscreen(connectionID: Int32) -> Bool {
+        guard connectionID > 0 else { return false }
+        if let unmanagedSpaces = OmniBridge_CopyManagedDisplaySpaces(connectionID) {
+            let cfSpaces = unmanagedSpaces.takeRetainedValue()
+            if let displayDicts = cfSpaces as? [[String: Any]] {
+                for disp in displayDicts {
+                    if let currentDict = disp["Current Space"] as? [String: Any],
+                       let sid = SpaceManager.extractSpaceID(from: currentDict["id64"]),
+                       let spaces = disp["Spaces"] as? [[String: Any]] {
+                        for s in spaces {
+                            if let sID = SpaceManager.extractSpaceID(from: s["id64"]), sID == sid {
+                                let rawType = (s["type"] as? NSNumber)?.intValue ?? (s["type"] as? Int) ?? 0
+                                if rawType == SpaceType.fullscreen.rawValue {
+                                    return true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false
+    }
+
     // MARK: - Focus Management
+
+    /// Binds the border manager exclusively to a LiveWindowManager instance,
+    /// synchronizing border focus and fullscreen state automatically.
+    public func bind(to windowManager: LiveWindowManager) {
+        windowManager.onFocusChanged = { [weak self] wid, appName, title in
+            Task { @MainActor [weak self] in
+                guard let self = self else { return }
+                if wid != 0 {
+                    self.focusWindow(
+                        id: wid,
+                        isFullscreen: false,
+                        animated: true
+                    )
+                } else {
+                    self.unfocusActiveWindow()
+                }
+                self.onFocusChanged?(wid, appName, title)
+            }
+        }
+    }
 
     /// Focuses the specified window ID and smoothly animates/repositions the active border.
     /// If `id` is 0 or `nil`, or if `isEnabled` is false, or if bounds cannot be retrieved,
     /// active window focus is lost and the border is detached and ordered out.
-    public func focusWindow(id: UInt32?, frame: CGRect? = nil, animated: Bool = true) {
+    /// If `isFullscreen` is true or if the space is a native fullscreen space, the border is hidden.
+    public func focusWindow(
+        id: UInt32?,
+        frame: CGRect? = nil,
+        isFullscreen: Bool = false,
+        animated: Bool = true
+    ) {
         guard isEnabled, let wid = id, wid > 0 else {
             unfocusActiveWindow()
+            return
+        }
+
+        let isNative = Self.isCurrentSpaceFullscreen(connectionID: connectionID)
+        let shouldHide = isFullscreen || isNative
+        self.isCurrentlyFullscreen = shouldHide
+        self.currentlyFocusedWindowID = wid
+
+        if shouldHide {
+            activeBorderWindow?.orderOut(nil)
             return
         }
 
@@ -171,6 +245,8 @@ public final class HardwareBorderManager {
             }
             targetFrame = Self.cgToCocoa(cgBounds: cgBounds)
         }
+
+        let scale = Self.backingScale(for: targetFrame)
 
         // Reuse or lazily create active border window
         let border: HardwareBorderWindow
@@ -189,27 +265,36 @@ public final class HardwareBorderManager {
             border = newBorder
         }
 
-        if currentlyFocusedWindowID == wid {
-            // Already focused, refresh frame
-            border.updateFrame(targetFrame, animated: animated)
+        if border.targetWindowID == wid && border.isAttached {
+            border.updateFrame(targetFrame, backingScale: scale, animated: animated)
             border.setFocusState(.focused, animated: animated)
         } else {
-            // Exactly one border exists across the entire compositor
-            currentlyFocusedWindowID = wid
-            border.attach(to: wid, frame: targetFrame, focusState: .focused, animated: animated)
+            border.attach(to: wid, frame: targetFrame, backingScale: scale, focusState: .focused, animated: animated, orderMode: orderMode)
         }
     }
 
     /// Convenience to focus a window given its CoreGraphics screen bounds.
-    public func focusWindow(id: UInt32?, cgBounds: CGRect, animated: Bool = true) {
+    public func focusWindow(id: UInt32?, cgBounds: CGRect, isFullscreen: Bool = false, animated: Bool = true) {
         let cocoaFrame = Self.cgToCocoa(cgBounds: cgBounds)
-        focusWindow(id: id, frame: cocoaFrame, animated: animated)
+        focusWindow(id: id, frame: cocoaFrame, isFullscreen: isFullscreen, animated: animated)
+    }
+
+    /// Sets the fullscreen suppression state for a target window.
+    public func setFullscreen(id: UInt32, isFullscreen: Bool) {
+        guard currentlyFocusedWindowID == id else { return }
+        self.isCurrentlyFullscreen = isFullscreen
+        if isFullscreen {
+            activeBorderWindow?.orderOut(nil)
+        } else {
+            refreshFocusedWindowFrame()
+        }
     }
 
     /// Updates the frame of the active window border.
     public func updateWindowFrame(id: UInt32, frame: CGRect, animated: Bool = false) {
         if currentlyFocusedWindowID == id {
-            activeBorderWindow?.updateFrame(frame, animated: animated)
+            let scale = Self.backingScale(for: frame)
+            activeBorderWindow?.updateFrame(frame, backingScale: scale, animated: animated)
         }
     }
 
@@ -225,11 +310,13 @@ public final class HardwareBorderManager {
         activeBorderWindow?.detach()
         activeBorderWindow?.orderOut(nil)
         currentlyFocusedWindowID = nil
+        isCurrentlyFullscreen = false
     }
 
     /// Refreshes the frame of the currently focused window querying live bounds from WindowServer.
     public func refreshFocusedWindowFrame() {
         guard isEnabled, let focusedID = currentlyFocusedWindowID, focusedID > 0 else { return }
+        if isCurrentlyFullscreen { return }
         var cgBounds = CGRect.zero
         let err = OmniBridge_GetWindowBounds(connectionID, focusedID, &cgBounds)
         if err == .success && cgBounds.width > 0 && cgBounds.height > 0 {
@@ -254,20 +341,39 @@ public final class HardwareBorderManager {
             activeBorderWindow = nil
         }
         currentlyFocusedWindowID = nil
+        isCurrentlyFullscreen = false
     }
 
     // MARK: - Dynamic Configuration & Theming
 
-    /// Sets the focused window rim color.
-    public func setFocusedColor(_ color: CGColor) {
+    /// Triggers a smooth color fade transition on the active border.
+    public func animateColorFade(duration: CFTimeInterval = 0.15) {
+        activeBorderWindow?.borderView.applyStyles(animated: true)
+    }
+
+    /// Sets the focused window rim color with optional animated transition.
+    public func setFocusedColor(_ color: CGColor, animated: Bool = true) {
         self.focusedColor = color
+        activeBorderWindow?.borderView.focusedColor = color
+        if animated {
+            activeBorderWindow?.borderView.applyStyles(animated: true)
+        }
+    }
+
+    /// Sets the unfocused window rim color with optional animated transition.
+    public func setUnfocusedColor(_ color: CGColor, animated: Bool = true) {
+        self.unfocusedColor = color
+        activeBorderWindow?.borderView.unfocusedColor = color
+        if animated {
+            activeBorderWindow?.borderView.applyStyles(animated: true)
+        }
     }
 
     /// Sets the focused window rim color via hex string (e.g. "#33D17A" or "00FFCC").
     @discardableResult
     public func setFocusedColor(hex: String) -> Bool {
         guard let color = CGColor.parseHex(hex) else { return false }
-        setFocusedColor(color)
+        setFocusedColor(color, animated: true)
         return true
     }
 
@@ -316,77 +422,20 @@ public final class HardwareBorderManager {
     public func syncWithSystemAXBorders() {
         let sysEnabled = Self.isSystemAXShowBordersEnabled
         if sysEnabled {
-            // When user enabled macOS Show Borders, guarantee our hardware border is active
             self.isEnabled = true
         }
     }
 
-    // MARK: - Automatic Focus Tracking
+    // MARK: - Automatic Focus Tracking State
 
-    /// Starts observing NSWorkspace active application changes.
+    /// Starts tracking focus.
     public func startTrackingFocus() {
-        guard !isTrackingFocus else { return }
         isTrackingFocus = true
-
-        // Immediately acquire active frontmost window border
-        handleAppActivated(targetPID: nil)
-
-        appActivateObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didActivateApplicationNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-            let pid = app?.processIdentifier
-            Task { @MainActor [weak self] in
-                self?.handleAppActivated(targetPID: pid)
-            }
-        }
     }
 
-    /// Stops observing focus changes.
+    /// Stops tracking focus.
     public func stopTrackingFocus() {
-        guard isTrackingFocus else { return }
         isTrackingFocus = false
-
-        if let token = appActivateObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(token)
-            appActivateObserver = nil
-        }
-    }
-
-    private func handleAppActivated(targetPID: pid_t?) {
-        guard isEnabled else { return }
-        let pid = targetPID ?? NSWorkspace.shared.frontmostApplication?.processIdentifier ?? 0
-        guard pid > 0 else {
-            unfocusActiveWindow()
-            return
-        }
-
-        var foundWindow = false
-        let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
-
-        for info in windowList {
-            if let windowPID = info[kCGWindowOwnerPID as String] as? pid_t, windowPID == pid,
-               let wid = info[kCGWindowNumber as String] as? UInt32,
-               let layer = info[kCGWindowLayer as String] as? Int32, layer == 0,
-               let boundsDict = info[kCGWindowBounds as String] as? [String: Any],
-               let cgRect = CGRect(dictionaryRepresentation: boundsDict as CFDictionary) {
-                let cocoaRect = Self.cgToCocoa(cgBounds: cgRect)
-                focusWindow(id: wid, frame: cocoaRect, animated: true)
-
-                let appName = info[kCGWindowOwnerName as String] as? String ?? NSWorkspace.shared.frontmostApplication?.localizedName
-                let windowTitle = info[kCGWindowName as String] as? String
-                onFocusChanged?(wid, appName, windowTitle)
-                foundWindow = true
-                break
-            }
-        }
-
-        if !foundWindow {
-            unfocusActiveWindow()
-            onFocusChanged?(0, NSWorkspace.shared.frontmostApplication?.localizedName, nil)
-        }
     }
 }
 
@@ -408,4 +457,3 @@ extension Optional where Wrapped == UInt32 {
         return rhs == lhs
     }
 }
-

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>org.omniblack.wmprobeopenstep</string>
+	<key>MachServices</key>
+	<dict>
+		<key>org.omniblack.wmprobe_OpenStep</key>
+		<true/>
+	</dict>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/tmp/omniblack-wm-replacement.iaTFtK/openstep/OpenStepReplacement.app/Contents/MacOS/replacement</string>
+		<string>/tmp/omniblack-wm-replacement.iaTFtK/openstep/control.fifo</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/tmp/omniblack-wm-replacement.iaTFtK/openstep/replacement-error.log</string>
+	<key>StandardOutPath</key>
+	<string>/tmp/omniblack-wm-replacement.iaTFtK/openstep/replacement.log</string>
+</dict>
+</plist>

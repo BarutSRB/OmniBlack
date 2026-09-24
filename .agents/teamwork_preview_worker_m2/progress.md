@@ -1,20 +1,18 @@
-# Progress — Milestone 2: Live Multi-Touch Trackpad Event Ingestion
+# Progress - M2 Animation Core & Compositor Pipeline
 
-Last visited: 2026-09-18T11:40:00Z
+Last visited: 2026-09-19T07:37:30Z
 
 ## Status
-All tasks for Milestone 2 (Requirement R3) are complete and verified!
-
-## Task Breakdown
-- [x] 1. Update `Sources/OmniBridge/include/OmniBridge.h` (touch contact, callback, listener API)
-- [x] 2. Update `Sources/OmniBridge/OmniBridge.c` (dynamic loading of MultitouchSupport, zero-allocation stack buffer, atomic teardown drain, mock & test injection)
-- [x] 3. Create `Sources/OmniCore/HardwareTouchListener.swift` (@convention(c) trampoline, active contact filtering, centroid & EMA velocity kinematics, 450pt screen travel gain, test frame injection)
-- [x] 4. Inspect & verify `Sources/OmniCore/MultiTouchGestureEngine.swift` (3-finger horizontal -> WorkspaceSwipeCoordinator, 3/4-finger vertical -> OverviewLayoutEngine)
-- [x] 5. Update `Sources/omniblackd/main.swift` (remove mandatory --simulate-gesture, start HardwareTouchListener in normal daemon boot, retain --simulate-gesture as optional test flag, graceful non-trackpad handling, clean teardown)
-- [x] 6. Create `Tests/OmniCoreTests/HardwareTouchListenerTests.swift` (lifecycle, null safety, centroid math, active contact filtering, 3-finger horizontal swipe, 3/4-finger vertical swipe, concurrency stress)
-- [x] 7. Build and test verification:
-  - `swift build` (0 warnings under Swift 6 strict concurrency)
-  - `swift build -c release` (0 warnings)
-  - `swift test` (148/148 tests passed, 100%)
-  - `swift test --sanitize=address` (148/148 tests passed, 100%)
-- [x] 8. Write `handoff.md` and report to parent.
+- [x] Review explorer specifications & existing codebase (534/534 tests passing)
+- [x] 1. Implement HostTimeToSeconds & CVDisplayLink timebase fix in OmniBridge (`OmniBridge.h` and `OmniBridge.c`)
+- [x] 2. Implement AnimationCurve.swift (`Sources/OmniCore/AnimationCurve.swift`) & clean `SpringConfiguration` from `PhysicsEngine.swift`
+- [x] 3. Update PhysicsEngine.swift (5D `WindowPhysicsFrame` with alpha track, settle hooks, presentedRect/Alpha queries, cancelAnimation)
+- [x] 4. Update WindowTransaction.swift (`setVisualFrame`, `setRestingFrame`, `moveWindowWithGroup`, `clearLockedBounds`, throwing variants)
+- [x] 5. Update LiveWindowManager.swift (4-stage zero-snap in `applyLayoutToDisplay`, `applyAXGeometry`, `commitRestingGeometry`, popin in `handleWindowCreated`)
+- [x] 6. Update CompositorAnimationLoop.swift (lockstep border batching in single `SLSTransaction`, on-demand display link start & 250ms idle stop)
+- [x] 7. Implement MotionPolicy.swift & update omniblackd/main.swift (`DaemonOverviewController` pure visual transforms, `--no-animations` flag, motion policy integration)
+- [x] 8. Implement DisplayLinkTimebaseTests.swift (11/11 tests passing)
+- [x] 9. Implement AnimationCurveTests.swift (13/13 tests passing)
+- [x] 10. Implement AnimatedLayoutCommitTests.swift (6/6 tests passing)
+- [x] 11. Run swift build & swift test, verify 0 warnings under Swift 6 strict concurrency and 100% pass rate (564/564 tests passing)
+- [x] 12. Write handoff.md and report to parent orchestrator

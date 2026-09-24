@@ -1,109 +1,6 @@
 import Foundation
 import CoreGraphics
 
-// MARK: - GapInsets
-
-/// Insets defining display edge padding (outer gaps).
-public struct GapInsets: Sendable, Equatable, Codable {
-    public var top: CGFloat
-    public var left: CGFloat
-    public var bottom: CGFloat
-    public var right: CGFloat
-
-    public init(top: CGFloat = 0, left: CGFloat = 0, bottom: CGFloat = 0, right: CGFloat = 0) {
-        self.top = top
-        self.left = left
-        self.bottom = bottom
-        self.right = right
-    }
-
-    public init(all: CGFloat) {
-        self.top = all
-        self.left = all
-        self.bottom = all
-        self.right = all
-    }
-
-    public static let zero = GapInsets(all: 0)
-}
-
-// MARK: - SingleWindowMode
-
-/// Layout mode when only a single window occupies a workspace.
-public enum SingleWindowMode: String, Sendable, Hashable, Equatable, Codable, CaseIterable {
-    /// Window covers the entire tiling area without outer gaps.
-    case fullscreen
-    /// Window respects outer gaps like normal tiled windows.
-    case tiled
-    /// Window maintains an aspect-fit rectangle centered in the tiling area.
-    case fit
-}
-
-// MARK: - DwindleSettings
-
-/// Configuration knobs controlling BSP / Dwindle splitting and spacing.
-public struct DwindleSettings: Sendable, Equatable, Codable {
-    /// Default ratio for new splits (1.0 = equal 50/50 split).
-    public var defaultSplitRatio: CGFloat
-    /// Aspect ratio multiplier when deciding split orientation (width >= height * multiplier -> horizontal).
-    public var splitWidthMultiplier: CGFloat
-    /// Automatically select split orientation based on node aspect ratio.
-    public var smartSplit: Bool
-    /// Distance in points between adjacent tiled windows.
-    public var innerGap: CGFloat
-    /// Outer edge padding between tiled windows and display edges.
-    public var outerGaps: GapInsets
-    /// Behavior when only a single window is tiled on the display.
-    public var singleWindowMode: SingleWindowMode
-    /// Minimum allowed dimensions for a leaf tile.
-    public var minWindowSize: CGSize
-
-    /// Convenience accessor for uniform outer gap.
-    public var outerGap: CGFloat {
-        get { outerGaps.top }
-        set { outerGaps = GapInsets(all: newValue) }
-    }
-
-    public init(
-        defaultSplitRatio: CGFloat = 1.0,
-        splitWidthMultiplier: CGFloat = 1.0,
-        smartSplit: Bool = true,
-        innerGap: CGFloat = 8.0,
-        outerGap: CGFloat = 8.0,
-        singleWindowMode: SingleWindowMode = .fullscreen,
-        minWindowSize: CGSize = CGSize(width: 50, height: 50)
-    ) {
-        self.defaultSplitRatio = defaultSplitRatio
-        self.splitWidthMultiplier = splitWidthMultiplier
-        self.smartSplit = smartSplit
-        self.innerGap = innerGap
-        self.outerGaps = GapInsets(all: outerGap)
-        self.singleWindowMode = singleWindowMode
-        self.minWindowSize = minWindowSize
-    }
-
-    public init(
-        defaultSplitRatio: CGFloat = 1.0,
-        splitWidthMultiplier: CGFloat = 1.0,
-        smartSplit: Bool = true,
-        innerGap: CGFloat = 8.0,
-        outerGaps: GapInsets,
-        singleWindowMode: SingleWindowMode = .fullscreen,
-        minWindowSize: CGSize = CGSize(width: 50, height: 50)
-    ) {
-        self.defaultSplitRatio = defaultSplitRatio
-        self.splitWidthMultiplier = splitWidthMultiplier
-        self.smartSplit = smartSplit
-        self.innerGap = innerGap
-        self.outerGaps = outerGaps
-        self.singleWindowMode = singleWindowMode
-        self.minWindowSize = minWindowSize
-    }
-
-    /// Snappy default settings matching Hyprland dwindle defaults.
-    public static let `default` = DwindleSettings()
-}
-
 // MARK: - DwindleTree
 
 /// Thread-safe Binary Space Partitioning (BSP) tree implementing the Hyprland-style Dwindle layout algorithm.
@@ -131,11 +28,15 @@ public final class DwindleTree: @unchecked Sendable {
     /// Cached tiling area bounds from the last solved layout pass.
     public private(set) var lastTilingArea: CGRect?
 
+    /// Pending split direction preselection when not targeting a specific window.
+    public var pendingPreselection: Direction?
+
     public init(settings: DwindleSettings = .default) {
         self.settings = settings
         self.root = nil
         self.focusedWindowID = nil
         self.lastTilingArea = nil
+        self.pendingPreselection = nil
     }
 
     // MARK: - Properties & Queries
@@ -215,19 +116,52 @@ public final class DwindleTree: @unchecked Sendable {
             targetLeaf = currentRoot.findLastLeaf()
         }
 
-        // Determine split orientation
+        // Check for preselected split direction
+        let preselected = targetLeaf.preselectedDirection ?? pendingPreselection
+        targetLeaf.preselectedDirection = nil
+        pendingPreselection = nil
+
         let splitType: SplitType
-        if targetLeaf.preserveSplit, let existingType = targetLeaf.splitType ?? targetLeaf.parent?.splitType {
-            splitType = existingType
-        } else if settings.smartSplit {
-            let evalRect = (targetLeaf.rect != .zero) ? targetLeaf.rect : (lastTilingArea ?? CGRect(x: 0, y: 0, width: 1920, height: 1080))
-            if evalRect.width >= evalRect.height * settings.splitWidthMultiplier {
+        let firstNode: DwindleNode
+        let secondNode: DwindleNode
+
+        let newLeaf = DwindleNode(window: window, rect: targetLeaf.rect)
+
+        if let preselectDir = preselected {
+            switch preselectDir {
+            case .left:
                 splitType = .horizontal
-            } else {
+                firstNode = newLeaf
+                secondNode = targetLeaf
+            case .right:
+                splitType = .horizontal
+                firstNode = targetLeaf
+                secondNode = newLeaf
+            case .up:
                 splitType = .vertical
+                firstNode = newLeaf
+                secondNode = targetLeaf
+            case .down:
+                splitType = .vertical
+                firstNode = targetLeaf
+                secondNode = newLeaf
             }
         } else {
-            splitType = .horizontal
+            // Determine split orientation
+            if targetLeaf.preserveSplit, let existingType = targetLeaf.splitType ?? targetLeaf.parent?.splitType {
+                splitType = existingType
+            } else if settings.smartSplit {
+                let evalRect = (targetLeaf.rect != .zero) ? targetLeaf.rect : (lastTilingArea ?? CGRect(x: 0, y: 0, width: 1920, height: 1080))
+                if evalRect.width >= evalRect.height * settings.splitWidthMultiplier {
+                    splitType = .horizontal
+                } else {
+                    splitType = .vertical
+                }
+            } else {
+                splitType = .horizontal
+            }
+            firstNode = targetLeaf
+            secondNode = newLeaf
         }
 
         // Create new container node and attach existing leaf and new leaf.
@@ -238,8 +172,6 @@ public final class DwindleTree: @unchecked Sendable {
             rect: targetLeaf.rect,
             preserveSplit: false
         )
-
-        let newLeaf = DwindleNode(window: window, rect: targetLeaf.rect)
 
         if let parent = targetLeaf.parent {
             if parent.firstChild === targetLeaf {
@@ -253,10 +185,10 @@ public final class DwindleTree: @unchecked Sendable {
             newParent.parent = nil
         }
 
-        newParent.firstChild = targetLeaf
-        newParent.secondChild = newLeaf
-        targetLeaf.parent = newParent
-        newLeaf.parent = newParent
+        newParent.firstChild = firstNode
+        newParent.secondChild = secondNode
+        firstNode.parent = newParent
+        secondNode.parent = newParent
 
         // Partition rects immediately so subsequent inserts before solve() have accurate geometries
         let parentRect = targetLeaf.rect != .zero ? targetLeaf.rect : (lastTilingArea ?? CGRect(x: 0, y: 0, width: 1920, height: 1080))
@@ -267,14 +199,14 @@ public final class DwindleTree: @unchecked Sendable {
             let totalUsableWidth = max(0, parentRect.width - gap)
             let firstWidth = (totalUsableWidth * fraction).rounded()
             let secondWidth = max(0, totalUsableWidth - firstWidth)
-            targetLeaf.rect = CGRect(x: parentRect.minX, y: parentRect.minY, width: max(1, firstWidth), height: max(1, parentRect.height))
-            newLeaf.rect = CGRect(x: parentRect.minX + firstWidth + gap, y: parentRect.minY, width: max(1, secondWidth), height: max(1, parentRect.height))
+            firstNode.rect = CGRect(x: parentRect.minX, y: parentRect.minY, width: max(1, firstWidth), height: max(1, parentRect.height))
+            secondNode.rect = CGRect(x: parentRect.minX + firstWidth + gap, y: parentRect.minY, width: max(1, secondWidth), height: max(1, parentRect.height))
         } else {
             let totalUsableHeight = max(0, parentRect.height - gap)
             let firstHeight = (totalUsableHeight * fraction).rounded()
             let secondHeight = max(0, totalUsableHeight - firstHeight)
-            targetLeaf.rect = CGRect(x: parentRect.minX, y: parentRect.minY, width: max(1, parentRect.width), height: max(1, firstHeight))
-            newLeaf.rect = CGRect(x: parentRect.minX, y: parentRect.minY + firstHeight + gap, width: max(1, parentRect.width), height: max(1, secondHeight))
+            firstNode.rect = CGRect(x: parentRect.minX, y: parentRect.minY, width: max(1, parentRect.width), height: max(1, firstHeight))
+            secondNode.rect = CGRect(x: parentRect.minX, y: parentRect.minY + firstHeight + gap, width: max(1, parentRect.width), height: max(1, secondHeight))
         }
 
         self.focusedWindowID = window.id
@@ -733,6 +665,27 @@ public final class DwindleTree: @unchecked Sendable {
         return true
     }
 
+    /// Sets the absolute split ratio for the container enclosing `windowID`.
+    /// - Parameters:
+    ///   - windowID: Window to resize.
+    ///   - ratio: Absolute split ratio to set (e.g. 1.0 for equal split, clamped to [0.1, 1.9]).
+    @discardableResult
+    public func setSplitRatio(windowID: WindowID, ratio: CGFloat) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard let node = root?.findNode(for: windowID),
+              let parent = node.parent else {
+            return false
+        }
+
+        parent.splitRatio = min(max(ratio, 0.1), 1.9)
+        if let area = lastTilingArea {
+            _ = solveInternal(in: area)
+        }
+        return true
+    }
+
     /// Toggles the split orientation of the active split enclosing `windowID`.
     @discardableResult
     public func toggleSplit(windowID: WindowID) -> Bool {
@@ -755,6 +708,178 @@ public final class DwindleTree: @unchecked Sendable {
             node.splitType = currentType.toggled
             node.preserveSplit = true
             return true
+        }
+    }
+
+    /// Swaps the first and second children of the parent container enclosing `windowID`,
+    /// inverts the split ratio, and re-solves the layout.
+    @discardableResult
+    public func swapSplit(windowID: WindowID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard let targetLeaf = root?.findNode(for: windowID),
+              let parent = targetLeaf.parent,
+              let first = parent.firstChild,
+              let second = parent.secondChild else {
+            return false
+        }
+
+        parent.firstChild = second
+        parent.secondChild = first
+        let currentRatio = parent.splitRatio > 0.001 ? parent.splitRatio : 1.0
+        parent.splitRatio = min(max(1.0 / currentRatio, 0.1), 1.9)
+
+        if let area = lastTilingArea {
+            _ = solveInternal(in: area)
+        }
+        return true
+    }
+
+    /// Rotates the parent container's split orientation (.horizontal <-> .vertical),
+    /// swapping children as needed to achieve 90° clockwise or counter-clockwise rotation, and re-solves.
+    @discardableResult
+    public func rotateSplit(windowID: WindowID, clockwise: Bool = true) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard let targetNode = root?.findNode(for: windowID) else {
+            return false
+        }
+
+        if let parent = targetNode.parent, let currentType = parent.splitType {
+            let nextType = currentType.toggled
+            parent.splitType = nextType
+
+            // Rotation geometry:
+            // Horizontal -> Vertical:
+            //   Clockwise: Left -> Top, Right -> Bottom (no child swap)
+            //   Counter-Clockwise: Left -> Bottom, Right -> Top (swap children, invert split ratio)
+            // Vertical -> Horizontal:
+            //   Clockwise: Top -> Right, Bottom -> Left (swap children, invert split ratio)
+            //   Counter-Clockwise: Top -> Left, Bottom -> Right (no child swap)
+            let shouldSwap = (currentType == .horizontal) ? !clockwise : clockwise
+
+            if shouldSwap, let first = parent.firstChild, let second = parent.secondChild {
+                parent.firstChild = second
+                parent.secondChild = first
+                let currentRatio = parent.splitRatio > 0.001 ? parent.splitRatio : 1.0
+                parent.splitRatio = min(max(1.0 / currentRatio, 0.1), 1.9)
+            } else {
+                parent.splitRatio = min(max(parent.splitRatio, 0.1), 1.9)
+            }
+
+            if let area = lastTilingArea {
+                _ = solveInternal(in: area)
+            }
+            return true
+        } else {
+            // Single-window root: set preference for next split
+            let currentType = targetNode.splitType ?? .horizontal
+            targetNode.splitType = currentType.toggled
+            targetNode.preserveSplit = true
+            return true
+        }
+    }
+
+    /// Detaches the target window leaf (collapsing its sibling into its grandparent),
+    /// and wraps the existing root and the detached node into a new root split container,
+    /// making the window a primary branch at the root of the tree.
+    @discardableResult
+    public func moveToRoot(windowID: WindowID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard let targetLeaf = root?.findNode(for: windowID) else {
+            return false
+        }
+
+        let leafToMove: DwindleNode
+        if targetLeaf.tabbedWindows.count > 1 {
+            let winInfo = targetLeaf.tabbedWindows.first(where: { $0.id == windowID }) ??
+                targetLeaf.windowInfo ??
+                WindowInfo(id: windowID, owningPID: 0, level: 0, bounds: targetLeaf.rect, title: nil)
+            targetLeaf.removeTab(windowID: windowID)
+            leafToMove = DwindleNode(window: winInfo, rect: targetLeaf.rect)
+        } else {
+            // If it's already the only window or already a primary branch at the root, nothing to promote
+            guard let parent = targetLeaf.parent, parent.parent != nil else {
+                return true
+            }
+            detachAndCollapseInternal(leaf: targetLeaf)
+            leafToMove = targetLeaf
+        }
+
+        // Wrap existing collapsed subtree and leafToMove into a new root container
+        guard let existingSubtreeRoot = self.root else {
+            self.root = leafToMove
+            leafToMove.parent = nil
+            return true
+        }
+
+        let evalRect = lastTilingArea ?? CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let splitType: SplitType
+        if settings.smartSplit {
+            splitType = evalRect.width >= evalRect.height * settings.splitWidthMultiplier ? .horizontal : .vertical
+        } else {
+            splitType = .horizontal
+        }
+
+        let newRoot = DwindleNode(
+            splitType: splitType,
+            splitRatio: settings.defaultSplitRatio,
+            rect: evalRect,
+            firstChild: leafToMove,
+            secondChild: existingSubtreeRoot,
+            preserveSplit: false
+        )
+
+        self.root = newRoot
+        newRoot.parent = nil
+        self.focusedWindowID = windowID
+
+        let area = lastTilingArea ?? evalRect
+        _ = solveInternal(in: area)
+        return true
+    }
+
+    // MARK: - Preselection
+
+    /// Preselects the split direction (.left, .right, .up, .down) for the next window insertion.
+    public func preselect(direction: Direction, windowID: WindowID? = nil) {
+        lock.lock()
+        defer { lock.unlock() }
+
+        if let wid = windowID ?? focusedWindowID, let leaf = root?.findNode(for: wid) {
+            leaf.preselectedDirection = direction
+        } else {
+            pendingPreselection = direction
+        }
+    }
+
+    /// Queries the preselected direction for a window or the tree.
+    public func preselection(for windowID: WindowID? = nil) -> Direction? {
+        lock.lock()
+        defer { lock.unlock() }
+
+        if let wid = windowID ?? focusedWindowID, let leaf = root?.findNode(for: wid) {
+            return leaf.preselectedDirection ?? pendingPreselection
+        }
+        return pendingPreselection
+    }
+
+    /// Clears any active preselected split direction.
+    public func clearPreselection(windowID: WindowID? = nil) {
+        lock.lock()
+        defer { lock.unlock() }
+
+        if let wid = windowID {
+            root?.findNode(for: wid)?.preselectedDirection = nil
+        } else {
+            pendingPreselection = nil
+            for leaf in root?.collectLeaves() ?? [] {
+                leaf.preselectedDirection = nil
+            }
         }
     }
 
@@ -852,6 +977,12 @@ public final class DwindleTree: @unchecked Sendable {
                         height: side
                     )
                 }
+                // Apply windowInset to reserve border clearance for non-toggled single windows
+                if settings.windowInset > 0 {
+                    singleRect = singleRect.insetBy(dx: settings.windowInset, dy: settings.windowInset)
+                    singleRect.size.width = max(1, singleRect.size.width)
+                    singleRect.size.height = max(1, singleRect.size.height)
+                }
             }
             if leaf.isPseudo, let naturalBounds = leaf.windowInfo?.bounds, naturalBounds.size.width > 0 && naturalBounds.size.height > 0 {
                 let pWidth = max(1, min(singleRect.width, naturalBounds.width))
@@ -919,6 +1050,15 @@ public final class DwindleTree: @unchecked Sendable {
 
             if node.isLeaf {
                 var targetRect = availableRect
+
+                // Inset leaf rect by windowInset, EXCEPT for fullscreen toggled windows
+                if !node.isFullscreen && settings.windowInset > 0 {
+                    let inset = settings.windowInset
+                    targetRect = targetRect.insetBy(dx: inset, dy: inset)
+                    targetRect.size.width = max(1, targetRect.size.width)
+                    targetRect.size.height = max(1, targetRect.size.height)
+                }
+
                 if node.isPseudo, let naturalBounds = node.windowInfo?.bounds, naturalBounds.size.width > 0 && naturalBounds.size.height > 0 {
                     let pWidth = max(1, min(availableRect.width, naturalBounds.width))
                     let pHeight = max(1, min(availableRect.height, naturalBounds.height))

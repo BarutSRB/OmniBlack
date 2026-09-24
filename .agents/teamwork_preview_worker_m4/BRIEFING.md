@@ -1,7 +1,7 @@
-# BRIEFING — 2026-09-19T03:15:00Z
+# BRIEFING — 2026-09-22T05:13:30Z
 
 ## Mission
-Implement Milestone R4: Restricted & Private SkyLight Hotkey Engine SPI fixes in OmniBridge.c, hotkeyTapEventCallback access in SkyLightHotkeyEngine.swift, and comprehensive test suite in SkyLightHotkeyEngineTests.swift under Swift 6 strict concurrency.
+Implement Milestone M4: CLI & IPC Integration (Features 17: IPC_CLI_Subcommands and 18: IPC_SplitRatio) across OmniCore, omniblackd, and test harnesses.
 
 ## 🔒 My Identity
 - Archetype: teamwork_preview_worker
@@ -10,6 +10,8 @@ Implement Milestone R4: Restricted & Private SkyLight Hotkey Engine SPI fixes in
 - Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
 - Milestone: Milestone 4 (Requirement R1)
 - Milestone R4: Restricted & Private SkyLight Hotkey Engine
+- Milestone M4: Comprehensive Verification & Acceptance Suite
+- Milestone M4 New: CLI & IPC Integration (Features 17, 18)
 
 ## 🔒 Key Constraints
 - Genuine implementation only: DO NOT CHEAT. No hardcoding test results, dummy/facade implementations, or skipping logic.
@@ -17,67 +19,77 @@ Implement Milestone R4: Restricted & Private SkyLight Hotkey Engine SPI fixes in
 - Clean compilation in release mode (`swift build -c release`).
 - 100% test pass with AddressSanitizer (`swift test --sanitize=address`).
 - Write only within assigned write ownership: `Sources/OmniCore/LiveWindowManager.swift`, `Sources/OmniCore/LiveEventCoordinator.swift`, `Sources/omniblackd/main.swift`, `Tests/OmniCoreTests/WindowFilteringMatrixTests.swift`, `Tests/OmniCoreTests/LiveWindowManagerTests.swift`. (Also OmniBridge if needed for C bindings).
-- Write handoff report to `.agents/teamwork_preview_worker_m4/handoff.md` and send message to parent.
 - Implement genuine SkyLight SPI bindings in OmniBridge.c (separate 7-arg vs 6-arg typedefs, fallback chain, strip leading underscore in symbol resolver, double d0 for timeout, cid+mode for global hotkey mode).
 - Ensure package/internal access for hotkeyTapEventCallback in SkyLightHotkeyEngine.swift.
 - Author dedicated test suite SkyLightHotkeyEngineTests.swift.
+- M4 Verification Mandate: Zero shortcuts, genuine build, all 12 specified acceptance suites + full test suite `--no-parallel`, CLI diagnostic probes (`--check-env`, `--probe-primitives`, `msg -h`), detailed acceptance report and handoff.
+- M4 Re-dispatch Constraints:
+  - Exclusive write ownership:
+    - Sources/OmniCore/IPCSocketServer.swift
+    - Sources/OmniCore/LiveWindowManager.swift
+    - Sources/OmniCore/DwindleTree.swift
+    - Sources/OmniCore/DwindleLayoutEngine.swift
+    - Sources/OmniCore/NiriRibbon.swift
+    - Sources/OmniCore/NiriLayoutEngine.swift
+    - Sources/omniblackd/main.swift
+    - Tests/OmniCoreTests/IPCSocketServerTests.swift
+    - Tests/OmniCoreTests/Milestone4IPCChallengerTests.swift
+  - Preserve all existing tests and features without regression.
 
 ## Current Parent
-- Conversation ID: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Updated: 2026-09-19T03:15:00Z
+- Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated: 2026-09-22T05:13:30Z
 
 ## Task Summary
 - **What to build**:
-  1. In `Sources/OmniBridge/OmniBridge.c`:
-     - Separate `fn_SLSEventTapCreate` (7 args: location, tapTarget, placement, options, eventsOfInterest, callback, refcon) and `fn_SLEventTapCreate` (6 args).
-     - Update `OmniBridge_CreateEventTap` to invoke `SLSEventTapCreate` with 7 args (NULL tapTarget), falling back to `SLEventTapCreate` with 6 args, and then `CGEventTapCreate`.
-     - Update `OmniBridge_ResolveSkyLightSymbol` to strip leading underscores if passed by callers.
-     - Ensure `OmniBridge_SetEventTapTimeout` invokes `_SLSSetEventTapTimeout(timeoutSeconds)` with double in d0.
-     - Ensure `OmniBridge_SetGlobalHotKeyOperatingMode` invokes `_SLSSetGlobalHotKeyOperatingMode(cid, mode)`.
-  2. In `Sources/OmniCore/SkyLightHotkeyEngine.swift`:
-     - Change `hotkeyTapEventCallback` access level from `private` to `package` (or `internal`).
-     - Verify `start()` configuration.
-  3. In `Tests/OmniCoreTests/SkyLightHotkeyEngineTests.swift`:
-     - Implement comprehensive 6-test suite per Explorer 3 blueprint.
-  4. Verify with `swift test`, `swift build --build-tests -Xswiftc -warnings-as-errors`, `swift build -c release`.
+  1. Feature 18 (Dynamic Split Ratios):
+     - `DwindleTree.swift`: `setSplitRatio(windowID: WindowID, ratio: CGFloat)` and ensure `adjustSplitRatio(windowID: WindowID, delta: CGFloat)` triggers layout recomputation.
+     - `DwindleLayoutEngine.swift`: expose `setSplitRatio` and `adjustSplitRatio`.
+     - `LiveWindowManager.swift`: add `adjustSplitRatio(windowID: WindowID? = nil, delta: CGFloat? = nil, ratio: CGFloat? = nil, animated: Bool = true) -> Bool`.
+  2. Feature 17 (IPCSocketServer JSON-RPC Methods):
+     - 12 methods in `IPCSocketServer.swift`: `toggle_special_workspace`, `move_to_workspace`, `split_ratio`, `add_rule`, `get_rules`, `set_animation_style`, `focus_column`, `move_column`, `consume_window`, `expel_window`, `set_column_width`, `set_layout`.
+     - Dual-mode support (JSON-RPC 2.0 object params + CLI space-delimited fallback strings).
+  3. Feature 17 (CLI Subcommands in `Sources/omniblackd/main.swift`):
+     - Subcommands: `togglespecialworkspace`, `movetoworkspace`, `splitratio`, `windowrulev2`, `focus-col`, `consume-col`, `expel-col`, `set-column-width`, `set-layout`.
+     - 4-tier socket resolution: `--socket <path>` -> `OMNIBLACK_SOCKET` -> `/tmp/omniblack.sock` -> `~/.config/omniblack/omniblack.sock`.
+     - Usage text and exit codes (0 for success, 1 for errors).
+  4. Tests:
+     - Unit tests in `Tests/OmniCoreTests/IPCSocketServerTests.swift`.
+     - Challenger tests in `Tests/OmniCoreTests/Milestone4IPCChallengerTests.swift`.
 - **Success criteria**:
-  - `swift build` and `swift build -c release` pass with 0 warnings.
-  - `swift test` and `swift test --sanitize=address` pass with 100% success.
-  - All 6 filter layers and live management capabilities genuinely operational.
+  - `swift build` and `swift build -c release` pass with 0 warnings/errors.
+  - `swift test --filter IPCSocketServerTests` and `swift test --filter Milestone4IPCChallengerTests` pass 100%.
+  - Complete repository test suite `swift test --no-parallel` passes 100%.
 
 ## Key Decisions Made
-- [2026-09-18] Incorporate 6-layer filtering matrix in `LiveWindowManager` / `WindowFilterEngine`.
-- [2026-09-18] Preserve Quartz display coordinates (origin top-left) for all window bounds calculations and SkyLight transactions.
-- [2026-09-18] Provide `LiveWindowManager` and alias `WindowManagerCoordinator`.
-- [2026-09-18] Synchronize `LiveWindowManager` operations using `NSRecursiveLock` to eliminate race conditions during concurrent multi-task event processing.
-- [2026-09-18] Convert `DwindleTree.solve` and `DwindleNode` leaf/node searches from recursive to iterative heap-stack traversals, completely eliminating stack exhaustion under ASan on deep tree topologies.
-- [2026-09-19] Split `fn_SLSEventTapCreate` (7 args) and `fn_SLEventTapCreate` (6 args) function pointers in `OmniBridge.c`, preventing register shift and memory corruption.
-- [2026-09-19] Strip leading underscores in `OmniBridge_ResolveSkyLightSymbol` to maintain POSIX `dlsym` compatibility with Darwin dyld cache.
-- [2026-09-19] Set `hotkeyTapEventCallback` to `package` access level and author comprehensive 6-suite test covering string parsing, callback swallowing/pass-through, auto-recovery, SPI safety, dynamic re-binding stress, and action dispatch mapping.
+- [2026-09-22] Retain existing 15 commands in `IPCSocketServer` while adding the 12 Milestone M4 methods with dual JSON-RPC and CLI intake.
+- [2026-09-22] 4-tier socket resolution in `omniblackd/main.swift` checks `--socket` first, then `OMNIBLACK_SOCKET`, then `/tmp/omniblack.sock`, and finally `defaultSocketPath`.
+- [2026-09-22] `windowrulev2` preserved as raw string without splitting tokens when passed through CLI.
 
 ## Artifact Index
 - `.agents/teamwork_preview_worker_m4/DISPATCH.md` — Assignment instructions
 - `.agents/teamwork_preview_worker_m4/progress.md` — Liveness and progress heartbeat
 - `.agents/teamwork_preview_worker_m4/BRIEFING.md` — Persistent situational memory
 - `.agents/teamwork_preview_worker_m4/handoff.md` — Self-contained final handoff report
-- `Sources/OmniBridge/OmniBridge.c` — SkyLight event tap and SPI bindings with 7-arg and 6-arg separation
-- `Sources/OmniBridge/include/OmniBridge.h` — Declarations for SkyLight SPIs and symbol resolver
-- `Sources/OmniCore/SkyLightHotkeyEngine.swift` — SkyLight hotkey engine with package callback
-- `Tests/OmniCoreTests/SkyLightHotkeyEngineTests.swift` — 6 dedicated comprehensive test suites
 
 ## Change Tracker
 - **Files modified**:
-  - `Sources/OmniBridge/OmniBridge.c`: Separated `fn_SLSEventTapCreate` (7 args) from `fn_SLEventTapCreate` (6 args); updated `OmniBridge_CreateEventTap` 3-tier fallback; enhanced `OmniBridge_ResolveSkyLightSymbol` to strip leading underscores.
-  - `Sources/OmniBridge/include/OmniBridge.h`: Added declarations for `OmniBridge_ResolveSkyLightSymbol` and `OmniBridge_IsSkyLightLoaded`, added nullability completeness pragma.
-  - `Sources/OmniCore/SkyLightHotkeyEngine.swift`: Exposed `hotkeyTapEventCallback` as `package func`; hardened `SkyLightHotkeyEngine.parse(binding:)` to reject trailing delimiters, invalid modifiers, and malformed strings.
-  - `Tests/OmniCoreTests/SkyLightHotkeyEngineTests.swift`: Authored 6-part test suite (KeyChord parsing, event interception, auto-recovery, zero timeout SPI safety, dynamic re-binding stress, and action dispatch mapping for all 26 default hotkeys).
-- **Build status**: `swift build`, `swift build -c release`, and `swift build --build-tests -Xswiftc -warnings-as-errors` PASS with 0 warnings.
-- **Pending issues**: None. All requirements satisfied.
+  - `Sources/OmniCore/DwindleTree.swift`: Added `setSplitRatio` and recomputation hooks.
+  - `Sources/OmniCore/DwindleLayoutEngine.swift`: Exposed `setSplitRatio` and `adjustSplitRatio`.
+  - `Sources/OmniCore/NiriRibbon.swift`: Added `moveColumn` index shifting logic.
+  - `Sources/OmniCore/NiriLayoutEngine.swift`: Exposed `moveColumn` and `setColumnWidth`.
+  - `Sources/OmniCore/LiveWindowManager.swift`: Implemented `adjustSplitRatio`, `moveToWorkspace`, `focusColumn`, `moveColumn`, `setColumnWidth`, `setDefaultAnimationStyle`.
+  - `Sources/OmniCore/IPCSocketServer.swift`: Implemented all 12 JSON-RPC 2.0 methods and dual CLI token fallback parsing. Handled EPIPE and single string params fallback.
+  - `Sources/omniblackd/main.swift`: Implemented 4-tier socket resolution and 9 CLI subcommands with argument validation.
+  - `Tests/OmniCoreTests/IPCSocketServerTests.swift`: 11 comprehensive unit & protocol tests.
+  - `Tests/OmniCoreTests/Milestone4IPCChallengerTests.swift`: 7 empirical challenger tests across all 7 domains.
+- **Build status**: PASS (`swift build` & `swift build -c release` 0 warnings, 0 errors).
+- **Pending issues**: None. All requirements fulfilled.
 
 ## Quality Status
-- **Build/test result**: 365 of 365 tests pass (100%) across 31 suites in `swift test`.
-- **Lint status**: Clean; 0 warnings under Swift 6 strict concurrency (`-strict-concurrency=complete`, `-warnings-as-errors`).
-- **Tests added/modified**: 6 comprehensive test suites in `SkyLightHotkeyEngineTests.swift` covering all 6 dimensions specified in dispatch.
+- **Build/test result**: 100% pass across all 82 test suites (800 tests passed in 29.858s with `swift test --no-parallel`).
+- **Lint status**: Clean (Swift 6 strict concurrency complete).
+- **Tests added/modified**: `IPCSocketServerTests.swift` (11 tests), `Milestone4IPCChallengerTests.swift` (7 empirical challenger tests).
 
 ## Loaded Skills
-- None explicitly requested
+- None explicitly requested.

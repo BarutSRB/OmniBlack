@@ -241,14 +241,23 @@ struct SkyLightHotkeyEngineTests {
         )
         #expect(cmdQResult != nil, "Cmd+q must be passed through to active applications")
 
-        // 6. Non-keyDown event: keyUp -> returns event pointer (passed through)
-        let keyUpResult = hotkeyTapEventCallback(
+        // 6. Symmetrical event suppression: keyUp for intercepted hotkey must be swallowed (nil)
+        let keyUpInterceptedResult = hotkeyTapEventCallback(
             proxy: dummyProxy,
             type: .keyUp,
             event: optSpaceEvent,
             refcon: contextPtr
         )
-        #expect(keyUpResult != nil, "keyUp event must pass through untouched")
+        #expect(keyUpInterceptedResult == nil, "Intercepted hotkey keyUp event must be swallowed symmetrically")
+
+        // 6b. Non-intercepted keyUp event: passes through untouched (non-nil)
+        let keyUpNonInterceptedResult = hotkeyTapEventCallback(
+            proxy: dummyProxy,
+            type: .keyUp,
+            event: plainAEvent,
+            refcon: contextPtr
+        )
+        #expect(keyUpNonInterceptedResult != nil, "Non-intercepted keyUp event must pass through untouched")
 
         // 7. Nil refcon safety: returns event without crashing
         let nilRefconResult = hotkeyTapEventCallback(
@@ -636,7 +645,7 @@ struct SkyLightHotkeyEngineTests {
                 }
             }
 
-            // Reader Tasks 4..5: Hammer keyUp events (must pass through unconditionally)
+            // Reader Tasks 4..5: Hammer keyUp events (intercepted keys swallowed symmetrically, unintercepted pass through)
             for _ in 4..<6 {
                 group.addTask {
                     let proxy: CGEventTapProxy = OpaquePointer(bitPattern: 0xDEADBEEF)!
@@ -649,7 +658,11 @@ struct SkyLightHotkeyEngineTests {
                             event: event,
                             refcon: contextPtr
                         )
-                        #expect(result != nil, "keyUp events must always pass through")
+                        if result == nil {
+                            metrics.incHandled()
+                        } else {
+                            metrics.incPassThrough()
+                        }
                     }
                 }
             }

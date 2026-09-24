@@ -92,6 +92,8 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
     public var isFullscreen: Bool
     /// Pseudo-tiled state (preserves natural aspect ratio or dimensions).
     public var isPseudo: Bool
+    /// Preselected split direction for the next window insertion on this node.
+    public var preselectedDirection: Direction?
 
     // MARK: - Initializers
 
@@ -103,7 +105,8 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
         splitType: SplitType? = nil,
         preserveSplit: Bool = false,
         isFullscreen: Bool = false,
-        isPseudo: Bool = false
+        isPseudo: Bool = false,
+        preselectedDirection: Direction? = nil
     ) {
         self.id = UUID()
         self._primaryWindowID = windowID
@@ -117,6 +120,7 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
         self.preserveSplit = preserveSplit
         self.isFullscreen = isFullscreen
         self.isPseudo = isPseudo
+        self.preselectedDirection = preselectedDirection
     }
 
     /// Creates a container split node.
@@ -139,6 +143,7 @@ public final class DwindleNode: @unchecked Sendable, Identifiable, CustomStringC
         self.preserveSplit = preserveSplit
         self.isFullscreen = false
         self.isPseudo = false
+        self.preselectedDirection = nil
         if let firstChild {
             self.firstChild = firstChild
             firstChild.parent = self

@@ -146,6 +146,32 @@ OmniBlack operates as a native replacement for Apple's `Dock.app` under a SIP-di
 
 ---
 
+### Phase 6: macOS 27.2 SkyLight & WindowManager Reverse Engineering Integration `[COMPLETED]`
+**Objective**: Integrate macOS 27.2 reverse-engineering discoveries into OmniBridge and OmniCore, replacing legacy public APIs with restricted/private SPIs and hardening against dyld PAC/ABI traps.
+
+#### Tasks:
+1. **SkyLight Transaction Opcodes & 3D Pipelines**:
+   - [x] Implement `SLSTransactionSetWindowTrustedForObscuring` (Opcode `0x8C`) for atomic obscuration trust management.
+   - [x] Implement `SLSTransactionSetWindowTouchCornerResizeRegion` (Opcode `0x8E`) attaching `kPkgCornerTouchResizeRegion` and triggering `_PKGEventsWindowRegionsDidChange`.
+   - [x] Implement `SLSTransactionSetWindowTransform3D` (3 arguments: `txn`, `wid`, `CATransform3D *`).
+   - [x] Audit ARM64 calling conventions and return types: resolved `void` return convention (`retab` with uninitialized `w0`) for opcodes 0x8C/0x8E/3D in wrappers returning `kCGErrorSuccess`.
+2. **Zero-Public-API Mandate & Cleansed Descriptions**:
+   - [x] Completely eliminate `CGWindowListCopyWindowInfo` from `StatusBarWindow` in favor of `OmniBridge_CopyFrontWindowNameForPID`.
+   - [x] Implement dynamic symbol resolution with fallbacks for cleansed description copies (`_SLSWindowDescriptionDictionaryCreateCleansedCopy` / `_SLSWindowDescriptionCreateCleansedCopyStrippingRestrictedValues`, `_SLSWindowDescriptionArrayCreateCleansedCopy` / `_SLSWindowDescriptionArrayCreateCleansedCopyStrippingDefaultUncapturable`).
+   - [x] Add dynamic bindings for legacy cursor and touch region SPIs: `_SLSCopyLegacyCursorData`, `_SLSGetCornerTouchResizeRegionLegacy`, `_SLSLegacyCursorDataTransformLayerToISpace`.
+3. **PAC Trap Avoidance & ABI Hardening**:
+   - [x] Catalog PAC trap in `SLSWindowQuerySetValue` (`blraa x9, x8` at VA `0x182B14CC4` causing `SIGBUS 138` on unauthenticated shared cache pointers). Guard query engine by using raw iterator loops over `SLSWindowQueryRun`.
+   - [x] Fix space argument trap in `SLSCopyWindowsWithOptionsAndTags`: pass empty `CFArrayRef` when spaces is `NULL` to prevent `SIGSEGV` in `array_call_as_integer_list`.
+4. **WindowManager.framework & Touch Engine Modernization**:
+   - [x] Deprecate `TimeScheduler` in favor of `WindowManager.SystemGestureContext` in `MultiTouchGestureEngine.makeGesture(context:)`.
+   - [x] Integrate `GestureConfig` supporting `tilingTouchHotzonePadding`, `hotEdgeSpaceSwitchTouchPadding`, `missionControlTopZoneTouchPadding`, and `gestureHysteresis`.
+   - [x] Integrate `SystemGesturePreferencesController` with boundary hit-testing.
+5. **Verification & Testing**:
+   - [x] Add `Tests/OmniCoreTests/MacOS27NewFindingsTests.swift` covering transaction mutations, cleansed copies, TOML configuration round-trip, and gesture context routing.
+   - [x] Validate 100% test pass across all test suites under Swift 6 strict concurrency.
+
+---
+
 ## Quick Reference Commands
 
 ```bash

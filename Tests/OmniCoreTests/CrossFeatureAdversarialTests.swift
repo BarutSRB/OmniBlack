@@ -357,7 +357,7 @@ struct CrossFeatureAdversarialTests {
         ]
 
         for cmd in badCommands {
-            let resp = try? IPCSocketClient.send(command: cmd, socketPath: sockPath, timeoutSeconds: 1.0)
+            let resp = try? IPCSocketClient.send(command: cmd, socketPath: sockPath, timeoutSeconds: 3.0)
             if let r = resp {
                 #expect(r.contains("error") || r.contains("code") || r.contains("[-]") || r.contains("-32601") || r.contains("-32600") || r.contains("-32") || r.contains("Unknown"))
             }

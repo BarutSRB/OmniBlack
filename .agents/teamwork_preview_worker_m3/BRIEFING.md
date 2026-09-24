@@ -1,60 +1,63 @@
-# BRIEFING — 2026-09-18T12:00:00Z
+# BRIEFING — 2026-09-19T08:12:45Z
 
 ## Mission
-Milestone 3 Implementation: Watchdog Exponential Backoff & Dead-Name Deallocation (Requirement R5)
+Implement Milestone M3: Configuration, IPC & Hot Reload (AnimationConfig, BorderConfig, SIGHUP hot reload wiring, IPC state extensions, set_animations command, and comprehensive tests).
 
 ## 🔒 My Identity
-- Archetype: worker
+- Archetype: teamwork_preview_worker_m3
 - Roles: implementer, qa, specialist
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m3
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 3 (Requirement R5)
+- Original parent: 8653fecb-0ead-471b-a436-434589bc065e
+- Milestone: M3 (Configuration, IPC & Hot Reload)
 
 ## 🔒 Key Constraints
-- Exclusively owned files for modification:
-  - Sources/OmniCore/WatchdogSupervisor.swift
-  - Sources/OmniBridge/OmniBridge.c
-  - Sources/OmniBridge/include/OmniBridge.h
-  - Tests/OmniCoreTests/WatchdogSupervisorBackoffTests.swift (create)
-  - Tests/OmniCoreTests/Phase5IntegrationTests.swift (if tuning backoff configs for existing tests)
-- Swift 6 strict concurrency (0 warnings)
-- swift build -c release (0 warnings)
-- swift test (100% pass)
-- swift test --sanitize=address (100% pass)
-- Genuine implementation, no fake or hardcoded values.
+- Zero Stub Policy: Real, functional implementations in Sources/.
+- Swift 6 Strict Concurrency: Zero warnings and zero errors.
+- Restricted SPI first, then Private SPI, Public API fully avoided.
+- Atomic WindowServer transactions (`SLSTransaction`).
+- Write ownership restricted to:
+  1. Sources/OmniCore/OmniConfig.swift
+  2. Sources/OmniCore/IPCSocketServer.swift
+  3. Sources/omniblackd/main.swift
+  4. Tests/OmniCoreTests/OmniConfigTests.swift
+  5. Tests/OmniCoreTests/IPCSocketTests.swift
 
 ## Current Parent
-- Conversation ID: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Updated: 2026-09-18T12:00:00Z
+- Conversation ID: 8653fecb-0ead-471b-a436-434589bc065e
+- Updated: 2026-09-19T08:12:45Z
 
 ## Task Summary
-- **What to build**: Watchdog exponential backoff & dead-name deallocation (Requirement R5)
-- **Success criteria**: All tests pass, address sanitizer clean, 0 warnings, zero Mach port leaks
-- **Interface contracts**: PROJECT.md / ORIGINAL_REQUEST.md
-- **Code layout**: Sources/OmniCore, Sources/OmniBridge, Tests/OmniCoreTests
+- **What to build**: Full M3 functionality per Explorer 1, 2, and 3 specs: OmniConfig animation/border models, TOML parser & serializer, SIGHUP hot reload in omniblackd, dynamic motion/physics/border/layout update, IPC get_state enrichment, set_animations IPC command, CLI support, and tests.
+- **Success criteria**: 0 build warnings (debug and release), 100% test pass on existing and new suites, verified CLI commands.
+- **Interface contracts**: PROJECT.md, AGENTS.md, Explorer specs.
+
+## Key Decisions Made
+- [M3-1]: Implemented BorderOrder enum (.belowWindow, .aboveWindow) and extended BorderConfig with order, followWindowRadius, fadeDuration, and snake_case aliases.
+- [M3-2]: Implemented AnimationConfig with beziers, springs, event-to-curve mappings (windowOpen, windowClose, windowMove, workspaces, overview), resolveCurve, and full Codable/TOML support.
+- [M3-3]: Implemented IPC telemetry extensions (animations_enabled, motion_policy_state, compositor, border) and dynamic set_animations mutation in IPCSocketServer.
+- [M3-4]: Implemented SIGHUP signal listener, thread-safe BorderStateSnapshot, and dynamic 5-phase hot-reloading pipeline in omniblackd (main.swift).
+- [M3-5]: Added 15 unit tests in OmniConfigTests and 4 new tests in IPCSocketTests.
 
 ## Change Tracker
 - **Files modified**:
-  - `Sources/OmniBridge/OmniBridge.c`: Fixed 4-byte offset displacement in `DeadNameNotificationMsg`, buffer sizing (`mach_msg_max_trailer_t`), previous send-once right deallocation in `OmniBridge_RequestDeadNameNotification`, and full urefs dead-name deallocation in `OmniBridge_RecoverMachPort`.
-  - `Sources/OmniBridge/include/OmniBridge.h`: Added `OmniBridge_DeallocatePort`, `OmniBridge_PortTypeDeadName`, and `OmniBridge_IsDeadNameType`.
-  - `Sources/OmniCore/WatchdogSupervisor.swift`: Added backoff parameters to `WatchdogConfig`, `backoffDelay(forAttempt:)`, Mach port monitoring and non-blocking draining (`timeoutMs: 0`), interruptible cooperative `Task.sleep` with cancellation handling in `requestCleanShutdown()` and `runSupervisorLoop()`, and accessor methods.
-  - `Tests/OmniCoreTests/Phase5IntegrationTests.swift`: Tuned 3 existing crash tests to `initialBackoffSeconds: 0.0` so test suite retains sub-second execution.
-  - `Tests/OmniCoreTests/WatchdogSupervisorBackoffTests.swift`: Created 12 targeted unit and timing integration tests.
-- **Build status**: `swift build` (0 warnings), `swift build -c release` (0 warnings).
-- **Pending issues**: None.
+  - `Sources/OmniCore/OmniConfig.swift`: Added BorderOrder, AnimationConfig, AnimationEvent, beziers/springs tables, TOML parser/serializer.
+  - `Sources/OmniCore/IPCSocketServer.swift`: Added MotionPolicyStatePayload, CompositorStatePayload, BorderLiveStatePayload, set_animations handling, provider hooks.
+  - `Sources/omniblackd/main.swift`: Added SIGHUP handler, BorderStateSnapshot, HardwareBorderManager associated objects, dynamic onConfigReloaded pipeline, socketServer providers.
+  - `Tests/OmniCoreTests/OmniConfigTests.swift`: Added 15 comprehensive unit tests for M3 animation and border configs.
+  - `Tests/OmniCoreTests/IPCSocketTests.swift`: Added 4 tests for get_state schema fidelity, set_animations token parsing, error handling, and dynamic mutation roundtrip.
+- **Build status**: PASS (0 warnings, 0 errors in Debug and Release)
+- **Pending issues**: None
 
 ## Quality Status
-- **Build/test result**: 176/176 tests passed (100% pass rate) under `swift test` and `swift test --sanitize=address`.
-- **Lint status**: 0 compiler warnings under Swift 6 strict concurrency (`-strict-concurrency=complete`).
-- **Tests added/modified**: 12 new comprehensive tests in `WatchdogSupervisorBackoffTests.swift`.
+- **Build/test result**: All 36 OmniConfigTests pass, all 6 IPCSocketTests pass, full suite (590 tests across 60 suites) passes with 100% success rate.
+- **Lint status**: 0 violations under Swift 6 strict concurrency complete.
+- **Tests added/modified**: 19 new tests added across OmniConfigTests.swift and IPCSocketTests.swift.
 
 ## Loaded Skills
 - None
 
-## Key Decisions Made
-- Draining Mach dead-name notification uses non-blocking polling (`timeoutMs: 0`) since kernel dead-name notifications are dispatched synchronously prior to process exit reporting.
-- Used `withTaskCancellationHandler` combined with `activeSleepTask?.cancel()` in `requestCleanShutdown()` to support both actor-directed clean shutdowns and external `Task.cancel()`.
-
 ## Artifact Index
-- handoff.md — Final completion report
-- progress.md — Liveness heartbeat
+- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m3/DISPATCH.md — Assignment dispatch
+- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m3/BRIEFING.md — Situational awareness
+- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m3/progress.md — Liveness heartbeat
+- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m3/handoff.md — 5-component handoff report

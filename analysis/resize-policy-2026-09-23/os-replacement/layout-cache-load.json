@@ -1,0 +1,6 @@
+{
+  "cache": "layout-configure-cache",
+  "exit": 0,
+  "stdout": "cache=unavailable image=/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit frame=d503201f size=d503201f\nendpoint=org.omniblack.wmprobe_OpenStep\nlayout_writeback=d503201f\n",
+  "stderr": ""
+}

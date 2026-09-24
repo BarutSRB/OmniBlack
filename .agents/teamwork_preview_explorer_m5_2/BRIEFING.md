@@ -1,56 +1,48 @@
-# BRIEFING — 2026-09-19T03:42:30Z
+# BRIEFING — 2026-09-22T05:44:30Z
 
 ## Mission
-Explore LiveWindowManager and DwindleLayoutEngine integration for Milestone M5 (Hardware Downscaling Transforms): investigate physical window size querying, applyPhysicalFrame, logical vs physical bounding boxes in DwindleTree, transform reset on untiling/destruction, HardwareBorderManager interaction, and Swift 6 strict concurrency.
+Audit diagnostic probes, IPC CLI subcommands, and atomic SLSTransaction batching in OmniBlack.
 
 ## 🔒 My Identity
-- Archetype: teamwork_preview_explorer
-- Roles: Interactive Selection, Hit-Testing & Window Activation Specialist
+- Archetype: explorer
+- Roles: investigator, synthesizer
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m5_2
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 5 / Requirement R4
-- New Role: LiveWindowManager & DwindleLayoutEngine Downscaling Transform Explorer
-- New Parent: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Current Milestone: Milestone M5 (Hardware Downscaling Transforms)
+- Original parent: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Milestone: M5
 
 ## 🔒 Key Constraints
-- Read-only investigation — do NOT implement directly in project source code
-- Produce concrete recipes, design specifications, and architecture plans in our agent directory
-- Ensure strict Swift 6 concurrency compliance (actors, Sendable, MainActor) and error handling
-- Output must be self-contained in `interactive_selection_plan.md` and `handoff.md`
-- Restricted API hierarchy: Restricted > Private > Public (avoid public where possible)
-- Zero stubs, atomic SLSTransaction batching, strict Swift 6 concurrency
+- Read-only investigation — do NOT implement
+- Adhere strictly to API Selection Hierarchy (AGENTS.md)
+- Verify diagnostic probes, 9 IPC CLI subcommands, JSON-RPC 2.0 socket methods, and SLSTransaction batching
 
 ## Current Parent
-- Conversation ID: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Updated: 2026-09-19T03:38:05Z
+- Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated: 2026-09-22T05:44:30Z
 
 ## Investigation State
 - **Explored paths**:
-  - `Sources/OmniCore/LiveWindowManager.swift`
-  - `Sources/OmniCore/DwindleLayoutEngine.swift`
-  - `Sources/OmniCore/DwindleTree.swift`
-  - `Sources/OmniCore/DwindleNode.swift`
-  - `Sources/OmniCore/WindowTransaction.swift`
-  - `Sources/OmniCore/CompositorAnimationLoop.swift`
-  - `Sources/OmniUI/HardwareBorderManager.swift`
-  - `Sources/OmniUI/HardwareBorderView.swift`
-  - `Sources/OmniBridge/OmniBridge.c`, `OmniBridge.h`
-  - `Sources/omniblackd/main.swift`
-  - `Tests/OmniCoreTests/HotkeyAndDownscaleTests.swift`, `DwindleTests.swift`, `HardwareBorderManagerTests.swift`
+  - `Sources/omniblackd/main.swift` (lines 1–1860)
+  - `Sources/OmniCore/IPCSocketServer.swift` (lines 1–2094)
+  - `Sources/OmniCore/WindowTransaction.swift` (lines 1–311)
+  - `Sources/OmniCore/WindowVisualTransform.swift` (lines 1–380)
+  - `Sources/OmniCore/LiveWindowManager.swift` (lines 1–2781)
+  - `Sources/OmniCore/CompositorAnimationLoop.swift` (lines 1–420)
+  - `Sources/OmniUI/HardwareBorderManager.swift` (lines 1–460)
+  - `Sources/OmniUI/HardwareBorderWindow.swift` (lines 1–241)
+  - `Tests/OmniCoreTests/Milestone4IPCChallengerTests.swift` (lines 1–598)
+  - `Tests/OmniCoreTests/IPCSocketServerTests.swift` (lines 1–386)
 - **Key findings**:
-  - AppKit minimum sizes clamped via AX resize (`OmniBridge_SetWindowSize`) and authoritatively detected via WindowServer `SLSGetWindowBounds`.
-  - `DwindleTree` maintains mathematically pure logical solved bounds (`node.rect`), completely decoupled from physical minimum size constraints.
-  - `setTile(wid:targetBounds:physicalSize:)` applies affine hardware downscaling via `SLSTransactionSetWindowTransform`.
-  - Floating/unmanaging windows currently misses resetting hardware scale transform to `CGAffineTransform.identity`, leaving floating windows downscaled.
-  - `HardwareBorderManager` must strictly track logical target bounds (`targetBounds`), not unscaled physical backing bounds; `main.swift` should pass logical frames directly to avoid flickering with raw `SLSGetWindowBounds`.
-  - Swift 6 strict concurrency verified across all targets (`swift build`, `swift test` with 388 tests, `swift build -c release`). `filterMatrix` mutation during config reload should be synchronized with lock.
-- **Unexplored areas**: None. Full investigation completed.
+  - `--check-env` and `--probe-primitives` are fully functional and pass with 0 errors in debug and release.
+  - All 9 subcommands in `omniblackd msg` (`focus-col`, `consume-col`, `expel-col`, `set-column-width`, `togglespecialworkspace`, `movetoworkspace`, `splitratio`, `windowrulev2`, `set-layout`) are fully implemented and validated.
+  - `IPCSocketServer` implements JSON-RPC 2.0 with standard error codes and safe socket permissions (0700/0600).
+  - `SLSTransaction` batching is strictly adhered to in `LiveWindowManager`, `CompositorAnimationLoop` (120Hz lockstep window + border), and `HardwareBorderWindow`.
+- **Unexplored areas**: None. Audit is comprehensive and complete.
 
 ## Key Decisions Made
-- Authored comprehensive 5-component handoff report with exact line citations and concrete code proposals.
+- Audit concluded with hard handoff; all findings written to `analysis.md` and `handoff.md`.
 
 ## Artifact Index
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m5_2/handoff.md` — 5-component self-contained handoff report
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m5_2/progress.md` — Liveness and task progress tracking
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m5_2/DISPATCH.md` — Dispatch logs
+- DISPATCH.md — Initial dispatch instructions
+- progress.md — Liveness heartbeat and milestone tracking
+- analysis.md — Detailed analysis report
+- handoff.md — 5-component handoff report for parent agent

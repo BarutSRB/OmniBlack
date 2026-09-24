@@ -31,18 +31,19 @@ struct Phase4Tests {
             return
         }
         #expect(layer.masksToBounds == false)
+        #expect(view.rimLayer.cornerCurve == .continuous)
 
         if omniwm_layer_border_available() {
-            #expect(layer.rimWidth == 3.0)
-            #expect(layer.rimOpacity == 1.0)
-            #expect(layer.rimColor != nil)
-            let radii = layer.cornerRadii
+            #expect(view.rimLayer.rimWidth == 3.0)
+            #expect(view.rimLayer.rimOpacity == 1.0)
+            #expect(view.rimLayer.rimColor != nil)
+            let radii = view.rimLayer.cornerRadii
             #expect(radii.topLeft.width == 12.0)
             #expect(radii.bottomRight.height == 12.0)
         } else {
-            #expect(layer.borderWidth == 3.0)
-            #expect(layer.cornerRadius == 12.0)
-            #expect(layer.opacity == 1.0)
+            #expect(view.rimLayer.borderWidth == 3.0)
+            #expect(view.rimLayer.cornerRadius == 12.0)
+            #expect(view.rimLayer.opacity == 1.0)
         }
     }
 
@@ -54,24 +55,24 @@ struct Phase4Tests {
         // 1. Focused state
         view.updateFocusState(.focused)
         #expect(view.focusState == .focused)
-        if omniwm_layer_border_available(), let layer = view.layer {
-            #expect(layer.rimOpacity == 1.0)
-            #expect(layer.rimWidth == 2.5)
+        if omniwm_layer_border_available() {
+            #expect(view.rimLayer.rimOpacity == 1.0)
+            #expect(view.rimLayer.rimWidth == 2.5)
         }
 
         // 2. Unfocused state (dark slate)
         view.updateFocusState(.unfocused)
         #expect(view.focusState == .unfocused)
-        if omniwm_layer_border_available(), let layer = view.layer {
-            #expect(layer.rimOpacity == 0.75)
+        if omniwm_layer_border_available() {
+            #expect(view.rimLayer.rimOpacity == 0.75)
         }
 
         // 3. Custom color state
         let customColor = CGColor(srgbRed: 1.0, green: 0.0, blue: 0.0, alpha: 1.0)
         view.updateFocusState(.custom(color: customColor, opacity: 0.5))
         #expect(view.focusState == .custom(color: customColor, opacity: 0.5))
-        if omniwm_layer_border_available(), let layer = view.layer {
-            #expect(layer.rimOpacity == 0.5)
+        if omniwm_layer_border_available() {
+            #expect(view.rimLayer.rimOpacity == 0.5)
         }
     }
 
@@ -79,6 +80,14 @@ struct Phase4Tests {
     func testHardwareBorderWindowAttributes() {
         let rect = CGRect(x: 100, y: 150, width: 600, height: 450)
         let window = HardwareBorderWindow(frame: rect, cornerRadius: 10.0, rimWidth: 2.0)
+
+        let isPanel = (window as Any) is NSPanel
+        #expect(isPanel)
+        #expect(window.windowFrame == rect)
+        let expectedClearance = BorderGeometry.clearance(width: 2.0, scale: window.backingScaleFactor)
+        let expectedSurface = rect.insetBy(dx: -expectedClearance, dy: -expectedClearance).roundedToPhysicalPixels(scale: window.backingScaleFactor)
+        #expect(window.surfaceFrame == expectedSurface)
+        #expect(window.frame == expectedSurface)
 
         #expect(window.isOpaque == false)
         #expect(window.hasShadow == false)
@@ -104,13 +113,16 @@ struct Phase4Tests {
         window.attach(to: 1001, frame: rect, focusState: .focused)
         #expect(window.targetWindowID == 1001)
         #expect(window.isAttached == true)
-        #expect(window.frame == rect)
+        #expect(window.windowFrame == rect)
+        let expectedClearance = BorderGeometry.clearance(width: window.borderWidth, scale: window.backingScaleFactor)
+        #expect(window.surfaceFrame == rect.insetBy(dx: -expectedClearance, dy: -expectedClearance).roundedToPhysicalPixels(scale: window.backingScaleFactor))
         #expect(window.focusState == .focused)
 
         // Update frame
         let movedRect = CGRect(x: 300, y: 250, width: 850, height: 620)
         window.updateFrame(movedRect)
-        #expect(window.frame == movedRect)
+        #expect(window.windowFrame == movedRect)
+        #expect(window.surfaceFrame == movedRect.insetBy(dx: -expectedClearance, dy: -expectedClearance).roundedToPhysicalPixels(scale: window.backingScaleFactor))
 
         // Detach
         window.detach()
@@ -135,14 +147,14 @@ struct Phase4Tests {
         #expect(manager.currentlyFocusedWindowID == 501)
         #expect(manager.activeBorderWindow != nil)
         #expect(manager.activeBorderWindow?.targetWindowID == 501)
-        #expect(manager.activeBorderWindow?.frame == frame501)
+        #expect(manager.activeBorderWindow?.windowFrame == frame501)
 
         // Switch focus to Window 502
         let frame502 = CGRect(x: 600, y: 50, width: 700, height: 400)
         manager.focusWindow(id: 502, frame: frame502, animated: false)
         #expect(manager.currentlyFocusedWindowID == 502)
         #expect(manager.activeBorderWindow?.targetWindowID == 502)
-        #expect(manager.activeBorderWindow?.frame == frame502)
+        #expect(manager.activeBorderWindow?.windowFrame == frame502)
 
         // Unfocus
         manager.unfocusWindow(id: 502)

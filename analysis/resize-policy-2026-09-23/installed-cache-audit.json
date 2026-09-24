@@ -1,0 +1,118 @@
+{
+  "applied" : false,
+  "images" : [
+    {
+      "expectedUUID" : "96B08568-0412-377C-8DA9-42921276CC5D",
+      "imageUUID" : "96B08568-0412-377C-8DA9-42921276CC5D",
+      "path" : "\/System\/Library\/Frameworks\/AppKit.framework\/Versions\/C\/AppKit",
+      "sites" : [
+        {
+          "check" : {
+            "currentBytes" : "68 00 00 36",
+            "expectedBytes" : "68 00 00 36",
+            "matches" : true,
+            "unslidAddress" : "0x1875354f8"
+          },
+          "context" : [
+            {
+              "currentBytes" : "88 03 00 37",
+              "expectedBytes" : "88 03 00 37",
+              "matches" : true,
+              "unslidAddress" : "0x1875353f0"
+            },
+            {
+              "currentBytes" : "05 00 00 14",
+              "expectedBytes" : "05 00 00 14",
+              "matches" : true,
+              "unslidAddress" : "0x1875354e8"
+            },
+            {
+              "currentBytes" : "68 c2 40 39",
+              "expectedBytes" : "68 c2 40 39",
+              "matches" : true,
+              "unslidAddress" : "0x1875354f4"
+            },
+            {
+              "currentBytes" : "60 82 c9 3c e0 0b 80 3d",
+              "expectedBytes" : "60 82 c9 3c e0 0b 80 3d",
+              "matches" : true,
+              "unslidAddress" : "0x1875354fc"
+            }
+          ],
+          "name" : "NSCGSWindow_frame_settled_size_cache_override",
+          "replacementBytes" : "03 00 00 14",
+          "replacementStatus" : "unvalidated_candidate_not_applied",
+          "status" : "matching"
+        }
+      ],
+      "slide" : "0x131e8000",
+      "status" : "matching"
+    },
+    {
+      "expectedUUID" : "4960CB24-A64F-3724-93EA-7D4C340F305D",
+      "imageUUID" : "4960CB24-A64F-3724-93EA-7D4C340F305D",
+      "path" : "\/System\/Library\/PrivateFrameworks\/SkyLight.framework\/Versions\/A\/SkyLight",
+      "sites" : [
+        {
+          "check" : {
+            "currentBytes" : "80 01 00 37",
+            "expectedBytes" : "80 01 00 37",
+            "matches" : true,
+            "unslidAddress" : "0x18299895c"
+          },
+          "context" : [
+            {
+              "currentBytes" : "00 24 40 b9 38 d3 00 94",
+              "expectedBytes" : "00 24 40 b9 38 d3 00 94",
+              "matches" : true,
+              "unslidAddress" : "0x182998954"
+            },
+            {
+              "currentBytes" : "68 1a 40 f9 68 00 00 b4",
+              "expectedBytes" : "68 1a 40 f9 68 00 00 b4",
+              "matches" : true,
+              "unslidAddress" : "0x182998960"
+            }
+          ],
+          "name" : "window_update_cached_relative_shape_owned_connection_skip",
+          "replacementBytes" : "1f 20 03 d5",
+          "replacementStatus" : "insufficient_pending_write_protection_not_applied",
+          "status" : "matching"
+        },
+        {
+          "check" : {
+            "currentBytes" : "20 01 00 37",
+            "expectedBytes" : "20 01 00 37",
+            "matches" : true,
+            "unslidAddress" : "0x18299979c"
+          },
+          "context" : [
+            {
+              "currentBytes" : "00 24 40 b9 a8 cf 00 94",
+              "expectedBytes" : "00 24 40 b9 a8 cf 00 94",
+              "matches" : true,
+              "unslidAddress" : "0x182999794"
+            },
+            {
+              "currentBytes" : "60 66 40 f9 40 00 00 b4",
+              "expectedBytes" : "60 66 40 f9 40 00 00 b4",
+              "matches" : true,
+              "unslidAddress" : "0x1829997a0"
+            }
+          ],
+          "name" : "window_invalidate_cache_unlocked_owned_connection_skip",
+          "replacementBytes" : "1f 20 03 d5",
+          "replacementStatus" : "insufficient_pending_write_protection_not_applied",
+          "status" : "matching"
+        }
+      ],
+      "slide" : "0x131e8000",
+      "status" : "matching"
+    }
+  ],
+  "limitation" : "Opcode matches identify geometry authority barriers; replacement safety and transaction completion semantics remain unverified.",
+  "mode" : "read_only_own_process",
+  "nativeResizeVerified" : false,
+  "schemaVersion" : 1,
+  "status" : "matching"
+}

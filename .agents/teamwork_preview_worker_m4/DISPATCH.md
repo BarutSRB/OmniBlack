@@ -115,3 +115,123 @@ Implement Milestone R4 (Restricted & Private SkyLight Hotkey Engine):
    - swift test
    - swift build --build-tests -Xswiftc -warnings-as-errors
    - swift build -c release
+
+## 2026-09-19T08:20:35Z
+You are teamwork_preview_worker_m4.
+Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4
+Your parent orchestrator is: 8653fecb-0ead-471b-a436-434589bc065e
+
+MANDATORY INTEGRITY WARNING:
+DO NOT CHEAT. All implementations must be genuine. DO NOT hardcode test results, create dummy/facade implementations, or circumvent the intended task. A teamwork_preview_auditor will independently verify your work. Integrity violations WILL be detected and your work WILL be rejected.
+
+MANDATORY INPUT:
+Read /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically section ## 2026-09-19T06:25:36Z), /Users/barut/OmniBlack/PROJECT.md, and /Users/barut/OmniBlack/AGENTS.md.
+
+OBJECTIVE (Milestone M4: Comprehensive Verification & Acceptance Suite):
+Perform the full, comprehensive verification and acceptance run for all features implemented across Milestones M0 through M3.
+
+1. Build Verification:
+   - Run `swift build` and verify exit code 0, 0 compiler warnings, 0 errors under Swift 6 strict concurrency checks (.swiftLanguageMode(.v6), -strict-concurrency=complete).
+   - Run `swift build -c release` and verify exit code 0, 0 warnings, 0 errors.
+
+2. Acceptance Test Suites Verification:
+   - Run the specific acceptance test suites required by ORIGINAL_REQUEST.md:
+     - `swift test --filter BorderGeometryTests`
+     - `swift test --filter WindowVisualTransformTests`
+     - `swift test --filter DisplayLinkTimebaseTests`
+     - `swift test --filter AnimationCurveTests`
+     - `swift test --filter AnimatedLayoutCommitTests`
+     - `swift test --filter WindowServerEventObserverTests`
+     - `swift test --filter OmniConfigTests`
+     - `swift test --filter IPCSocketTests`
+     - `swift test --filter Phase4Tests`
+     - `swift test --filter SingleBorderConcurrencyAndLeakStressTests`
+     - `swift test --filter HardwareDownscaleAdversarialTests`
+     - `swift test --filter LiveTilingAndCompositorStressTests`
+   - Run the complete repository test suite:
+     `swift test --no-parallel`
+     Verify 100% of all tests across all test suites pass with 0 failures and 0 regressions. Record the total number of tests and suites.
+
+3. Environment & Diagnostic Probes Verification:
+   - Run `swift run omniblackd --check-env` and record the exact output (confirm Hardware Rims API availability).
+   - Run `swift run omniblackd --probe-primitives` and record the exact output (confirm Universal Owner claim, test panel translation, scale concat, and foreign window transform validation if applicable).
+   - Run `swift run omniblackd msg -h` to verify IPC subcommand help.
+
+4. Documentation & Reporting:
+   - Compile all findings, test results, logs, and acceptance criteria evaluations into:
+     `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/acceptance_report.md`
+   - Write a structured handoff report in `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md`.
+   - When finished, send a message to 8653fecb-0ead-471b-a436-434589bc065e with your summary.
+
+## 2026-09-22T05:12:29Z
+You are teamwork_preview_worker_m4.
+Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4
+Authoritative user request: /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (under header ## 2026-09-22T03:40:31Z)
+Authoritative feature roadmap: /Users/barut/OmniBlack/PROJECT.md
+
+Detailed architectural and specification reports prepared for you:
+- /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_1/analysis.md & handoff.md (JSON-RPC methods & engine routing)
+- /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2/analysis.md & handoff.md (CLI subcommand intake & main.swift)
+- /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_3/analysis.md & handoff.md (Test architecture & empirical harnesses)
+
+MANDATORY INTEGRITY WARNING:
+DO NOT CHEAT. All implementations must be genuine. DO NOT hardcode test results, create dummy/facade implementations, or circumvent the intended task. A teamwork_preview_auditor will independently verify your work. Integrity violations WILL be detected and your work WILL be rejected.
+
+Your Mission:
+Implement Milestone M4: CLI & IPC Integration (Features 17, 18).
+
+Exclusive File Write Ownership:
+- Sources/OmniCore/IPCSocketServer.swift
+- Sources/OmniCore/LiveWindowManager.swift
+- Sources/OmniCore/DwindleTree.swift
+- Sources/OmniCore/DwindleLayoutEngine.swift
+- Sources/OmniCore/NiriRibbon.swift
+- Sources/OmniCore/NiriLayoutEngine.swift
+- Sources/omniblackd/main.swift
+- Tests/OmniCoreTests/IPCSocketServerTests.swift
+- Tests/OmniCoreTests/Milestone4IPCChallengerTests.swift
+
+Specific Implementation Instructions:
+1. Feature 18 (IPC_SplitRatio & Dynamic Split Ratios):
+   - In `DwindleTree.swift`: add `setSplitRatio(windowID: WindowID, ratio: CGFloat)` and ensure `adjustSplitRatio(windowID: WindowID, delta: CGFloat)` triggers layout recomputation.
+   - In `DwindleLayoutEngine.swift`: expose `setSplitRatio` and `adjustSplitRatio` methods delegating to the active workspace tree.
+   - In `LiveWindowManager.swift`: add `adjustSplitRatio(windowID: WindowID? = nil, delta: CGFloat? = nil, ratio: CGFloat? = nil, animated: Bool = true) -> Bool` routing to `engine` and triggering atomic `applyLayoutToDisplay`.
+2. Feature 17 (IPCSocketServer JSON-RPC Methods):
+   - In `Sources/OmniCore/IPCSocketServer.swift`: implement all 12 required methods:
+     - `toggle_special_workspace`: args `name: String?`, defaults to `"special"`.
+     - `move_to_workspace`: args `window_id: WindowID?` (defaults to focused), `workspace: String` (handles `special:<name>` or regular integer/name).
+     - `split_ratio`: args `delta: Double?`, `ratio: Double?`, `window_id: WindowID?`.
+     - `add_rule`: args `rule: String` (rule string parsed by `WindowRuleV2Engine.parseAndAddRule`).
+     - `get_rules`: returns list of active `WindowRuleV2` objects.
+     - `set_animation_style`: args `style: String` (parsed by `AnimationStyle.parse(string:)`).
+     - `focus_column`: args `direction: String` ("left" | "right").
+     - `move_column`: args `direction: String` ("left" | "right").
+     - `consume_window`: args `direction: String?` (defaults to "right").
+     - `expel_window`: args `direction: String?` (defaults to "right").
+     - `set_column_width`: args `width: String` ("1/3", "1/2", "2/3", "1/1", or float).
+     - `set_layout`: args `layout: String` ("dwindle" | "ribbon").
+   - Support both JSON-RPC 2.0 object params (`"params": { ... }`) and CLI space-delimited fallback strings.
+3. Feature 17 (CLI Subcommands in `Sources/omniblackd/main.swift`):
+   - In `handleIPCClientCommand(arguments:)`: implement subcommands for:
+     - `togglespecialworkspace [name]`
+     - `movetoworkspace <workspace>` (e.g. `special:scratch` or `2`)
+     - `splitratio <float>` (e.g. `+0.1`, `-0.1`, `0.6`)
+     - `windowrulev2 "<rule string>"` (preserve full string including whitespace!)
+     - `focus-col <left|right>`
+     - `consume-col [left|right]`
+     - `expel-col [left|right]`
+     - `set-column-width <1/3|1/2|2/3|1/1>`
+     - `set-layout <dwindle|ribbon>`
+   - Implement 4-tier socket resolution: `--socket <path>` -> `OMNIBLACK_SOCKET` -> `/tmp/omniblack.sock` -> `~/.config/omniblack/omniblack.sock`.
+   - Update usage text and exit codes (0 for success, 1 for errors).
+4. Tests:
+   - Create unit tests in `Tests/OmniCoreTests/IPCSocketServerTests.swift` covering each method, serialization, error codes, and edge cases.
+   - Create empirical challenger tests in `Tests/OmniCoreTests/Milestone4IPCChallengerTests.swift` proving proportional frame changes on split ratio adjustments, rules injection, column operations, and socket stress bursts.
+5. Verification Commands:
+   - Run `swift build` and `swift build -c release` ensuring 0 warnings and 0 errors under Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`, `-strict-concurrency=complete`).
+   - Run `swift test --filter IPCSocketServerTests` and `swift test --filter Milestone4IPCChallengerTests`.
+   - Run full repository test suite: `swift test --no-parallel` ensuring 100% pass with exit code 0.
+6. Write your comprehensive handoff report to `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md`.
+7. Send a brief message to parent pointing to your handoff report.
+
+

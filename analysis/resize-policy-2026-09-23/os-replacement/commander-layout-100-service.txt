@@ -1,0 +1,3 @@
+sent pid=24312 wid=8558 id=30E103BD-5CE8-421D-8FA6-FE3890AC915F request=CC82E481-1974-4914-8FA3-4E6ECC1FD1E1 frame=279,30,100,100
+resize_response pid=24312 request=CC82E481-1974-4914-8FA3-4E6ECC1FD1E1
+observed_transaction_ack pid=24312 actions=4 prototype_not_full_windowmanager

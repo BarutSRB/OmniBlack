@@ -1,0 +1,236 @@
+(lldb) target create /System/Applications/TextEdit.app/Contents/MacOS/TextEdit
+Current executable set to '/System/Applications/TextEdit.app/Contents/MacOS/TextEdit' (arm64e).
+(lldb) disassemble -n "__50-[WMClientWindowManager proposeKeyWindowWithInfo:]_block_invoke"
+WindowManagement`__50-[WMClientWindowManager proposeKeyWindowWithInfo:]_block_invoke:
+WindowManagement[0x18ed99034] <+0>:   pacibsp 
+WindowManagement[0x18ed99038] <+4>:   sub    sp, sp, #0x50
+WindowManagement[0x18ed9903c] <+8>:   stp    x20, x19, [sp, #0x30]
+WindowManagement[0x18ed99040] <+12>:  stp    x29, x30, [sp, #0x40]
+WindowManagement[0x18ed99044] <+16>:  add    x29, sp, #0x40
+WindowManagement[0x18ed99048] <+20>:  mov    x19, x0
+WindowManagement[0x18ed9904c] <+24>:  ldr    x0, [x0, #0x20]
+WindowManagement[0x18ed99050] <+28>:  bl     0x190072cb0
+WindowManagement[0x18ed99054] <+32>:  bl     0x1900a0460
+WindowManagement[0x18ed99058] <+36>:  mov    x20, x0
+WindowManagement[0x18ed9905c] <+40>:  add    x8, sp, #0x8
+WindowManagement[0x18ed99060] <+44>:  adrp   x16, 332877
+WindowManagement[0x18ed99064] <+48>:  ldr    x16, [x16, #0x320]
+WindowManagement[0x18ed99068] <+52>:  mov    x17, x8
+WindowManagement[0x18ed9906c] <+56>:  movk   x17, #0x6ae1, lsl #48
+WindowManagement[0x18ed99070] <+60>:  pacda  x16, x17
+WindowManagement[0x18ed99074] <+64>:  str    x16, [sp, #0x8]
+WindowManagement[0x18ed99078] <+68>:  adrp   x9, 20
+WindowManagement[0x18ed9907c] <+72>:  ldr    d0, [x9, #0x8d0]
+WindowManagement[0x18ed99080] <+76>:  str    d0, [sp, #0x10]
+WindowManagement[0x18ed99084] <+80>:  add    x8, x8, #0x10
+WindowManagement[0x18ed99088] <+84>:  adrp   x16, 0
+WindowManagement[0x18ed9908c] <+88>:  add    x16, x16, #0xc8           ; __50-[WMClientWindowManager proposeKeyWindowWithInfo:]_block_invoke_2
+WindowManagement[0x18ed99090] <+92>:  pacia  x16, x8
+WindowManagement[0x18ed99094] <+96>:  adrp   x8, 344229
+WindowManagement[0x18ed99098] <+100>: add    x8, x8, #0x7a8            ; __block_descriptor_40_e8_32r_e30_v24?0"NSString"8"NSError"16l
+WindowManagement[0x18ed9909c] <+104>: stp    x16, x8, [sp, #0x18]
+WindowManagement[0x18ed990a0] <+108>: ldp    x2, x8, [x19, #0x28]
+WindowManagement[0x18ed990a4] <+112>: str    x8, [sp, #0x28]
+WindowManagement[0x18ed990a8] <+116>: add    x3, sp, #0x8
+WindowManagement[0x18ed990ac] <+120>: bl     0x190073380
+WindowManagement[0x18ed990b0] <+124>: mov    x0, x20
+WindowManagement[0x18ed990b4] <+128>: bl     0x1900a05d0
+WindowManagement[0x18ed990b8] <+132>: ldp    x29, x30, [sp, #0x40]
+WindowManagement[0x18ed990bc] <+136>: ldp    x20, x19, [sp, #0x30]
+WindowManagement[0x18ed990c0] <+140>: add    sp, sp, #0x50
+WindowManagement[0x18ed990c4] <+144>: retab  
+(lldb) disassemble -n "__51-[WMClientWindowManager proposeMainWindowWithInfo:]_block_invoke"
+WindowManagement`__51-[WMClientWindowManager proposeMainWindowWithInfo:]_block_invoke:
+WindowManagement[0x18ed993a8] <+0>:   pacibsp 
+WindowManagement[0x18ed993ac] <+4>:   sub    sp, sp, #0x50
+WindowManagement[0x18ed993b0] <+8>:   stp    x20, x19, [sp, #0x30]
+WindowManagement[0x18ed993b4] <+12>:  stp    x29, x30, [sp, #0x40]
+WindowManagement[0x18ed993b8] <+16>:  add    x29, sp, #0x40
+WindowManagement[0x18ed993bc] <+20>:  mov    x19, x0
+WindowManagement[0x18ed993c0] <+24>:  ldr    x0, [x0, #0x20]
+WindowManagement[0x18ed993c4] <+28>:  bl     0x190072cb0
+WindowManagement[0x18ed993c8] <+32>:  bl     0x1900a0460
+WindowManagement[0x18ed993cc] <+36>:  mov    x20, x0
+WindowManagement[0x18ed993d0] <+40>:  add    x8, sp, #0x8
+WindowManagement[0x18ed993d4] <+44>:  adrp   x16, 332877
+WindowManagement[0x18ed993d8] <+48>:  ldr    x16, [x16, #0x320]
+WindowManagement[0x18ed993dc] <+52>:  mov    x17, x8
+WindowManagement[0x18ed993e0] <+56>:  movk   x17, #0x6ae1, lsl #48
+WindowManagement[0x18ed993e4] <+60>:  pacda  x16, x17
+WindowManagement[0x18ed993e8] <+64>:  str    x16, [sp, #0x8]
+WindowManagement[0x18ed993ec] <+68>:  adrp   x9, 20
+WindowManagement[0x18ed993f0] <+72>:  ldr    d0, [x9, #0x8d0]
+WindowManagement[0x18ed993f4] <+76>:  str    d0, [sp, #0x10]
+WindowManagement[0x18ed993f8] <+80>:  add    x8, x8, #0x10
+WindowManagement[0x18ed993fc] <+84>:  adrp   x16, 0
+WindowManagement[0x18ed99400] <+88>:  add    x16, x16, #0x43c          ; __51-[WMClientWindowManager proposeMainWindowWithInfo:]_block_invoke_2
+WindowManagement[0x18ed99404] <+92>:  pacia  x16, x8
+WindowManagement[0x18ed99408] <+96>:  adrp   x8, 344229
+WindowManagement[0x18ed9940c] <+100>: add    x8, x8, #0x7a8            ; __block_descriptor_40_e8_32r_e30_v24?0"NSString"8"NSError"16l
+WindowManagement[0x18ed99410] <+104>: stp    x16, x8, [sp, #0x18]
+WindowManagement[0x18ed99414] <+108>: ldp    x2, x8, [x19, #0x28]
+WindowManagement[0x18ed99418] <+112>: str    x8, [sp, #0x28]
+WindowManagement[0x18ed9941c] <+116>: add    x3, sp, #0x8
+WindowManagement[0x18ed99420] <+120>: bl     0x190073390
+WindowManagement[0x18ed99424] <+124>: mov    x0, x20
+WindowManagement[0x18ed99428] <+128>: bl     0x1900a05d0
+WindowManagement[0x18ed9942c] <+132>: ldp    x29, x30, [sp, #0x40]
+WindowManagement[0x18ed99430] <+136>: ldp    x20, x19, [sp, #0x30]
+WindowManagement[0x18ed99434] <+140>: add    sp, sp, #0x50
+WindowManagement[0x18ed99438] <+144>: retab  
+(lldb) disassemble -n "__76-[WMClientWindowManager performSynchronousBridgedWindowManagementOperation:]_block_invoke"
+WindowManagement`__76-[WMClientWindowManager performSynchronousBridgedWindowManagementOperation:]_block_invoke:
+WindowManagement[0x18ed995e8] <+0>:   pacibsp 
+WindowManagement[0x18ed995ec] <+4>:   sub    sp, sp, #0x50
+WindowManagement[0x18ed995f0] <+8>:   stp    x20, x19, [sp, #0x30]
+WindowManagement[0x18ed995f4] <+12>:  stp    x29, x30, [sp, #0x40]
+WindowManagement[0x18ed995f8] <+16>:  add    x29, sp, #0x40
+WindowManagement[0x18ed995fc] <+20>:  mov    x19, x0
+WindowManagement[0x18ed99600] <+24>:  ldr    x0, [x0, #0x20]
+WindowManagement[0x18ed99604] <+28>:  bl     0x190072cb0
+WindowManagement[0x18ed99608] <+32>:  bl     0x1900a0460
+WindowManagement[0x18ed9960c] <+36>:  mov    x20, x0
+WindowManagement[0x18ed99610] <+40>:  add    x8, sp, #0x8
+WindowManagement[0x18ed99614] <+44>:  adrp   x16, 332877
+WindowManagement[0x18ed99618] <+48>:  ldr    x16, [x16, #0x320]
+WindowManagement[0x18ed9961c] <+52>:  mov    x17, x8
+WindowManagement[0x18ed99620] <+56>:  movk   x17, #0x6ae1, lsl #48
+WindowManagement[0x18ed99624] <+60>:  pacda  x16, x17
+WindowManagement[0x18ed99628] <+64>:  str    x16, [sp, #0x8]
+WindowManagement[0x18ed9962c] <+68>:  adrp   x9, 20
+WindowManagement[0x18ed99630] <+72>:  ldr    d0, [x9, #0x8d0]
+WindowManagement[0x18ed99634] <+76>:  str    d0, [sp, #0x10]
+WindowManagement[0x18ed99638] <+80>:  add    x8, x8, #0x10
+WindowManagement[0x18ed9963c] <+84>:  adrp   x16, 0
+WindowManagement[0x18ed99640] <+88>:  add    x16, x16, #0x67c          ; __76-[WMClientWindowManager performSynchronousBridgedWindowManagementOperation:]_block_invoke_2
+WindowManagement[0x18ed99644] <+92>:  pacia  x16, x8
+WindowManagement[0x18ed99648] <+96>:  adrp   x8, 344229
+WindowManagement[0x18ed9964c] <+100>: add    x8, x8, #0x808            ; __block_descriptor_40_e8_32r_e63_v24?0"SLSBridgedWindowManagementOperationResult"8"NSError"16l
+WindowManagement[0x18ed99650] <+104>: stp    x16, x8, [sp, #0x18]
+WindowManagement[0x18ed99654] <+108>: ldp    x2, x8, [x19, #0x28]
+WindowManagement[0x18ed99658] <+112>: str    x8, [sp, #0x28]
+WindowManagement[0x18ed9965c] <+116>: add    x3, sp, #0x8
+WindowManagement[0x18ed99660] <+120>: bl     0x190073300
+WindowManagement[0x18ed99664] <+124>: mov    x0, x20
+WindowManagement[0x18ed99668] <+128>: bl     0x1900a05d0
+WindowManagement[0x18ed9966c] <+132>: ldp    x29, x30, [sp, #0x40]
+WindowManagement[0x18ed99670] <+136>: ldp    x20, x19, [sp, #0x30]
+WindowManagement[0x18ed99674] <+140>: add    sp, sp, #0x50
+WindowManagement[0x18ed99678] <+144>: retab  
+(lldb) disassemble -n "__31-[WMClientWindowManager stages]_block_invoke"
+WindowManagement`__31-[WMClientWindowManager stages]_block_invoke:
+WindowManagement[0x18ed98b74] <+0>:   pacibsp 
+WindowManagement[0x18ed98b78] <+4>:   sub    sp, sp, #0x50
+WindowManagement[0x18ed98b7c] <+8>:   stp    x20, x19, [sp, #0x30]
+WindowManagement[0x18ed98b80] <+12>:  stp    x29, x30, [sp, #0x40]
+WindowManagement[0x18ed98b84] <+16>:  add    x29, sp, #0x40
+WindowManagement[0x18ed98b88] <+20>:  mov    x19, x0
+WindowManagement[0x18ed98b8c] <+24>:  ldr    x0, [x0, #0x20]
+WindowManagement[0x18ed98b90] <+28>:  bl     0x190072cb0
+WindowManagement[0x18ed98b94] <+32>:  bl     0x1900a0460
+WindowManagement[0x18ed98b98] <+36>:  mov    x20, x0
+WindowManagement[0x18ed98b9c] <+40>:  add    x8, sp, #0x8
+WindowManagement[0x18ed98ba0] <+44>:  adrp   x16, 332878
+WindowManagement[0x18ed98ba4] <+48>:  ldr    x16, [x16, #0x320]
+WindowManagement[0x18ed98ba8] <+52>:  mov    x17, x8
+WindowManagement[0x18ed98bac] <+56>:  movk   x17, #0x6ae1, lsl #48
+WindowManagement[0x18ed98bb0] <+60>:  pacda  x16, x17
+WindowManagement[0x18ed98bb4] <+64>:  str    x16, [sp, #0x8]
+WindowManagement[0x18ed98bb8] <+68>:  adrp   x9, 21
+WindowManagement[0x18ed98bbc] <+72>:  ldr    d0, [x9, #0x8d0]
+WindowManagement[0x18ed98bc0] <+76>:  str    d0, [sp, #0x10]
+WindowManagement[0x18ed98bc4] <+80>:  add    x8, x8, #0x10
+WindowManagement[0x18ed98bc8] <+84>:  adrp   x16, 0
+WindowManagement[0x18ed98bcc] <+88>:  add    x16, x16, #0xc08          ; __31-[WMClientWindowManager stages]_block_invoke_2
+WindowManagement[0x18ed98bd0] <+92>:  pacia  x16, x8
+WindowManagement[0x18ed98bd4] <+96>:  adrp   x8, 344230
+WindowManagement[0x18ed98bd8] <+100>: add    x8, x8, #0x748            ; __block_descriptor_40_e8_32r_e34_v24?0"NSDictionary"8"NSError"16l
+WindowManagement[0x18ed98bdc] <+104>: stp    x16, x8, [sp, #0x18]
+WindowManagement[0x18ed98be0] <+108>: ldr    x8, [x19, #0x28]
+WindowManagement[0x18ed98be4] <+112>: str    x8, [sp, #0x28]
+WindowManagement[0x18ed98be8] <+116>: add    x2, sp, #0x8
+WindowManagement[0x18ed98bec] <+120>: bl     0x190073410
+WindowManagement[0x18ed98bf0] <+124>: mov    x0, x20
+WindowManagement[0x18ed98bf4] <+128>: bl     0x1900a05d0
+WindowManagement[0x18ed98bf8] <+132>: ldp    x29, x30, [sp, #0x40]
+WindowManagement[0x18ed98bfc] <+136>: ldp    x20, x19, [sp, #0x30]
+WindowManagement[0x18ed98c00] <+140>: add    sp, sp, #0x50
+WindowManagement[0x18ed98c04] <+144>: retab  
+(lldb) disassemble -n "__50-[WMClientWindowManager proposeKeyWindowWithInfo:]_block_invoke_2"
+WindowManagement`__50-[WMClientWindowManager proposeKeyWindowWithInfo:]_block_invoke_2:
+WindowManagement[0x18ed990c8] <+0>:   pacibsp 
+WindowManagement[0x18ed990cc] <+4>:   stp    x22, x21, [sp, #-0x30]!
+WindowManagement[0x18ed990d0] <+8>:   stp    x20, x19, [sp, #0x10]
+WindowManagement[0x18ed990d4] <+12>:  stp    x29, x30, [sp, #0x20]
+WindowManagement[0x18ed990d8] <+16>:  add    x29, sp, #0x20
+WindowManagement[0x18ed990dc] <+20>:  mov    x21, x2
+WindowManagement[0x18ed990e0] <+24>:  mov    x19, x0
+WindowManagement[0x18ed990e4] <+28>:  mov    x0, x1
+WindowManagement[0x18ed990e8] <+32>:  bl     0x1900a05e0
+WindowManagement[0x18ed990ec] <+36>:  mov    x20, x0
+WindowManagement[0x18ed990f0] <+40>:  mov    x0, x21
+WindowManagement[0x18ed990f4] <+44>:  bl     0x1900a05e0
+WindowManagement[0x18ed990f8] <+48>:  mov    x21, x0
+WindowManagement[0x18ed990fc] <+52>:  cbz    x0, 0x18ed99120           ; <+88>
+WindowManagement[0x18ed99100] <+56>:  bl     0x18ed9daec               ; WMLogHandle
+WindowManagement[0x18ed99104] <+60>:  bl     0x1900a0460
+WindowManagement[0x18ed99108] <+64>:  mov    x22, x0
+WindowManagement[0x18ed9910c] <+68>:  mov    w1, #0x10                 ; =16 
+WindowManagement[0x18ed99110] <+72>:  bl     0x19009e0c0
+WindowManagement[0x18ed99114] <+76>:  cbnz   w0, 0x18ed9914c           ; <+132>
+WindowManagement[0x18ed99118] <+80>:  mov    x0, x22
+WindowManagement[0x18ed9911c] <+84>:  bl     0x1900a05d0
+WindowManagement[0x18ed99120] <+88>:  ldr    x8, [x19, #0x20]
+WindowManagement[0x18ed99124] <+92>:  ldr    x8, [x8, #0x8]
+WindowManagement[0x18ed99128] <+96>:  ldr    x0, [x8, #0x28]
+WindowManagement[0x18ed9912c] <+100>: str    x20, [x8, #0x28]
+WindowManagement[0x18ed99130] <+104>: bl     0x1900a05d0
+WindowManagement[0x18ed99134] <+108>: mov    x0, x21
+WindowManagement[0x18ed99138] <+112>: bl     0x1900a05d0
+WindowManagement[0x18ed9913c] <+116>: ldp    x29, x30, [sp, #0x20]
+WindowManagement[0x18ed99140] <+120>: ldp    x20, x19, [sp, #0x10]
+WindowManagement[0x18ed99144] <+124>: ldp    x22, x21, [sp], #0x30
+WindowManagement[0x18ed99148] <+128>: retab  
+WindowManagement[0x18ed9914c] <+132>: mov    x0, x21
+WindowManagement[0x18ed99150] <+136>: mov    x1, x22
+WindowManagement[0x18ed99154] <+140>: bl     0x18edaab70               ; __50-[WMClientWindowManager proposeKeyWindowWithInfo:]_block_invoke_2.cold.1
+WindowManagement[0x18ed99158] <+144>: b      0x18ed99118               ; <+80>
+(lldb) disassemble -n "__51-[WMClientWindowManager proposeMainWindowWithInfo:]_block_invoke_2"
+WindowManagement`__51-[WMClientWindowManager proposeMainWindowWithInfo:]_block_invoke_2:
+WindowManagement[0x18ed9943c] <+0>:   pacibsp 
+WindowManagement[0x18ed99440] <+4>:   stp    x22, x21, [sp, #-0x30]!
+WindowManagement[0x18ed99444] <+8>:   stp    x20, x19, [sp, #0x10]
+WindowManagement[0x18ed99448] <+12>:  stp    x29, x30, [sp, #0x20]
+WindowManagement[0x18ed9944c] <+16>:  add    x29, sp, #0x20
+WindowManagement[0x18ed99450] <+20>:  mov    x21, x2
+WindowManagement[0x18ed99454] <+24>:  mov    x19, x0
+WindowManagement[0x18ed99458] <+28>:  mov    x0, x1
+WindowManagement[0x18ed9945c] <+32>:  bl     0x1900a05e0
+WindowManagement[0x18ed99460] <+36>:  mov    x20, x0
+WindowManagement[0x18ed99464] <+40>:  mov    x0, x21
+WindowManagement[0x18ed99468] <+44>:  bl     0x1900a05e0
+WindowManagement[0x18ed9946c] <+48>:  mov    x21, x0
+WindowManagement[0x18ed99470] <+52>:  cbz    x0, 0x18ed99494           ; <+88>
+WindowManagement[0x18ed99474] <+56>:  bl     0x18ed9daec               ; WMLogHandle
+WindowManagement[0x18ed99478] <+60>:  bl     0x1900a0460
+WindowManagement[0x18ed9947c] <+64>:  mov    x22, x0
+WindowManagement[0x18ed99480] <+68>:  mov    w1, #0x10                 ; =16 
+WindowManagement[0x18ed99484] <+72>:  bl     0x19009e0c0
+WindowManagement[0x18ed99488] <+76>:  cbnz   w0, 0x18ed994c0           ; <+132>
+WindowManagement[0x18ed9948c] <+80>:  mov    x0, x22
+WindowManagement[0x18ed99490] <+84>:  bl     0x1900a05d0
+WindowManagement[0x18ed99494] <+88>:  ldr    x8, [x19, #0x20]
+WindowManagement[0x18ed99498] <+92>:  ldr    x8, [x8, #0x8]
+WindowManagement[0x18ed9949c] <+96>:  ldr    x0, [x8, #0x28]
+WindowManagement[0x18ed994a0] <+100>: str    x20, [x8, #0x28]
+WindowManagement[0x18ed994a4] <+104>: bl     0x1900a05d0
+WindowManagement[0x18ed994a8] <+108>: mov    x0, x21
+WindowManagement[0x18ed994ac] <+112>: bl     0x1900a05d0
+WindowManagement[0x18ed994b0] <+116>: ldp    x29, x30, [sp, #0x20]
+WindowManagement[0x18ed994b4] <+120>: ldp    x20, x19, [sp, #0x10]
+WindowManagement[0x18ed994b8] <+124>: ldp    x22, x21, [sp], #0x30
+WindowManagement[0x18ed994bc] <+128>: retab  
+WindowManagement[0x18ed994c0] <+132>: mov    x0, x21
+WindowManagement[0x18ed994c4] <+136>: mov    x1, x22
+WindowManagement[0x18ed994c8] <+140>: bl     0x18edaab70               ; __50-[WMClientWindowManager proposeKeyWindowWithInfo:]_block_invoke_2.cold.1
+WindowManagement[0x18ed994cc] <+144>: b      0x18ed9948c               ; <+80>

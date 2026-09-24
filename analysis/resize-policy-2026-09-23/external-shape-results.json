@@ -1,0 +1,115 @@
+{
+  "initial": [
+    "STATE 8337 100 180 720 552 720 520 640 480 0",
+    "STATE 8338 180 260 720 552 720 520 640 480 0",
+    "READY"
+  ],
+  "AX_below_minimum": [
+    "DRAW 8337 720 520 1",
+    "DRAW 8338 720 520 1",
+    "RESIZE_EVENT 8337",
+    "DRAW 8337 640 448 2",
+    "STATE 8337 100 252 640 480 640 448 640 480 2",
+    "STATE 8338 180 260 720 552 720 520 640 480 1",
+    "DONE"
+  ],
+  "native_below_minimum_control": [
+    "RESIZE_EVENT 8337",
+    "DRAW 8337 300 168 3",
+    "STATE 8337 100 180 300 200 300 168 640 480 3",
+    "STATE 8338 180 260 720 552 720 520 640 480 1",
+    "DONE"
+  ],
+  "native_server_readback": [
+    "QUERY wid=8337 frame=100,1060,300,200",
+    "STATUS wid=8337 bounds_result=0 frame=100,1060,300,200 owner_result=0 owner_cid=524363 pid_ok=1 pid=95974",
+    "DONE"
+  ],
+  "reset": [
+    "RESIZE_EVENT 8337",
+    "DRAW 8337 720 520 4",
+    "STATE 8337 100 180 720 552 720 520 640 480 4",
+    "STATE 8338 180 260 720 552 720 520 640 480 1",
+    "DONE"
+  ],
+  "claim": [
+    "CLAIM result=0",
+    "DONE"
+  ],
+  "above_minimum": {
+    "original_server": [
+      "QUERY wid=8337 frame=100,708,720,552",
+      "STATUS wid=8337 bounds_result=0 frame=100,708,720,552 owner_result=0 owner_cid=524363 pid_ok=1 pid=95974",
+      "DONE"
+    ],
+    "submit_shape": [
+      "SHAPE create=0 result=0",
+      "DONE"
+    ],
+    "independent_server_after_shape": [
+      "QUERY wid=8337 frame=100,708,720,552",
+      "STATUS wid=8337 bounds_result=0 frame=100,708,720,552 owner_result=0 owner_cid=524363 pid_ok=1 pid=95974",
+      "DONE"
+    ],
+    "client_after_shape": [
+      "STATE 8337 100 180 720 552 720 520 640 480 4",
+      "STATE 8338 180 260 720 552 720 520 640 480 1",
+      "DONE"
+    ],
+    "submit_move": [
+      "TXNSHAPE submitted",
+      "DONE"
+    ],
+    "move_event": [
+      "MOVE_EVENT 8337"
+    ],
+    "client_after_move": [
+      "STATE 8337 120 180 720 552 720 520 640 480 4",
+      "STATE 8338 180 260 720 552 720 520 640 480 1",
+      "DONE"
+    ],
+    "independent_server_after_move": [
+      "QUERY wid=8337 frame=120,708,720,552",
+      "STATUS wid=8337 bounds_result=0 frame=120,708,720,552 owner_result=0 owner_cid=524363 pid_ok=1 pid=95974",
+      "DONE"
+    ]
+  },
+  "below_minimum": {
+    "original_server": [
+      "QUERY wid=8337 frame=120,708,720,552",
+      "STATUS wid=8337 bounds_result=0 frame=120,708,720,552 owner_result=0 owner_cid=524363 pid_ok=1 pid=95974",
+      "DONE"
+    ],
+    "submit_shape": [
+      "SHAPE create=0 result=0",
+      "DONE"
+    ],
+    "independent_server_after_shape": [
+      "QUERY wid=8337 frame=120,708,720,552",
+      "STATUS wid=8337 bounds_result=0 frame=100,708,720,552 owner_result=0 owner_cid=524363 pid_ok=1 pid=95974",
+      "DONE"
+    ],
+    "client_after_shape": [
+      "STATE 8337 100 180 720 552 720 520 640 480 4",
+      "STATE 8338 180 260 720 552 720 520 640 480 1",
+      "DONE"
+    ],
+    "submit_move": [
+      "TXNSHAPE submitted",
+      "DONE"
+    ],
+    "move_event": [
+      "MOVE_EVENT 8337"
+    ],
+    "client_after_move": [
+      "STATE 8337 140 180 720 552 720 520 640 480 4",
+      "STATE 8338 180 260 720 552 720 520 640 480 1",
+      "DONE"
+    ],
+    "independent_server_after_move": [
+      "QUERY wid=8337 frame=140,708,720,552",
+      "STATUS wid=8337 bounds_result=0 frame=140,708,720,552 owner_result=0 owner_cid=524363 pid_ok=1 pid=95974",
+      "DONE"
+    ]
+  }
+}

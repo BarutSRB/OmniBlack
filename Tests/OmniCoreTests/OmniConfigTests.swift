@@ -648,4 +648,319 @@ final class OmniConfigTests: XCTestCase {
         XCTAssertEqual(config.hotkeys[1].binding, "Command+Space")
         XCTAssertEqual(config.hotkeys[1].args, ["arg1", "arg2"])
     }
+
+    // MARK: - Milestone 3: Animation and Border Extension Tests
+
+    func testDefaultConfigIncludesAnimationsAndBorderExtensions() {
+        let config = OmniConfig.default
+
+        XCTAssertTrue(config.animations.enabled)
+        XCTAssertEqual(config.animations.windowOpen, "snappy")
+        XCTAssertEqual(config.animations.windowClose, "snappy")
+        XCTAssertEqual(config.animations.windowMove, "snappy")
+        XCTAssertEqual(config.animations.workspaces, "easy")
+        XCTAssertEqual(config.animations.overview, "missionControl")
+
+        XCTAssertEqual(config.borders.order, .belowWindow)
+        XCTAssertTrue(config.borders.followWindowRadius)
+        XCTAssertEqual(config.borders.fadeDuration, 0.15)
+
+        XCTAssertNotNil(config.animations.beziers["hyprland"])
+        XCTAssertNotNil(config.animations.beziers["overshoot"])
+        XCTAssertNotNil(config.animations.springs["snappy"])
+        XCTAssertNotNil(config.animations.springs["easy"])
+        XCTAssertNotNil(config.animations.springs["missionControl"])
+    }
+
+    func testAnimationCurveResolutionByName() {
+        let anim = AnimationConfig.default
+
+        let snappy = anim.resolveCurve(named: "snappy")
+        XCTAssertNotNil(snappy)
+        XCTAssertTrue(snappy?.isSpring ?? false)
+        XCTAssertEqual(snappy?.springConfiguration?.dampingRatio, 0.82)
+
+        let overshoot = anim.resolveCurve(named: "overshoot")
+        XCTAssertNotNil(overshoot)
+        XCTAssertTrue(overshoot?.isBezier ?? false)
+        XCTAssertEqual(overshoot?.bezierConfiguration?.x1, 0.34)
+
+        let unknown = anim.resolveCurve(named: "nonExistentCurve")
+        XCTAssertNil(unknown)
+
+        let fallbackResolved = anim.resolveCurve(named: "unknown", fallback: .linear)
+        XCTAssertEqual(fallbackResolved, AnimationCurve.linear)
+    }
+
+    func testAnimationCurveResolutionForEvents() {
+        var anim = AnimationConfig()
+        XCTAssertEqual(anim.curve(for: .windowOpen), .hyprlandSnappy)
+        XCTAssertEqual(anim.curve(for: .workspaces), .hyprlandEasy)
+        XCTAssertEqual(anim.curve(for: .overview), .missionControl)
+
+        anim.windowOpen = "overshoot"
+        let openCurve = anim.curve(for: .windowOpen)
+        XCTAssertTrue(openCurve.isBezier)
+        XCTAssertEqual(openCurve.bezierConfiguration, .overshoot)
+    }
+
+    func testCustomAnimationConfigParsing() throws {
+        let toml = """
+        [animations]
+        enabled = false
+        window_open = "custom_spring"
+        window_close = "my_bezier"
+        window_move = "snappy"
+        workspaces = "criticallyDamped"
+        overview = "overshoot"
+
+        [animations.beziers]
+        my_bezier = [0.1, 0.9, 0.2, 1.0]
+
+        [animations.springs.custom_spring]
+        damping_ratio = 0.75
+        angular_frequency = 40.0
+        mass = 1.2
+        """
+
+        let config = try OmniConfig.parseThrowing(toml: toml)
+        XCTAssertFalse(config.animations.enabled)
+        XCTAssertEqual(config.animations.windowOpen, "custom_spring")
+        XCTAssertEqual(config.animations.windowClose, "my_bezier")
+        XCTAssertEqual(config.animations.windowMove, "snappy")
+        XCTAssertEqual(config.animations.workspaces, "criticallyDamped")
+        XCTAssertEqual(config.animations.overview, "overshoot")
+
+        let customBezier = config.animations.beziers["my_bezier"]
+        XCTAssertNotNil(customBezier)
+        XCTAssertEqual(customBezier?.x1, 0.1)
+        XCTAssertEqual(customBezier?.y1, 0.9)
+
+        let customSpring = config.animations.springs["custom_spring"]
+        XCTAssertNotNil(customSpring)
+        XCTAssertEqual(customSpring?.dampingRatio, 0.75)
+        XCTAssertEqual(customSpring?.angularFrequency, 40.0)
+        XCTAssertEqual(customSpring?.mass, 1.2)
+
+        XCTAssertEqual(config.animations.curve(for: .windowOpen), .spring(customSpring!))
+        XCTAssertEqual(config.animations.curve(for: .windowClose), .bezier(customBezier!))
+    }
+
+    func testCustomBeziersArrayAndTableSyntax() throws {
+        let toml = """
+        [animations.beziers]
+        b_array = [0.05, 0.95, 0.15, 1.05]
+        b_inline = { x1 = 0.2, y1 = 0.8, x2 = 0.3, y2 = 0.9 }
+
+        [animations.beziers.b_subtable]
+        x1 = 0.1
+        y1 = 0.85
+        x2 = 0.25
+        y2 = 1.0
+        """
+
+        let config = try OmniConfig.parseThrowing(toml: toml)
+        XCTAssertEqual(config.animations.beziers["b_array"], CubicBezierConfig(x1: 0.05, y1: 0.95, x2: 0.15, y2: 1.05))
+        XCTAssertEqual(config.animations.beziers["b_inline"], CubicBezierConfig(x1: 0.2, y1: 0.8, x2: 0.3, y2: 0.9))
+        XCTAssertEqual(config.animations.beziers["b_subtable"], CubicBezierConfig(x1: 0.1, y1: 0.85, x2: 0.25, y2: 1.0))
+    }
+
+    func testCustomSpringsModalAndPhysicalSyntax() throws {
+        let toml = """
+        [animations.springs.modal_spring]
+        damping_ratio = 0.85
+        angular_frequency = 32.0
+        mass = 1.5
+
+        [animations.springs.physical_spring]
+        stiffness = 1200.0
+        damping = 60.0
+        mass = 2.0
+        velocity_threshold = 0.1
+        displacement_threshold = 0.02
+        """
+
+        let config = try OmniConfig.parseThrowing(toml: toml)
+        let modal = config.animations.springs["modal_spring"]
+        XCTAssertNotNil(modal)
+        XCTAssertEqual(modal?.dampingRatio, 0.85)
+        XCTAssertEqual(modal?.angularFrequency, 32.0)
+        XCTAssertEqual(modal?.mass, 1.5)
+
+        let physical = config.animations.springs["physical_spring"]
+        XCTAssertNotNil(physical)
+        XCTAssertEqual(physical?.stiffness, 1200.0)
+        XCTAssertEqual(physical?.damping, 60.0)
+        XCTAssertEqual(physical?.mass, 2.0)
+        XCTAssertEqual(physical?.velocityThreshold, 0.1)
+        XCTAssertEqual(physical?.displacementThreshold, 0.02)
+    }
+
+    func testBorderOrderEnumParsingAndConversion() throws {
+        let tomlAbove = """
+        [borders]
+        order = "above"
+        """
+        let cfgAbove = try OmniConfig.parseThrowing(toml: tomlAbove)
+        XCTAssertEqual(cfgAbove.borders.order, .aboveWindow)
+        XCTAssertEqual(cfgAbove.borders.order.windowOrderMode, .above)
+
+        let tomlBelow = """
+        [borders]
+        order = "below"
+        """
+        let cfgBelow = try OmniConfig.parseThrowing(toml: tomlBelow)
+        XCTAssertEqual(cfgBelow.borders.order, .belowWindow)
+        XCTAssertEqual(cfgBelow.borders.order.windowOrderMode, .below)
+
+        XCTAssertEqual(BorderOrder(from: "above_window"), .aboveWindow)
+        XCTAssertEqual(BorderOrder(from: "BELOW"), .belowWindow)
+        XCTAssertEqual(BorderOrder(from: "invalid"), .belowWindow)
+    }
+
+    func testBorderRadiusAndFadeDurationConfig() throws {
+        let toml = """
+        [borders]
+        follow_window_radius = false
+        fade_duration = 0.28
+        """
+
+        let config = try OmniConfig.parseThrowing(toml: toml)
+        XCTAssertFalse(config.borders.followWindowRadius)
+        XCTAssertFalse(config.borders.follow_window_radius)
+        XCTAssertEqual(config.borders.fadeDuration, 0.28)
+        XCTAssertEqual(config.borders.fade_duration, 0.28)
+    }
+
+    func testBackwardCompatibilityWithoutAnimationsSection() throws {
+        let legacyToml = """
+        [borders]
+        width = 3.5
+        color = "#FF0055"
+
+        [dwindle]
+        innerGap = 12.0
+        """
+
+        let config = try OmniConfig.parseThrowing(toml: legacyToml)
+        XCTAssertEqual(config.borders.width, 3.5)
+        XCTAssertEqual(config.borders.color, "#FF0055")
+        XCTAssertEqual(config.borders.order, .belowWindow)
+        XCTAssertTrue(config.borders.followWindowRadius)
+        XCTAssertEqual(config.borders.fadeDuration, 0.15)
+
+        XCTAssertTrue(config.animations.enabled)
+        XCTAssertEqual(config.animations.windowOpen, "snappy")
+        XCTAssertEqual(config.animations.workspaces, "easy")
+        XCTAssertEqual(config.animations.overview, "missionControl")
+    }
+
+    func testRoundTripSerializationWithAnimations() throws {
+        let original = OmniConfig.default
+        let serialized = original.serialize()
+
+        XCTAssertTrue(serialized.contains("[animations]"))
+        XCTAssertTrue(serialized.contains("window_open = \"snappy\""))
+        XCTAssertTrue(serialized.contains("[animations.beziers]"))
+        XCTAssertTrue(serialized.contains("[animations.springs.snappy]"))
+        XCTAssertTrue(serialized.contains("order = \"below\""))
+        XCTAssertTrue(serialized.contains("follow_window_radius = true"))
+        XCTAssertTrue(serialized.contains("fade_duration = 0.15"))
+
+        let parsed = try OmniConfig.parseThrowing(toml: serialized)
+        XCTAssertEqual(parsed.animations.enabled, original.animations.enabled)
+        XCTAssertEqual(parsed.animations.windowOpen, original.animations.windowOpen)
+        XCTAssertEqual(parsed.borders.order, original.borders.order)
+        XCTAssertEqual(parsed.borders.followWindowRadius, original.borders.followWindowRadius)
+        XCTAssertEqual(parsed.borders.fadeDuration, original.borders.fadeDuration)
+    }
+
+    func testRoundTripCustomAnimationConfigIdempotency() throws {
+        var custom = OmniConfig()
+        custom.borders.order = .aboveWindow
+        custom.borders.followWindowRadius = false
+        custom.borders.fadeDuration = 0.22
+        custom.animations.enabled = false
+        custom.animations.windowOpen = "heavy"
+        custom.animations.workspaces = "overshoot"
+        custom.animations.beziers["custom_curve"] = CubicBezierConfig(x1: 0.12, y1: 0.88, x2: 0.34, y2: 1.02)
+        custom.animations.springs["heavy"] = SpringConfiguration(stiffness: 900.0, damping: 70.0, mass: 2.0)
+
+        let s1 = custom.serialize()
+        let c2 = try OmniConfig.parseThrowing(toml: s1)
+        XCTAssertEqual(custom.animations, c2.animations)
+        XCTAssertEqual(custom.borders, c2.borders)
+
+        let s2 = c2.serialize()
+        let c3 = try OmniConfig.parseThrowing(toml: s2)
+        XCTAssertEqual(c2.animations, c3.animations)
+        XCTAssertEqual(s1, s2)
+    }
+
+    func testErrorHandlingInvalidAnimationValuesFallback() {
+        let invalidToml = """
+        [animations]
+        enabled = "should_be_bool"
+        """
+
+        let parsed = OmniConfig.parse(toml: invalidToml)
+        XCTAssertEqual(parsed, OmniConfig.default)
+
+        XCTAssertThrowsError(try OmniConfig.parseThrowing(toml: invalidToml)) { error in
+            guard let tomlErr = error as? TOMLError, case .typeMismatch = tomlErr else {
+                XCTFail("Expected TOMLError.typeMismatch, got \(error)")
+                return
+            }
+        }
+    }
+
+    func testMalformedBezierCoordinatesSafety() {
+        let malformedCoords = """
+        [animations.beziers]
+        incomplete = [0.1, 0.2]
+        """
+
+        XCTAssertThrowsError(try OmniConfig.parseThrowing(toml: malformedCoords))
+
+        let overshootX = """
+        [animations.beziers]
+        clamped = [-0.5, 0.9, 1.5, 1.1]
+        """
+        let cfg = try? OmniConfig.parseThrowing(toml: overshootX)
+        let bezier = cfg?.animations.beziers["clamped"]
+        XCTAssertNotNil(bezier)
+        XCTAssertEqual(bezier?.x1, 0.0) // Clamped to lower bound
+        XCTAssertEqual(bezier?.x2, 1.0) // Clamped to upper bound
+        XCTAssertEqual(bezier?.y1, 0.9) // y preserved
+        XCTAssertEqual(bezier?.y2, 1.1) // y preserved for overshoot
+    }
+
+    func testSwift6ConcurrencyAndSendability() async {
+        let original = OmniConfig.default
+
+        let result = await Task.detached { () -> Bool in
+            let cfg = original
+            let curve = cfg.animations.curve(for: .windowMove)
+            let order = cfg.borders.order
+            return curve.isSpring && order == .belowWindow
+        }.value
+
+        XCTAssertTrue(result)
+    }
+
+    func testSnakeCaseAndCamelCaseAnimationAliases() {
+        var anim = AnimationConfig()
+
+        anim.window_open = "curveA"
+        XCTAssertEqual(anim.windowOpen, "curveA")
+
+        anim.windowOpen = "curveB"
+        XCTAssertEqual(anim.window_open, "curveB")
+
+        anim.window_close = "curveC"
+        XCTAssertEqual(anim.windowClose, "curveC")
+
+        anim.window_move = "curveD"
+        XCTAssertEqual(anim.windowMove, "curveD")
+    }
 }

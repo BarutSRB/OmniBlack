@@ -11,6 +11,9 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <ApplicationServices/ApplicationServices.h>
 #include "OmniWMLayerCorners.h"
+#include "OmniBridge_MachMIG.h"
+#include "OmniBridge_SkyLightTransactions.h"
+#include "OmniBridge_ClientResize.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -295,19 +298,93 @@ CGError OmniBridge_TransactionSetWindowTransform(void *txn, uint32_t wid, uint32
 CGError OmniBridge_TransactionSetWindowAlpha(void *txn, uint32_t wid, float alpha);
 void OmniBridge_TransactionMoveWindowsToSpace(void *txn, CFArrayRef windowList, uint64_t spaceID);
 CGError OmniBridge_TransactionSetWindowLockedBounds(void *txn, uint32_t wid, CGRect bounds);
+CGError OmniBridge_TransactionMoveWindowWithGroup(void *txn, uint32_t wid, CGPoint delta);
+CGError OmniBridge_TransactionClearWindowLockedBounds(void *txn, uint32_t wid);
 CGError OmniBridge_SetWindowTransform(int32_t cid, uint32_t wid, const CGAffineTransform *transform);
-CGError OmniBridge_CopyDisplayUUID(CGDirectDisplayID did, CFUUIDRef *outUUID);
+typedef void * CGSDisplayConfigRef;
+typedef int32_t CGSConnectionID;
+
+CGError OmniBridge_CopyDisplayUUID(CGDirectDisplayID did, CFUUIDRef _Nullable * _Nullable outUUID);
+CFDictionaryRef _Nullable OmniBridge_CopyDisplayInfoDictionary(CGDirectDisplayID did);
+CGError OmniBridge_BeginDisplayConfiguration(CGSDisplayConfigRef _Nullable * _Nullable outConfig);
+CGError OmniBridge_ConfigureDisplayOrigin(CGSDisplayConfigRef _Nullable config, CGDirectDisplayID did, int32_t x, int32_t y);
+CGError OmniBridge_CompleteDisplayConfiguration(CGSDisplayConfigRef _Nullable config, CGConfigureOption option);
+CGError OmniBridge_CancelDisplayConfiguration(CGSDisplayConfigRef _Nullable config);
+CGError OmniBridge_RestorePermanentDisplayConfiguration(void);
+
+CGFloat OmniBridge_GetDisplayMenubarHeight(CGDirectDisplayID did);
+CGError OmniBridge_SetDockRectWithReason(int32_t cid, CGRect rect, int32_t reason);
+
+/* Direct SkyLight SPI bindings */
+CFDictionaryRef _Nullable SLSCopyDisplayInfoDictionary(CGDirectDisplayID did);
+CGError SLSBeginDisplayConfiguration(CGSDisplayConfigRef _Nullable * _Nullable outConfig);
+CGError SLSConfigureDisplayOrigin(CGSDisplayConfigRef _Nullable config, CGDirectDisplayID did, int32_t x, int32_t y);
+CGError SLSCompleteDisplayConfiguration(CGSDisplayConfigRef _Nullable config, CGConfigureOption option);
+CGError SLSCancelDisplayConfiguration(CGSDisplayConfigRef _Nullable config);
+CGError SLRestorePermanentDisplayConfiguration(void);
+CGFloat SLSGetDisplayMenubarHeight(CGDirectDisplayID did);
+CGError SLSSetDockRectWithReason(int32_t cid, CGRect rect, int32_t reason);
+CGError SLSCopyDisplayUUID(CGDirectDisplayID did, CFUUIDRef _Nullable * _Nullable outUUID);
 
 CGError OmniBridge_SetUniversalOwner(int32_t cid);
 CGError OmniBridge_SetOtherUniversalConnection(int32_t cid, int32_t otherCID);
 bool OmniBridge_IsUniversalOwner(int32_t cid);
 void OmniBridge_ResetUniversalOwner(int32_t cid);
 
+typedef struct {
+    uint8_t opaque[48];
+} SLSLegacyCursorData;
+
+CGError OmniBridge_SetWindowTrustedForObscuring(int32_t cid, uint32_t wid);
 CGError OmniBridge_TransactionSetWindowSystemLevel(void *txn, uint32_t wid, int32_t level);
+CGError OmniBridge_TransactionSetWindowTrustedForObscuring(void *txn, uint32_t wid, bool isTrusted);
+CGError OmniBridge_TransactionSetWindowTouchCornerResizeRegion(void *txn, uint32_t wid, CFTypeRef region);
+CGError OmniBridge_TransactionSetWindowTransform3D(void *txn, uint32_t wid, const void *transform3D);
+CGError OmniBridge_TransactionSetWindowCornerRadius(void *txn, uint32_t wid, float radius);
+CGError OmniBridge_TransactionSetWindowContentBlurRadius(void *txn, uint32_t wid, float radius);
+CGError OmniBridge_TransactionSetWindowBrightness(void *txn, uint32_t wid, float brightness);
+CGError OmniBridge_SetWindowListBrightness(int32_t cid, const uint32_t *wids, const float *brightness, uint32_t count);
+CGError OmniBridge_SetWindowShadowAndRimParameters(int32_t cid, uint32_t wid, double standard, double density, double radius, double shadowOffsetX, double shadowOffsetY);
+
+CFDictionaryRef _Nullable OmniBridge_WindowDescriptionDictionaryCreateCleansedCopy(CFDictionaryRef desc);
+CFArrayRef _Nullable OmniBridge_WindowDescriptionArrayCreateCleansedCopy(CFArrayRef descArray);
+CFArrayRef _Nullable OmniBridge_CopyCleansedOnScreenWindowDescriptions(void);
+CFStringRef _Nullable OmniBridge_CopyFrontWindowNameForPID(pid_t targetPID);
+uint32_t OmniBridge_CopyFrontWindowIDForPID(pid_t targetPID);
+
+bool OmniBridge_CopyLegacyCursorData(SLSLegacyCursorData * _Nonnull outData);
+CGError OmniBridge_GetCornerTouchResizeRegionLegacy(int32_t cid, uint32_t wid, CFTypeRef _Nullable * _Nonnull outRegion);
+CFTypeRef _Nullable OmniBridge_CopyCornerTouchResizeRegionLegacy(uint32_t wid);
+CGError OmniBridge_LegacyCursorDataTransformLayerToISpace(void *layer, void *matrix);
+
 CGError OmniBridge_AddWindowToWindowMovementGroup(int32_t cid, uint32_t parentWID, uint32_t childWID);
 CGError OmniBridge_RemoveWindowFromWindowMovementGroup(int32_t cid, uint32_t parentWID, uint32_t childWID);
-CGImageRef OmniBridge_CaptureWindowContents(int32_t cid, uint32_t wid, CGRect rect, uint32_t options);
+CGError OmniBridge_CaptureWindowsContentsToRectWithOptions(
+    int32_t cid,
+    const uint32_t * _Nonnull wids,
+    bool includeClip,
+    CGRect rect,
+    uint32_t flags,
+    CGImageRef _Nullable * _Nonnull outImage
+);
+CFArrayRef _Nullable OmniBridge_HWCaptureWindowListInRect(
+    int32_t cid,
+    const uint32_t * _Nonnull wids,
+    uint32_t count,
+    uint32_t options,
+    CGRect rect
+);
+CGImageRef _Nullable OmniBridge_CaptureWindowContents(int32_t cid, uint32_t wid, CGRect rect, uint32_t options);
 CGError OmniBridge_GetConnectionPID(int32_t cid, pid_t *outPID);
+
+int      OmniBridge_SACLockScreenImmediate(void);
+double   OmniBridge_SecondsSinceLastInputEvent(int32_t cid);
+uint32_t OmniBridge_CreateKeepAwakeAssertion(CFStringRef _Nullable reason, uint32_t * _Nonnull outAssertionID);
+uint32_t OmniBridge_ReleaseKeepAwakeAssertion(uint32_t assertionID);
+CGError  OmniBridge_SetDisplayPowerMode(CGDirectDisplayID displayID, int powerMode);
+int      OmniBridge_GetDisplayPowerMode(CGDirectDisplayID displayID);
+CGError  OmniBridge_RequestDisplaysIdle(void);
+int32_t  OmniBridge_SleepSystem(void);
 
 kern_return_t OmniBridge_LookUpMachPort(const char *serviceName, mach_port_t *outPort);
 kern_return_t OmniBridge_SendMachMessage(mach_port_t port, mach_msg_header_t *msg, mach_msg_size_t size);
@@ -350,11 +427,6 @@ static inline bool OmniBridge_IsDeadNameType(mach_port_type_t ptype) {
 
 bool OmniBridge_GetWindowPID(int32_t cid, uint32_t wid, pid_t *outPID);
 bool OmniBridge_IsProcessTrusted(void);
-AXUIElementRef OmniBridge_CopyWindowAXElement(pid_t pid, uint32_t wid);
-bool OmniBridge_SetWindowPosition(AXUIElementRef windowElement, CGPoint pos);
-bool OmniBridge_SetWindowSize(AXUIElementRef windowElement, CGSize size);
-bool OmniBridge_RaiseWindow(AXUIElementRef windowElement);
-bool OmniBridge_FocusWindow(AXUIElementRef windowElement);
 
 /* ========================================================================= */
 /* System Gestures & DisplayLink / VBlank Synchronization                    */
@@ -368,6 +440,7 @@ void* OmniBridge_CreateDisplayLink(OmniDisplayLinkCallback callback, void *userD
 bool OmniBridge_StartDisplayLink(void *displayLinkRef);
 bool OmniBridge_StopDisplayLink(void *displayLinkRef);
 void OmniBridge_DestroyDisplayLink(void *displayLinkRef);
+double OmniBridge_HostTimeToSeconds(uint64_t hostTime);
 
 /* ========================================================================= */
 /* Live Multi-Touch Trackpad Hardware Ingestion Bridge (MultitouchSupport)   */
@@ -516,6 +589,287 @@ void* _Nullable OmniBridge_ResolveSkyLightSymbol(const char * _Nullable name);
  */
 bool OmniBridge_IsSkyLightLoaded(void);
 
+/* ========================================================================= */
+/* Window Server Corner Radii & Notification Query SPIs                      */
+/* ========================================================================= */
+
+/**
+ * SkyLight WindowServer Notification Types
+ */
+#define kOmniSLSNotifyWindowMoved           ((uint32_t)806)
+#define kOmniSLSNotifyWindowResized         ((uint32_t)807)
+#define kOmniSLSNotifyWindowOrdered         ((uint32_t)808)
+#define kOmniSLSNotifyWindowFocusChanged    ((uint32_t)1508)
+
+/**
+ * Resolves the corner radii for a window ID via SkyLight window query iterator.
+ * Populates radii[4] with [topLeft, topRight, bottomRight, bottomLeft] in points.
+ *
+ * @param wid The target WindowServer window ID.
+ * @param radii Array of 4 doubles to receive [topLeft, topRight, bottomRight, bottomLeft].
+ * @return true if radii were resolved and copied; false if window not found or symbol unavailable.
+ */
+bool OmniBridge_CopyWindowCornerRadii(uint32_t wid, double radii[4]);
+
+/**
+ * Resolves the corner radii for a window ID specifying an explicit SkyLight connection ID.
+ */
+bool OmniBridge_CopyWindowCornerRadiiWithConnection(int32_t cid, uint32_t wid, double radii[4]);
+
+/**
+ * Callback function pointer type for WindowServer connection notifications.
+ */
+typedef void (*OmniWindowNotifyProc)(
+    uint32_t eventType,
+    const void * _Nullable eventData,
+    size_t dataLength,
+    void * _Nullable userData
+);
+
+/**
+ * Registers a connection notification callback for a specific SkyLight event type.
+ */
+CGError OmniBridge_RegisterConnectionNotifyProc(
+    int32_t cid,
+    OmniWindowNotifyProc _Nonnull proc,
+    uint32_t eventType,
+    void * _Nullable userData
+);
+
+/**
+ * Removes a previously registered connection notification callback.
+ */
+CGError OmniBridge_RemoveConnectionNotifyProc(
+    int32_t cid,
+    OmniWindowNotifyProc _Nonnull proc,
+    uint32_t eventType,
+    void * _Nullable userData
+);
+
+/**
+ * Registers interest in receiving notifications for a specific set of window IDs.
+ */
+CGError OmniBridge_RequestNotificationsForWindows(
+    int32_t cid,
+    const uint32_t * _Nonnull windowList,
+    int32_t windowCount
+);
+
+/* ========================================================================= */
+/* Runtime AX Mutation Tracking for Verification                             */
+/* ========================================================================= */
+
+/**
+ * Returns the cumulative count of public AXUIElement mutations.
+ * Used by tests to empirically verify zero public AX mutations in production paths.
+ */
+uint64_t OmniBridge_GetAXMutationCount(void);
+
+/**
+ * Resets the public AXUIElement mutation spy counter to zero.
+ */
+void OmniBridge_ResetAXMutationCount(void);
+
+/* ========================================================================= */
+/* Private SkyLight Window Movement, Shaping & Fronting SPIs                 */
+/* ========================================================================= */
+
+/**
+ * Process Serial Number modes for OmniBridge_SetFrontProcessWithOptions
+ */
+#define kOmniCPSAllWindows       ((uint32_t)0x100)
+#define kOmniCPSUserGenerated    ((uint32_t)0x200)
+#define kOmniCPSNoWindows        ((uint32_t)0x400)
+
+/**
+ * Directly moves a window origin in WindowServer coordinate space.
+ *
+ * @param cid WindowServer connection ID.
+ * @param wid Target window ID.
+ * @param point Target origin in screen points.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_MoveWindow(int32_t cid, uint32_t wid, CGPoint point);
+
+/**
+ * Moves a window and all associated child surfaces in its movement group.
+ *
+ * @param cid WindowServer connection ID.
+ * @param wid Target parent window ID.
+ * @param point Target origin in screen points.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_MoveWindowWithGroup(int32_t cid, uint32_t wid, CGPoint point);
+
+/**
+ * Sets the window shape / frame boundary region in WindowServer.
+ *
+ * @param cid WindowServer connection ID.
+ * @param wid Target window ID.
+ * @param xOffset X offset of shape region.
+ * @param yOffset Y offset of shape region.
+ * @param shapeRegion Shape region created via OmniBridge_CreateRegionWithRect.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_SetWindowShape(int32_t cid, uint32_t wid, float xOffset, float yOffset, CFTypeRef _Nullable shapeRegion);
+
+/**
+ * Creates a CoreGraphics shape region from a CGRect.
+ * Ownership: Follows CoreFoundation Create Rule (+1 retain count). Caller must CFRelease when done.
+ *
+ * @param rect Bounding rectangle for the region.
+ * @param outRegion Output pointer to receive retained CFTypeRef shape region.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_CreateRegionWithRect(CGRect rect, CFTypeRef * _Nullable outRegion);
+
+/**
+ * Activates and fronts an application process and optionally focuses target window.
+ * Replaces NSRunningApplication.activate() and AXUIElementPerformAction(kAXRaiseAction).
+ *
+ * @param psn Pointer to target application ProcessSerialNumber.
+ * @param wid Target window ID to front (or 0 for application-level fronting).
+ * @param mode CPS mode flags (e.g. kOmniCPSUserGenerated).
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_SetFrontProcessWithOptions(ProcessSerialNumber * _Nullable psn, uint32_t wid, uint32_t mode);
+
+/**
+ * Resolves a UNIX PID to its Carbon/ProcessManager ProcessSerialNumber (PSN).
+ *
+ * @param pid Process ID of target application.
+ * @param outPSN Output pointer to receive ProcessSerialNumber.
+ * @return true on success, false if PID invalid or symbol unavailable.
+ */
+bool OmniBridge_GetProcessSerialNumber(pid_t pid, ProcessSerialNumber * _Nullable outPSN);
+
+/**
+ * Binds the frontmost application process strictly to a managed space ID,
+ * preventing cross-space focus bleeding during workspace switches.
+ *
+ * @param cid WindowServer connection ID.
+ * @param spaceID Managed space ID.
+ * @param psn ProcessSerialNumber of the front application.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_SetSpaceFrontPSN(int32_t cid, uint64_t spaceID, ProcessSerialNumber psn);
+
+/**
+ * Queries WindowServer tags and parent window relationship for a window via SLSWindowIterator.
+ *
+ * @param cid WindowServer connection ID.
+ * @param wid Target window ID.
+ * @param outTags Pointer to receive 64-bit window tags.
+ * @param outParentID Pointer to receive parent window ID (or 0 if top-level).
+ * @return true if window was found, false otherwise.
+ */
+bool OmniBridge_GetWindowTagsAndParent(int32_t cid, uint32_t wid, uint64_t * _Nullable outTags, uint32_t * _Nullable outParentID);
+
+/**
+ * Posts a raw CPS event record to a target process via SLPSPostEventRecordTo.
+ *
+ * @param psn Target ProcessSerialNumber.
+ * @param bytes 256-byte event record buffer.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_PostEventRecordTo(ProcessSerialNumber * _Nullable psn, const uint8_t * _Nullable bytes);
+
+/**
+ * Focuses a specific window within a process without raising sibling windows,
+ * performing focus handoff (event type 0x0D) from prevWID to targetWID if prevWID > 0,
+ * followed by _SLPSSetFrontProcessWithOptions and synthetic mouseDown/mouseUp key events.
+ *
+ * @param psn Target ProcessSerialNumber.
+ * @param targetWID Window ID of the window to activate and make key.
+ * @param prevWID Window ID of the previously focused window (or 0 if none/different process).
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_FocusTargetWindowInProcess(ProcessSerialNumber * _Nullable psn, uint32_t targetWID, uint32_t prevWID);
+
+/**
+ * Queries the key code and modifier mask for a symbolic hotkey.
+ *
+ * @param hotkey Symbolic hotkey ID.
+ * @param outKey Pointer to receive virtual keycode.
+ * @param outMods Pointer to receive modifier mask.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_GetSymbolicHotKeyValue(uint32_t hotkey, uint32_t * _Nullable outKey, uint32_t * _Nullable outMods);
+
+/**
+ * Checks whether a symbolic hotkey is enabled.
+ *
+ * @param hotkey Symbolic hotkey ID.
+ * @return true if enabled, false otherwise.
+ */
+bool OmniBridge_IsSymbolicHotKeyEnabled(uint32_t hotkey);
+
+/**
+ * Enables or disables a symbolic hotkey.
+ *
+ * @param hotkey Symbolic hotkey ID.
+ * @param enabled true to enable, false to disable.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_SetSymbolicHotKeyEnabled(uint32_t hotkey, bool enabled);
+
+/**
+ * Batch queries symbolic hotkey keycodes, modifier masks, and enabled states.
+ *
+ * @param hotkeyIDs Array of hotkey IDs (count <= 256).
+ * @param count Number of hotkey IDs.
+ * @param outKeys Optional array of uint16_t to receive keycodes (or NULL).
+ * @param outMods Optional array of uint32_t to receive modifier masks (or NULL).
+ * @param outEnabled Optional array of bool to receive enabled states (or NULL).
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_GetSymbolicHotKeyValuesAndStates(
+    const uint32_t * _Nullable hotkeyIDs,
+    uint32_t count,
+    uint16_t * _Nullable outKeys,
+    uint32_t * _Nullable outMods,
+    bool * _Nullable outEnabled
+);
+
+/**
+ * Returns the space type for a given space ID via SLSSpaceGetType.
+ * Types: 0 = User/Desktop, 1 = Fullscreen, 2 = SystemTile (native macOS 15+ tile), 3 = Invalid.
+ *
+ * @param cid WindowServer connection ID.
+ * @param spaceID Space ID to query.
+ * @return Space type integer.
+ */
+int32_t OmniBridge_GetSpaceType(int32_t cid, uint64_t spaceID);
+
+/**
+ * Warps the system pointer immediately to the specified global coordinates via SLSWarpCursorPosition (MIG 30224).
+ *
+ * @param cid WindowServer connection ID.
+ * @param x Global X coordinate in display space.
+ * @param y Global Y coordinate in display space.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_WarpCursorPosition(int32_t cid, float x, float y);
+
+/**
+ * Sets the mouse focus window at the server level via SLSSetMouseFocusWindow (MIG 30088).
+ * Protected by com.apple.private.skylight.mouse-focus-thief entitlement.
+ *
+ * @param cid WindowServer connection ID.
+ * @param wid Window ID to focus, or 0 to clear.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_SetMouseFocusWindow(int32_t cid, uint32_t wid);
+
+/**
+ * Directs WindowServer to route mouse tracking directly to this connection via SLSTakeMouseFocusTracking (MIG 30698).
+ * Protected by com.apple.private.skylight.mouse-focus-thief entitlement.
+ *
+ * @param cid WindowServer connection ID.
+ * @param enable true to take mouse focus tracking, false to release.
+ * @return kCGErrorSuccess on success, or CGError code.
+ */
+CGError OmniBridge_TakeMouseFocusTracking(int32_t cid, bool enable);
 
 /* ========================================================================= */
 /* DockBridge Backward Compatibility Aliases                                 */
@@ -537,12 +891,22 @@ bool OmniBridge_IsSkyLightLoaded(void);
 #define DockBridge_TransactionSetWindowAlpha      OmniBridge_TransactionSetWindowAlpha
 #define DockBridge_TransactionMoveWindowsToSpace  OmniBridge_TransactionMoveWindowsToSpace
 #define DockBridge_TransactionSetWindowLockedBounds OmniBridge_TransactionSetWindowLockedBounds
+#define DockBridge_TransactionMoveWindowWithGroup OmniBridge_TransactionMoveWindowWithGroup
+#define DockBridge_TransactionClearWindowLockedBounds OmniBridge_TransactionClearWindowLockedBounds
+#define DockBridge_HostTimeToSeconds              OmniBridge_HostTimeToSeconds
 #define DockBridge_CopyDisplayUUID                OmniBridge_CopyDisplayUUID
 #define DockBridge_SetUniversalOwner              OmniBridge_SetUniversalOwner
 #define DockBridge_SetOtherUniversalConnection    OmniBridge_SetOtherUniversalConnection
 #define DockBridge_IsUniversalOwner               OmniBridge_IsUniversalOwner
 #define DockBridge_ResetUniversalOwner            OmniBridge_ResetUniversalOwner
+#define DockBridge_SetWindowTrustedForObscuring   OmniBridge_SetWindowTrustedForObscuring
 #define DockBridge_TransactionSetWindowSystemLevel OmniBridge_TransactionSetWindowSystemLevel
+#define DockBridge_TransactionSetWindowTrustedForObscuring OmniBridge_TransactionSetWindowTrustedForObscuring
+#define DockBridge_TransactionSetWindowTouchCornerResizeRegion OmniBridge_TransactionSetWindowTouchCornerResizeRegion
+#define DockBridge_TransactionSetWindowTransform3D OmniBridge_TransactionSetWindowTransform3D
+#define DockBridge_CopyCleansedOnScreenWindowDescriptions OmniBridge_CopyCleansedOnScreenWindowDescriptions
+#define DockBridge_CopyFrontWindowIDForPID        OmniBridge_CopyFrontWindowIDForPID
+#define DockBridge_CopyCornerTouchResizeRegionLegacy OmniBridge_CopyCornerTouchResizeRegionLegacy
 #define DockBridge_AddWindowToWindowMovementGroup OmniBridge_AddWindowToWindowMovementGroup
 #define DockBridge_RemoveWindowFromWindowMovementGroup OmniBridge_RemoveWindowFromWindowMovementGroup
 #define DockBridge_CaptureWindowContents          OmniBridge_CaptureWindowContents
@@ -555,11 +919,49 @@ bool OmniBridge_IsSkyLightLoaded(void);
 #define DockBridge_ReceiveDeadNameNotification    OmniBridge_ReceiveDeadNameNotification
 #define DockBridge_GetWindowPID                   OmniBridge_GetWindowPID
 #define DockBridge_IsProcessTrusted               OmniBridge_IsProcessTrusted
-#define DockBridge_CopyWindowAXElement            OmniBridge_CopyWindowAXElement
-#define DockBridge_SetWindowPosition              OmniBridge_SetWindowPosition
-#define DockBridge_SetWindowSize                  OmniBridge_SetWindowSize
-#define DockBridge_RaiseWindow                    OmniBridge_RaiseWindow
-#define DockBridge_FocusWindow                    OmniBridge_FocusWindow
+#define DockBridge_GetAXMutationCount             OmniBridge_GetAXMutationCount
+#define DockBridge_ResetAXMutationCount           OmniBridge_ResetAXMutationCount
+#define DockBridge_MoveWindow                     OmniBridge_MoveWindow
+#define DockBridge_MoveWindowWithGroup            OmniBridge_MoveWindowWithGroup
+#define DockBridge_SetWindowShape                 OmniBridge_SetWindowShape
+#define DockBridge_CreateRegionWithRect           OmniBridge_CreateRegionWithRect
+#define DockBridge_SetFrontProcessWithOptions     OmniBridge_SetFrontProcessWithOptions
+#define DockBridge_GetProcessSerialNumber         OmniBridge_GetProcessSerialNumber
+#define DockBridge_SetSpaceFrontPSN               OmniBridge_SetSpaceFrontPSN
+#define DockBridge_GetWindowTagsAndParent         OmniBridge_GetWindowTagsAndParent
+#define DockBridge_PostEventRecordTo              OmniBridge_PostEventRecordTo
+#define DockBridge_FocusTargetWindowInProcess     OmniBridge_FocusTargetWindowInProcess
+#define DockBridge_GetSymbolicHotKeyValue         OmniBridge_GetSymbolicHotKeyValue
+#define DockBridge_IsSymbolicHotKeyEnabled        OmniBridge_IsSymbolicHotKeyEnabled
+#define DockBridge_SetSymbolicHotKeyEnabled       OmniBridge_SetSymbolicHotKeyEnabled
+#define DockBridge_GetSymbolicHotKeyValuesAndStates OmniBridge_GetSymbolicHotKeyValuesAndStates
+#define DockBridge_GetSpaceType                   OmniBridge_GetSpaceType
+#define DockBridge_WarpCursorPosition             OmniBridge_WarpCursorPosition
+#define DockBridge_SetMouseFocusWindow            OmniBridge_SetMouseFocusWindow
+#define DockBridge_TakeMouseFocusTracking         OmniBridge_TakeMouseFocusTracking
+#define DockBridge_CopyDisplayInfoDictionary       OmniBridge_CopyDisplayInfoDictionary
+#define DockBridge_BeginDisplayConfiguration       OmniBridge_BeginDisplayConfiguration
+#define DockBridge_ConfigureDisplayOrigin          OmniBridge_ConfigureDisplayOrigin
+#define DockBridge_CompleteDisplayConfiguration    OmniBridge_CompleteDisplayConfiguration
+#define DockBridge_CancelDisplayConfiguration      OmniBridge_CancelDisplayConfiguration
+#define DockBridge_RestorePermanentDisplayConfiguration OmniBridge_RestorePermanentDisplayConfiguration
+#define DockBridge_GetDisplayMenubarHeight         OmniBridge_GetDisplayMenubarHeight
+#define DockBridge_SetDockRectWithReason           OmniBridge_SetDockRectWithReason
+#define DockBridge_CaptureWindowsContentsToRectWithOptions OmniBridge_CaptureWindowsContentsToRectWithOptions
+#define DockBridge_HWCaptureWindowListInRect       OmniBridge_HWCaptureWindowListInRect
+#define DockBridge_SACLockScreenImmediate          OmniBridge_SACLockScreenImmediate
+#define DockBridge_SecondsSinceLastInputEvent      OmniBridge_SecondsSinceLastInputEvent
+#define DockBridge_CreateKeepAwakeAssertion        OmniBridge_CreateKeepAwakeAssertion
+#define DockBridge_ReleaseKeepAwakeAssertion       OmniBridge_ReleaseKeepAwakeAssertion
+#define DockBridge_SetDisplayPowerMode             OmniBridge_SetDisplayPowerMode
+#define DockBridge_GetDisplayPowerMode             OmniBridge_GetDisplayPowerMode
+#define DockBridge_RequestDisplaysIdle             OmniBridge_RequestDisplaysIdle
+#define DockBridge_SleepSystem                     OmniBridge_SleepSystem
+#define DockBridge_TransactionSetWindowCornerRadius OmniBridge_TransactionSetWindowCornerRadius
+#define DockBridge_TransactionSetWindowContentBlurRadius OmniBridge_TransactionSetWindowContentBlurRadius
+#define DockBridge_TransactionSetWindowBrightness  OmniBridge_TransactionSetWindowBrightness
+#define DockBridge_SetWindowListBrightness         OmniBridge_SetWindowListBrightness
+#define DockBridge_SetWindowShadowAndRimParameters OmniBridge_SetWindowShadowAndRimParameters
 
 #pragma clang diagnostic pop
 

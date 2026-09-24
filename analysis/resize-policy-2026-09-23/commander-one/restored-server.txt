@@ -1,0 +1,4 @@
+READY pid=13218 cid=2792267
+QUERY wid=906 frame=2559,45,1259,1380
+STATUS wid=906 bounds_result=0 frame=2559,45,1259,1380 owner_result=0 owner_cid=703619 pid_ok=1 pid=9068
+DONE

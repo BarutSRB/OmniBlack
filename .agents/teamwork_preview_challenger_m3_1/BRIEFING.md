@@ -1,7 +1,7 @@
-# BRIEFING — 2026-09-18T12:04:00Z
+# BRIEFING — 2026-09-19T04:19:30Z
 
 ## Mission
-Empirically challenge the backoff timing curves, cancellation latency, and capping under AddressSanitizer for WatchdogSupervisor and OmniBridge dead-name recovery.
+Empirically stress test and verify Milestone M3 Configuration & TOML Parsing (`OmniConfig`, `BorderOrder`, `AnimationConfig`, `CubicBezierConfig`, `SpringConfiguration`) against extreme coordinates, legacy configs, roundtrip idempotency, and border order parsing.
 
 ## 🔒 My Identity
 - Archetype: challenger
@@ -19,35 +19,42 @@ Empirically challenge the backoff timing curves, cancellation latency, and cappi
 - Write only to own folder (/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m3_1/)
 
 ## Current Parent
-- Conversation ID: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Updated: not yet
+- Conversation ID: 8653fecb-0ead-471b-a436-434589bc065e
+- Updated: 2026-09-19T04:12:33Z
 
 ## Review Scope
-- **Files to review**: Sources/OmniBridge/OmniBridge.c, Sources/OmniCore/WatchdogSupervisor.swift, Tests/OmniCoreTests/WatchdogSupervisorBackoffTests.swift, Tests/OmniCoreTests/Phase5IntegrationTests.swift, Tests/OmniCoreTests/WatchdogSupervisorAdversarialTests.swift
-- **Interface contracts**: PLAN.md, ORIGINAL_REQUEST.md
-- **Review criteria**: Backoff timing progression, maximum backoff capping, cancellation latency under requestCleanShutdown(), AddressSanitizer cleanliness, Mach dead-name deallocation.
+- **Files to review**: `Sources/OmniCore/OmniConfig.swift`, `Sources/OmniCore/AnimationCurve.swift`, `Tests/OmniCoreTests/OmniConfigTests.swift`, `Tests/OmniCoreTests/OmniConfigEmpiricalChallengerTests.swift`
+- **Interface contracts**: `PROJECT.md`, `ORIGINAL_REQUEST.md` (R3)
+- **Review criteria**: Extreme bezier coordinates ($x < 0, x > 1$, NaN, negative damping), missing tables, empty strings, backward compatibility with legacy configs, roundtrip idempotency, case-insensitive border order parsing and invalid fallback.
 
 ## Attack Surface
 - **Hypotheses tested**:
-  - H1: Backoff curve follows exponential scaling and respects ceiling cap under ASan (CONFIRMED).
-  - H2: `requestCleanShutdown()` interrupts backoff sleep with low latency (<100ms) without blocking (CONFIRMED, avg 0.07ms).
-  - H3: Boundary backoff parameters (0.0, negative, multiplier 1.0, attempt = Int.max) do not crash or produce NaN/inf (CONFIRMED).
-  - H4: Rapid concurrent clean shutdown calls during sleep do not cause race conditions or deadlocks under ASan (CONFIRMED).
+  - H1 (Extreme Coordinates): $x_1 < 0$ and $x_2 > 1$ are strictly clamped to $[0, 1]$ while negative $y_1$ (anticipation) and $y_2 > 1$ (overshoot) are preserved. (CONFIRMED)
+  - H2 (Infinity & NaN Robustness): `inf`, `-inf`, and `nan` floating values in TOML are safely parsed or rejected without unhandled fatal errors or infinite solver loops. (CONFIRMED)
+  - H3 (Negative Damping Rejection): Negative damping and non-positive stiffness/mass/frequency across table, modal, and array forms throw `TOMLError.typeMismatch`. (CONFIRMED)
+  - H4 (Missing Tables & Empty Strings): Empty TOML documents or missing sections cleanly preserve defaults; empty strings fall back safely. (CONFIRMED)
+  - H5 (Backward Compatibility): Legacy TOML configs without `[animations]` cleanly populate all animation and border defaults. (CONFIRMED)
+  - H6 (Roundtrip Idempotency): Three-step decode-serialize-decode cycles ($C_1 \to S_1 \to C_2 \to S_2 \to C_3$) maintain exact structural and string idempotency. (CONFIRMED)
+  - H7 (Border Order): Case-insensitive parsing and aliases map correctly to `.belowWindow` and `.aboveWindow`, and unrecognized tokens safely default to `.belowWindow`. (CONFIRMED)
+  - H8 (Concurrency & Fuzzing): Multi-threaded concurrent parsing across 20 tasks and 20 malformed TOML permutations run with zero crashes or race conditions. (CONFIRMED)
 - **Vulnerabilities found**:
-  - Concurrency observation: Task-wide port counting in stress tests is sensitive to Swift Concurrency thread pool creation when tests run in parallel across test suites. The underlying `WatchdogSupervisor` and `OmniBridge` dead-name deallocation itself is 100% leak-free and transitions all port rights to `KERN_INVALID_NAME`.
+  - Duplicate key redefinition: `TOMLParser` strictly rejects duplicate keys in the same section with `TOMLError.duplicateKey`, adhering strictly to the TOML 1.0.0 specification.
 - **Untested angles**:
-  - Live kernel SIGKILL stress on actual multi-display WindowServer SkyLight connection (requires interactive desktop session).
+  - Live file descriptor watching on real external NFS or SMB network-mounted filesystems.
 
 ## Loaded Skills
 - None specified in dispatch.
 
 ## Key Decisions Made
-- Created `WatchdogSupervisorAdversarialTests.swift` with ContinuousClock wall-clock measurement telemetry and 10-trial cancellation latency benchmark.
-- Verified 12/12 `WatchdogSupervisorBackoffTests` and 6/6 `WatchdogSupervisorAdversarialTests` (total 25 watchdog tests across 3 suites) pass under `--sanitize=address`.
+- Authored comprehensive empirical test suite `Tests/OmniCoreTests/OmniConfigEmpiricalChallengerTests.swift` containing 16 test cases across 5 dedicated test suites.
+- Verified `swift build` passes with 0 warnings in Debug and Release modes.
+- Verified `swift test --filter OmniConfigTests` (36/36 tests pass).
+- Verified `swift test --filter OmniConfigEmpiricalChallengerTests` (16/16 tests pass).
+- Verified `swift test --no-parallel` (606/606 tests pass across 65 suites).
 
 ## Artifact Index
 - DISPATCH.md — Initial dispatch instructions
 - BRIEFING.md — Working memory and status
 - progress.md — Liveness heartbeat and step tracking
 - handoff.md — 5-component empirical challenge report
-- Tests/OmniCoreTests/WatchdogSupervisorAdversarialTests.swift — Empirical challenge test suite
+- Tests/OmniCoreTests/OmniConfigEmpiricalChallengerTests.swift — Empirical challenge test suite

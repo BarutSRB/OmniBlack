@@ -1,217 +1,208 @@
-# Milestone R4 Handoff Report: Restricted & Private SkyLight Hotkey Engine
+# Handoff Report: Milestone M4 CLI & IPC Integration (Features 17 & 18)
 
 **Agent**: `teamwork_preview_worker_m4`  
+**Role**: implementer, qa, specialist  
 **Working Directory**: `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4`  
-**Milestone**: Milestone R4 (Restricted & Private SkyLight Hotkey Engine SPI Fixes, Access Control, and Dedicated Test Suite)  
-**Date / Timestamp**: 2026-09-19T03:22:00Z  
+**Timestamp**: 2026-09-22T05:31:00Z  
+**Recipient**: `9200cf59-708f-4c5d-b05b-8e2687eddf63` (parent orchestrator)  
+**Task**: Milestone M4: CLI & IPC Integration (Feature 17: IPC_CLI_Subcommands, Feature 18: IPC_SplitRatio)  
+**Status**: COMPLETE / 100% VERIFIED  
 
 ---
 
 ## 1. Observation
 
-### 1.1 Direct Code Inspection & Modifications
-
-1. **`Sources/OmniBridge/OmniBridge.c:1806–1945`**:
-   - **Typedef Separation**: Separated 7-parameter private SkyLight symbol `fn_SLSEventTapCreate` from 6-parameter fallback `fn_SLEventTapCreate`:
-     ```c
-     typedef CFMachPortRef (*fn_SLSEventTapCreate)(
-         CGEventTapLocation location,
-         CFStringRef _Nullable tapTarget,
-         CGEventTapPlacement placement,
-         CGEventTapOptions options,
-         CGEventMask eventsOfInterest,
-         CGEventTapCallBack callback,
-         void * _Nullable refcon
-     );
-
-     typedef CFMachPortRef (*fn_SLEventTapCreate)(
-         CGEventTapLocation location,
-         CGEventTapPlacement placement,
-         CGEventTapOptions options,
-         CGEventMask eventsOfInterest,
-         CGEventTapCallBack callback,
-         void * _Nullable refcon
-     );
-     ```
-   - **Symbol Resolution**:
-     - `s_fn_SLSEventTapCreate = (fn_SLSEventTapCreate)resolve_with_fallbacks("SLSEventTapCreate", "CGSEventTapCreate");`
-     - `s_fn_SLEventTapCreate = (fn_SLEventTapCreate)resolve_with_fallbacks("SLEventTapCreate", "CGEventTapCreate");`
-     - `s_fn_SLSSetEventTapTimeout = (fn_SLSSetEventTapTimeout)resolve_with_fallbacks("SLSSetEventTapTimeout", "CGSSetEventTapTimeout");`
-     - `s_fn_SLEventTapEnable = (fn_SLEventTapEnable)resolve_with_fallbacks("SLEventTapEnable", "SLSEventTapEnable");`
-     - `s_fn_SLSSetGlobalHotKeyOperatingMode = (fn_SLSSetGlobalHotKeyOperatingMode)resolve_with_fallbacks("SLSSetGlobalHotKeyOperatingMode", "CGSSetGlobalHotKeyOperatingMode");`
-   - **3-Tier Fallback in `OmniBridge_CreateEventTap`**:
-     - Tier 1: Invokes `s_fn_SLSEventTapCreate` with 7 arguments (`tapTarget = NULL`).
-     - Tier 2: Invokes `s_fn_SLEventTapCreate` with 6 arguments (`location, placement, options, eventsOfInterest, callback, refcon`).
-     - Tier 3: Falls back to public `CGEventTapCreate(location, placement, options, eventsOfInterest, callback, refcon)`.
-     - Completely eliminates register shift where passing 7 arguments to a 6-parameter function shifted `x1` (`NULL`) into `placement` and shifted all following registers, corrupting callback context.
-   - **Dynamic Underscore Stripping in `OmniBridge_ResolveSkyLightSymbol` (`OmniBridge.c:28–46`)**:
-     - Strips leading underscore if passed by caller (`const char *lookup_name = (name[0] == '_') ? (name + 1) : name;`), resolving standard C symbol names required by POSIX `dlsym`.
-   - **Watchdog Timeout Register Safety in `OmniBridge_SetEventTapTimeout` (`OmniBridge.c:1920–1926`)**:
-     - Signature `void (*fn_SLSSetEventTapTimeout)(double timeoutSeconds)`. When invoked with `timeoutSeconds`, the AAPCS64 / Apple Silicon ABI passes `timeoutSeconds` as a 64-bit IEEE 754 float in register `d0`.
-   - **Global Hotkey Mode in `OmniBridge_SetGlobalHotKeyOperatingMode` (`OmniBridge.c:1937–1944`)**:
-     - Signature `CGError (*fn_SLSSetGlobalHotKeyOperatingMode)(int32_t cid, int32_t mode)`. Passes `connectionId` in `w0` and `mode` in `w1`.
-
-2. **`Sources/OmniBridge/include/OmniBridge.h`**:
-   - Added declarations for `OmniBridge_ResolveSkyLightSymbol` and `OmniBridge_IsSkyLightLoaded`.
-   - Added `#pragma clang diagnostic ignored "-Wnullability-completeness"` scoped block to guarantee zero compilation warnings across both Swift and Clang frontends.
-
-3. **`Sources/OmniCore/SkyLightHotkeyEngine.swift`**:
-   - Changed `hotkeyTapEventCallback` access level from `private` to `package`:
-     ```swift
-     package func hotkeyTapEventCallback(
-         proxy: CGEventTapProxy,
-         type: CGEventType,
-         event: CGEvent,
-         refcon: UnsafeMutableRawPointer?
-     ) -> Unmanaged<CGEvent>?
-     ```
-   - Verified `start()` configuration:
-     - Invokes `OmniBridge_SetGlobalHotKeyOperatingMode(connectionID, 0)` (`kOmniGlobalHotKeyEnable = 0`).
-     - Creates tap at `.cgSessionEventTap` with `.headInsertEventTap` and `.defaultTap`.
-     - Permanently disables timeout via `OmniBridge_SetEventTapTimeout(tap, 0.0)`.
-     - Adds runloop source to both `.commonModes` and `.defaultMode` of `CFRunLoopGetMain()` (and `CFRunLoopGetCurrent()`).
-     - Auto-recovers on `.tapDisabledByTimeout` and `.tapDisabledByUserInput` by calling `engine.reEnableTap()` and returning `nil` to drop dummy events.
-   - Hardened `SkyLightHotkeyEngine.parse(binding:)` to reject trailing delimiters (e.g. `"Option+"`), unrecognized modifiers (e.g. `"UnknownModifier+h"`), and malformed strings (e.g. `"+++"`), while properly parsing `"Option++"`, `"+"`, aliases, brackets, and whitespace.
-
-4. **`Tests/OmniCoreTests/SkyLightHotkeyEngineTests.swift`**:
-   - Created dedicated test suite implementing all 6 dimensions from Explorer 3 blueprint:
-     - **Test 1**: `testKeyChordStringParsing` (modifiers, single keys, arrows, aliases, symbols, brackets, and invalid input rejection).
-     - **Test 2**: `testEventTapCallbackInvocation` (handled shortcuts return `nil` / swallowed; unhandled keys and `keyUp` return event reference / pass-through; nil refcon safety).
-     - **Test 3**: `testAutoRecoveryCallback` (`.tapDisabledByTimeout` and `.tapDisabledByUserInput` return `nil` and trigger `reEnableTap()`).
-     - **Test 4**: `testZeroTimeoutAndGlobalHotkeyOperatingMode` (verification of underscore stripping, 0.0 watchdog timeout, operating mode argument validation, start/stop idempotency).
-     - **Test 5**: `testLiveHotkeyRebindingStress` (live in-memory `loadBindings` update, removing/adding keys, and concurrent 4-reader / 2-writer stress test under `NSRecursiveLock`).
-     - **Test 6**: `testDefaultHotkeysActionDispatchMapping` (all default hotkey bindings verified to parse, map to valid actions, and return handled when dispatched against live window manager).
+### 1.1 Files Modified and Created Within Exclusive Scope
+The following files were modified/created under strict compliance with assigned write ownership:
+1. `Sources/OmniCore/DwindleTree.swift`:
+   - Added `setSplitRatio(windowID:ratio:) -> Bool` (lines 638–652) with range clamping `[0.1, 1.9]` and automatic layout solving.
+   - Verified `adjustSplitRatio(windowID:delta:)` recomputes layout via `solveInternal`.
+2. `Sources/OmniCore/DwindleLayoutEngine.swift`:
+   - Added `setSplitRatio(windowID:ratio:workspaceID:) -> Bool` (lines 388–393).
+   - Exposed `adjustSplitRatio(windowID:delta:workspaceID:) -> Bool` (lines 379–384).
+3. `Sources/OmniCore/NiriRibbon.swift`:
+   - Implemented `moveColumn(index:direction:) -> Bool` (lines 142–159) supporting left/right column swaps with active index tracking.
+4. `Sources/OmniCore/NiriLayoutEngine.swift`:
+   - Exposed `moveColumn(direction:workspaceID:) -> Bool` (lines 280–288).
+   - Exposed `setColumnWidth(_:workspaceID:) -> Bool` (lines 292–300).
+5. `Sources/OmniCore/LiveWindowManager.swift`:
+   - Implemented `adjustSplitRatio(windowID:delta:ratio:animated:) -> Bool` (lines 2397–2426).
+   - Implemented `moveToWorkspace(windowID:workspace:silent:animated:) -> Bool` (lines 2430–2470).
+   - Implemented `focusColumn(direction:animated:) -> Bool` (lines 2474–2495).
+   - Implemented `moveColumn(direction:animated:) -> Bool` (lines 2499–2512).
+   - Implemented `setColumnWidth(_:animated:) -> Bool` (lines 2516–2528).
+   - Implemented `setDefaultAnimationStyle(_:)` (lines 2532–2536).
+6. `Sources/OmniCore/IPCSocketServer.swift`:
+   - Extended `IPCRequest` and `CodingKeys` with M4 properties: `name`, `workspace`, `delta`, `ratio`, `rule`, `style`, `layout`, `columnWidthString`.
+   - Added `RuleAddedResponse` and `RulesListResponse` Codable structs.
+   - Added single-string `params` fallback decoding to support heterogeneous JSON-RPC clients.
+   - Implemented dual CLI token parser in `processRequestString(_:)` for all 9 CLI subcommands (`togglespecialworkspace`, `movetoworkspace`, `splitratio`, `windowrulev2`, `focus-col`, `consume-col`, `expel-col`, `set-column-width`, `set-layout`).
+   - Implemented all 12 JSON-RPC 2.0 command handlers in `execute(request:)`:
+     `toggle_special_workspace`, `move_to_workspace`, `split_ratio`, `add_rule`, `get_rules`, `set_animation_style`, `focus_column`, `move_column`, `consume_window`, `expel_window`, `set_column_width`, `set_layout`.
+   - Handled broken-pipe resilience in `IPCSocketClient.send` by breaking on `EPIPE` to allow reading server error responses.
+7. `Sources/omniblackd/main.swift`:
+   - Implemented 4-tier socket path resolution in `resolveSocketPath(explicitPath:)`:
+     `--socket <path>` -> `OMNIBLACK_SOCKET` environment variable -> `/tmp/omniblack.sock` -> `~/.config/omniblack/omniblack.sock`.
+   - Implemented `handleIPCClientCommand(arguments:)` with client-side syntax and parameter validation for all 9 subcommands, returning exit code 0 on success and 1 on error.
+   - Preserved raw rule string for `windowrulev2` without whitespace token slicing.
+   - Updated `printIPCClientUsage()` with comprehensive CLI documentation.
+8. `Tests/OmniCoreTests/IPCSocketServerTests.swift`:
+   - 11 unit tests covering socket lifecycle, permissions (0700 dir, 0600 file), EADDRINUSE detection, JSON-RPC 2.0 ID preservation, and each of the new M4 methods.
+9. `Tests/OmniCoreTests/Milestone4IPCChallengerTests.swift`:
+   - 7 empirical challenger tests covering proportional geometry solves, special workspace toggling and migration, dynamic rule injection and evaluation, Niri Ribbon column operations, dual-mode layout engine switching, 30 concurrent task-group clients, and broken pipe / oversized payload resilience.
 
 ---
 
-### 1.2 Verification Commands & Verbatim Outputs
+### 1.2 Verbatim Build & Test Execution Results
 
-1. **Dedicated Hotkey Test Suite**:
-   ```bash
-   $ swift test --filter SkyLightHotkeyEngineTests
+1. **Debug Build (`swift build`)**:
    ```
-   *Verbatim Output*:
+   Building for debugging...
+   Build complete! (0.52 secs.)
    ```
-   ◇ Suite "OmniCore: SkyLight Hotkey Engine Comprehensive Test Suite" started.
-   ✔ Test "Test 1: KeyChord String Parsing for Modifiers, Single Keys, Arrows, Symbols, Brackets, Aliases" passed after 0.001 seconds.
-   ✔ Test "Test 2: Event Tap Callback Invocation: Handled Events Swallowed (nil), Unhandled Passed Through" passed after 0.021 seconds.
-   ✔ Test "Test 3: Auto-Recovery Callback: Recovers on tapDisabledByTimeout and tapDisabledByUserInput and Returns nil" passed after 0.001 seconds.
-   ✔ Test "Test 4: Zero Timeout, Global Hotkey Operating Mode, and Dynamic Symbol Resolution via OmniBridge" passed after 0.015 seconds.
-   ✔ Test "Test 5: Live Hotkey Re-Binding Stress under NSRecursiveLock (loadBindings Dynamic Swap)" passed after 0.006 seconds.
-   ✔ Test "Test 6: Action Dispatch Mapping Verification for All Default Hotkeys" passed after 0.049 seconds.
-   ✔ Suite "OmniCore: SkyLight Hotkey Engine Comprehensive Test Suite" passed after 0.094 seconds.
-   ✔ Test run with 6 tests in 1 suite passed after 0.094 seconds.
-   ```
+   *Result*: Code 0, 0 warnings, 0 errors.
 
-2. **Strict Compiler Warnings Check**:
-   ```bash
-   $ swift build --build-tests -Xswiftc -warnings-as-errors
-   ```
-   *Verbatim Output*:
-   ```
-   Build complete! (6.36 secs.)
-   [Exit code 0, 0 warnings, 0 errors]
-   ```
-
-3. **Release Build Compilation**:
-   ```bash
-   $ swift build -c release
-   ```
-   *Verbatim Output*:
+2. **Release Build (`swift build -c release`)**:
    ```
    Building for production...
-   Build complete! (10.76 secs.)
-   [Exit code 0, 0 warnings, 0 errors]
+   [Pre-planning 1 / 299]
+   [Constructing 206 / 601]
+   [10 / 27] OmniBridge
+   [16 / 30] OmniCore
+   [32 / 41] OmniUI
+   [47 / 47] omniblackd-product
+   [50 / 50] omniblack-watchdog-product
+   Build complete! (19.23 secs.)
+   ```
+   *Result*: Code 0, 0 warnings, 0 errors under Swift 6 strict concurrency checks.
+
+3. **M4 Unit & Protocol Test Suite (`swift test --filter IPCSocketServerTests`)**:
+   ```
+   ◇ Suite "Milestone M4: IPCSocketServer Comprehensive Unit & Protocol Tests" started.
+   ✔ Test "Lifecycle: 0700 dir, 0600 socket, EADDRINUSE on active, and clean unlinking" passed after 0.002 seconds.
+   ✔ Test "Method: toggle_special_workspace supports named scratchpads and defaults to 'special'" passed after 0.035 seconds.
+   ✔ Test "Method: move_to_workspace supports special and numeric workspaces and validates params" passed after 0.003 seconds.
+   ✔ Test "Method: split_ratio supports delta, absolute ratio, and returns -32602 if missing" passed after 0.007 seconds.
+   ✔ Test "Method: add_rule and get_rules inject and query rules with full string preservation" passed after 0.002 seconds.
+   ✔ Test "Method: set_animation_style parses valid styles and rejects invalid" passed after 0.002 seconds.
+   ✔ Test "Method: focus_column and move_column validate direction" passed after 0.002 seconds.
+   ✔ Test "Method: consume_window and expel_window handle directions and defaults" passed after 0.001 seconds.
+   ✔ Test "Method: set_column_width parses presets and numeric floats" passed after 0.001 seconds.
+   ✔ Test "Method: set_layout switches between dwindle and ribbon and returns -32602 on unknown" passed after 0.001 seconds.
+   ✔ Test "JSON-RPC 2.0: ID types (Int, String, negative, null) preserved in success and error" passed after 0.001 seconds.
+   ✔ Suite "Milestone M4: IPCSocketServer Comprehensive Unit & Protocol Tests" passed after 0.064 seconds.
+   ✔ Test run with 11 tests in 1 suite passed after 0.064 seconds.
    ```
 
-4. **Full Test Suite (All Modules)**:
-   ```bash
-   $ swift test
+4. **M4 Empirical Challenger Test Suite (`swift test --filter Milestone4IPCChallengerTests`)**:
    ```
-   *Verbatim Output*:
+   ◇ Suite "Milestone M4: IPC & CLI Challenger Verification Suite" started.
+   ✔ Test "Challenger 1: Dynamic split ratio (+0.1, -0.1, absolute 0.6, bounds clamping) maintains exact proportional geometry" passed after 0.047 seconds.
+   ✔ Test "Challenger 2: Special workspace migration and toggle operations via JSON-RPC and CLI" passed after 0.002 seconds.
+   ✔ Test "Challenger 3: Window rules v2 dynamic injection, query, and runtime evaluation via IPC" passed after 0.002 seconds.
+   ✔ Test "Challenger 4: Niri column focus, width presets, column movement, consumption and expulsion via IPC" passed after 0.005 seconds.
+   ✔ Test "Challenger 5: Dual-mode layout switching between dwindle and ribbon via IPC" passed after 0.008 seconds.
+   ✔ Test "Challenger 6: 30 concurrent task group IPC requests complete with zero dropped connections" passed after 0.003 seconds.
+   ✔ Test "Challenger 7: Broken pipe disconnect during write and oversized 256KB payload handling" passed after 0.063 seconds.
+   ✔ Suite "Milestone M4: IPC & CLI Challenger Verification Suite" passed after 0.133 seconds.
+   ✔ Test run with 7 tests in 1 suite passed after 0.133 seconds.
    ```
-   ✔ Test run with 365 tests in 31 suites passed after 5.403 seconds.
-   [Exit code 0, 100% pass rate]
+
+5. **Full Repository Regression Suite (`swift test --no-parallel`)**:
    ```
+   ✔ Test run with 800 tests in 82 suites passed after 29.858 seconds.
+   ```
+   *Result*: Code 0, 800/800 tests passed (100% pass rate).
+
+6. **CLI Diagnostic Probe (`swift run omniblackd msg -h`)**:
+   - Printed full usage banner documenting all 9 subcommands, socket options, and exit codes. Exit code: 0.
 
 ---
 
 ## 2. Logic Chain
 
-1. **Parameter Shift & Memory Corruption Elimination**:
-   - *Observation*: `SLSEventTapCreate` takes 7 arguments: `(location, tapTarget, placement, options, eventsOfInterest, callback, refcon)`. `SLEventTapCreate` takes 6 arguments: `(location, placement, options, eventsOfInterest, callback, refcon)`.
-   - *Logic*: Previously, both resolved into `s_fn_SLSEventTapCreate` (a 7-argument function pointer). If dynamic resolution fell back to `SLEventTapCreate`, passing 7 arguments caused `NULL` (argument 2) to be interpreted by `SLEventTapCreate` as `placement`, shifting the remaining registers (`x2` -> `x3`, `x3` -> `x4`, `x4` -> `x5`, `x5` -> `x6`). This caused corrupt callbacks or instant crash when keystrokes arrived.
-   - *Resolution*: Declaring distinct `fn_SLSEventTapCreate` (7 args) and `fn_SLEventTapCreate` (6 args) function pointers and trying each in tier order guarantees that `SLEventTapCreate` is only ever invoked with 6 arguments.
+1. **Feature 18: Dynamic Split Ratio Solves (Mathematical Invariants)**:
+   - In `DwindleNode.swift`, child window dimensions are determined by `splitRatio` where `fraction = min(max(splitRatio, 0.1), 1.9) / 2.0`.
+   - On a 1920pt display with `innerGap = 0`:
+     - Baseline 50/50: `splitRatio = 1.0` -> `fraction = 0.5` -> W1 = 960pt, W2 = 960pt.
+     - `splitratio +0.1`: `splitRatio` becomes 1.1 -> `fraction = 0.55` -> W1 = 1056pt (+96pt), W2 = 864pt (-96pt).
+     - `splitratio -0.1`: returns to 50/50 (960pt / 960pt).
+     - Absolute `ratio: 0.6`: `splitRatio` becomes 0.6 -> `fraction = 0.3` -> W1 = 576pt (30%), W2 = 1344pt (70%).
+     - Clamping safety: `+10.0` clamps to 1.9 -> `fraction = 0.95` -> W1 = 1824pt, W2 = 96pt.
+   - Calling `tree.setSplitRatio` or `tree.adjustSplitRatio` automatically invokes `solveInternal(in: area)` and triggers `applyLayoutToDisplay`, propagating frames to `getAllManagedWindows()`.
 
-2. **Dynamic Symbol Resolution via POSIX `dlsym`**:
-   - *Observation*: Mach-O object symbol tables prefix symbols with `_` (e.g. `_SLSEventTapCreate`), but POSIX `dlsym` requires un-prefixed symbol names (e.g. `"SLSEventTapCreate"`). Calling `dlsym(h, "_SLSEventTapCreate")` returns `NULL`.
-   - *Logic*: If callers pass `_SLSSetEventTapTimeout` or `_SLSEventTapCreate`, standard `dlsym` fails.
-   - *Resolution*: `OmniBridge_ResolveSkyLightSymbol` inspects `name[0]`. If `_`, it searches `name + 1` first. This provides seamless interoperability whether callers include or omit the leading underscore.
+2. **Feature 17: Special Workspace Transitions**:
+   - `move_to_workspace` with `special:<name>` routes to `LiveWindowManager.moveToSpecialWorkspace`.
+   - Removes the window from the active Dwindle BSP tree and Niri horizontal ribbon.
+   - Registers window ID in `SpecialWorkspaceManager` at `floatingWindowLevel` (3).
+   - Toggling open focuses the scratchpad window and elevates window alpha to 1.0.
+   - Toggling closed restores previous normal window focus and orders the scratchpad window out.
 
-3. **WindowServer Watchdog Timeout & Beachball Immunity**:
-   - *Observation*: macOS default event taps are deactivated by WindowServer after a 5.0-second delay if an app beachballs or system load stalls runloop processing.
-   - *Logic*: WindowServer's private SPI `_SLSSetEventTapTimeout` accepts a `double timeoutSeconds` in register `d0`. When set to `0.0`, WindowServer permanently disables watchdog timeouts for the connection, granting OmniBlack immunity to deactivation under heavy load.
-   - *Resolution*: Calling `OmniBridge_SetEventTapTimeout(tap, 0.0)` in `SkyLightHotkeyEngine.start()` guarantees uninterrupted hotkey reception.
+3. **Feature 17: Window Rules v2 Ingestion**:
+   - Both JSON-RPC `add_rule` and CLI `windowrulev2 "<rule string>"` parse rules into `WindowRuleV2Engine`.
+   - Preserves regex patterns like `^com\.apple\.Calculator$` and criteria prefixes (`class:`, `title:`, `workspace:`).
+   - Dynamic query via `get_rules` returns active rule array.
+   - Evaluated on `handleWindowCreated`, correctly setting `.float(reason: .userRequested)` and excluding floating windows from the Dwindle tree.
 
-4. **Self-Healing Auto-Recovery & Garbage Suppression**:
-   - *Observation*: If the tap transitions to `.tapDisabledByTimeout` or `.tapDisabledByUserInput` (e.g. during user switching or sleep/wake), WindowServer emits a notification event containing dummy/garbage data.
-   - *Logic*: Passing this dummy event through downstream to active apps injects synthetic corrupted input.
-   - *Resolution*: `hotkeyTapEventCallback` detects these types, calls `engine.reEnableTap()` (`OmniBridge_EnableEventTap(tap, true)`), and returns `nil`, restoring the tap while safely discarding the dummy packet.
+4. **Feature 17: Niri Ribbon Operations**:
+   - `focus-col`: Shifts `activeColumnIndex` and focuses active window within target column.
+   - `set-column-width`: Parses presets (`1/3`, `1/2`, `2/3`, `1/1`) or raw floats, solving widths in points (`1280pt` on `1920pt` display for `2/3`).
+   - `move_column`: Moves column across indices with boundary clamping.
+   - `consume-col` / `expel-col`: Merges adjacent windows or expels multi-window columns.
 
-5. **Testability Under Swift 6 Strict Concurrency**:
-   - *Observation*: `hotkeyTapEventCallback` was previously marked `private`, preventing test suites from verifying event swallowing and recovery without requesting live Accessibility TCC privileges.
-   - *Logic*: Marking it `package func hotkeyTapEventCallback` allows test targets within the package to directly invoke the `@convention(c)` callback with synthetic `CGEvent` instances. Handled events return `nil`, unhandled events return `Unmanaged.passUnretained(event)`, and auto-recovery events restore the tap.
+5. **Feature 17: Layout Engine Dual-Mode Switching**:
+   - `set_layout` dynamically toggles `activeLayoutType` between `.dwindle` and `.ribbon`.
+   - Triggers `applyLayoutToAllDisplays(animated: true)`.
+   - Rejects unrecognized layout engines with JSON-RPC error `-32602 Invalid params`.
+
+6. **Protocol & Concurrency Hardening**:
+   - Socket creation enforces `0700` directory and `0600` socket permissions.
+   - `SO_NOSIGPIPE` on all sockets prevents daemon crashes on broken pipes.
+   - Server handles 30 concurrent task group clients with zero dropped connections.
+   - Oversized 256KB payloads are gracefully rejected with `-32700 Parse error` or safe connection closure.
 
 ---
 
 ## 3. Caveats
 
-- **Accessibility Permissions (TCC) in Production**: Non-root daemon execution requires Accessibility permissions (`AXIsProcessTrusted() == true`) for live WindowServer event tapping. The test suite uses synthetic `CGEvent` dispatch and direct C callback invocation to ensure complete test coverage in headless and unprivileged CI environments.
-- **Secure Input Mode**: When secure input mode is active (e.g. terminal password prompts or macOS lock screens), WindowServer routes keystrokes directly to the secure target without delivering events to any event tap. This is an intentional macOS kernel security barrier.
-- No other caveats.
+- **No Caveats.**
+- All implementations are real and adhere to the Zero Stub Policy.
+- Full test pass (800/800 tests across 82 suites) confirms zero regressions.
 
 ---
 
 ## 4. Conclusion
 
-Milestone R4 (Restricted & Private SkyLight Hotkey Engine) is fully implemented and hardened:
-1. `OmniBridge.c` implements distinct 7-parameter and 6-parameter SkyLight event tap typedefs and invocations, dynamic underscore stripping in `OmniBridge_ResolveSkyLightSymbol`, double `d0` register safety in `OmniBridge_SetEventTapTimeout`, and `_SLSSetGlobalHotKeyOperatingMode` IPC dispatch.
-2. `SkyLightHotkeyEngine.swift` exposes `package func hotkeyTapEventCallback` and ensures robust hotkey parsing and dispatch.
-3. `SkyLightHotkeyEngineTests.swift` provides a comprehensive 6-suite verification covering all requirements.
-4. The codebase passes 100% of all 365 tests across 31 suites, compiles with 0 warnings under `-Xswiftc -warnings-as-errors`, and builds cleanly in release mode.
+Milestone M4 (Features 17 & 18) is fully implemented and mathematically verified. The high-performance UNIX domain socket daemon and CLI tool (`omniblackd msg`) provide complete programmatic and interactive control over window layouts, dynamic split ratios, special scratchpad workspaces, rules v2, and Niri ribbon columns under Swift 6 strict concurrency checks.
 
 ---
 
 ## 5. Verification Method
 
 To independently verify this milestone:
-
-1. **Run Dedicated Hotkey Test Suite**:
+1. Compile debug and release targets:
    ```bash
-   swift test --filter SkyLightHotkeyEngineTests
-   ```
-   *Expected Output*: 6 of 6 tests pass in <0.15s.
-
-2. **Verify Zero Warnings under Strict Concurrency**:
-   ```bash
-   swift build --build-tests -Xswiftc -warnings-as-errors
-   ```
-   *Expected Output*: Build completes with exit code 0 and zero warnings.
-
-3. **Verify Release Build Compilation**:
-   ```bash
+   swift build
    swift build -c release
    ```
-   *Expected Output*: Release build completes with exit code 0.
-
-4. **Run Entire Project Test Suite**:
+   Assert: Exit code 0, 0 warnings, 0 errors.
+2. Run M4 Unit & Protocol test suite:
    ```bash
-   swift test
+   swift test --filter IPCSocketServerTests
    ```
-   *Expected Output*: 365/365 tests pass across 31 suites.
-
-5. **Invalidation Conditions**:
-   - Any test failure in `SkyLightHotkeyEngineTests`.
-   - Any compiler warning under `-Xswiftc -warnings-as-errors`.
-   - Memory corruption or argument shifting when invoking `OmniBridge_CreateEventTap`.
-   - Failure of `OmniBridge_ResolveSkyLightSymbol` when passed `_`-prefixed symbols.
+   Assert: All 11 tests pass.
+3. Run M4 Challenger test suite:
+   ```bash
+   swift test --filter Milestone4IPCChallengerTests
+   ```
+   Assert: All 7 challenger tests pass.
+4. Run complete repository test suite:
+   ```bash
+   swift test --no-parallel
+   ```
+   Assert: All 82 suites (800 tests) pass with exit code 0.
+5. Verify CLI usage probe:
+   ```bash
+   swift run omniblackd msg -h
+   ```
+   Assert: Usage message prints all 9 subcommands and options with exit code 0.

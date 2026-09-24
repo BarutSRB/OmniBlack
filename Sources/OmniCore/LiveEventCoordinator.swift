@@ -159,17 +159,10 @@ public final class LiveEventCoordinator: @unchecked Sendable {
             }
         }
 
-        // Fallback: search window list for frontmost window of this PID
-        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
-        if let list = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] {
-            for dict in list {
-                if let wpid = (dict[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value, wpid == pid,
-                   let wid = (dict[kCGWindowNumber as String] as? NSNumber)?.uint32Value,
-                   let layer = (dict[kCGWindowLayer as String] as? NSNumber)?.int32Value, layer == 0 {
-                    windowManager.handleWindowFocused(wid: wid)
-                    break
-                }
-            }
+        // Fallback: search cleansed window list for frontmost window of this PID via WindowServer SPI
+        let frontWID = OmniBridge_CopyFrontWindowIDForPID(pid)
+        if frontWID > 0 {
+            windowManager.handleWindowFocused(wid: frontWID)
         }
     }
 
@@ -194,17 +187,13 @@ public final class LiveEventCoordinator: @unchecked Sendable {
             AXUIElementGetPid(element, &pid)
 
             var bounds = CGRect(x: 100, y: 100, width: 800, height: 600)
-            var posVal: CFTypeRef?
-            var sizeVal: CFTypeRef?
-            if AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &posVal) == .success,
-               AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &sizeVal) == .success,
-               let pos = posVal, let size = sizeVal,
-               CFGetTypeID(pos) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID() {
-                var pt = CGPoint.zero
-                var sz = CGSize.zero
-                AXValueGetValue(pos as! AXValue, .cgPoint, &pt)
-                AXValueGetValue(size as! AXValue, .cgSize, &sz)
-                bounds = CGRect(origin: pt, size: sz)
+            let cid = OmniBridge_GetConnectionID()
+            if cid > 0 {
+                var actualBounds = CGRect.zero
+                if OmniBridge_GetWindowBounds(cid, wid, &actualBounds) == .success,
+                   actualBounds.width > 0, actualBounds.height > 0 {
+                    bounds = actualBounds
+                }
             }
 
             var titleVal: CFTypeRef?

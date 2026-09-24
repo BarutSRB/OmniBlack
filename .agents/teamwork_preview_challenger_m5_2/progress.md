@@ -1,24 +1,16 @@
-# Progress: Milestone R5 Hardware Downscale, Floating Churn & Compositor Animation Loop Challenger
+# Progress: Milestone M5 Final Acceptance Challenger (CLI Validation, IPC Concurrency, Window Rules V2)
 
-Last visited: 2026-09-19T03:52:45Z
+Last visited: 2026-09-22T05:57:00Z
 
 ## Status
-- [x] Initialized BRIEFING.md and DISPATCH.md for Milestone R5
-- [x] Inspected `WindowTransaction.swift`, `LiveWindowManager.swift`, `CompositorAnimationLoop.swift`, `HardwareDownscaleIntegrationTests.swift`
-- [x] Ran worker integration tests: `swift test --filter HardwareDownscaleIntegrationTests` (7/7 passed in 0.032s)
-- [x] Ran baseline full test suite: `swift test` (395/395 passed in 5.084s)
-- [x] Designed and implemented comprehensive adversarial stress suite in `Tests/OmniCoreTests/LiveTilingAndCompositorStressTests.swift`:
-  - [x] Test 1: 200 rapid toggleFloating cycles with oversized window maintaining zero residual scale (.identity reset)
-  - [x] Test 2: Multi-window interleaved floating churn preserving individual transform invariants and scale isolation
-  - [x] Test 3: 500 rapid dynamic split adjustments with oversized windows maintaining non-singular matrices (det >= 1e-6)
-  - [x] Test 4: 120Hz CompositorAnimationLoop step latency under 64-window load measuring mean, p50, p95, p99, and max latency (<8.33ms)
-  - [x] Test 5: 16-task concurrent step(), size mutation, and floating toggle stress under TaskGroup
-  - [x] Test 6: Extreme aspect ratios and degenerate dimensions maintaining mathematical stability
-- [x] Ran and validated `LiveTilingAndCompositorStressTests` under AddressSanitizer (`--sanitize=address` 6/6 passed in 0.151s)
-- [x] Ran full project test suite `swift test` (410/410 passed across 35 suites in 5.498s)
-- [x] Ran `swift build --build-tests -Xswiftc -warnings-as-errors` (0 warnings, 0 errors)
-- [x] Ran production release compilation `swift build -c release` (success in 10.85s)
-- [x] Compiled handoff.md with verdict: APPROVE
-- [x] Notify parent via send_message
-
-
+- [x] Initialized BRIEFING.md and DISPATCH.md for Milestone M5 Challenger 2
+- [x] Task 1: Empirically exercise CLI parameter validation guards across all 9 subcommands in `omniblackd msg` (30/30 tests passed with code 1 and clean stderr)
+- [x] Task 2: Execute empirical challenge test suites:
+  - [x] `swift test --filter Milestone4IPCChallengerTests` (9/9 passed in 0.121s; ASan: 9/9 passed in 0.123s)
+  - [x] `swift test --filter IPCSocketConcurrencyAndChurnStressTests` (9/9 passed in 0.183s; ASan: 9/9 passed in 0.203s)
+  - [x] `swift test --filter IPCSocketProtocolAdversarialTests` (19/19 passed in 0.229s; ASan: 19/19 passed in 0.238s)
+  - [x] `swift test --filter Milestone3RulesAndScratchpadChallengerTests` (22/22 passed in 1.606s; ASan: 22/22 passed in 1.970s)
+  - [x] `swift test --filter TOMLParserStressAndFuzzTests` (26/26 passed in 0.469s; ASan: 26/26 passed in 0.695s)
+- [x] Task 3: Verify 0 failures, 0 errors across all challenge suites (85/85 passed) and full test suite (848/848 passed)
+- [x] Task 4: Write comprehensive analysis report to `analysis.md` and handoff report to `handoff.md` with explicit verdict: APPROVE
+- [x] Task 5: Transmit results to parent via `send_message`

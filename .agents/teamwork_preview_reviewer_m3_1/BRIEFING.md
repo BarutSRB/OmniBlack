@@ -1,7 +1,7 @@
-# BRIEFING — 2026-09-18T12:06:00Z
+# BRIEFING — 2026-09-19T08:15:30Z
 
 ## Mission
-Objectively and adversarially review Milestone 3 (Requirement R5: Watchdog Exponential Backoff & Dead-Name Deallocation).
+Objective and adversarial review of Milestone M3 (Configuration & TOML Parsing: BorderOrder, BorderConfig updates, AnimationConfig, named bezier/spring registries, event curve resolution, TOML parsing/serialization, and test suite).
 
 ## 🔒 My Identity
 - Archetype: reviewer_critic
@@ -10,51 +10,56 @@ Objectively and adversarially review Milestone 3 (Requirement R5: Watchdog Expon
 - Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
 - Milestone: milestone_3
 - Instance: 1 of 1
+- Current parent: 8653fecb-0ead-471b-a436-434589bc065e
+- Current Milestone: M3 (Configuration & TOML Parsing)
 
 ## 🔒 Key Constraints
 - Review-only — do NOT modify implementation code
 - Actively check for integrity violations: hardcoded test results, facade implementations, bypassed tasks, fabricated artifacts
 - Zero warnings under Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`, `-strict-concurrency=complete`)
 - 100% tests pass including ASan
+- Strict verification of R3 requirements from ORIGINAL_REQUEST.md
 
 ## Current Parent
-- Conversation ID: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Updated: 2026-09-18T12:06:00Z
+- Conversation ID: 8653fecb-0ead-471b-a436-434589bc065e
+- Updated: 2026-09-19T08:15:30Z
 
 ## Review Scope
-- **Files to review**:
-  - Sources/OmniCore/WatchdogSupervisor.swift
-  - Sources/OmniBridge/OmniBridge.c
-  - Sources/OmniBridge/include/OmniBridge.h
-  - Tests/OmniCoreTests/WatchdogSupervisorBackoffTests.swift
-  - Tests/OmniCoreTests/Phase5IntegrationTests.swift
-  - Tests/OmniCoreTests/WatchdogSupervisorAdversarialTests.swift
-  - Tests/OmniCoreTests/MachPortDeadNameStressTests.swift
-- **Interface contracts**: PROJECT.md, PLAN.md, ORIGINAL_REQUEST.md
-- **Review criteria**: correctness, style, conformance, adversarial stress-testing, integrity violations
+- **Files reviewed**:
+  - Sources/OmniCore/OmniConfig.swift
+  - Sources/OmniCore/AnimationCurve.swift
+  - Tests/OmniCoreTests/OmniConfigTests.swift
+  - .agents/teamwork_preview_worker_m3/handoff.md
+- **Interface contracts**: PROJECT.md, AGENTS.md, ORIGINAL_REQUEST.md (Requirement R3)
+- **Review criteria**: correctness, style, strict concurrency, zero stubs, defensive clamping, backward compatibility, adversarial edge cases, integrity violations
 
 ## Review Checklist
 - **Items reviewed**:
-  - `WatchdogSupervisor.swift`: backoffDelay calculation, Task.sleep cooperative cancellation, pruneOldRestartTimestamps, runSupervisorLoop, armMachPortMonitoring, disarmMachPortMonitoring, handleTermination.
-  - `OmniBridge.c` & `OmniBridge.h`: DeadNameNotificationMsg layout (header 24B, NDR 8B, not_port 4B at offset 32, trailer 68B), OmniBridge_RecoverMachPort urefs deallocation (-drefs atomic clearing), OmniBridge_RequestDeadNameNotification send-once deallocation, OmniBridge_ReceiveDeadNameNotification.
-  - Test suites: WatchdogSupervisorBackoffTests (12 tests), WatchdogSupervisorAdversarialTests (6 tests), Phase5IntegrationTests (13 tests), MachPortDeadNameStressTests (5 tests).
+  - `BorderOrder` enum, string initializer, aliases, `windowOrderMode` mapping
+  - `BorderConfig` fields (`order`, `followWindowRadius`, `fadeDuration`, snake_case/camelCase aliases, default values, Codable)
+  - `AnimationConfig` struct (`enabled`, registries `beziers` and `springs`, event curve properties, aliases, `resolveCurve(named:)`, `curve(for:)`, `spring(for:)`, `bezier(for:)`, Codable)
+  - TOML parser (`decode(from:)`): tables `[borders]`, `[animations]`, `[animations.beziers]`, `[animations.springs]`, array/table coordinate syntax, defensive guards
+  - TOML serializer (`serialize()`, `serializeToTOML()`): round-trip idempotency, deterministic sorting, string escaping
+  - Backward compatibility: omission of `[animations]` or border fields safely defaults without throwing
+  - 15 new test cases in `OmniConfigTests.swift` (36 total)
+  - Full test suite: 590 tests across 60 suites passing
 - **Verdict**: APPROVE
-- **Unverified claims**: none; all claims independently verified through source inspection and empirical test runs.
+- **Unverified claims**: None. All claims verified by independent execution and inspection.
 
 ## Attack Surface
 - **Hypotheses tested**:
-  - Message struct offset misalignment: offsetof(NDR) = 24, offsetof(not_port) = 32 matching kernel mach_dead_name_notification_t verified.
-  - Darwin urefs=2 kernel semantics: verified that mach_port_mod_refs(..., -drefs) clears all user references to KERN_INVALID_NAME without leaks.
-  - Exponential backoff mathematical progression: verified doubling (2.0x) and plateau capping at maxBackoffSeconds without numeric overflow.
-  - Cancellation latency: verified sub-millisecond interruption (<0.20ms, mean ~0.05ms) via activeSleepTask?.cancel().
-  - Port name integer recycling during concurrent test execution: identified and confirmed that recycled integer names in task port tables are not dead names.
-- **Vulnerabilities found**: None in production code. Zero integrity violations.
-- **Untested angles**: Hardware trackpad physical touch gestures (relies on real hardware/OS permission in production desktop environment).
+  - Invalid / non-positive spring parameters: guarded against fatal runtime preconditions with `TOMLError.typeMismatch`.
+  - Non-monotonic cubic bezier curves: clamped to $[0.0, 1.0]$ in `CubicBezierConfig.init`.
+  - Missing animation table: backward compatibility confirmed.
+  - Round-trip AST idempotency: verified `s1 == s2` across multiple parse/serialize cycles.
+  - Cross-actor concurrency: verified Sendability under Swift 6.
+- **Vulnerabilities found**: None. Zero integrity violations.
+- **Untested angles**: None within M3 configuration scope.
 
 ## Key Decisions Made
-- Confirmed zero integrity violations, zero stubs, zero mocks in production watchdog and Mach bridge.
-- Confirmed strict concurrency (0 warnings) and release build integrity (0 warnings).
-- Issued APPROVE verdict for Milestone 3 (Requirement R5).
+- Confirmed zero integrity violations, zero stubs, and strict compliance with Swift 6 concurrency.
+- Verified all 15 new unit tests and full 590-test suite with zero regressions.
+- Issued APPROVE verdict for Milestone M3.
 
 ## Artifact Index
 - /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m3_1/DISPATCH.md — Dispatch instructions

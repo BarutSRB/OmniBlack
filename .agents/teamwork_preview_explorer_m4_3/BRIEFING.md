@@ -1,44 +1,49 @@
-# BRIEFING — 2026-09-19T03:11:01Z
+# BRIEFING — 2026-09-22T05:15:00Z
 
 ## Mission
-Investigate daemon integration and test strategy for Milestone M4: [[hotkeys]] parsing and handling in omniblackd and OmniConfig, action mapping to LiveWindowManager and DwindleTree, dynamic hot-reloading via ConfigWatcher, and designing a comprehensive SkyLightHotkeyEngine test suite.
+Design test architecture and empirical verification harnesses for Milestone M4 (Features 17, 18).
 
 ## 🔒 My Identity
-- Archetype: teamwork_preview_explorer
-- Roles: Daemon Lifecycle & Comprehensive Test Suite Specialist
+- Archetype: explorer
+- Roles: test architecture, empirical verification, read-only investigation
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_3
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 4 (Requirement R1: Daemon Tiling Loop & Live Window Management)
-- Updated Role: Milestone M4 Hotkey & Daemon Integration / Test Strategy Specialist
-- Current Milestone: Milestone M4 (Hotkey Engine, Config Integration & Dynamic Hot-Reloading)
+- Original parent: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Milestone: M4
 
 ## 🔒 Key Constraints
-- Read-only investigation — do NOT implement or modify source code files outside our folder.
-- Only write to /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_3/
-- Provide exact source code references, line numbers, and actionable recipes.
-- Coordinate with parent agent via send_message.
-- Zero timeout assertion for event tap (immune to beachballs)
-- Swift 6 strict concurrency with zero warnings under -warnings-as-errors
+- Read-only investigation — do NOT implement
+- Swift 6 strict concurrency compliance for proposed tests
+- Follow API Selection Hierarchy (Restricted > Private > Public)
+- Zero stub policy in proposed test designs
 
 ## Current Parent
-- Conversation ID: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Updated: 2026-09-19T03:11:01Z
+- Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated: not yet
 
 ## Investigation State
-- **Explored paths**: `Sources/omniblackd/main.swift`, `Sources/OmniCore/OmniConfig.swift`, `Sources/OmniCore/SkyLightHotkeyEngine.swift`, `Sources/OmniCore/ConfigWatcher.swift`, `Sources/OmniCore/LiveWindowManager.swift`, `Sources/OmniCore/DwindleTree.swift`, `Sources/OmniBridge/OmniBridge.c`, `Tests/OmniCoreTests/HotkeyAndDownscaleTests.swift`.
+- **Explored paths**:
+  - `Sources/OmniCore/IPCSocketServer.swift`
+  - `Sources/OmniCore/LiveWindowManager.swift`
+  - `Sources/OmniCore/DwindleTree.swift`, `DwindleNode.swift`
+  - `Sources/OmniCore/NiriLayoutEngine.swift`, `NiriRibbon.swift`, `NiriColumn.swift`
+  - `Sources/OmniCore/SpecialWorkspaceManager.swift`
+  - `Sources/OmniCore/WindowRuleV2Engine.swift`
+  - `Sources/omniblackd/main.swift`
+  - `Tests/OmniCoreTests/IPCSocketTests.swift`, `IPCSocketProtocolAdversarialTests.swift`, `IPCSocketConcurrencyAndChurnStressTests.swift`
 - **Key findings**:
-  1. `[[hotkeys]]` is tokenized by `TOMLLexer`, parsed into array of tables by `TOMLParser`, deserialized into `[HotkeyBinding]` in `OmniConfig`, with 26 default hotkeys if omitted.
-  2. Hotkey actions map cleanly down to `LiveWindowManager` (`handleDirectionalMove`, `handleSwap`, `handleMoveWindow`, `handleGroupInDirection`, `handleUngroup`, `handleCycleTab`, `toggleFullscreen`, `toggleFloating`) and `DwindleTree` operations, executing atomic WindowServer layout sync.
-  3. Dynamic hot-reloading via `ConfigWatcher` executes dual-layer GCD dispatch source monitoring with 100ms debouncing and atomic editor save recovery; updates `SkyLightHotkeyEngine.loadBindings(from:)` under `NSRecursiveLock` without restarting the daemon or tearing down the event tap.
-  4. Immunity to beachballs is established via `OmniBridge_SetEventTapTimeout(tap, 0.0)` (disabling WindowServer watchdog) and reactive auto-recovery in `hotkeyTapEventCallback` on `.tapDisabledByTimeout` / `.tapDisabledByUserInput`.
-  5. Recommended minor refactoring: change `hotkeyTapEventCallback` from `private` to `package` in `SkyLightHotkeyEngine.swift` to allow direct synthetic testing of callback suppression and pass-through.
-- **Unexplored areas**: None. All mission objectives explored and documented.
+  - `IPCSocketServer` currently supports pre-M4 commands; new M4 commands (`split_ratio`, `toggle_special_workspace`, `move_to_workspace`, `add_rule`, `get_rules`, `focus_column`, `consume_window`, `expel_window`, `set_column_width`, `set_layout`) are documented and ready for worker implementation.
+  - Subsystems in `LiveWindowManager`, `DwindleTree`, `SpecialWorkspaceManager`, `NiriLayoutEngine`, and `WindowRuleV2Engine` already implement core logic.
+  - Test architecture specified across 7 domains with concrete Swift Testing implementations.
+- **Unexplored areas**: None for M4 exploration scope.
 
 ## Key Decisions Made
-- Designed comprehensive test suite blueprint in `Tests/OmniCoreTests/SkyLightHotkeyEngineTests.swift` covering string parsing, direct callback invocation, auto-recovery, zero timeout SPI safety, concurrent hot-reloading, and LiveWindowManager integration.
-- Validated Swift 6 strict concurrency checks: 0 warnings with `-warnings-as-errors`, with all 359 tests in 30 suites passing.
+- Architecture organized into 6 functional integration domains and 1 adversarial edge case domain.
+- Verified mathematically that split ratio adjustments (`+0.1`, `-0.1`, `0.6`) proportionally update leaf bounds in `DwindleTree` with bounds clamping `[0.1, 1.9]`.
+- Formulated adversarial edge cases covering broken pipe (`SO_NOSIGPIPE`), 50-client task group bursts, oversized 256KB payloads, and JSON-RPC ID normalization.
 
 ## Artifact Index
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_3/handoff.md` — 5-component handoff report and complete test suite blueprint
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_3/progress.md` — Liveness heartbeat and progress tracking
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_3/daemon_and_tests_plan.md` — Previous daemon lifecycle architecture plan
+- DISPATCH.md — Dispatch log
+- BRIEFING.md — Persistent working memory
+- progress.md — Heartbeat and status tracking
+- analysis.md — Detailed test architecture and harness design (7 domains)
+- handoff.md — 5-component handoff report (Hard handoff)

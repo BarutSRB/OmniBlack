@@ -1,22 +1,18 @@
-# Progress — teamwork_preview_reviewer_m4_2
+# Progress: Milestone M4 Review 2 (CLI Intake & Daemon Integration)
 
-Last visited: 2026-09-19T03:24:45Z
-Status: Complete — Milestone M4 (SkyLightHotkeyEngine) Review Approved
+- Last visited: 2026-09-22T05:35:00Z
+- Agent: teamwork_preview_reviewer_m4_2
+- Status: Complete
 
-## Steps
-- [x] Received dispatch instructions and initialized BRIEFING.md
-- [x] Read authoritative request (ORIGINAL_REQUEST.md Milestone R4), AGENTS.md, and worker handoff report
-- [x] Inspect Sources/OmniCore/SkyLightHotkeyEngine.swift and Tests/OmniCoreTests/SkyLightHotkeyEngineTests.swift
-- [x] Verify package access level for hotkeyTapEventCallback and safe @convention(c) bridging
-- [x] Verify start() configuration (mode 0, .cgSessionEventTap, .headInsertEventTap, .defaultTap, 0.0 timeout, commonModes and defaultMode)
-- [x] Verify auto-recovery logic (.tapDisabledByTimeout and .tapDisabledByUserInput returning nil and re-enabling tap)
-- [x] Verify Swift 6 strict concurrency compliance (@unchecked Sendable, NSRecursiveLock, @Sendable closures)
-- [x] Verify comprehensive coverage of the 6 test suites in SkyLightHotkeyEngineTests.swift
-- [x] Run verification commands:
-  - swift test --filter SkyLightHotkeyEngineTests (6/6 passed)
-  - swift build --build-tests -Xswiftc -warnings-as-errors (0 warnings, 0 errors)
-  - swift build -c release (completed successfully)
-  - swift test (365/365 passed in 31 suites)
-- [x] Adversarial review & edge case analysis
-- [x] Write handoff report to /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/handoff.md
-- [x] Send verdict and summary to parent via send_message
+## Completed Steps
+- Appended dispatch to DISPATCH.md.
+- Updated BRIEFING.md with mission, identity, constraints, review scope.
+- Verified all 9 CLI subcommands in `handleIPCClientCommand(arguments:)`: `togglespecialworkspace`, `movetoworkspace`, `splitratio`, `windowrulev2`, `focus-col`, `consume-col`, `expel-col`, `set-column-width`, `set-layout`.
+- Verified whitespace preservation in `windowrulev2` rule strings across CLI intake, dual token parser, and engine parser.
+- Verified 4-tier socket resolution hierarchy (`-s/--socket` -> `OMNIBLACK_SOCKET` -> `/tmp/omniblack.sock` -> `~/.config/omniblack/omniblack.sock`) empirically.
+- Verified standard exit codes: 0 for success/help, 1 for errors.
+- Verified zero AX mutations across all M4 code paths (`OmniBridge_GetAXMutationCount() == 0`).
+- Ran `swift run omniblackd msg -h` to verify usage banner output (exit code 0).
+- Ran unit, challenger, and parity test suites: all passed.
+- Generated detailed review report at `.agents/teamwork_preview_reviewer_m4_2/review.md`.
+- Generated 5-component handoff report at `.agents/teamwork_preview_reviewer_m4_2/handoff.md` with explicit verdict: APPROVE.

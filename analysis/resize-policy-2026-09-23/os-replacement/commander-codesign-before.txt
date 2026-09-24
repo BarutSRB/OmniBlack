@@ -1,0 +1,30 @@
+Executable=/Applications/Commander One PRO.app/Contents/MacOS/Commander One PRO
+Identifier=com.eltima.cmd1.pro.mas
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20400 size=27419 flags=0x0(none) hashes=846+7 location=embedded
+VersionPlatform=1
+VersionMin=720896
+VersionSDK=1704192
+Hash type=sha256 size=32
+CandidateCDHash sha1=286322cb3b52b2d86b24bb9f601c3c205d5effd8
+CandidateCDHashFull sha1=286322cb3b52b2d86b24bb9f601c3c205d5effd8
+CandidateCDHash sha256=ca7d04b3fea30e4e7ce9ce693449fa0b15ae96d1
+CandidateCDHashFull sha256=ca7d04b3fea30e4e7ce9ce693449fa0b15ae96d12bb45dd5276417531f08279a
+Hash choices=sha1,sha256
+CMSDigest=90c0bca347eefa23b130b1545904c9eb274e0a49d7e260d1ba431aefa9cab85e
+CMSDigestType=2
+Executable Segment base=0
+Executable Segment limit=2916352
+Executable Segment flags=0x1
+Page size=4096
+CDHash=ca7d04b3fea30e4e7ce9ce693449fa0b15ae96d1
+Signature size=4797
+Authority=Apple Mac OS Application Signing
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Info.plist entries=33
+TeamIdentifier=XS85JU6YZ3
+Sealed Resources version=2 rules=13 files=268
+Internal requirements count=1 size=224
+Total signatures=1
+Chosen signature=1

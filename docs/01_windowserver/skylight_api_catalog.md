@@ -326,9 +326,9 @@ Exhaustive catalog of all **309 SkyLight (`SLS*` and `CGS*`) APIs** imported/exp
 | 304 | `SLSWindowQueryResultGetSpaceCount` | Spaces | `CGError` | 1 | `CGError SLSWindowQueryResultGetSpaceCount(CFTypeRef query);` |
 | 305 | `SLSWindowQueryResultGetWindowCount` | Windows | `CGError` | 1 | `CGError SLSWindowQueryResultGetWindowCount(CFTypeRef query);` |
 | 306 | `SLSWindowQueryRun` | Windows | `CFTypeRef` | 1 | `CFTypeRef SLSWindowQueryRun(CFTypeRef query);` |
-| 307 | `SLSWindowQuerySetValue` | Windows | `CGError` | 1 | `CGError SLSWindowQuerySetValue(CFTypeRef query);` |
+| 307 | `SLSWindowQuerySetValue` | Windows | `CGError` | 3 | `CGError SLSWindowQuerySetValue(CFTypeRef query, CFStringRef key, CFTypeRef value);` |
 | 308 | `SLSWindowQueryWindows` | Windows | `CGError` | 1 | `CGError SLSWindowQueryWindows(CFTypeRef query);` |
-| 309 | `SLSWindowSetTrustedForObscuring` | Windows | `CGError` | 1 | `CGError SLSWindowSetTrustedForObscuring(int32_t cid);` |
+| 309 | `SLSWindowSetTrustedForObscuring` | Windows | `CGError` | 2 | `CGError SLSWindowSetTrustedForObscuring(int32_t cid, uint32_t wid);` |
 
 ## 3. Detailed ABI Signatures and Struct Layouts
 
@@ -5548,14 +5548,15 @@ func SLSWindowQueryRun(_ query: CFTypeRef) -> CFTypeRef
   - Sample callers: `0x1003be448`
 - **C Signature**:
   ```c
-  CGError SLSWindowQuerySetValue(CFTypeRef query);
+  CGError SLSWindowQuerySetValue(CFTypeRef query, CFStringRef key, CFTypeRef value);
   ```
 - **Swift Signature**:
   ```swift
   @_silgen_name("SLSWindowQuerySetValue")
-func SLSWindowQuerySetValue(_ query: CFTypeRef) -> CGError
+  func SLSWindowQuerySetValue(_ query: CFTypeRef, _ key: CFStringRef, _ value: CFTypeRef) -> CGError
   ```
 - **Error Behavior**: Returns kCGErrorSuccess (0) on success, or non-zero CGError status code on failure.
+- **PAC Trap Warning**: Disassembly at VA `0x182B14CC4` executes `blraa x9, x8` on unauthenticated shared cache function pointers, causing `SIGBUS 138` crashes. Do NOT invoke `SLSWindowQuerySetValue` on macOS 27.x; query unfiltered via `SLSWindowQueryRun` and filter results using `SLSWindowIterator`.
 
 ### 308. `SLSWindowQueryWindows`
 
@@ -5570,7 +5571,7 @@ func SLSWindowQuerySetValue(_ query: CFTypeRef) -> CGError
 - **Swift Signature**:
   ```swift
   @_silgen_name("SLSWindowQueryWindows")
-func SLSWindowQueryWindows(_ query: CFTypeRef) -> CGError
+  func SLSWindowQueryWindows(_ query: CFTypeRef) -> CGError
   ```
 - **Error Behavior**: Returns kCGErrorSuccess (0) on success, or non-zero CGError status code on failure.
 
@@ -5582,12 +5583,135 @@ func SLSWindowQueryWindows(_ query: CFTypeRef) -> CGError
   - Sample callers: `0x1003be458`
 - **C Signature**:
   ```c
-  CGError SLSWindowSetTrustedForObscuring(int32_t cid);
+  CGError SLSWindowSetTrustedForObscuring(int32_t cid, uint32_t wid);
   ```
 - **Swift Signature**:
   ```swift
   @_silgen_name("SLSWindowSetTrustedForObscuring")
-func SLSWindowSetTrustedForObscuring(_ cid: int32_t) -> CGError
+  func SLSWindowSetTrustedForObscuring(_ cid: int32_t, _ wid: UInt32) -> CGError
   ```
 - **Error Behavior**: Returns kCGErrorSuccess (0) on success, or non-zero CGError status code on failure.
 
+### 310. `SLSTransactionSetWindowTrustedForObscuring`
+
+- **Category**: Transactions / Window Mutation
+- **Linker Symbol**: `_SLSTransactionSetWindowTrustedForObscuring`
+- **Disassembly**: Client VA `0x18274A7E8`, Server VA `0x182A65EB0` (Opcode `0x8C`)
+- **C Signature**:
+  ```c
+  void SLSTransactionSetWindowTrustedForObscuring(void *transaction, uint32_t wid, Boolean isTrusted);
+  ```
+- **Swift Signature**:
+  ```swift
+  @_silgen_name("SLSTransactionSetWindowTrustedForObscuring")
+  func SLSTransactionSetWindowTrustedForObscuring(_ transaction: UnsafeMutableRawPointer, _ wid: UInt32, _ isTrusted: DarwinBoolean)
+  ```
+- **Description**: Sets the window obscuration trust bit atomically within `SLSTransactionCommit`. Permitted to obscure underlying surfaces without security penalty or redrawing stalls.
+
+### 311. `SLSTransactionSetWindowTouchCornerResizeRegion`
+
+- **Category**: Transactions / Touch Hit-Testing
+- **Linker Symbol**: `_SLSTransactionSetWindowTouchCornerResizeRegion`
+- **Disassembly**: Client VA `0x182746194`, Server VA `0x182A660B0` (Opcode `0x8E`)
+- **C Signature**:
+  ```c
+  void SLSTransactionSetWindowTouchCornerResizeRegion(void *transaction, uint32_t wid, CFTypeRef region);
+  ```
+- **Swift Signature**:
+  ```swift
+  @_silgen_name("SLSTransactionSetWindowTouchCornerResizeRegion")
+  func SLSTransactionSetWindowTouchCornerResizeRegion(_ transaction: UnsafeMutableRawPointer, _ wid: UInt32, _ region: CFTypeRef)
+  ```
+- **Description**: Attaches `CFSTR("kPkgCornerTouchResizeRegion")` to CGXWindow and triggers `_PKGEventsWindowRegionsDidChange` for hardware-accelerated direct-touch corner resize hit-testing.
+
+### 312. `SLSTransactionSetWindowTransform3D`
+
+- **Category**: Transactions / Compositor
+- **Linker Symbol**: `_SLSTransactionSetWindowTransform3D`
+- **Disassembly**: Client VA `0x18273E5F8` (Opcode `0x88`)
+- **C Signature**:
+  ```c
+  void SLSTransactionSetWindowTransform3D(void *transaction, uint32_t wid, const void *transform3D);
+  ```
+- **Swift Signature**:
+  ```swift
+  @_silgen_name("SLSTransactionSetWindowTransform3D")
+  func SLSTransactionSetWindowTransform3D(_ transaction: UnsafeMutableRawPointer, _ wid: UInt32, _ transform3D: UnsafeRawPointer)
+  ```
+- **Description**: Applies 3D transform matrix (16 doubles, 128 bytes) directly to window backing surface in WindowServer compositor.
+
+### 313. `SLSWindowDescriptionDictionaryCreateCleansedCopy`
+
+- **Category**: Windows / Inspection
+- **Linker Symbol**: `_SLSWindowDescriptionDictionaryCreateCleansedCopy` (Fallback: `_SLSWindowDescriptionCreateCleansedCopyStrippingRestrictedValues`)
+- **C Signature**:
+  ```c
+  CFDictionaryRef SLSWindowDescriptionDictionaryCreateCleansedCopy(CFDictionaryRef desc, uint32_t flags);
+  ```
+- **Swift Signature**:
+  ```swift
+  @_silgen_name("SLSWindowDescriptionDictionaryCreateCleansedCopy")
+  func SLSWindowDescriptionDictionaryCreateCleansedCopy(_ desc: CFDictionary, _ flags: UInt32) -> Unmanaged<CFDictionary>?
+  ```
+- **Description**: Creates a sanitized copy of a window description dictionary with restricted internal keys stripped. Default flags mask is 3 (`kSLSWindowDescriptionCleanseDefault`).
+
+### 314. `SLSWindowDescriptionArrayCreateCleansedCopy`
+
+- **Category**: Windows / Inspection
+- **Linker Symbol**: `_SLSWindowDescriptionArrayCreateCleansedCopy` (Fallback: `_SLSWindowDescriptionArrayCreateCleansedCopyStrippingDefaultUncapturable`)
+- **C Signature**:
+  ```c
+  CFArrayRef SLSWindowDescriptionArrayCreateCleansedCopy(CFArrayRef descArray, uint32_t flags);
+  ```
+- **Swift Signature**:
+  ```swift
+  @_silgen_name("SLSWindowDescriptionArrayCreateCleansedCopy")
+  func SLSWindowDescriptionArrayCreateCleansedCopy(_ descArray: CFArray, _ flags: UInt32) -> Unmanaged<CFArray>?
+  ```
+- **Description**: Sanitizes an array of window descriptions returned by `CGWindowListCreateDescriptionFromArray` without triggering entitlement traps. Default flags mask is 3 (`kSLSWindowDescriptionCleanseDefault`).
+
+### 315. `SLSCopyLegacyCursorData`
+
+- **Category**: Input & Cursor
+- **Linker Symbol**: `_SLSCopyLegacyCursorData`
+- **ABI Calling Convention**: Returns 48-byte `SLSLegacyCursorData` struct by value via ARM64 `x8` indirect result register.
+- **C Signature**:
+  ```c
+  SLSLegacyCursorData SLSCopyLegacyCursorData(void);
+  ```
+- **Swift Signature**:
+  ```swift
+  @_silgen_name("SLSCopyLegacyCursorData")
+  func SLSCopyLegacyCursorData() -> SLSLegacyCursorData
+  ```
+- **Description**: Retrieves legacy hardware cursor buffer metadata and cursor hotspot coordinates.
+
+### 316. `SLSGetCornerTouchResizeRegionLegacy`
+
+- **Category**: Input & Touch
+- **Linker Symbol**: `_SLSGetCornerTouchResizeRegionLegacy`
+- **C Signature**:
+  ```c
+  CFTypeRef SLSGetCornerTouchResizeRegionLegacy(uint32_t wid);
+  ```
+- **Swift Signature**:
+  ```swift
+  @_silgen_name("SLSGetCornerTouchResizeRegionLegacy")
+  func SLSGetCornerTouchResizeRegionLegacy(_ wid: UInt32) -> Unmanaged<CFTypeRef>?
+  ```
+- **Description**: Inspects current legacy corner touch resize hit-testing region configured on the target window.
+
+### 317. `SLSLegacyCursorDataTransformLayerToISpace`
+
+- **Category**: Input & Cursor
+- **Linker Symbol**: `_SLSLegacyCursorDataTransformLayerToISpace`
+- **C Signature**:
+  ```c
+  CGError SLSLegacyCursorDataTransformLayerToISpace(void *layer, void *matrix);
+  ```
+- **Swift Signature**:
+  ```swift
+  @_silgen_name("SLSLegacyCursorDataTransformLayerToISpace")
+  func SLSLegacyCursorDataTransformLayerToISpace(_ layer: UnsafeMutableRawPointer, _ matrix: UnsafeMutableRawPointer) -> CGError
+  ```
+- **Description**: Transforms cursor layer geometry into compositor intermediate space (ISpace).

@@ -1,0 +1,55 @@
+ready endpoint=<BSServiceConnectionEndpoint: 0x7a4b0401e0; target: org.omniblack.wmprobe_OpenStep; service: com.apple.windowmanager.app-service>
+accepted pid=21453
+activated pid=21453
+snapshot pid=21453 wid=8412 id=3DD0421B-8237-48F8-999E-A4783A0918BD frame=0,0,0,0 type=2
+snapshot pid=21453 wid=8413 id=95582FDD-B76C-4395-92B8-BD1C762ADF97 frame=0,0,0,0 type=2
+observed_transaction_ack pid=21453 actions=31 prototype_not_full_windowmanager
+sent pid=21453 wid=8412 id=3DD0421B-8237-48F8-999E-A4783A0918BD request=9595C74A-C742-4495-BADB-57E76DD405C1 frame=100,180,100,100
+resize_response pid=21453 request=9595C74A-C742-4495-BADB-57E76DD405C1
+observed_transaction_ack pid=21453 actions=3 prototype_not_full_windowmanager
+invalidated pid=21453
+ready endpoint=<BSServiceConnectionEndpoint: 0x79b90401e0; target: org.omniblack.wmprobe_OpenStep; service: com.apple.windowmanager.app-service>
+accepted pid=21786
+activated pid=21786
+observed_transaction_ack pid=21786 actions=6 prototype_not_full_windowmanager
+snapshot pid=21786 wid=8417 id=40459D73-8AB7-45F4-8EA2-4C171898D8BE frame=0,0,0,0 type=2
+observed_transaction_ack pid=21786 actions=45 prototype_not_full_windowmanager
+observed_transaction_ack pid=21786 actions=2 prototype_not_full_windowmanager
+sent pid=21786 wid=8417 id=40459D73-8AB7-45F4-8EA2-4C171898D8BE request=CF667DB1-D040-43F1-B57F-88CED20EB296 frame=279,30,100,100
+resize_response pid=21786 request=CF667DB1-D040-43F1-B57F-88CED20EB296
+observed_transaction_ack pid=21786 actions=5 prototype_not_full_windowmanager
+sent pid=21786 wid=8417 id=40459D73-8AB7-45F4-8EA2-4C171898D8BE request=D7539CA0-4F8F-4CAE-BC1D-DD7BA41E5691 frame=279,30,1963,1380
+resize_response pid=21786 request=D7539CA0-4F8F-4CAE-BC1D-DD7BA41E5691
+observed_transaction_ack pid=21786 actions=3 prototype_not_full_windowmanager
+observed_transaction_ack pid=21786 actions=1 prototype_not_full_windowmanager
+observed_transaction_ack pid=21786 actions=1 prototype_not_full_windowmanager
+observed_transaction_ack pid=21786 actions=3 prototype_not_full_windowmanager
+observed_transaction_ack pid=21786 actions=2 prototype_not_full_windowmanager
+observed_transaction_ack pid=21786 actions=4 prototype_not_full_windowmanager
+snapshot pid=21786 wid=8445 id=047E11C7-B2C5-4602-A760-BB7A9C4B7BE2 frame=0,0,0,0 type=2
+observed_transaction_ack pid=21786 actions=37 prototype_not_full_windowmanager
+observed_transaction_ack pid=21786 actions=2 prototype_not_full_windowmanager
+observed_transaction_ack pid=21786 actions=2 prototype_not_full_windowmanager
+observed_transaction_ack pid=21786 actions=2 prototype_not_full_windowmanager
+invalidated pid=21786
+accepted pid=24312
+activated pid=24312
+observed_transaction_ack pid=24312 actions=6 prototype_not_full_windowmanager
+snapshot pid=24312 wid=8558 id=30E103BD-5CE8-421D-8FA6-FE3890AC915F frame=0,0,0,0 type=2
+observed_transaction_ack pid=24312 actions=40 prototype_not_full_windowmanager
+observed_transaction_ack pid=24312 actions=2 prototype_not_full_windowmanager
+observed_transaction_ack pid=24312 actions=2 prototype_not_full_windowmanager
+sent pid=24312 wid=8558 id=30E103BD-5CE8-421D-8FA6-FE3890AC915F request=CC82E481-1974-4914-8FA3-4E6ECC1FD1E1 frame=279,30,100,100
+resize_response pid=24312 request=CC82E481-1974-4914-8FA3-4E6ECC1FD1E1
+observed_transaction_ack pid=24312 actions=4 prototype_not_full_windowmanager
+sent pid=24312 wid=8558 id=30E103BD-5CE8-421D-8FA6-FE3890AC915F request=4AE7FA27-4F97-42C1-B72B-42295E9D7C7D frame=279,30,320,180
+resize_response pid=24312 request=4AE7FA27-4F97-42C1-B72B-42295E9D7C7D
+observed_transaction_ack pid=24312 actions=4 prototype_not_full_windowmanager
+sent pid=24312 wid=8558 id=30E103BD-5CE8-421D-8FA6-FE3890AC915F request=EA0ABFBB-6B09-4781-9962-49D2A2EBBDC6 frame=279,30,100,100
+resize_response pid=24312 request=EA0ABFBB-6B09-4781-9962-49D2A2EBBDC6
+observed_transaction_ack pid=24312 actions=4 prototype_not_full_windowmanager
+sent pid=24312 wid=8558 id=30E103BD-5CE8-421D-8FA6-FE3890AC915F request=0B993D83-DC52-46D3-993B-ABEF343CF0BB frame=279,30,1963,1380
+resize_response pid=24312 request=0B993D83-DC52-46D3-993B-ABEF343CF0BB
+observed_transaction_ack pid=24312 actions=4 prototype_not_full_windowmanager
+observed_transaction_ack pid=24312 actions=2 prototype_not_full_windowmanager
+invalidated pid=24312

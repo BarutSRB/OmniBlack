@@ -1,43 +1,50 @@
-# BRIEFING — 2026-09-19T03:12:45Z
+# BRIEFING — 2026-09-22T05:12:30Z
 
 ## Mission
-Explore and design the architecture for SkyLightHotkeyEngine in OmniCore: private SkyLight SPIs, event tap at session location with head insert, 0 timeout, auto-recovery, registration, dispatch, and Swift 6 strict concurrency.
+Explore CLI subcommand intake in Sources/omniblackd/ for Milestone M4 (Feature 17) covering argument parsing, JSON-RPC payload mapping, UNIX domain socket communication, error handling, exit codes, help text, and dispatch tables.
 
 ## 🔒 My Identity
-- Archetype: teamwork_preview_explorer
-- Roles: Event Ingestion & Atomic 120Hz Transaction Pipeline Specialist / SkyLight Hotkey Engine Specialist
-- Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2/
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone R4 (SkyLightHotkeyEngine Architecture)
+- Archetype: Teamwork explorer
+- Roles: Read-only investigation, codebase analysis, synthesis, architectural formulation
+- Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2
+- Original parent: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Milestone: M4 (Feature 17: CLI Subcommand Intake)
 
 ## 🔒 Key Constraints
 - Read-only investigation — do NOT implement
-- Write all plans, designs, code recipes, and handoffs only within `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2/`
-- Ensure Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`, `-strict-concurrency=complete`), thread safety, and zero frame tearing
-- Output `handoff.md`
+- Swift 6 Strict Concurrency compliant design
+- Zero Stub Policy
+- Prefer Restricted/Private APIs if applicable, though CLI parsing/socket client uses POSIX/Network/System sockets cleanly
+- Write metadata only to /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2/
 
 ## Current Parent
-- Conversation ID: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Updated: 2026-09-19T03:12:45Z
+- Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated: 2026-09-22T05:12:30Z
 
 ## Investigation State
 - **Explored paths**:
-  - `Sources/OmniCore/SkyLightHotkeyEngine.swift` — full inspection of `KeyChord`, `HotkeyAction`, `SkyLightHotkeyEngine`, runloop integration, tap timeout 0, auto-recovery callback.
-  - `Sources/OmniBridge/OmniBridge.c:1797-1887` & `OmniBridge.h:470-504` — inspection of `_SLSEventTapCreate`, `_SLSSetEventTapTimeout`, `_SLSEventTapEnable`, `_SLSSetGlobalHotKeyOperatingMode`.
-  - `Sources/OmniCore/LiveEventCoordinator.swift:358-379, 462-486` — inspected legacy event tap and noted flaws (no timeout disabling, no auto-recovery, public API violation).
-  - `Sources/omniblackd/main.swift:589-720` — verified daemon wiring for overview tap and `SkyLightHotkeyEngine`.
-  - `Tests/OmniCoreTests/HotkeyAndDownscaleTests.swift` — verified unit test suite covering key chords, lifecycle, and event suppression/pass-through.
+  - `Sources/omniblackd/main.swift` (lines 42–158 CLIConfig parsing, lines 160–201 printUsage, lines 205–236 printIPCClientUsage, lines 238–332 IPC message client mode).
+  - `Sources/OmniCore/IPCSocketServer.swift` (JSON-RPC 2.0 protocol types, `IPCRequest`, `processRequestString`, `execute`, `defaultSocketPath`, `IPCSocketClient`).
+  - `Sources/OmniCore/LiveWindowManager.swift` (`activeLayoutType`, `setLayoutType`, `toggleSpecialWorkspace`, `moveToSpecialWorkspace`, `consumeWindow`, `expelWindow`, `cyclePresetWidth`).
+  - `Sources/OmniCore/DwindleTree.swift` (`adjustSplitRatio(windowID:delta:)`).
+  - `Sources/OmniCore/WindowRuleV2Engine.swift` (`WindowRuleV2Parser.parse(ruleString:)`, `parseAndAddRule`).
+  - `Sources/OmniCore/NiriColumn.swift` and `NiriLayoutEngine.swift` (`ColumnWidth` presets, `focusColumn`, `setColumnWidth`).
+  - `Tests/OmniCoreTests/` (`IPCSocketTests.swift`, `IPCSocketProtocolAdversarialTests.swift`, `IPCSocketIntegrationAndStressTests.swift`).
 - **Key findings**:
-  - `SkyLightHotkeyEngine` in `Sources/OmniCore/SkyLightHotkeyEngine.swift` completely satisfies Milestone R4 and `AGENTS.md` API hierarchy.
-  - All 15 tests in `HotkeyAndDownscaleTests` pass cleanly under Swift 6.
-- **Unexplored areas**: None within the scope of SkyLightHotkeyEngine architecture.
+  - Naive token joining (`commandTokens.joined(separator: " ")`) followed by server whitespace splitting causes fragmentation of complex arguments containing spaces (e.g. `windowrulev2 "float, class:kitty"`).
+  - Solution: Map subcommands client-side to structured JSON-RPC 2.0 payloads (`{"jsonrpc":"2.0","id":1,"method":"...","params":{...}}`).
+  - Socket path hierarchy: 4-tier fallback (`-s / --socket` -> `OMNIBLACK_SOCKET` -> `/tmp/omniblack.sock` -> `~/.config/omniblack/omniblack.sock`).
+  - Standard exit codes: 0 for success/help, 1 for errors. Errors formatted as `[-] Error: <msg>` on `stderr`.
+- **Unexplored areas**: None for M4 CLI intake; all requirements satisfied.
 
 ## Key Decisions Made
-- Confirmed that `_SLSSetGlobalHotKeyOperatingMode(connectionID, 0)` is properly set on start and stop.
-- Validated that `.cgSessionEventTap` with `.headInsertEventTap` and `.defaultTap` guarantees priority event interception before client applications.
-- Validated that `_SLSSetEventTapTimeout(tap, 0.0)` grants permanent immunity to app beachballs.
-- Validated that the auto-recovery callback safely drops dummy invalid events by returning `nil` and re-enabling via `OmniBridge_EnableEventTap(tap, true)`.
+- Formulated exact grammar and JSON-RPC mapping for all 9 M4 subcommands in `analysis.md`.
+- Designed `CLISubcommandRegistry` dispatch table in Swift.
+- Completed 5-component handoff report in `handoff.md`.
 
 ## Artifact Index
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2/handoff.md` — 5-component self-contained handoff report.
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2/progress.md` — Liveness heartbeat.
+- DISPATCH.md — Dispatch log
+- BRIEFING.md — Persistent working memory
+- progress.md — Liveness heartbeat
+- analysis.md — Detailed CLI subcommand analysis (specification, grammar, dispatch, socket logic)
+- handoff.md — 5-component handoff report

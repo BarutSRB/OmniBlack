@@ -1,60 +1,24 @@
-# Task Assignment: challenger_m5_1
+## 2026-09-22T05:48:32Z
 
-## Identity
-- Archetype: teamwork_preview_challenger
-- Role: Overview Geometry & Hit-Test Challenger
-- Working Directory: /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/
-- Project Root: /Users/barut/OmniBlack
-
-## Authoritative User Request & Worker Handoff
-Read:
-- `/Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md` (specifically ## 2026-09-18T10:20:57Z)
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/handoff.md`
-
-## Mission
-Empirically stress-test the geometry, non-overlapping invariance, and hit-testing of `OverviewLayoutEngine`:
-1. Run `swift test --sanitize=address --filter OverviewLayoutEngineTests`.
-2. Stress test dynamic grid layouts across extreme container sizes (e.g. 800x600, 1920x1080, 3840x2160, 5120x1440 ultrawide) and window counts from $N = 1$ to $N = 64$.
-3. Empirically verify pairwise non-overlapping geometric invariant: $\forall i \neq j, \text{openFrame}_i \cap \text{openFrame}_j = \emptyset$.
-4. Stress test Quartz coordinate hit-testing: test window centers, boundaries, corners, gaps between windows, and points outside the container.
-5. Verify 0 memory errors, 0 memory leaks, and 0 crashes under AddressSanitizer.
-6. Deliver your empirical confirmation report in `/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/handoff.md`.
-
-
-## 2026-09-18T12:50:47Z
+<USER_REQUEST>
 You are teamwork_preview_challenger_m5_1.
-Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/
-The project root is: /Users/barut/OmniBlack
+Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1
+Authoritative user request: /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (under header ## 2026-09-22T03:40:31Z)
+Authoritative feature roadmap: /Users/barut/OmniBlack/PROJECT.md
+Guidelines: /Users/barut/OmniBlack/AGENTS.md
+Worker Verification Report: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/verification_report.md
+Worker Handoff Report: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/handoff.md
 
-MANDATORY FIRST STEP: Read the authoritative user request at:
-/Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically the latest request under ## 2026-09-18T10:20:57Z).
-Read your dispatch instructions at:
-/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/DISPATCH.md
-Read the worker's handoff report at:
-/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/handoff.md
-
-Your Mission:
-Empirically stress-test the geometry, non-overlapping invariance, and hit-testing of OverviewLayoutEngine:
-1. Run swift test --sanitize=address --filter OverviewLayoutEngineTests.
-2. Stress test dynamic grid layouts across extreme container sizes (e.g. 800x600, 1920x1080, 3840x2160, 5120x1440 ultrawide) and window counts from N = 1 to N = 64.
-3. Empirically verify pairwise non-overlapping geometric invariant: for all i != j, openFrame_i intersect openFrame_j == empty.
-4. Stress test Quartz coordinate hit-testing: test window centers, boundaries, corners, gaps between windows, and points outside the container.
-5. Verify 0 memory errors, 0 memory leaks, and 0 crashes under AddressSanitizer.
-6. Deliver your empirical confirmation report in /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/handoff.md.
-Then send a message to parent with the summary and path.
-
-## 2026-09-18T23:47:24Z
-You are teamwork_preview_challenger_m5_1. Your working directory is /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1.
-Read your DISPATCH.md at /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/DISPATCH.md, /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically Milestone R5), AGENTS.md, and the Worker's handoff report at /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/handoff.md.
-
-Adversarially challenge and stress-test the hardware downscaling mathematics and matrix geometry:
-1. Adversarially test:
-   - Extreme aspect ratios (e.g. 10000x100 into 100x500; 50x4000 into 800x600).
-   - Degenerate dimensions (0 width, 0 height, negative widths, NaN, Infinity): ensure max(0.001, ...) lower bound guarantees invertible matrix with determinant >= 10^-6.
-   - Screen coordinate transforms: verify that screenTransform correctly combines pure scale with translation, while setTile applies pure scale without double translation.
-   - Cardinal neighbor non-overlap invariant: verify that downscaled window bounds never clip adjacent tiles.
-2. Run:
-   - swift test --filter HardwareDownscaleIntegrationTests
-   - swift test --filter HotkeyAndDownscaleTests
-   - swift build --build-tests -Xswiftc -warnings-as-errors
-3. Write handoff.md with an explicit verdict: APPROVE or REQUEST_CHANGES, and report back via send_message.
+Task:
+Empirically challenge and stress-test WindowServer diagnostic primitive probes and core solver algorithms:
+1. Execute `.build/release/omniblackd --probe-primitives` and `--check-env`. Verify that Steps 1, 2, and 3 pass, and the resting transform invariant holds (`Translation != .identity`).
+2. Run empirical challenge test suites:
+   `swift test --filter Milestone1NegativeBoundaryChallengerTests`
+   `swift test --filter Milestone2SolverChallengerTests`
+   `swift test --filter Milestone2EmpiricalChallengerTests`
+   `swift test --filter Milestone3AnimationChallengerTests`
+   `swift test --filter Milestone3BackdropAndLifecycleChallengerTests`
+3. Verify that all challenge suites pass with 0 failures and 0 errors.
+4. Write your detailed analysis to /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/analysis.md and your handoff report to /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/handoff.md with an explicit verdict: APPROVE or REQUEST_CHANGES.
+5. Send a brief message to parent pointing to your handoff report.
+</USER_REQUEST>

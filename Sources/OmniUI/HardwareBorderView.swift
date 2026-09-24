@@ -17,8 +17,9 @@ public enum BorderFocusState: Sendable, Equatable {
 
 // MARK: - HardwareBorderView
 
-/// Custom view that manages hardware-accelerated window borders using private `CALayer.rimColor`
-/// APIs or CoreAnimation standard fallbacks.
+/// Custom layer-backed view that hosts a dedicated `rimLayer` for hardware-accelerated window borders.
+///
+/// Ensures zero edge clipping by positioning the `rimLayer` within an expanded `surfaceFrame`.
 @MainActor
 public final class HardwareBorderView: NSView {
 
@@ -28,7 +29,11 @@ public final class HardwareBorderView: NSView {
     public static let defaultRimWidth: CGFloat = 2.5
     public static let defaultCornerRadius: CGFloat = 10.0
 
+    /// Dedicated sublayer that renders the private `CALayer.rimColor` or fallback border stroke.
+    public let rimLayer: CALayer = CALayer()
+
     private var _focusState: BorderFocusState = .focused
+    public private(set) var currentResolvedGeometry: ResolvedBorderGeometry?
 
     public var focusState: BorderFocusState {
         get { _focusState }
@@ -48,6 +53,10 @@ public final class HardwareBorderView: NSView {
     }
 
     public var cornerRadius: CGFloat = HardwareBorderView.defaultCornerRadius {
+        didSet { applyStyles(animated: false) }
+    }
+
+    public var cornerRadii: CACornerRadii? = nil {
         didSet { applyStyles(animated: false) }
     }
 
@@ -78,9 +87,14 @@ public final class HardwareBorderView: NSView {
         super.init(frame: frame)
 
         self.wantsLayer = true
-        guard let layer = self.layer else { return }
-        layer.masksToBounds = false
-        layer.backgroundColor = .clear
+        guard let root = self.layer else { return }
+        root.masksToBounds = false
+        root.backgroundColor = .clear
+
+        rimLayer.masksToBounds = false
+        rimLayer.cornerCurve = .continuous
+        rimLayer.frame = bounds
+        root.addSublayer(rimLayer)
 
         applyStyles(animated: false)
     }
@@ -89,7 +103,27 @@ public final class HardwareBorderView: NSView {
         self._focusState = .focused
         super.init(coder: coder)
         self.wantsLayer = true
+        guard let root = self.layer else { return }
+        root.masksToBounds = false
+        root.backgroundColor = .clear
+
+        rimLayer.masksToBounds = false
+        rimLayer.cornerCurve = .continuous
+        rimLayer.frame = bounds
+        root.addSublayer(rimLayer)
+
         applyStyles(animated: false)
+    }
+
+    /// Updates the view and rimLayer frames using pre-solved `ResolvedBorderGeometry`.
+    public func updateGeometry(resolved: ResolvedBorderGeometry) {
+        self.currentResolvedGeometry = resolved
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        self.frame = CGRect(origin: .zero, size: resolved.surfaceFrame.size)
+        self.rimLayer.frame = resolved.rimLayerFrame
+        CATransaction.commit()
     }
 
     /// Smoothly updates the focus state with optional animation.
@@ -101,10 +135,8 @@ public final class HardwareBorderView: NSView {
         }
     }
 
-    /// Applies rim or border properties to the backing CALayer.
+    /// Applies rim or border properties to the dedicated `rimLayer`.
     public func applyStyles(animated: Bool = false) {
-        guard let layer = self.layer else { return }
-
         let targetColor: CGColor
         let targetOpacity: Float
 
@@ -120,176 +152,92 @@ public final class HardwareBorderView: NSView {
             targetOpacity = opacity
         }
 
-        if animated {
-            CATransaction.begin()
-            CATransaction.setAnimationDuration(0.18)
-            CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeOut))
-        }
+        let isHardwareAvailable = omniwm_layer_border_available()
 
-        if omniwm_layer_border_available() {
-            // Zero-lag hardware border using private SkyLight CALayer rim properties
-            layer.rimColor = targetColor
-            layer.rimWidth = Double(rimWidth)
-            layer.rimOpacity = targetOpacity
-            layer.cornerRadii = CACornerRadii(
-                topLeft: CGSize(width: cornerRadius, height: cornerRadius),
-                topRight: CGSize(width: cornerRadius, height: cornerRadius),
-                bottomRight: CGSize(width: cornerRadius, height: cornerRadius),
-                bottomLeft: CGSize(width: cornerRadius, height: cornerRadius)
-            )
+        if animated {
+            if isHardwareAvailable {
+                let currentColor = rimLayer.presentation()?.rimColor ?? rimLayer.rimColor ?? focusedColor
+
+                let colorAnim = CABasicAnimation(keyPath: "rimColor")
+                colorAnim.fromValue = currentColor
+                colorAnim.toValue = targetColor
+                colorAnim.duration = 0.15
+                colorAnim.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                colorAnim.fillMode = .forwards
+                rimLayer.add(colorAnim, forKey: "rimColor")
+
+                let currentOpacity = rimLayer.presentation()?.rimOpacity ?? rimLayer.rimOpacity
+
+                let opacityAnim = CABasicAnimation(keyPath: "rimOpacity")
+                opacityAnim.fromValue = currentOpacity
+                opacityAnim.toValue = targetOpacity
+                opacityAnim.duration = 0.15
+                opacityAnim.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                opacityAnim.fillMode = .forwards
+                rimLayer.add(opacityAnim, forKey: "rimOpacity")
+            } else {
+                let currentBorderColor = rimLayer.presentation()?.borderColor ?? rimLayer.borderColor
+                let borderAnim = CABasicAnimation(keyPath: "borderColor")
+                borderAnim.fromValue = currentBorderColor
+                borderAnim.toValue = targetColor
+                borderAnim.duration = 0.15
+                borderAnim.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                borderAnim.fillMode = .forwards
+                rimLayer.add(borderAnim, forKey: "borderColor")
+
+                let currentOpacity = rimLayer.presentation()?.opacity ?? rimLayer.opacity
+                let opacityAnim = CABasicAnimation(keyPath: "opacity")
+                opacityAnim.fromValue = currentOpacity
+                opacityAnim.toValue = targetOpacity
+                opacityAnim.duration = 0.15
+                opacityAnim.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                opacityAnim.fillMode = .forwards
+                rimLayer.add(opacityAnim, forKey: "opacity")
+            }
         } else {
-            // High-fidelity fallback to standard CALayer border properties
-            layer.cornerRadius = cornerRadius
-            layer.borderColor = targetColor
-            layer.borderWidth = rimWidth
-            layer.opacity = targetOpacity
+            rimLayer.removeAnimation(forKey: "rimColor")
+            rimLayer.removeAnimation(forKey: "rimOpacity")
+            rimLayer.removeAnimation(forKey: "borderColor")
+            rimLayer.removeAnimation(forKey: "opacity")
         }
 
-        if animated {
-            CATransaction.commit()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+
+        if isHardwareAvailable {
+            rimLayer.rimColor = targetColor
+            rimLayer.rimWidth = Double(rimWidth)
+            rimLayer.rimOpacity = targetOpacity
+            if let customRadii = cornerRadii {
+                rimLayer.cornerRadii = customRadii
+            } else {
+                rimLayer.cornerRadii = CACornerRadii(
+                    topLeft: CGSize(width: cornerRadius, height: cornerRadius),
+                    topRight: CGSize(width: cornerRadius, height: cornerRadius),
+                    bottomRight: CGSize(width: cornerRadius, height: cornerRadius),
+                    bottomLeft: CGSize(width: cornerRadius, height: cornerRadius)
+                )
+            }
+            rimLayer.cornerCurve = .continuous
+        } else {
+            rimLayer.borderColor = targetColor
+            rimLayer.borderWidth = rimWidth
+            rimLayer.opacity = targetOpacity
+            rimLayer.cornerRadius = cornerRadius
+            rimLayer.cornerCurve = .continuous
         }
+
+        CATransaction.commit()
     }
 
     public override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
-        applyStyles(animated: false)
-    }
-}
-
-// MARK: - HardwareBorderWindow
-
-/// A lightweight, non-activating floating border window that renders hardware-accelerated
-/// borders around active windows using `CALayer.rimColor` or CoreAnimation fallback.
-@MainActor
-public final class HardwareBorderWindow: NSWindow {
-
-    public override var canBecomeKey: Bool { false }
-    public override var canBecomeMain: Bool { false }
-
-    public let borderView: HardwareBorderView
-    public private(set) var targetWindowID: UInt32 = 0
-    public var isAttached: Bool { targetWindowID != 0 }
-    public var connectionID: Int32
-
-    public var focusState: BorderFocusState {
-        get { borderView.focusState }
-        set { borderView.updateFocusState(newValue) }
-    }
-
-    public var borderWidth: CGFloat {
-        get { borderView.rimWidth }
-        set { borderView.rimWidth = newValue }
-    }
-
-    public var cornerRadius: CGFloat {
-        get { borderView.cornerRadius }
-        set { borderView.cornerRadius = newValue }
-    }
-
-    public var activeColor: CGColor {
-        get { borderView.focusedColor }
-        set { borderView.focusedColor = newValue }
-    }
-
-    public init(
-        frame: CGRect = .zero,
-        connectionID: Int32 = WindowServerConnection.current.connectionID,
-        cornerRadius: CGFloat = HardwareBorderView.defaultCornerRadius,
-        rimWidth: CGFloat = HardwareBorderView.defaultRimWidth,
-        focusedColor: CGColor = HardwareBorderView.defaultFocusedColor,
-        unfocusedColor: CGColor = HardwareBorderView.defaultUnfocusedColor
-    ) {
-        self.connectionID = connectionID
-        let content = HardwareBorderView(
-            frame: CGRect(origin: .zero, size: frame.size),
-            cornerRadius: cornerRadius,
-            rimWidth: rimWidth,
-            focusedColor: focusedColor,
-            unfocusedColor: unfocusedColor
-        )
-        self.borderView = content
-
-        super.init(
-            contentRect: frame,
-            styleMask: [.borderless],
-            backing: .buffered,
-            defer: false
-        )
-
-        self.isOpaque = false
-        self.backgroundColor = .clear
-        self.hasShadow = false
-        self.ignoresMouseEvents = true
-        self.isReleasedWhenClosed = false
-        self.level = NSWindow.Level(Int(CGWindowLevelForKey(.floatingWindow)))
-        self.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-
-        self.contentView = content
-    }
-
-    /// Attaches and binds this border window to the target window.
-    ///
-    /// Links the border to the target window via `CGSAddWindowToWindowMovementGroup`
-    /// so that any movement of the target window moves the border atomically with zero lag.
-    public func attach(
-        to targetWID: UInt32,
-        frame: CGRect,
-        focusState: BorderFocusState = .focused,
-        animated: Bool = false
-    ) {
-        if isAttached && targetWindowID != targetWID {
-            detach()
+        if currentResolvedGeometry == nil {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            rimLayer.frame = bounds
+            CATransaction.commit()
         }
-
-        self.targetWindowID = targetWID
-        self.setFrame(frame, display: true)
-        self.borderView.frame = CGRect(origin: .zero, size: frame.size)
-        self.borderView.updateFocusState(focusState, animated: animated)
-
-        // Position directly above target window in z-order before group locking
-        if targetWID > 0 {
-            self.order(.above, relativeTo: Int(targetWID))
-        } else {
-            self.orderFront(nil)
-        }
-
-        // Lock movement group in WindowServer
-        let borderWID = UInt32(self.windowNumber)
-        if connectionID > 0 && targetWID > 0 && borderWID > 0 {
-            _ = OmniBridge_AddWindowToWindowMovementGroup(connectionID, targetWID, borderWID)
-        }
-    }
-
-    /// Detaches the border from the target window and hides it.
-    public func detach() {
-        let borderWID = UInt32(self.windowNumber)
-        let oldTarget = targetWindowID
-        self.targetWindowID = 0
-
-        if connectionID > 0 && oldTarget > 0 && borderWID > 0 {
-            _ = OmniBridge_RemoveWindowFromWindowMovementGroup(connectionID, oldTarget, borderWID)
-        }
-
-        self.orderOut(nil)
-    }
-
-    /// Updates the frame and tracking position of the border.
-    public func updateFrame(_ newFrame: CGRect, animated: Bool = false) {
-        if animated {
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.15
-                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-                self.animator().setFrame(newFrame, display: true)
-            }
-        } else {
-            self.setFrame(newFrame, display: true)
-        }
-        self.borderView.frame = CGRect(origin: .zero, size: newFrame.size)
-    }
-
-    /// Updates the focus styling of the border.
-    public func setFocusState(_ state: BorderFocusState, animated: Bool = false) {
-        borderView.updateFocusState(state, animated: animated)
     }
 }
 

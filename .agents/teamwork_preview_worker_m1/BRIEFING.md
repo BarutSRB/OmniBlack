@@ -1,66 +1,72 @@
-# BRIEFING — 2026-09-18T10:49:00Z
+# BRIEFING — 2026-09-19T07:05:00Z
 
 ## Mission
-Implement Milestone 1 (R2): Replace Mach IPC dummy stubs with real C request/reply deserialization, os_log logging, lockless atomic counters, C-to-Swift callback registration, and wire MachDockServer event streams with Swift 6 strict concurrency compliance.
+Implement Milestone M1: Border Geometry, Hosting, Ordering & Tracking for OmniBlack.
 
 ## 🔒 My Identity
 - Archetype: worker
 - Roles: implementer, qa, specialist
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m1
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 1 (Requirement R2: Replace Mach IPC Dummy Stubs with Real Dispatches)
+- Original parent: 8653fecb-0ead-471b-a436-434589bc065e
+- Milestone: M1
 
 ## 🔒 Key Constraints
-- Exclusively modify:
-  - Sources/OmniBridge/include/OmniBridge.h
-  - Sources/OmniBridge/OmniBridge.c
-  - Sources/OmniCore/MachDockServer.swift
-  - Tests/OmniCoreTests/ (Mach IPC tests)
-- Exact C structures for MIG 96501, 96507, 96508, 96509, 96547, 96548 matching survey_mach_ipc.md
-- Active MIG request logging via os_log and lockless atomic request counters
-- Callback API: OmniMIGBounceCallback, OmniMIGMinimizeCallback, OmniMIGRestoreCallback, OmniMIGGetDesktopCallback, OmniMIGSetDesktopCallback, OmniBridge_SetMIGCallbacks
-- Swift 6 strict concurrency: 0 warnings with .swiftLanguageMode(.v6)
-- 100% tests pass under swift test
-- swift build -c release compiles cleanly
-- No cheating, no fake/dummy stubs, genuine logic only
+- Swift 6 Strict Concurrency with 0 warnings/errors (.swiftLanguageMode(.v6)).
+- Zero Stub Policy: genuine functional implementations only.
+- Restricted > Private > Public API hierarchy.
+- Batch operations atomically with WindowServer (SLSTransaction).
+- Write ownership strictly respected.
+- Run tests and verify zero regressions.
 
 ## Current Parent
-- Conversation ID: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Updated: 2026-09-18T10:49:00Z
+- Conversation ID: 8653fecb-0ead-471b-a436-434589bc065e
+- Updated: 2026-09-19T06:53:40Z
 
 ## Task Summary
-- **What to build**: Real C struct parsing and dispatches for Mach MIG routines, os_log and lockless counters, callback registration, MachDockServer event streams and trampolines.
-- **Success criteria**: Genuine deserialization of 96501, 96507, 96508, 96509, 96547, 96548; C-to-Swift callback execution; async event stream in Swift; 0 warnings; 100% test pass rate.
-- **Interface contracts**: /Users/barut/OmniBlack/.agents/teamwork_preview_orchestrator_2/PROJECT.md
-- **Code layout**: Sources/OmniBridge, Sources/OmniCore, Tests/OmniCoreTests
-
-## Key Decisions Made
-- Implemented byte-exact C struct definitions for MIG 96501, 96507, 96508, 96509, 96547, 96548 with `#pragma pack(push, 4)`.
-- Designed dual-tier logging: zero-overhead lockless atomic counters (`_Atomic uint64_t s_mig_request_counts[52]`) for all requests + unified `os_log` with `os_log_type_enabled` filtering.
-- Implemented `OmniBridge_SetMIGCallbacks` and `OmniBridge_ClearMIGCallbacks` with mutex protection.
-- In `MachDockServer`, implemented `DockMIGEvent` enum, `MachDockServerBridgeState` thread-safe coordinator, `events() -> AsyncStream<DockMIGEvent>`, `setEventHandler`, `setDesktopPathResolver`, and `@convention(c)` trampolines.
-- Added comprehensive unit and integration test suite in `Tests/OmniCoreTests/MachIPCTests.swift` and `Tests/OmniCoreTests/Phase5IntegrationTests.swift`.
-
-## Artifact Index
-- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m1/DISPATCH.md — Assignment instructions
-- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m1/BRIEFING.md — Situational awareness
-- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m1/progress.md — Liveness heartbeat
-- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m1/handoff.md — Completion and handoff report
+- **What to build**: BorderGeometry pure engine, HardwareBorderView/Window/Manager Gen 6 refactoring, DwindleSettings/Tree/Engine windowInset support, OmniBridge window corner radii SPIs and notification constants, WindowServerEventObserver coalescing mailbox, and accompanying test suites.
+- **Success criteria**: All tests pass (525 tests in 45 suites), 0 compiler warnings under Swift 6 strict concurrency mode, 0 regressions, full genuine production implementation.
+- **Interface contracts**: PROJECT.md, AGENTS.md, explorer specs 1-3.
+- **Code layout**: Sources/OmniCore, Sources/OmniBridge, Sources/OmniUI, Tests/OmniCoreTests.
 
 ## Change Tracker
 - **Files modified**:
-  - `Sources/OmniBridge/include/OmniBridge.h`: C struct definitions, callback typedefs, function prototypes.
-  - `Sources/OmniBridge/OmniBridge.c`: MIG deserializers, os_log, atomic telemetry, callback registration, `OmniBridge_SendDockRPCWithPayload`.
-  - `Sources/OmniCore/MachDockServer.swift`: `DockMIGEvent`, `MachDockServerBridgeState`, async event stream, resolver, trampolines.
-  - `Tests/OmniCoreTests/MachIPCTests.swift`: Unit test suite covering all 6 routines and atomic counters.
-  - `Tests/OmniCoreTests/Phase5IntegrationTests.swift`: E2E live Mach port RPC tests for AsyncStream and desktop resolver.
-- **Build status**: PASS (0 errors, 0 warnings under debug and release)
-- **Pending issues**: None
+  - `Sources/OmniCore/BorderGeometry.swift`: Created pure geometry clearance and physical pixel rounding engine.
+  - `Sources/OmniBridge/include/OmniBridge.h`: Added SLS notification constants and OmniBridge_CopyWindowCornerRadii declarations.
+  - `Sources/OmniBridge/OmniBridge.c`: Implemented SLSWindowQuery-backed corner radii extraction and CGS notification registration with CGS connection init guard.
+  - `Sources/OmniUI/HardwareBorderView.swift`: Hosted rim on `rimLayer` sublayer with `.continuous` cornerCurve and CABasicAnimation color transitions.
+  - `Sources/OmniUI/HardwareBorderWindow.swift`: NSPanel nonactivating floating panel, dual `windowFrame` & `surfaceFrame`, synchronous layout, atomic SLSTransaction reordering.
+  - `Sources/OmniCore/DwindleSettings.swift`: Extracted standalone settings file with `windowInset: CGFloat`.
+  - `Sources/OmniCore/DwindleTree.swift`: Applied `windowInset` in single-window and multi-window solving, exempting fullscreen-toggled windows.
+  - `Sources/OmniCore/DwindleLayoutEngine.swift`: Added `setWindowInset` with deadlock-free settings propagation.
+  - `Sources/OmniUI/HardwareBorderManager.swift`: Screen-center backing scale resolution, LiveWindowManager binding, fullscreen detection & suppression, eliminated polling.
+  - `Sources/OmniCore/WindowServerEventObserver.swift`: SLS notifications 806/807/808/1508 observer with coalescing mailbox and 8ms timer.
+  - `Tests/OmniCoreTests/BorderGeometryTests.swift`: 10 comprehensive tests for clearance, snapping, and Dwindle windowInset.
+  - `Tests/OmniCoreTests/WindowServerEventObserverTests.swift`: 6 tests for notification mapping, mailbox coalescing, and thread safety.
+  - `Tests/OmniCoreTests/Phase4Tests.swift`: Migrated 21 tests to assert against `rimLayer`, `surfaceFrame`, and `windowFrame`.
+  - `Tests/OmniCoreTests/SingleBorderConcurrencyAndLeakStressTests.swift`: Migrated 5 stress tests to assert against `windowFrame` and `surfaceFrame`.
+- **Build status**: Pass (`swift build` in 0.59s, `swift build -c release` in 12.66s, 0 warnings, 0 errors).
+- **Pending issues**: None.
 
 ## Quality Status
-- **Build/test result**: 104/104 tests passed in 0.181s; `swift build -c release` succeeded.
-- **Lint status**: 0 violations, 0 compiler warnings.
-- **Tests added/modified**: 10 new tests added (8 in `MachIPCTests.swift`, 2 in `Phase5IntegrationTests.swift`).
+- **Build/test result**: Pass (502 Swift Testing + 23 XCTest = 525 tests across 45 suites, 0 failures).
+- **Lint status**: 0 violations.
+- **Tests added/modified**:
+  - `BorderGeometryTests.swift`: 10 new tests.
+  - `WindowServerEventObserverTests.swift`: 6 new tests.
+  - `Phase4Tests.swift`: 21 tests updated.
+  - `SingleBorderConcurrencyAndLeakStressTests.swift`: 5 tests updated.
 
 ## Loaded Skills
-- None needed
+- None required from external Antigravity skills.
+
+## Key Decisions Made
+- `OmniBridge.c` initializes CGS connection state via `s_fn_GetConnectionID()` prior to registering connection notify procs to avoid CGSConnectionByID assertion failures.
+- `HardwareBorderView` places `rimLayer` as a centered sublayer with zero corner radius clipping on root layer to prevent straight-edge corner clipping.
+- `DwindleLayoutEngine.setWindowInset` delegates to `settings.didSet` rather than taking manual locks to prevent recursive NSLock deadlocks.
+- `HardwareBorderWindow.reorder` executes within `WindowServerConnection.current.withTransaction` for atomic level adjustment and window ordering.
+
+## Artifact Index
+- `.agents/teamwork_preview_worker_m1/DISPATCH.md` — Assignment
+- `.agents/teamwork_preview_worker_m1/BRIEFING.md` — Persistent working memory
+- `.agents/teamwork_preview_worker_m1/progress.md` — Liveness heartbeat
+- `.agents/teamwork_preview_worker_m1/handoff.md` — Final handoff report

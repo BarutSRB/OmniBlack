@@ -1,0 +1,47 @@
+{
+  "pid": 21453,
+  "wid": 8412,
+  "sibling": 8413,
+  "initial": [
+    "STATE 8412 100 180 720 552 720 520 640 480 0",
+    "STATE 8413 180 260 720 552 720 520 640 480 0",
+    "READY"
+  ],
+  "send": {
+    "pid": 21453,
+    "wid": 8412,
+    "frame": [
+      100,
+      180,
+      100,
+      100
+    ]
+  },
+  "server_send": "sent pid=21453 wid=8412 id=3DD0421B-8237-48F8-999E-A4783A0918BD request=9595C74A-C742-4495-BADB-57E76DD405C1 frame=100,180,100,100\n",
+  "resize_events": [
+    "DRAW 8412 720 520 1",
+    "DRAW 8413 720 520 1",
+    "RESIZE_EVENT 8412"
+  ],
+  "draw_events": [
+    "DRAW 8412 100 68 2"
+  ],
+  "final": [
+    "STATE 8412 100 1160 100 100 100 68 640 480 2",
+    "STATE 8413 180 260 720 552 720 520 640 480 1",
+    "DONE"
+  ],
+  "server_reply": "resize_response pid=21453 request=9595C74A-C742-4495-BADB-57E76DD405C1\n",
+  "server_query": [
+    [
+      "QUERY wid=8412 frame=100,708,720,552",
+      "DONE"
+    ],
+    [
+      "QUERY wid=8412 frame=100,180,100,100",
+      "DONE"
+    ]
+  ],
+  "status": "observed",
+  "bootout": 0
+}

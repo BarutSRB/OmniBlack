@@ -1,21 +1,17 @@
-# Progress: Milestone M5 Review (Restricted WindowServer Hardware Downscaling Transforms & Floating Window Reset)
+# Progress - teamwork_preview_reviewer_m5_1
 
-- Last visited: 2026-09-19T03:50:30Z
-- Status: Review complete. All checks passed. Writing handoff.md with verdict APPROVE.
+Last visited: 2026-09-22T05:52:00Z
+Status: Independent verification and adversarial critique complete. Writing analysis.md and handoff.md.
 
-## Completed Steps
-- [x] Read DISPATCH.md, ORIGINAL_REQUEST.md, AGENTS.md, and worker's handoff.md
-- [x] Inspect LiveWindowManager.swift:
-  - Verified `toggleFloating(windowID:)` (lines 1080–1116) resets transform to `CGAffineTransform.identity` via `SLSTransaction` when `newFloating == true`.
-  - Verified `applyPhysicalFrame` and `applyLayoutToDisplay` invoke `setTile(wid:targetBounds:physicalSize:)` with queried `physicalSize(for: wid)`.
-- [x] Inspect physical size tracking in `ManagedWindow`, `DwindleLayoutEngine`, and `CompositorAnimationLoop` reflecting actual backing dimensions.
-- [x] Inspect `WindowTransactionContext.setTile` and `screenTransform`.
-- [x] Run verification commands:
-  - `swift test --filter HardwareDownscaleIntegrationTests`: 7/7 tests passed in 0.032s.
-  - `swift build --build-tests -Xswiftc -warnings-as-errors`: 0 warnings, 0 errors.
-  - `swift build -c release`: 0 warnings, 0 errors in 10.99s.
-  - `swift test`: 404/404 tests passed across 34 suites in 5.28s.
-- [x] Adversarial stress-testing & integrity checking: verified zero stubs, zero dummy returns, zero shortcuts, non-singular GPU matrices, no double translation.
-- [x] Update BRIEFING.md with APPROVE verdict.
-- [ ] Write handoff.md with explicit verdict APPROVE.
-- [ ] Send message to parent.
+- [x] Initialized DISPATCH.md and BRIEFING.md
+- [x] Read worker reports, PROJECT.md, and ORIGINAL_REQUEST.md
+- [x] Run build (`swift build -Xswiftc -warnings-as-errors` & `swift build -c release`) independently (0 warnings, 0 errors)
+- [x] Run test suite (`swift test --no-parallel`) independently (848 passed across 85 suites/classes, 0 failures, 0 errors)
+- [x] Run `.build/release/omniblackd --probe-primitives` and `--check-env` (ALL PRIMITIVE TESTS PASSED)
+- [x] Verify CLI parameter guards on 10 invalid subcommand invocations (10/10 exited with code 1 and descriptive errors)
+- [x] Verify 19 features in PROJECT.md Feature Inventory against implementation & test coverage
+- [x] Verify Zero Stub Policy across Sources/ (0 stubs, 0 empty functions, 0 TODOs/FIXMEs)
+- [x] Perform adversarial critique & integrity check (dummy implementations, hardcoded returns, shortcuts: NONE found)
+- [ ] Write analysis.md and handoff.md with verdict: APPROVE
+- [ ] Update BRIEFING.md
+- [ ] Send message to parent

@@ -1,61 +1,58 @@
-# BRIEFING — 2026-09-19T03:53:00Z
+# BRIEFING — 2026-09-22T05:55:30Z
 
 ## Mission
-Adversarially challenge and stress-test the hardware downscaling mathematics and matrix geometry in Milestone R5 (`WindowTransactionContext.setTile`, `WindowTransactionContext.screenTransform`, and `LiveWindowManager`).
+Empirically challenge and stress-test WindowServer diagnostic primitive probes and core solver algorithms for Milestone 5 validation.
 
 ## 🔒 My Identity
-- Archetype: teamwork_preview_challenger
+- Archetype: EMPIRICAL CHALLENGER
 - Roles: critic, specialist
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1
-- Original parent: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Milestone: Milestone R5 (Hardware Downscaling Mathematics & Matrix Geometry)
-- Instance: 1 of 2
+- Original parent: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Milestone: Milestone 5
+- Instance: 1 of 1
 
 ## 🔒 Key Constraints
-- Review-only — do NOT modify implementation code (`Sources/`)
-- Empirical Challenger: Must write and execute real tests, generators, oracles, stress harnesses
-- Zero memory errors, zero memory leaks, zero crashes under AddressSanitizer
-- All findings backed by empirical code execution
+- Review-only / Challenge-only — do NOT modify implementation code (report findings/bugs, do not fix directly)
+- Must run verification code directly; do not trust worker claims or logs
+- Test against `.build/release/omniblackd` directly and run empirical challenge test suites
+- Handoff report must include explicit verdict: APPROVE or REQUEST_CHANGES
 
 ## Current Parent
-- Conversation ID: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Updated: 2026-09-19T03:53:00Z
+- Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated: 2026-09-22T05:55:30Z
 
 ## Review Scope
-- **Files to review**:
-  - `Sources/OmniCore/WindowTransaction.swift` (`setTile`, `screenTransform`)
-  - `Sources/OmniCore/LiveWindowManager.swift` (`applyPhysicalFrame`, `applyLayoutToDisplay`, `toggleFloating`)
-  - `Sources/OmniCore/CompositorAnimationLoop.swift` (`step`, `physicalSizeProvider`)
-  - `Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift`
-  - `Tests/OmniCoreTests/HotkeyAndDownscaleTests.swift`
-  - `Tests/OmniCoreTests/HardwareDownscaleAdversarialTests.swift`
-- **Interface contracts**:
-  - Hardware downscaling affine scale matrix: $s_x = \max(0.001, \min(1.0, W_{target} / \max(1.0, W_{phys})))$
-  - Non-singular GPU transform invariant: determinant $\det(M) = ad - bc \ge 10^{-6} > 0$
-  - Pure scale in `setTile` ($t_x = 0, t_y = 0$) preventing WindowServer double translation defect
-  - Cardinal neighbor non-overlap invariant: downscaled window never clips adjacent tiles
-- **Review criteria**: mathematical correctness, matrix invertibility, geometric isolation, Swift 6 concurrency
+- **Files reviewed**:
+  - `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/verification_report.md`
+  - `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/handoff.md`
+  - `.build/release/omniblackd` (`--probe-primitives`, `--check-env`, `msg` CLI subcommands)
+  - Test suites: Milestone1NegativeBoundaryChallengerTests, Milestone2SolverChallengerTests, Milestone2EmpiricalChallengerTests, Milestone3AnimationChallengerTests, Milestone3BackdropAndLifecycleChallengerTests, and additional challenger suites
+- **Interface contracts**: `/Users/barut/OmniBlack/PROJECT.md`, `/Users/barut/OmniBlack/AGENTS.md`
+- **Review criteria**: Empirical correctness, WindowServer invariant adherence, regression prevention, stress test stability.
 
 ## Attack Surface
 - **Hypotheses tested**:
-  - Hypothesis 1: Extreme aspect ratios (e.g. 10000x100 into 100x500; 50x4000 into 800x600) could cause unconstrained axis upscaling or overflow. Result: FALSE. `min(1.0, ...)` preserves 1.0 on unconstrained axis, and mapped corners strictly stay within target tile bounds.
-  - Hypothesis 2: Degenerate dimensions (0, negative, NaN, Infinity) could yield singular matrices ($\det = 0$) or crash matrix inversion. Result: FALSE. `max(0.001, ...)` lower bound and IEEE 754 handling guarantee $\det(M) \ge 10^{-6}$ and clean inversion without NaN or Inf. Tested across 2,000 randomized fuzzing iterations.
-  - Hypothesis 3: `setTile` might introduce double translation by including target origin in the backing transform. Result: FALSE. `setTile` applies pure scale ($t_x = 0, t_y = 0$), while `screenTransform` concatenates origin translation for coordinate mapping.
-  - Hypothesis 4: Downscaled window bounds might clip adjacent cardinal neighbor tiles (North, South, East, West, NW, NE, SW, SE). Result: FALSE. Zero interior intersection verified across all 8 cardinal neighbors in multi-monitor coordinate spaces.
-- **Vulnerabilities found**: None. Hardware downscaling mathematics and matrix geometry are mathematically sound, robust against adversarial inputs, and strictly preserve tiling invariants.
-- **Untested angles**: None.
+  - WindowServer primitive probe resting transform invariant ($T(-fx, -fy) \ne \text{identity}$): Verified PASS
+  - Niri Axis Solver convergence under pathological constraints (500 stacked windows, zero/negative height): Verified PASS
+  - Zero-snap layout transitions and lockstep border batching: Verified PASS
+  - Unmapping exit physics, 100-window mass bursts, and resurrection cancellation: Verified PASS
+  - Backdrop lifecycle, multi-display migration churn, and 200-window closure bursts: Verified PASS
+  - CLI parameter intake guards on malformed/missing arguments: Verified PASS
+- **Vulnerabilities found**: None. All boundary checks, error guards, and invariants hold cleanly.
+- **Untested angles**: None within Milestone 5 scope.
 
 ## Loaded Skills
-- None
+- None specified in dispatch
 
 ## Key Decisions Made
-- Created dedicated empirical adversarial test suite in `Tests/OmniCoreTests/HardwareDownscaleAdversarialTests.swift` with 9 tests covering all 4 required stress dimensions and a 2000-cycle randomized fuzzing harness.
-- Verified `swift test --filter HardwareDownscaleIntegrationTests`, `swift test --filter HotkeyAndDownscaleTests`, and `swift build --build-tests -Xswiftc -warnings-as-errors`.
-- Issued verdict: **APPROVE**.
+- Executed all 5 mandatory challenger test suites plus 6 additional challenger suites directly
+- Executed `.build/release/omniblackd --probe-primitives` and `--check-env`
+- Audited CLI parameter validation guards across 9 subcommands
+- Issued hard handoff with verdict: APPROVE
 
 ## Artifact Index
-- `DISPATCH.md` — Assignment instructions
-- `BRIEFING.md` — Situational awareness
-- `progress.md` — Liveness heartbeat and step tracking
-- `handoff.md` — Adversarial audit report with explicit APPROVE verdict
-- `Tests/OmniCoreTests/HardwareDownscaleAdversarialTests.swift` — Executable adversarial stress suite
+- `/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/DISPATCH.md` — Inbound dispatch instructions
+- `/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/BRIEFING.md` — Situational awareness
+- `/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/progress.md` — Heartbeat and execution progress
+- `/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/analysis.md` — In-depth empirical challenge analysis
+- `/Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m5_1/handoff.md` — 5-component handoff report with verdict

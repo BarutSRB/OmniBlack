@@ -1,231 +1,175 @@
-# Handoff Report: SkyLightHotkeyEngine Architecture in OmniCore
+# Handoff Report — Milestone M4 (Feature 17): CLI Subcommand Intake in Sources/omniblackd/
 
-**Agent**: `teamwork_preview_explorer_m4_2`  
-**Working Directory**: `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2/`  
-**Project Root**: `/Users/barut/OmniBlack`  
-**Milestone**: Milestone R4 — Restricted & Private SkyLight Hotkey Engine  
-**Handoff Type**: Hard (Investigation & Architecture Blueprint Complete)
+**Author**: `teamwork_preview_explorer_m4_2`  
+**Target Milestone**: Milestone M4 (Feature 17: CLI & IPC Integration)  
+**Date**: 2026-09-22T05:12:00Z  
+**Working Directory**: `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2`  
 
 ---
 
 ## 1. Observation
 
-Direct inspection of source files, C bridges, daemon configurations, and unit tests revealed the following:
+### 1.1 Existing CLI Intake & IPC Client (`Sources/omniblackd/main.swift`)
+1. **CLI Parsing Entrypoint**:
+   In `Sources/omniblackd/main.swift` lines 238–250:
+   ```swift
+   if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "msg" {
+       let rawArgs = Array(CommandLine.arguments.dropFirst(2))
 
-### A. Existing Input and Event Tap Handling Across Targets
+       if rawArgs.isEmpty || rawArgs.contains("-h") || rawArgs.contains("--help") || rawArgs.first == "help" {
+           printIPCClientUsage()
+           exit(0)
+       }
 
-1. **`Sources/OmniCore/LiveEventCoordinator.swift:358-379, 462-486`**:
-   - Contains a legacy/initial event tap using public CoreGraphics APIs:
-     ```swift
-     guard let port = CGEvent.tapCreate(
-         tap: .cghidEventTap,
-         place: .headInsertEventTap,
-         options: .defaultTap,
-         eventsOfInterest: CGEventMask(eventMask),
-         callback: liveEventTapCallback,
-         userInfo: context
-     ) else { return }
-     ```
-   - **Flaw 1 (Public API Violation)**: Violates `AGENTS.md` API Selection Hierarchy by calling public `CGEvent.tapCreate` at `.cghidEventTap` instead of private/restricted SkyLight SPIs.
-   - **Flaw 2 (Timeout Vulnerability)**: Does not call `_SLSSetEventTapTimeout`. Retains the default WindowServer watchdog timeout (1–2 seconds), rendering it susceptible to deactivation during application beachballs or system load.
-   - **Flaw 3 (No Auto-Recovery)**: When `kCGEventTapDisabledByTimeout` or `kCGEventTapDisabledByUserInput` occurs, `liveEventTapCallback` does not re-enable the tap:
-     ```swift
-     if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-         return Unmanaged.passUnretained(event)
-     }
-     ```
-     This leaves the event tap permanently disabled once deactivated.
-   - **Flaw 4 (Partial RunLoop Modes)**: Adds the runloop source only to `.commonModes`:
-     ```swift
-     CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
-     ```
-   - **Flaw 5 (Hardcoded Mappings)**: Hardcodes virtual keycodes (`case 4: /* H */`, `case 38: /* J */`, `case 40: /* K */`, `case 37: /* L */`) instead of configurable, normalized chord mappings.
+       var socketPath = IPCSocketServer.defaultSocketPath
+       var timeoutSeconds: Double = 2.0
+       var forceJSON = false
+       var commandTokens: [String] = []
+   ```
+2. **Current Token Concatenation & Socket Transmission**:
+   In `Sources/omniblackd/main.swift` lines 278–281:
+   ```swift
+       let commandStr = commandTokens.joined(separator: " ")
 
-2. **`Sources/OmniBridge/OmniBridge.c:1797-1887` & `Sources/OmniBridge/include/OmniBridge.h:470-504`**:
-   - Dynamically resolves private SkyLight SPIs using `resolve_with_fallbacks`:
-     ```c
-     typedef CFMachPortRef (*fn_SLSEventTapCreate)(CGEventTapLocation, CFStringRef, CGEventTapPlacement, CGEventTapOptions, CGEventMask, CGEventTapCallBack, void *);
-     typedef void (*fn_SLSSetEventTapTimeout)(double);
-     typedef void (*fn_SLEventTapEnable)(CFMachPortRef, bool);
-     typedef CGError (*fn_SLSSetGlobalHotKeyOperatingMode)(int32_t, int32_t);
-     ```
-   - Symbol resolution:
-     - `s_fn_SLSEventTapCreate` = `resolve_with_fallbacks("SLSEventTapCreate", "SLEventTapCreate")`
-     - `s_fn_SLSSetEventTapTimeout` = `resolve_with_fallbacks("SLSSetEventTapTimeout", "CGSSetEventTapTimeout")`
-     - `s_fn_SLEventTapEnable` = `resolve_with_fallbacks("SLEventTapEnable", "SLSEventTapEnable")`
-     - `s_fn_SLSSetGlobalHotKeyOperatingMode` = `resolve_with_fallbacks("SLSSetGlobalHotKeyOperatingMode", "CGSSetGlobalHotKeyOperatingMode")`
-   - Defines standard SkyLight global hotkey operating modes:
-     ```c
-     #define kOmniGlobalHotKeyEnable                         0
-     #define kOmniGlobalHotKeyDisable                        1
-     #define kOmniGlobalHotKeyDisableAllButUniversalAccess   2
-     ```
-   - Exposes robust C wrapper functions:
-     - `OmniBridge_CreateEventTap`: creates event tap at `.cgSessionEventTap` using `_SLSEventTapCreate` with fallback to `_SLEventTapCreate` and `CGEventTapCreate`.
-     - `OmniBridge_SetEventTapTimeout`: passes `0.0` to `_SLSSetEventTapTimeout` to disable tap watchdog termination.
-     - `OmniBridge_EnableEventTap`: calls `_SLEventTapEnable` and `CGEventTapEnable`.
-     - `OmniBridge_SetGlobalHotKeyOperatingMode`: calls `_SLSSetGlobalHotKeyOperatingMode(connectionId, mode)`.
+       do {
+           let response = try IPCSocketClient.send(command: commandStr, socketPath: socketPath, timeoutSeconds: timeoutSeconds)
+   ```
+3. **Response Status & Error Demuxing**:
+   In `Sources/omniblackd/main.swift` lines 287–297:
+   ```swift
+       if let status = json["status"] as? String, status == "error" {
+           let err = (json["message"] as? String) ?? (json["error"] as? String) ?? "Command failed"
+           fputs("[-] Error: \(err)\n", stderr)
+           exit(1)
+       }
+       if let rpcError = json["error"] as? [String: Any] {
+           let msg = (rpcError["data"] as? String) ?? (rpcError["message"] as? String) ?? "JSON-RPC error"
+           fputs("[-] Error: \(msg)\n", stderr)
+           exit(1)
+       }
+   ```
+4. **Existing Client Usage Output**:
+   In `Sources/omniblackd/main.swift` lines 205–235 (`printIPCClientUsage`), only legacy Phase 4 and Gen6 commands (`focus`, `swap`, `move`, `group-tab`, `ungroup-tab`, `cycle-tab`, `select-tab`, `toggle-fullscreen`, `toggle-floating`, `toggle-overview`, `get-state`, `set-border`, `set-animations`, `reload-config`, `ping`) are listed. None of the 9 Milestone M4 commands (`togglespecialworkspace`, `movetoworkspace`, `splitratio`, `windowrulev2`, `focus-col`, `consume-col`, `expel-col`, `set-column-width`, `set-layout`) are documented in help text.
 
-3. **`Sources/OmniCore/SkyLightHotkeyEngine.swift:1-534`**:
-   - The production implementation of `SkyLightHotkeyEngine` is fully authored and integrated in `OmniCore`.
-   - Configures `_SLSSetGlobalHotKeyOperatingMode(connectionID, 0)` (`kOmniGlobalHotKeyEnable = 0`) upon start and stop.
-   - Intercepts at `.cgSessionEventTap` using `.headInsertEventTap` and `.defaultTap`.
-   - Calls `OmniBridge_SetEventTapTimeout(tap, 0.0)` for complete beachball immunity.
-   - Integrates `CFRunLoopSource` into `CFRunLoopGetMain()` for both `.commonModes` and `kCFRunLoopDefaultMode` (as well as `CFRunLoopGetCurrent()` if executed from an alternative thread).
-   - Auto-recovers in `hotkeyTapEventCallback` when `type == .tapDisabledByTimeout || type == .tapDisabledByUserInput` by calling `engine.reEnableTap()` and returning `nil` to drop invalid dummy events.
-   - Features full declarative keybinding parsing (`KeyChord.parse(binding:)`), virtual keycode resolution (`keyCode(for:)`), and modifier flag normalization (`modifiers.intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift])`).
+### 1.2 IPC Socket Server & Protocol Types (`Sources/OmniCore/IPCSocketServer.swift`)
+1. **JSON-RPC 2.0 Foundation**:
+   In `Sources/OmniCore/IPCSocketServer.swift` lines 6–40:
+   - `JSONRPCID` enum (`.int(Int)`, `.string(String)`, `.null`).
+   - `JSONRPCErrorPayload` struct lines 132–149 with standard codes:
+     - `parseError = -32700`
+     - `invalidRequest = -32600`
+     - `methodNotFound = -32601`
+     - `invalidParams = -32602`
+     - `internalError = -32603`
+2. **Server-Side Request String Handling**:
+   In `Sources/OmniCore/IPCSocketServer.swift` lines 1050–1068:
+   - If trimmed starts with `"{"`: decodes `IPCRequest` via `JSONDecoder().decode(IPCRequest.self, from: data)`.
+   - Else: executes `let tokens = trimmed.components(separatedBy: .whitespaces).filter { !$0.isEmpty }`. This splits on every whitespace character, clobbering arguments that contain spaces (e.g. `windowrulev2` rules or window titles).
+3. **Socket Path Definition**:
+   In `Sources/OmniCore/IPCSocketServer.swift` lines 795–798:
+   ```swift
+   public static var defaultSocketPath: String {
+       let home = FileManager.default.homeDirectoryForCurrentUser
+       return home.appendingPathComponent(".config/omniblack/omniblack.sock").path
+   }
+   ```
+4. **Socket Client Implementation (`IPCSocketClient`)**:
+   In `Sources/OmniCore/IPCSocketServer.swift` lines 1693–1767:
+   - Uses `socket(AF_UNIX, SOCK_STREAM, 0)`.
+   - Configures `SO_NOSIGPIPE`, `SO_RCVTIMEO`, `SO_SNDTIMEO`.
+   - Writes payload with trailing newline.
+   - Reads response buffer up to 65536 bytes.
 
-4. **`Sources/omniblackd/main.swift:589-668, 702-720`**:
-   - Demonstrates real integration of both:
-     - Specialized overview click/keyboard interceptor (`overviewTapCallback` at lines 589-668).
-     - Global desktop environment hotkey engine (`SkyLightHotkeyEngine` at lines 702-720) bound to `windowManager`, `initialOmniConfig`, and `overviewController`.
-
-5. **`Tests/OmniCoreTests/HotkeyAndDownscaleTests.swift:1-168`**:
-   - 6 focused tests covering `KeyChord` modifier normalization, arrow key parsing, symbol and bracket aliases, overview hotkey chords, event suppression and pass-through, and engine start/stop/recovery lifecycle.
-   - Command: `swift test --filter HotkeyAndDownscaleTests`
-   - Result: 15/15 tests passed in 0.051 seconds with zero errors and zero warnings.
+### 1.3 Subsystem Integration Points in `Sources/OmniCore/`
+1. **Special Workspaces**:
+   - `LiveWindowManager.swift:2344`: `public func toggleSpecialWorkspace(name: String, on displayID: CGDirectDisplayID? = nil)`
+   - `LiveWindowManager.swift:2519`: `public func moveToSpecialWorkspace(windowID: WindowID, toSpecial name: String, silent: Bool = false)`
+   - `SpecialWorkspaceManager.swift:101`: `SpecialWorkspaceManager.normalizeName(name)` ensures `special:<name>` format.
+2. **Dynamic Split Ratio**:
+   - `DwindleTree.swift:616`: `public func adjustSplitRatio(windowID: WindowID, delta: CGFloat) -> Bool` modifies `parent.splitRatio = min(max(parent.splitRatio + signedDelta, 0.1), 1.9)`.
+   - `DwindleLayoutEngine.swift:253`: `adjustSplitRatio(windowID:delta:workspaceID:)`.
+3. **Window Rules v2**:
+   - `WindowRuleV2Engine.swift:9`: `WindowRuleV2Parser.parse(ruleString: String) -> WindowRuleV2?` parses `EFFECT [ARGS], CRITERION:VALUE, ...`.
+   - `WindowRuleV2Engine.swift:302`: `parseAndAddRule(string: String) -> WindowRuleV2?`.
+4. **Niri Horizontal Column Ribbon**:
+   - `NiriColumn.swift:16–20`: Standard presets `.presetOneThird (1/3)`, `.presetOneHalf (1/2)`, `.presetTwoThirds (2/3)`, `.presetFull (1/1)`.
+   - `NiriLayoutEngine.swift:289`: `focusColumn(index:in:)`.
+   - `LiveWindowManager.swift:2208`: `consumeWindow(direction: Direction, animated: Bool = true) -> Bool`.
+   - `LiveWindowManager.swift:2230`: `expelWindow(direction: Direction, animated: Bool = true) -> Bool`.
+   - `LiveWindowManager.swift:2274`: `cyclePresetWidth(forward: Bool, animated: Bool) -> Bool`.
+   - `LiveWindowManager.swift:565`: `setLayoutType(_ type: LayoutEngineType)`.
 
 ---
 
 ## 2. Logic Chain
 
-```
-[Requirement R4 & AGENTS.md Hierarchy]
-           │
-           ├─► Priority 2 (Private SkyLight SPI): Prefer _SLSEventTapCreate, _SLSSetEventTapTimeout,
-           │   and _SLSSetGlobalHotKeyOperatingMode over public CGEventTapCreate / Carbon APIs.
-           │
-           ├─► Session Event Tap Placement (.cgSessionEventTap + .headInsertEventTap + .defaultTap):
-           │   Intercepts user keystrokes at login-session level prior to app delivery, at head of chain.
-           │
-           ├─► Watchdog Immunity (_SLSSetEventTapTimeout(0.0)):
-           │   Eliminates WindowServer 1-2s watchdog timeout; prevents tap deactivation during app beachballs.
-           │
-           ├─► Auto-Recovery (.tapDisabledByTimeout / .tapDisabledByUserInput):
-           │   Re-enables tap immediately via CGEventTapEnable(tap, true) and returns nil to suppress dummy events.
-           │
-           ├─► Dual RunLoop Registration (.commonModes + kCFRunLoopDefaultMode):
-           │   Guarantees event processing during active window drags, scroll tracking, and modal runloop loops.
-           │
-           ├─► KeyChord Normalization & Dispatch:
-           │   Strips device-dependent bits (0x00080020, numpad, caps lock); dispatches HotkeyAction; returns nil (swallow) or passUnretained.
-           │
-           └─► Swift 6 Strict Concurrency:
-               @unchecked Sendable with NSRecursiveLock, @Sendable closures, nonisolated C callback bridging.
-```
-
-### Detailed Logic Steps
-
-1. **WindowServer Hotkey Operating Mode (`_SLSSetGlobalHotKeyOperatingMode`)**:
-   - *Observation*: `OmniBridge.h:496` defines `#define kOmniGlobalHotKeyEnable 0`.
-   - *Logic*: In macOS WindowServer, global hotkey handling can be masked or overridden by system shortcuts. Calling `_SLSSetGlobalHotKeyOperatingMode(connectionID, 0)` enables global hotkey processing for the connection, granting the compositor daemon authoritative priority to capture shortcuts before system shells.
-
-2. **Event Tap Creation at `.cgSessionEventTap`**:
-   - *Observation*: `SkyLightHotkeyEngine.swift:431-440` invokes `OmniBridge_CreateEventTap(.cgSessionEventTap, .headInsertEventTap, .defaultTap, ...)`.
-   - *Logic*:
-     - Location `.cgSessionEventTap`: Attaches to the active user GUI session. Unlike `.cghidEventTap` (which operates at the kernel HID layer and requires elevated privileges), `.cgSessionEventTap` operates at the WindowServer compositor layer where window contexts and session credentials reside.
-     - Placement `.headInsertEventTap`: Places OmniBlack at the absolute head of the event interceptor chain, ensuring hotkeys are evaluated before any third-party app or accessibility tool sees the event.
-     - Options `.defaultTap`: An active filter tap that can return `nil` to swallow matching chords or return the unmanaged event to let unhandled keystrokes pass through.
-
-3. **Watchdog Timeout Elimination (`_SLSSetEventTapTimeout(tap, 0.0)`)**:
-   - *Observation*: Default event taps on macOS are automatically disabled by WindowServer if the tap callback takes longer than the internal threshold or if the host process experiences heavy scheduling latency.
-   - *Logic*: Calling `OmniBridge_SetEventTapTimeout(tap, 0.0)` sets the watchdog timer to 0 seconds. In SkyLight's internal implementation, a timeout of 0 disables timeout checking entirely, guaranteeing that OmniBlack will never be killed due to beachballing or high system load.
-
-4. **Self-Healing Auto-Recovery & Dummy Event Suppression**:
-   - *Observation*: `SkyLightHotkeyEngine.swift:514-517`:
-     ```swift
-     if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-         engine.reEnableTap()
-         return nil
-     }
-     ```
-   - *Logic*:
-     - If the system temporarily deactivates the tap (e.g. during user switching or lock screen transitions), WindowServer delivers a event with type `kCGEventTapDisabledByTimeout` or `kCGEventTapDisabledByUserInput`.
-     - `engine.reEnableTap()` immediately invokes `OmniBridge_EnableEventTap(tap, true)` (`CGEventTapEnable`), restoring the tap to active status.
-     - Returning `nil` is critical: the event payload for disabled notifications contains invalid dummy data; passing it through would inject synthetic garbage events into downstream apps.
-
-5. **Dual RunLoop Source Registration (`.commonModes` and `kCFRunLoopDefaultMode`)**:
-   - *Observation*: `SkyLightHotkeyEngine.swift:450-458`:
-     ```swift
-     let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
-     let mainLoop = CFRunLoopGetMain()
-     CFRunLoopAddSource(mainLoop, source, .commonModes)
-     CFRunLoopAddSource(mainLoop, source, .defaultMode)
-     ```
-   - *Logic*: In AppKit/macOS, when a user drags a window or scrolls, the runloop shifts into `NSEventTrackingRunLoopMode`. Registering exclusively for `kCFRunLoopDefaultMode` causes hotkeys to freeze during window dragging or mouse tracking. Registering for `.commonModes` guarantees execution across all standard tracking modes, while adding `kCFRunLoopDefaultMode` ensures delivery during idle loops.
-
-6. **KeyChord Normalization & Hardware Bit Masking**:
-   - *Observation*: `KeyChord.init` at `SkyLightHotkeyEngine.swift:12-16`:
-     ```swift
-     self.modifiers = modifiers.intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift])
-     ```
-   - *Logic*: Raw `CGEventFlags` contain internal hardware flags such as left-vs-right modifier flags (`0x00080020`), numeric keypad flags (`0x00200000`), Fn key flags, and Caps Lock. If not masked, an Option+Arrow chord will fail equality matching because raw flags contain `0x00280020` rather than `.maskAlternate`. Intersecting with standard modifiers guarantees exact matching.
-
-7. **Swift 6 Strict Concurrency Architecture**:
-   - *Observation*: `SkyLightHotkeyEngine: @unchecked Sendable` using `NSRecursiveLock`.
-   - *Logic*:
-     - The C callback `hotkeyTapEventCallback` is nonisolated and invoked on the runloop thread. It passes an opaque pointer `refcon` to reconstruct `SkyLightHotkeyEngine` via `Unmanaged.fromOpaque(refcon).takeUnretainedValue()`.
-     - Because `handleKeyEvent` may re-entrantly query layout state or trigger window adjustments that interact with `LiveWindowManager`, `NSRecursiveLock` prevents deadlocks while ensuring thread-safe access to `bindings` and handler dictionaries.
-     - Custom handlers are declared `@Sendable () -> Void`. Calls to actor-isolated components (e.g. `HardwareBorderManager`) bridge safely via `Task { @MainActor in ... }`.
+1. **Premise 1**: The user request and PROJECT.md demand 9 specific CLI subcommands under `omniblackd msg ...` (`togglespecialworkspace`, `movetoworkspace`, `splitratio`, `windowrulev2`, `focus-col`, `consume-col`, `expel-col`, `set-column-width`, `set-layout`).
+2. **Premise 2**: Observation 1.1 shows that `omniblackd msg` currently joins arguments with spaces (`commandTokens.joined(separator: " ")`) and relies on `IPCSocketServer`'s whitespace component splitting (`trimmed.components(separatedBy: .whitespaces)`).
+3. **Premise 3**: Subcommands like `windowrulev2 "<rule string>"` frequently contain internal spaces (e.g. `"float, class:kitty, title:terminal"`). Naive whitespace splitting divides `"class:kitty,"` and `"title:terminal"` into separate disconnected tokens, breaking the parser.
+4. **Premise 4**: Observation 1.2 shows that `IPCSocketServer` natively supports JSON-RPC 2.0 object payloads via `JSONDecoder().decode(IPCRequest.self, from: data)`.
+5. **Deduction 1 (Mapping Architecture)**: Rather than passing fractured strings, `omniblackd msg` must validate CLI arguments client-side and map each subcommand directly to a structured **JSON-RPC 2.0 payload** before socket transmission.
+6. **Deduction 2 (Socket Path Resolution)**: Observation 1.2 shows the daemon socket defaults to `~/.config/omniblack/omniblack.sock`, while the M4 task specifies `/tmp/omniblack.sock` or per config. A 4-tier resolution hierarchy (`-s/--socket` -> `OMNIBLACK_SOCKET` -> `/tmp/omniblack.sock` -> `~/.config/omniblack/omniblack.sock`) guarantees zero regressions and full compliance with both conventions.
+7. **Deduction 3 (Exit Codes & Stderr Discipline)**: Observation 1.1 shows that `omniblackd msg` exits with `0` on success and `1` on error. Argument validation errors must be caught immediately on the client side with usage printed to `stderr` with prefix `[-] Error: ...`, exiting with code `1`.
+8. **Deduction 4 (Client Resilience)**: In `IPCSocketClient.send`, when a server drops connection, `read` returns 0. Returning an empty string causes silent failure; it must throw `POSIXError(.ECONNRESET)`. Furthermore, on Darwin ARM64, `SO_RCVTIMEO` generates `EAGAIN` (code 35), which `main.swift` correctly maps alongside `ETIMEDOUT`.
 
 ---
 
 ## 3. Caveats
 
-1. **macOS Accessibility & Input Monitoring Permissions (TCC)**:
-   - While `_SLSEventTapCreate` utilizes private SkyLight symbols, macOS WindowServer still enforces Transparency, Consent, and Control (TCC). The parent binary (`omniblackd`) must be granted Accessibility permissions (or run under an entitlement that bypasses TCC during development) to receive session-level keystrokes.
-2. **Secure Input Mode (`EnableSecureEventInput`)**:
-   - When a password field is active (e.g. in Safari, Terminal `sudo`, or Lock Screen), macOS WindowServer activates Secure Event Input mode. Key events are routed directly to the secure field and are not delivered to any event taps. This is an intentional macOS kernel security barrier that cannot and should not be bypassed.
-3. **Pure Modifier Keychords**:
-   - `SkyLightHotkeyEngine` currently sets its mask to `(1 << CGEventType.keyDown.rawValue)` because all standard window management hotkeys are chord combinations (e.g. `Option+h`, `Command+Option+Space`). If single modifier taps (e.g. double-tapping Shift) are required in the future, `(1 << CGEventType.flagsChanged.rawValue)` must be added to the mask.
-4. **Relationship with `LiveEventCoordinator`**:
-   - `LiveEventCoordinator.swift` retains a legacy `registerEventTap` that should be deprecated in favor of delegating all keyboard shortcut routing to `SkyLightHotkeyEngine`.
+1. **Dual Path Existence**: `IPCSocketServer.defaultSocketPath` currently points to `~/.config/omniblack/omniblack.sock`. If the daemon starts with that default, any client defaulting exclusively to `/tmp/omniblack.sock` without checking the fallback would fail to connect with `ENOENT`. The proposed 4-tier resolution hierarchy resolves this cleanly.
+2. **Server-Side Dispatch Table Sync**: This report covers the CLI client intake in `Sources/omniblackd/main.swift`. Peer explorer `m4_1` is exploring the server-side methods in `IPCSocketServer.swift`. Both sides must adhere strictly to the JSON-RPC 2.0 method names (`toggle_special_workspace`, `move_to_workspace`, `split_ratio`, `add_rule`, `focus_column`, `consume_window`, `expel_window`, `set_column_width`, `set_layout`).
+3. **Quoting in Shells**: When invoking `windowrulev2`, the shell strips outer quotes. The client intake must join multi-token rule parameters if the user omitted quotes (e.g. `omniblackd msg windowrulev2 float, class:kitty` vs `omniblackd msg windowrulev2 "float, class:kitty"`).
 
 ---
 
 ## 4. Conclusion
 
-The architecture for `SkyLightHotkeyEngine` is fully established, thoroughly implemented, and verified within `Sources/OmniCore/SkyLightHotkeyEngine.swift` and `Sources/OmniBridge/`:
+The CLI subcommand intake architecture for Milestone M4 has been completely formulated:
+1. **Intake Flow**: A type-safe `CLISubcommandRegistry` in `Sources/omniblackd/main.swift` maps incoming positional CLI tokens to validated JSON-RPC 2.0 payloads.
+2. **Grammar & Dispatch**:
+   - `togglespecialworkspace [name]` -> `{"method": "toggle_special_workspace", "params": {"name": name ?? "special"}}`
+   - `movetoworkspace <ws> [wid]` -> `{"method": "move_to_workspace", "params": {"workspace": ws, "window_id": wid}}`
+   - `splitratio <float>` -> `{"method": "split_ratio", "params": {"delta": delta}}`
+   - `windowrulev2 "<rule string>"` -> `{"method": "add_rule", "params": {"rule": rule}}`
+   - `focus-col <left|right>` -> `{"method": "focus_column", "params": {"direction": dir}}`
+   - `consume-col [left|right]` -> `{"method": "consume_window", "params": {"direction": dir ?? "right"}}`
+   - `expel-col [left|right]` -> `{"method": "expel_window", "params": {"direction": dir ?? "right"}}`
+   - `set-column-width <1/3|1/2|2/3|1/1>` -> `{"method": "set_column_width", "params": {"width": width}}`
+   - `set-layout <dwindle|ribbon>` -> `{"method": "set_layout", "params": {"layout": layout}}`
+3. **Socket Client Logic**: Multi-tier socket resolution (`--socket` -> `OMNIBLACK_SOCKET` -> `/tmp/omniblack.sock` -> config -> `~/.config/omniblack/omniblack.sock`), Darwin `SO_NOSIGPIPE`, timeout handling (`ETIMEDOUT` / `EAGAIN`), zero-byte EOF check (`ECONNRESET`).
+4. **Exit Codes & Output**: Exit `0` for success and help text; exit `1` for invalid syntax and errors. Errors formatted with `[-] Error: <msg>` to `stderr`. Results output as human summaries by default, or structured JSON when `-j / --json` is passed.
 
-| Component Requirement | Implementation Status | Exact Code Reference |
-|---|---|---|
-| **Global Hotkey Mode** | `_SLSSetGlobalHotKeyOperatingMode(connectionID, 0)` | `SkyLightHotkeyEngine.swift:423`, `OmniBridge.c:1880-1887` |
-| **Tap Location & Placement** | `.cgSessionEventTap` + `.headInsertEventTap` + `.defaultTap` | `SkyLightHotkeyEngine.swift:431-440`, `OmniBridge.c:1815-1861` |
-| **Event Mask** | `(1 << CGEventType.keyDown.rawValue)` | `SkyLightHotkeyEngine.swift:426` |
-| **RunLoop Integration** | `CFRunLoopGetMain()` for `.commonModes` & `.defaultMode` | `SkyLightHotkeyEngine.swift:450-458` |
-| **Zero Watchdog Timeout** | `_SLSSetEventTapTimeout(tap, 0.0)` | `SkyLightHotkeyEngine.swift:444`, `OmniBridge.c:1863-1869` |
-| **Auto-Recovery Callback** | Re-enable on disabled events, return `nil` to drop dummy events | `SkyLightHotkeyEngine.swift:514-517` |
-| **KeyChord Parsing & Matching** | Strips hardware bits, matches keycodes & modifiers | `SkyLightHotkeyEngine.swift:8-26, 115-256, 298-381` |
-| **Swift 6 Strict Concurrency** | `@unchecked Sendable`, `NSRecursiveLock`, `@Sendable` closures | `SkyLightHotkeyEngine.swift:76-88, 501-534` |
-
-No production changes or fixes are required; the engine meets all specifications of Milestone R4 and is ready for ongoing system use.
+All technical details, dispatch structures, and help text are documented in `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m4_2/analysis.md`.
 
 ---
 
 ## 5. Verification Method
 
-To independently verify the implementation and architecture:
+### 5.1 Static & Build Verification
+```bash
+cd /Users/barut/OmniBlack
+swift build
+swift build -c release
+```
+*Expected Result*: Zero build warnings, zero errors under Swift 6 strict concurrency (`.swiftLanguageMode(.v6)` / `-strict-concurrency=complete`).
 
-1. **Run Dedicated Hotkey Test Suite**:
-   ```bash
-   swift test --filter HotkeyAndDownscaleTests
-   ```
-   *Expected Output*: 15 passed tests covering chord normalization, parser edge cases, event suppression, pass-through, and lifecycle management.
+### 5.2 Unit & Integration Test Verification
+```bash
+# Run existing IPC test suites
+swift test --filter IPCSocketTests
+swift test --filter IPCSocketProtocolAdversarialTests
+swift test --filter IPCSocketIntegrationAndStressTests
+```
 
-2. **Verify Clean Compilation with Zero Warnings under Swift 6**:
-   ```bash
-   swift build
-   swift build -c release
-   ```
-   *Expected Output*: Build complete with exit code 0.
-
-3. **Inspect C Bridge Symbols**:
-   Inspect `Sources/OmniBridge/OmniBridge.c:1808-1813` to confirm dynamic fallback resolution for `SLSEventTapCreate`, `SLSSetEventTapTimeout`, `SLEventTapEnable`, and `SLSSetGlobalHotKeyOperatingMode`.
-
-4. **Verify Live Daemon Wiring**:
-   Inspect `Sources/omniblackd/main.swift:706-720` to verify that `SkyLightHotkeyEngine` is initialized with the active WindowServer connection and configuration hotkeys.
-
-5. **Invalidation Conditions**:
-   - Any test failure in `HotkeyAndDownscaleTests`.
-   - Any build warning under `.swiftLanguageMode(.v6)`.
-   - Absence of `_SLSSetEventTapTimeout(tap, 0.0)` or missing re-enable logic in tap callbacks.
+### 5.3 CLI Subcommand Grammar Invalidation Tests
+1. **Invalid Parameters Rejected Client-Side (Exit Code 1)**:
+   - `omniblackd msg splitratio invalid_float` -> Stderr: `[-] Error: splitratio requires numeric float delta`, Exit Code: 1
+   - `omniblackd msg focus-col diagonal` -> Stderr: `[-] Error: focus-col requires direction 'left' or 'right'`, Exit Code: 1
+   - `omniblackd msg set-column-width 5/8` -> Stderr: `[-] Error: set-column-width requires valid preset: 1/3, 1/2, 2/3, 1/1`, Exit Code: 1
+   - `omniblackd msg set-layout floating` -> Stderr: `[-] Error: set-layout requires layout type 'dwindle' or 'ribbon'`, Exit Code: 1
+   - `omniblackd msg movetoworkspace` -> Stderr: `[-] Error: movetoworkspace requires target workspace`, Exit Code: 1
+2. **Valid Parameters Emit Proper JSON-RPC Payload**:
+   - `omniblackd msg togglespecialworkspace scratch` -> Generates `{"jsonrpc":"2.0","id":1,"method":"toggle_special_workspace","params":{"name":"scratch"}}`
+   - `omniblackd msg windowrulev2 "float, class:kitty, title:terminal"` -> Preserves quoted string without whitespace fragmentation.
+3. **Socket Not Found Handling**:
+   - `omniblackd msg -s /tmp/nonexistent.sock ping` -> Stderr: `[-] Error: omniblackd socket not found at /tmp/nonexistent.sock`, Exit Code: 1

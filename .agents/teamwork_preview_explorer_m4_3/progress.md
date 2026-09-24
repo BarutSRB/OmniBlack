@@ -1,12 +1,16 @@
-# Progress Log — teamwork_preview_explorer_m4_3
+# Progress — teamwork_preview_explorer_m4_3
 
-Last visited: 2026-09-19T03:11:01Z
+Last visited: 2026-09-22T05:16:00Z
+Status: Completed
 
-## Milestone M4 Exploration: Hotkeys, Daemon Integration & Test Strategy
-- [x] Initialized DISPATCH.md and updated BRIEFING.md
-- [x] Investigated `Sources/omniblackd/main.swift` and `Sources/OmniCore/OmniConfig.swift` (`[[hotkeys]]` parsing & handling)
-- [x] Investigated hotkey actions mapping to `LiveWindowManager` and `DwindleTree`
-- [x] Investigated dynamic hot-reloading via `ConfigWatcher.onConfigReloaded` and `SkyLightHotkeyEngine`
-- [x] Designed comprehensive test suite blueprint in `Tests/OmniCoreTests/SkyLightHotkeyEngineTests.swift`
-- [x] Wrote 5-component report to `handoff.md` and updated `BRIEFING.md`
-- [x] Sent notification message to parent
+## Tasks
+- [x] Initial dispatch and briefing setup
+- [x] Inspect ORIGINAL_REQUEST.md and PROJECT.md for M4 specifications
+- [x] Inspect existing test suite in Tests/OmniCoreTests/ (IPCSocketTests, IPCSocketProtocolAdversarialTests, IPCSocketConcurrencyAndChurnStressTests)
+- [x] Inspect subsystem implementations (IPCSocketServer, LiveWindowManager, DwindleTree, NiriLayoutEngine, SpecialWorkspaceManager, WindowRuleV2Engine)
+- [x] Analyze IPC socket server, JSON-RPC, split ratio, workspace migration, window rules v2, Niri column management, and layout switching
+- [x] Formulate edge cases (concurrency, teardown, oversized payloads, invalid JSON-RPC)
+- [x] Draft analysis.md with comprehensive test architecture and harness specifications
+- [x] Write handoff.md following the 5-component protocol
+- [x] Update BRIEFING.md and progress.md
+- [x] Send message to parent

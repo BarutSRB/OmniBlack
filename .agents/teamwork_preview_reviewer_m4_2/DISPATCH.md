@@ -1,73 +1,49 @@
-# Task Assignment: reviewer_m4_2
+## 2026-09-19T08:24:20Z
 
-## Identity
-- Archetype: teamwork_preview_reviewer
-- Role: Event Coordinator & Daemon Lifecycle Reviewer
-- Working Directory: /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/
-- Project Root: /Users/barut/OmniBlack
-
-## Authoritative User Request & Worker Handoff
-Read:
-- `/Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md` (specifically ## 2026-09-18T10:20:57Z)
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md`
-
-## Review Mission
-Objectively review and adversarially analyze Milestone 4 (Requirement R1: Event Coordination, Daemon Lifecycle & Concurrency):
-1. Inspect `Sources/OmniCore/LiveEventCoordinator.swift`, `Sources/omniblackd/main.swift`, and `Tests/OmniCoreTests/LiveWindowManagerTests.swift`.
-2. Concurrency & Actor Isolation Analysis:
-   - Check `NSRecursiveLock` and thread safety in `LiveWindowManager`.
-   - Ensure clean bridging between background `AXObserver` callbacks, `NSWorkspace` notifications, display reconfig callbacks, and main thread / VBlank display link.
-   - Verify Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`, `-strict-concurrency=complete`) with 0 warnings.
-3. Daemon Lifecycle & Signal Teardown:
-   - Verify `--no-tiling` flag behavior.
-   - Verify startup discovery (`discoverAndTileInitialWindows()`).
-   - Verify signal handling (`SIGINT`, `SIGTERM`, `SIGHUP`) and observer unregistration to prevent dangling callbacks on daemon shutdown.
-   - Verify 120Hz VBlank synchronization with `CompositorAnimationLoop` (`onFrameCommitted`).
-4. Run verification commands: `swift build`, `swift build -c release`, `swift test`, `swift test --sanitize=address`.
-5. Deliver a clear verdict (APPROVE or REQUEST_CHANGES) with full evidence in `/Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/handoff.md`.
-Then send a message to parent with the verdict and summary.
-
-## 2026-09-18T12:29:01Z
 You are teamwork_preview_reviewer_m4_2.
-Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/
-The project root is: /Users/barut/OmniBlack
+Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2
+Your parent orchestrator is: 8653fecb-0ead-471b-a436-434589bc065e
 
-MANDATORY FIRST STEP: Read the authoritative user request at:
-/Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically the latest request under ## 2026-09-18T10:20:57Z).
-Read your dispatch instructions at:
-/Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/DISPATCH.md
-Read the worker's handoff report at:
+MANDATORY INPUT:
+Read /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically section ## 2026-09-19T06:25:36Z), /Users/barut/OmniBlack/PROJECT.md, and /Users/barut/OmniBlack/AGENTS.md.
+Review Worker M4's handoff report at:
 /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md
+and acceptance report at:
+/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/acceptance_report.md
 
-Your Review Mission:
-Objectively review and adversarially analyze Milestone 4 (Requirement R1: Event Coordination, Daemon Lifecycle & Concurrency):
-1. Inspect Sources/OmniCore/LiveEventCoordinator.swift, Sources/omniblackd/main.swift, and Tests/OmniCoreTests/LiveWindowManagerTests.swift.
-2. Concurrency & Actor Isolation Analysis:
-   - Check NSRecursiveLock and thread safety in LiveWindowManager.
-   - Ensure clean bridging between background AXObserver callbacks, NSWorkspace notifications, display reconfig callbacks, and main thread / VBlank display link.
-   - Verify Swift 6 strict concurrency (.swiftLanguageMode(.v6), -strict-concurrency=complete) with 0 warnings.
-3. Daemon Lifecycle & Signal Teardown:
-   - Verify --no-tiling flag behavior.
-   - Verify startup discovery (discoverAndTileInitialWindows()).
-   - Verify signal handling (SIGINT, SIGTERM, SIGHUP) and observer unregistration to prevent dangling callbacks on daemon shutdown.
-   - Verify 120Hz VBlank synchronization with CompositorAnimationLoop (onFrameCommitted).
-4. Run verification commands: swift build, swift build -c release, swift test, swift test --sanitize=address.
-5. Deliver a clear verdict (APPROVE or REQUEST_CHANGES) with full evidence in /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/handoff.md.
-Then send a message to parent with the verdict and summary.
+OBJECTIVE (Milestone M4 Review 2: Comprehensive Acceptance Criteria & Feature Invariants):
+1. Acceptance Criteria Checklist Verification:
+   - Verify all items in ORIGINAL_REQUEST.md §Acceptance Criteria:
+     - BorderGeometry clearance ceil(w*s)/s, pixel rounding, zero clipping.
+     - WindowVisualTransform absolute semantics default and resting transform Translation(-origin.x, -origin.y) != .identity.
+     - DisplayLink timebase fix via mach_timebase_info (no 41.67x skew).
+     - CubicBezierSolver and SpringConfiguration presets.
+     - Animated layout 5-stage zero-snap commit pipeline in LiveWindowManager.
+     - Compositor lockstep batching of window visual transform + border transform.
+     - OmniConfig TOML parsing/serialization and 5-phase hot reload on SIGHUP.
+     - IPC socket server state telemetry and set_animations command.
+2. Runtime Diagnostics:
+   - Verify omniblackd --check-env and --probe-primitives outputs.
+3. Final Verdict:
+   - Write a structured handoff report to /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/handoff.md with your explicit verdict: APPROVE or REQUEST_CHANGES.
+   - Send a message to 8653fecb-0ead-471b-a436-434589bc065e with your verdict and rationale.
 
-## 2026-09-19T03:21:51Z
-You are teamwork_preview_reviewer_m4_2. Your working directory is /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2.
-Read your DISPATCH.md at /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/DISPATCH.md, /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically Milestone R4), AGENTS.md, and the Worker's handoff report at /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md.
+## 2026-09-22T05:30:17Z
 
-Review the SkyLightHotkeyEngine implementation and tests for Milestone M4:
-1. Review Sources/OmniCore/SkyLightHotkeyEngine.swift and Tests/OmniCoreTests/SkyLightHotkeyEngineTests.swift:
-   - Verify package access level for hotkeyTapEventCallback and safe @convention(c) bridging.
-   - Verify start() configuration: global hotkey mode = 0 (kOmniGlobalHotKeyEnable), .cgSessionEventTap, .headInsertEventTap, .defaultTap, 0.0 timeout, runloop commonModes and defaultMode integration.
-   - Verify auto-recovery logic on .tapDisabledByTimeout and .tapDisabledByUserInput returning nil and re-enabling the tap.
-   - Verify Swift 6 strict concurrency compliance (@unchecked Sendable, NSRecursiveLock synchronization, @Sendable closures).
-   - Verify comprehensive coverage of the 6 test suites in SkyLightHotkeyEngineTests.swift.
-2. Run verification commands:
-   - swift test --filter SkyLightHotkeyEngineTests
-   - swift build --build-tests -Xswiftc -warnings-as-errors
-   - swift build -c release
-3. Write your handoff report to /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/handoff.md with an explicit verdict: APPROVE or REQUEST_CHANGES, and report back via send_message.
+You are teamwork_preview_reviewer_m4_2.
+Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2
+Authoritative user request: /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (under header ## 2026-09-22T03:40:31Z)
+Authoritative feature roadmap: /Users/barut/OmniBlack/PROJECT.md
+Worker handoff report: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m4/handoff.md
+
+Task:
+Perform an independent review of the CLI intake and daemon integration for Milestone M4:
+1. Review Sources/omniblackd/main.swift:
+   - Verify all 9 CLI subcommands in `handleIPCClientCommand(arguments:)`: `togglespecialworkspace`, `movetoworkspace`, `splitratio`, `windowrulev2`, `focus-col`, `consume-col`, `expel-col`, `set-column-width`, `set-layout`.
+   - Verify whitespace preservation in `windowrulev2` rule strings.
+   - Verify 4-tier socket resolution hierarchy (`-s/--socket` -> `OMNIBLACK_SOCKET` -> `/tmp/omniblack.sock` -> `~/.config/omniblack/omniblack.sock`).
+   - Verify standard exit codes: 0 for success/help, 1 for errors.
+2. Verify zero AX mutations: confirm no public AX mutations exist in any of the M4 code paths.
+3. Run `swift run omniblackd msg -h` to verify usage banner output.
+4. Write your detailed review to /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/review.md and handoff report to /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m4_2/handoff.md with an explicit verdict: APPROVE or REQUEST_CHANGES.
+5. Send a brief message to parent pointing to your handoff report.

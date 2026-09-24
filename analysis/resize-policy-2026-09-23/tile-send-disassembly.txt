@@ -1,0 +1,130 @@
+FUNCTION 10007d1d0 FUN_10007d1d0
+
+/* WARNING: Function: _objc_release replaced with injection: _objc_release_fixup */
+
+ID FUN_10007d1d0(undefined8 *param_1)
+
+{
+  undefined8 *puVar1;
+  undefined8 *puVar2;
+  ID IVar3;
+  ID unaff_x20;
+  long lVar4;
+  undefined8 uVar5;
+  undefined8 uStack_b0;
+  undefined8 uStack_a8;
+  undefined8 uStack_a0;
+  undefined8 uStack_98;
+  undefined8 uStack_90;
+  undefined8 uStack_88;
+  undefined2 uStack_80;
+  long lStack_70;
+  long lStack_68;
+  
+  lStack_68 = *(long *)PTR____stack_chk_guard_100599528;
+  lVar4 = param_1[9];
+  lStack_70 = lVar4;
+  if (lVar4 == 0) {
+    lVar4 = 0;
+  }
+  else {
+    FUN_100003594(0,&DAT_1005bf6a0,&PTR__OBJC_CLASS____WMSpringAnimationSettings_100598cb8);
+    uVar5 = param_1[0xb];
+    FUN_100031f84(&lStack_70,&uStack_a0,&DAT_1005bf6a8,&DAT_100478090);
+    FUN_10007f25c(uVar5,lVar4);
+  }
+  _swift_getObjCClassFromMetadata();
+  _objc_allocWithZone();
+  uStack_a8 = param_1[1];
+  uStack_b0 = *param_1;
+  puVar2 = &uStack_a0;
+  _uuid_unparse_upper(&uStack_b0,puVar2);
+  puVar1 = &uStack_a0;
+  __sSS7cStringSSSPys4Int8VG_tcfC(puVar1);
+  __sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF();
+  _swift_bridgeObjectRelease(puVar2);
+  uVar5 = param_1[2];
+  __sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF(uVar5,param_1[3]);
+  FUN_100003594(0,&DAT_1005bf698,&PTR__OBJC_CLASS____WMResizeTargetGeometry_100598ca8);
+  uStack_98 = param_1[5];
+  uStack_a0 = param_1[4];
+  uStack_88 = param_1[7];
+  uStack_90 = param_1[6];
+  uStack_80 = *(undefined2 *)(param_1 + 8);
+  puVar2 = &uStack_a0;
+  FUN_10007f300(puVar2);
+  IVar3 = objc_stub::initWithRequestID_windowID_targetGeometry_springSettings_requiresResponse_
+                    (unaff_x20,puVar1,uVar5,puVar2,lVar4,(ulong)*(byte *)(param_1 + 10));
+  FUN_10008c0d8(param_1);
+  if (*(long *)PTR____stack_chk_guard_100599528 == lStack_68) {
+    return IVar3;
+  }
+                    /* WARNING: Subroutine does not return */
+  ___stack_chk_fail();
+}
+
+
+From: 10066f640 To: 10007d1d0 Type: DATA Op: 0 IMPORTED
+null
+From: 10007d18c To: 10007d1d0 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT
+null
+FUNCTION 10007f300 FUN_10007f300
+
+/* WARNING: Function: _objc_retainAutoreleasedReturnValue replaced with injection:
+   _objc_retain_fixup */
+
+ID FUN_10007f300(undefined8 *param_1)
+
+{
+  char cVar1;
+  code *pcVar2;
+  ID IVar3;
+  ulong uVar4;
+  ID unaff_x20;
+  ulong unaff_x30;
+  undefined8 uVar5;
+  undefined8 uVar6;
+  undefined8 uVar7;
+  undefined8 uVar8;
+  
+  uVar6 = param_1[1];
+  uVar5 = *param_1;
+  cVar1 = *(char *)((long)param_1 + 0x21);
+  if (cVar1 < 0) {
+    _swift_getObjCClassFromMetadata();
+    IVar3 = objc_stub::targetGeometryWithSize_(unaff_x20,uVar5,uVar6);
+  }
+  else {
+    uVar8 = param_1[3];
+    uVar7 = param_1[2];
+    uVar4 = (ulong)*(byte *)(param_1 + 4);
+    _swift_getObjCClassFromMetadata();
+    FUN_10007f3b4(uVar4);
+    IVar3 = objc_stub::targetGeometryWithFrame_contentsGravity_disableScreenConstraining_
+                      (unaff_x20,uVar5,uVar6,uVar7,uVar8,uVar4,(ulong)((int)cVar1 & 1));
+  }
+  if (((unaff_x30 ^ unaff_x30 << 1) >> 0x3e & 1) != 0) {
+                    /* WARNING: Does not return */
+    pcVar2 = (code *)SoftwareBreakpoint(0xc471,0x10007f3b0);
+    (*pcVar2)();
+  }
+  return IVar3;
+}
+
+
+From: 10066f687 To: 10007f300 Type: DATA Op: 0 IMPORTED
+null
+From: 10007d2ec To: 10007f300 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT
+FUN_10007d1d0
+FUNCTION 10046e9a0 objc_stub::FUN_10046e9a0
+
+ID __objc_msgSend_stub objc_stub::FUN_10046e9a0(ID self,...)
+
+{
+  (*(code *)PTR__objc_msgSend_100596240)(self,PTR_s_performResizeWindowRequest__1005b7da8);
+  return self;
+}
+
+
+From: 10007d1a8 To: 10046e9a0 Type: UNCONDITIONAL_CALL Op: 0 DEFAULT
+null

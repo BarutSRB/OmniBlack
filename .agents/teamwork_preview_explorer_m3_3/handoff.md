@@ -1,127 +1,160 @@
-# Handoff Report: Milestone 3 Test Suite Design (Requirement R5)
-**Agent**: `teamwork_preview_explorer_m3_3`  
-**Date**: 2026-09-18T11:48:45Z  
-**Recipient**: `parent` (ID: `42de128c-5478-4b64-beea-a1026b5d2e6e`)  
-**Workspace**: `/Users/barut/OmniBlack`  
-**Working Directory**: `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/`  
-**Deliverables**:
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/test_plan.md`
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/handoff.md`
+# Feature 22: IPC Animation Control & Query Specification Handoff Report
+
+**Agent:** `teamwork_preview_explorer_m3_3`  
+**Milestone:** Milestone 3 (M3 — Configuration, IPC & Hot Reload)  
+**Parent Orchestrator:** `8653fecb-0ead-471b-a436-434589bc065e`  
+**Working Directory:** `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3`  
+**Specification Artifact:** `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/spec.md`  
 
 ---
 
 ## 1. Observation
 
-1. **Existing Watchdog Tests in `Tests/OmniCoreTests/Phase5IntegrationTests.swift:520-760`**:
-   - `testWatchdogSupervisorFullLoopCrashBudget` (lines 690–714) runs 3 restarts of `/bin/sh -c "exit 42"`.
-   - Tool execution observation (`swift test` output):
-     ```
-     ◇ Test "WatchdogSupervisor: Full Supervisor Loop Survives Rapid Crashes Until Budget Exhaustion" started.
-     ✔ Test "WatchdogSupervisor: Full Supervisor Loop Survives Rapid Crashes Until Budget Exhaustion" passed after 0.014 seconds.
-     ```
-     The 3 consecutive crash restarts completed in **14 milliseconds** because `WatchdogSupervisor.swift:334-352` currently executes zero delay (`spawnDaemon()` called immediately).
-   - In `Phase5IntegrationTests.swift:606-634` (`testWatchdogAutoRestartBudgetExhaustion`), 3 crashes are handled synchronously with zero sleep.
+1. **Existing IPC Server Implementation (`Sources/OmniCore/IPCSocketServer.swift:442–534, 1149–1317`)**:
+   `SystemStateResponse` currently encapsulates window lists, display geometries, dwindle tree nodes, tab groups, and static border config:
+   ```swift
+   public struct SystemStateResponse: Sendable, Codable {
+       ...
+       public var bordersEnabled: Bool
+       public var borderWidth: Double
+       public var borderColor: String
+       public var border: BorderConfigPayload
+   ```
+   Lines 1255–1262 populate `border` solely from `OmniConfig`:
+   ```swift
+   let cfg = currentConfigProvider?() ?? OmniConfig.default
+   let borderPayload = BorderConfigPayload(
+       enabled: cfg.borders.enabled,
+       width: Double(cfg.borders.width),
+       color: cfg.borders.color,
+       radius: Double(cfg.borders.radius),
+       followSystemAXBorders: cfg.borders.followSystemAXBorders
+   )
+   ```
+   No runtime animation fields (`animations_enabled`, `motion_policy_state`, `compositor`, live `border` tracking) currently exist in `SystemStateResponse`.
 
-2. **Current `WatchdogSupervisor.swift` Implementation**:
-   - Lines 42–77: `WatchdogConfig` contains `maxRestarts: Int = 3` and `restartWindowSeconds: TimeInterval = 30.0`, but completely lacks `initialBackoffSeconds`, `backoffMultiplier`, and `maxBackoffSeconds`.
-   - Lines 334–352: `handleTermination` increments `restartTimestamps` and calls `spawnDaemon()` synchronously without any intervening `Task.sleep` or delay.
-   - Lines 330: `FailSafeRecovery.recoverMachPort(config.serviceName)` is called, but with default `port: 0`. Stale dead port names from unexpected daemon exits are not tracked or deallocated.
+2. **Command Routing and Tokenization (`Sources/OmniCore/IPCSocketServer.swift:850–875, 925–1039`)**:
+   In `processRequestString`:
+   ```swift
+   } else if cmd == "set_border" {
+       var i = 1
+       while i < tokens.count {
+           let tok = tokens[i]
+           if tok == "--width" || tok == "-w" { ... }
+           ...
+   ```
+   And `execute(request:)` supports 13 commands (`ping`, `focus`, `swap`, `move`, `group_tab`, `ungroup_tab`, `cycle_tab`, `select_tab`, `toggle_fullscreen`, `toggle_floating`, `toggle_overview`, `reload_config`, `set_border`, `get_state`). Neither `set_animations` nor `animations` is handled in either routing stage.
 
-3. **Mach Port Deallocation Routines in `Sources/OmniBridge/OmniBridge.c:1046-1115`**:
-   - `OmniBridge_RecoverMachPort(const char *serviceName, mach_port_t port)` (lines 1046–1074) checks:
-     ```c
-     kern_return_t kr = mach_port_type(mach_task_self(), target, &ptype);
-     if (kr == KERN_SUCCESS) {
-         if (ptype & MACH_PORT_TYPE_DEAD_NAME) {
-             mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_DEAD_NAME, -1);
-         } ...
-     }
-     ```
-   - When a dead name reference count is decremented by 1 via `mach_port_mod_refs(..., MACH_PORT_RIGHT_DEAD_NAME, -1)`, the Darwin kernel drops the dead port entry from the task space, causing subsequent `mach_port_type` queries to return `KERN_INVALID_NAME`.
-   - `OmniBridge_RequestDeadNameNotification` and `OmniBridge_ReceiveDeadNameNotification` exist in `OmniBridge.c:1086-1114` and `include/OmniBridge.h:331-332` but have zero test coverage across all test suites.
+3. **MotionPolicy Evaluation Matrix (`Sources/OmniCore/MotionPolicy.swift:6–39`)**:
+   ```swift
+   public struct Settings: Sendable, Equatable {
+       public var configEnabled: Bool
+       public var noAnimationsFlag: Bool
+       public var isUniversalOwner: Bool
+       public var reduceMotion: Bool
+   }
+   public static func shouldAnimate(settings: Settings) -> Bool {
+       guard settings.configEnabled else { return false }
+       guard !settings.noAnimationsFlag else { return false }
+       guard settings.isUniversalOwner else { return false }
+       guard !settings.reduceMotion else { return false }
+       return true
+   }
+   ```
+   `LiveWindowManager.swift:388–391` holds `motionPolicySettings: MotionPolicy.Settings` and computed property `effectiveAnimationsEnabled: Bool`.
+
+4. **Compositor Loop Telemetry Availability (`Sources/OmniCore/CompositorAnimationLoop.swift:83, 107, 412–418`)**:
+   `CompositorAnimationLoop` tracks:
+   - `isRunning: Bool` (line 83)
+   - `private var idleDuration: Double` (line 107)
+   - `isIdle: Bool` (line 412): `!physicsEngine.hasActiveAnimations && !overviewEngine.isOverviewActive && abs(workspaceCoordinator.currentOffset) < 0.1`
+   In `PhysicsEngine.swift:330, 347`, `HyprlandPhysicsEngine` tracks `activeFrames: [UInt32: WindowPhysicsFrame]`. However, `idleDuration` is private, and neither `CompositorAnimationLoop` nor `HyprlandPhysicsEngine` currently exposes a public `activeSpringCount` property.
+
+5. **MainActor Isolation of HardwareBorderManager (`Sources/OmniUI/HardwareBorderManager.swift:9–10, 86–90`)**:
+   `HardwareBorderManager` is decorated with `@MainActor`. It tracks `currentlyFocusedWindowID: UInt32?`, `activeBorderWindow: HardwareBorderWindow?`, `rimWidth: CGFloat`, `focusedColor: CGColor`, `orderMode: WindowOrderMode`, and `isCurrentlyFullscreen: Bool`. In `IPCSocketServer.swift:761–763`, incoming client requests are handled on `DispatchQueue.global(qos: .userInteractive)`. Accessing `@MainActor` directly from this background queue without an intermediary snapshot violates Swift 6 strict concurrency checks and risks deadlocks if using `DispatchQueue.main.sync`.
+
+6. **CLI Message Client Dispatch (`Sources/omniblackd/main.swift:203–330`)**:
+   Lines 205–234 define `printIPCClientUsage()` which does not document `set_animations`. Lines 297–305 automatically pretty-print JSON responses for `get_state` and `status`.
+
+7. **Existing Test Suite Baseline (`Tests/OmniCoreTests/IPCSocketTests.swift:44–49, IPCSocketIntegrationAndStressTests.swift:241–244`)**:
+   Existing tests assert:
+   ```swift
+   #expect(state.border.width > 0)
+   #expect(!state.border.color.isEmpty)
+   ```
+   Extending `border` must maintain these properties to ensure zero test regressions.
 
 ---
 
 ## 2. Logic Chain
 
-1. **Performance Conflict with Production Backoff**:
-   - Requirement R5 mandates an exponential backoff sequence: $1\text{s} \to 2\text{s} \to 4\text{s} \to 8\text{s}$.
-   - If tests were to execute literal production backoff delays ($1.0\text{s} + 2.0\text{s} + 4.0\text{s} = 7.0\text{s}$), the currently sub-second test suite ($0.343\text{s}$ for 164 tests) would degrade by over $2000\%$.
-   - **Deduction**: The test suite must employ a **dual-tier testing architecture**:
-     - **Tier 1 (Instantaneous Arithmetic)**: Expose or test `supervisor.backoffDelay(forAttempt:)` to mathematically prove exact progression ($1.0\text{s} \to 2.0\text{s} \to 4.0\text{s} \to 8.0\text{s}$ and ceiling capping at any $n$) in $< 1\text{ms}$.
-     - **Tier 2 (Scaled Wall-Clock Scheduling)**: Parameterize `WatchdogConfig` in timing tests with scaled intervals ($0.05\text{s} \to 0.10\text{s} \to 0.20\text{s}$, max $1.0\text{s}$) to verify real Darwin thread scheduling, actor suspension, process re-spawning, and tolerance-bounded duration ($[45\text{ms}, 95\text{ms}]$, $[90\text{ms}, 165\text{ms}]$, $[180\text{ms}, 290\text{ms}]$).
-
-2. **Immediate Budget Exhaustion Invariant**:
-   - When consecutive crashes exceed `maxRestarts`, the supervisor should **not** sleep before failing over to Apple Dock restoration. Sleeping when no restart will occur wastes critical recovery time.
-   - **Deduction**: A dedicated test must assert that on the $(M+1)$-th crash, `handleTermination` returns `false` with execution duration $< 25\text{ms}$ (zero backoff sleep) and immediately invokes Dock fallback.
-
-3. **Zero Dead Port Leak Verification**:
-   - To empirically verify "zero dead port leaks" rather than guessing:
-     1. Create a receive right $P_{rx}$.
-     2. Extract send right $P_{tx}$.
-     3. Destroy $P_{rx}$. The Darwin kernel immediately converts $P_{tx}$ into a `DEAD_NAME`.
-     4. Assert `mach_port_type` returns `MACH_PORT_TYPE_DEAD_NAME`.
-     5. Call `FailSafeRecovery.recoverMachPort(..., port: P_tx)`.
-     6. Assert `mach_port_type` returns `KERN_INVALID_NAME` (port completely eradicated from kernel table).
-     7. Run a 100-cycle rapid allocation and recovery stress loop and confirm 100% reclamation.
-
-4. **Shutdown & Cancellation Interruption Invariant**:
-   - If the supervisor is suspended in an 8-second or 15-second backoff sleep, calling `requestCleanShutdown()` or cancelling the enclosing `Task` must interrupt `Task.sleep` immediately.
-   - **Deduction**: A test with a deliberate 15.0s backoff delay must verify that calling `await supervisor.requestCleanShutdown()` wakes the supervisor and completes the loop in $< 150\text{ms}$ returning exit code 0.
+1. From **Observation 1**, `SystemStateResponse` must be extended with:
+   - `animations_enabled: Bool`
+   - `motion_policy_state: MotionPolicyStatePayload`
+   - `compositor: CompositorStatePayload`
+   - `border: BorderLiveStatePayload`
+2. From **Observation 3**, `MotionPolicy.Settings` already defines `reduceMotion`, `isUniversalOwner`, `noAnimationsFlag`, and `configEnabled`. The computed `effective_enabled` is derived directly from `MotionPolicy.shouldAnimate(settings:)`. Exposing these in `MotionPolicyStatePayload` satisfies requirement R3.
+3. From **Observation 4**, exposing telemetry requires adding two public accessors:
+   - `currentIdleDurationMs: Double` in `CompositorAnimationLoop` (`idleDuration * 1000.0` under lock).
+   - `activeSpringCount: Int` in `HyprlandPhysicsEngine` and `CompositorAnimationLoop` (counting unsettled coordinate oscillators across active window physics frames).
+4. From **Observation 5**, direct background queries to `@MainActor` `HardwareBorderManager` cause race conditions or compiler errors. Introducing a thread-safe `BorderStateSnapshot` in `main.swift` (updated by `HardwareBorderManager` during focus/layout events, and queried by `IPCSocketServer.borderLiveStateProvider`) guarantees non-blocking, sub-millisecond responses without thread hopping or deadlock.
+5. From **Observation 7**, defining `BorderLiveStatePayload` with both live tracking fields (`active`, `target_wid`, `order`, `rim_color`, `width`) and aliased legacy fields (`enabled`, `color`, `radius`, `follow_system_ax_borders`) satisfies the R3 specification while maintaining 100% backward compatibility with existing tests.
+6. From **Observation 2 & 6**, implementing `set_animations` in `processRequestString` and `execute(request:)` allows both CLI tokens (`omniblackd msg set_animations enabled false`) and JSON-RPC (`{"command":"set_animations",...}`). Connecting `onAnimationsUpdate` in `main.swift` enables instantaneous live mutation of `motionPolicySettings`, physics engine curves, and resting geometries without restarting the daemon.
 
 ---
 
 ## 3. Caveats
 
-1. **Existing Test Preservation**:
-   Existing tests in `Phase5IntegrationTests.swift` (`testWatchdogAutoRestartBudgetExhaustion` and `testWatchdogSupervisorFullLoopCrashBudget`) must be supplied with `initialBackoffSeconds: 0.0` or fast intervals when the new parameters are added, otherwise they will inadvertently sleep for 7+ seconds during `swift test`.
-2. **Clock Jitter on CI / Heavy CPU Load**:
-   Darwin thread scheduling jitter on virtualized CI runners can cause $\pm 15\text{ms}$ deviations. Timing tolerance ranges in the test suite are deliberately widened to $[0.045\text{s}, 0.095\text{s}]$, $[0.090\text{s}, 0.165\text{s}]$, and $[0.180\text{s}, 0.290\text{s}]$ to ensure $100\%$ deterministic pass rates across all environments.
-3. **Actor Reentrancy on Shutdown**:
-   To ensure `requestCleanShutdown()` interrupts backoff sleep without waiting for the sleep to expire, `WatchdogSupervisor` should cancel the active sleep task or check `isShuttingDown` upon waking from `Task.sleep`.
+1. **Accessibility Reduce Motion Live Detection**:
+   `MotionPolicy.isSystemReduceMotionActive` reads `NSWorkspace.shared.accessibilityDisplayShouldReduceMotion` and `CFPreferencesGetAppBooleanValue`. If an external accessibility tool changes this at runtime without a daemon restart, the motion policy re-evaluates dynamically whenever queried.
+2. **Spring Preset Resolution**:
+   Named curve presets passed to `set_animations` (e.g. `window_move: "hyprlandSnappy"`) rely on `SpringConfiguration.preset(named:)` or custom curves registered in `AnimationConfig`. Unknown curve names fall back to default `.hyprlandSnappy` with an informational warning log.
+3. **Overview Mode Precedence**:
+   If `set_animations enabled false` is issued while an overview animation or swipe gesture is actively interpolating, `cancelAllAnimations()` snaps window visual frames immediately to closed/target rects and settles resting transforms without visual tearing.
 
 ---
 
 ## 4. Conclusion
 
-A comprehensive, production-ready 11-test suite has been designed and fully specified in `test_plan.md`:
-1. `testMathematicalBackoffProgression`: Instantaneous mathematical verification of $1\text{s} \to 2\text{s} \to 4\text{s} \to 8\text{s}$ and capping.
-2. `testWallClockScaledBackoffProgression`: Asynchronous wall-clock verification ($0.05\text{s} \to 0.10\text{s} \to 0.20\text{s}$).
-3. `testBackoffCeilingCapping`: Wall-clock plateauing at `maxBackoffSeconds`.
-4. `testBudgetExhaustionAndImmediateDockFallback`: Zero-delay immediate failover to Dock restoration upon restart budget exhaustion.
-5. `testFullSupervisorLoopCrashExhaustionWithBackoff`: End-to-end multi-crash loop with real processes.
-6. `testSlidingWindowBudgetReset`: Sliding window expiration resets attempt count and delay.
-7. `testZeroBackoffConfigurationBypassesSleep`: Ultra-fast test suite execution verification.
-8. `testMachDeadPortDeallocationZeroLeaks`: Single dead name deallocation verified via `mach_port_type` returning `KERN_INVALID_NAME`.
-9. `testHighVolumeDeadPortStressZeroLeaks`: 100-cycle high-churn leak check.
-10. `testBackoffSleepInterruptedOnRequestedShutdown`: Instant interruption ($< 150\text{ms}$) of a 15.0s backoff sleep upon shutdown request.
-11. `testBackoffSleepInterruptedOnTaskCancellation`: Swift cooperative cancellation during backoff sleep.
-
-The test suite is ready to be dropped into `Tests/OmniCoreTests/WatchdogSupervisorBackoffTests.swift`.
+The specification for IPC Animation Control & Query (Feature 22) and its associated integration tests (Feature 23) is complete, robust, and mathematically grounded:
+1. `get_state` is extended with `animations_enabled`, `motion_policy_state`, `compositor`, and `border` live state.
+2. `set_animations` is specified with full JSON-RPC and CLI token parsing for `enabled`, `window_move`, `overview`, and event curves.
+3. CLI `omniblackd msg` usage and documentation are updated for `get_state` and `set_animations`.
+4. Comprehensive Swift Testing integration and concurrency test suites are designed for `IPCSocketTests.swift` and `IPCSocketIntegrationAndStressTests.swift`.
+5. All designs conform strictly to Swift 6 Concurrency (`Sendable`, no `@MainActor` deadlocks) and the Zero Stub Policy.
 
 ---
 
 ## 5. Verification Method
 
-To independently verify the test suite design and its implementation:
+Once implemented by downstream agents, independently verify using:
 
-1. **Inspect Test Plan File**:
-   View `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/test_plan.md`.
-2. **Execute Targeted Test Command**:
-   ```bash
-   swift test --filter WatchdogSupervisorBackoffTests
-   ```
-   - **Expected Result**: 11 passed tests in $< 0.85\text{s}$.
-3. **Execute Full Suite Regression Command**:
-   ```bash
-   swift test
-   ```
-   - **Expected Result**: 175+ passed tests across all 11 suites in $< 1.2\text{s}$.
-4. **Strict Concurrency Compilation Command**:
-   ```bash
-   swift build -c release
-   ```
-   - **Expected Result**: 0 warnings under `-strict-concurrency=complete`.
-5. **Invalidation Conditions**:
-   - Any test taking $> 2\text{s}$ indicates failure of scaled intervals or sleeping during budget exhaustion.
-   - Any dead port query returning `MACH_PORT_TYPE_DEAD_NAME` instead of `KERN_INVALID_NAME` indicates a kernel port leak.
+```bash
+# 1. Swift 6 strict concurrency build check
+swift build
+swift build -c release
+
+# 2. Run IPC unit and integration tests
+swift test --filter IPCSocketTests
+swift test --filter IPCSocketIntegrationAndStressTests
+
+# 3. Full project test suite (zero regressions)
+swift test
+
+# 4. CLI live socket validation (with running daemon)
+# Query state:
+omniblackd msg get_state
+
+# Dynamic mutation:
+omniblackd msg set_animations enabled false
+omniblackd msg get_state # verify animations_enabled == false
+
+omniblackd msg set_animations --enable --window-move hyprlandSnappy
+omniblackd msg get_state # verify animations_enabled == true
+```
+
+### Invalidation Conditions:
+- `get_state` JSON response missing any of `animations_enabled`, `motion_policy_state`, `compositor`, or `border`.
+- `set_animations` failing to dynamically mutate daemon motion policy without restart.
+- Thread deadlocks or Swift 6 concurrency warnings during socket client query execution.
+- Existing tests failing to decode `state.border.width` or `state.border.color`.

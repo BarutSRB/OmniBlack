@@ -1,0 +1,23 @@
+{
+  "custom_service_unloaded": true,
+  "commander_executable_sha256": "bc1bad5f703557195a70a64608bc0fc7e525c50787976e0754ababf547bee425",
+  "commander_executable_unchanged": true,
+  "installed_caches_unchanged": true,
+  "normal_app_relaunch_pending": false,
+  "normal_app_pid": 25701,
+  "normal_window_id": 8589,
+  "restored_frame": [
+    279,
+    30,
+    1963,
+    1380
+  ],
+  "native_and_server_restoration_verified": true,
+  "OmniWM_pids": [],
+  "Dock_pids": [
+    12763
+  ],
+  "WindowManager_pids": [
+    1069
+  ]
+}

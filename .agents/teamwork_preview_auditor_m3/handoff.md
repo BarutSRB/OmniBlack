@@ -1,172 +1,212 @@
-# Forensic Audit Report: Milestone 3 (Requirement R5)
-## Watchdog Exponential Backoff & Mach Dead-Name Port Deallocation
+# Forensic Integrity Audit Report: Milestone M3 (Configuration, IPC & Hot Reload)
 
-**Work Product**: Milestone 3 (Requirement R5): `WatchdogSupervisor.swift`, `OmniBridge.c`, `OmniBridge.h`, `WatchdogSupervisorBackoffTests.swift`  
-**Profile**: General Project (Integrity Mode: `development` per `ORIGINAL_REQUEST.md`)  
 **Auditor**: `teamwork_preview_auditor_m3`  
-**Date**: 2026-09-18T12:06:00Z  
+**Working Directory**: `/Users/barut/OmniBlack/.agents/teamwork_preview_auditor_m3`  
+**Parent Orchestrator**: `8653fecb-0ead-471b-a436-434589bc065e`  
+**Date**: 2026-09-19  
+**Work Product**: Milestone M3 (`Sources/OmniCore/OmniConfig.swift`, `Sources/OmniCore/IPCSocketServer.swift`, `Sources/omniblackd/main.swift`, `Tests/OmniCoreTests/OmniConfigTests.swift`, `Tests/OmniCoreTests/IPCSocketTests.swift`)  
+**Profile**: General Project  
 **Verdict**: **CLEAN**
 
 ---
 
-### Phase Results
+## Forensic Audit Summary
 
-| Phase / Check | Verdict | Details |
-|---|:---:|---|
-| **1. Static Analysis: Dummy/Mock/Stub Detection** | **PASS** | 0 mock recoveries, 0 dummy stubs, 0 simulated delays in `WatchdogSupervisor.swift` and `OmniBridge.c` |
-| **2. Authentic Darwin Mach Reference Counting** | **PASS** | Complete uref drainage ($u_{DN} = 2 \to 0$), `NDR_record_t` alignment, `mach_msg_max_trailer_t` sizing |
-| **3. Exponential Backoff & Cooperative Sleep** | **PASS** | Genuine exponential delay formula, $t_{\max}$ ceiling, sub-millisecond ($<0.2\text{ms}$) cooperative sleep interruption |
-| **4. Build Integrity (Swift 6 Strict Concurrency)** | **PASS** | `swift build` and `swift build -c release` compile with 0 warnings under `-strict-concurrency=complete` |
-| **5. Test & AddressSanitizer Verification** | **PASS** | 12/12 dedicated M3 tests pass under ASan; 187/187 full repo test suite passes in 1.146s |
+| Check | Target / Subsystem | Result | Evidence / Details |
+|---|---|:---:|---|
+| **Phase 1: Zero Stub Inspection** | `Sources/OmniCore/OmniConfig.swift` | **PASS** | Full TOML lexer/parser/serializer with typed AST; genuine curve resolution; defensive clamping ($x \in [0, 1]$, width $\ge 0.5$, fade $\ge 0.01$); zero dummy returns |
+| **Phase 1: Zero Stub Inspection** | `Sources/OmniCore/IPCSocketServer.swift` | **PASS** | `get_state` payload fields dynamically sourced from live providers; `set_animations` executes `onAnimationsUpdate` and validates params with error `-32602` |
+| **Phase 1: Zero Stub Inspection** | `Sources/omniblackd/main.swift` | **PASS** | SIGHUP captured via GCD `DispatchSourceSignal` on `.main` with `signal(SIGHUP, SIG_IGN)`; genuine 5-phase hot reload pipeline in `configWatcher.onConfigReloaded` |
+| **Phase 2: Anti-Cheating & Integrity** | `Tests/OmniCoreTests/OmniConfigTests.swift` | **PASS** | 36 genuine unit tests; zero `#expect(true)` or `XCTAssert(true)` shortcuts; verifies round-trip idempotency, clamping, and Sendability |
+| **Phase 2: Anti-Cheating & Integrity** | `Tests/OmniCoreTests/IPCSocketTests.swift` | **PASS** | 6 genuine integration tests; uses real UNIX domain socket communication; decodes typed JSON-RPC responses; tests live daemon state mutation |
+| **Phase 3: Strict Concurrency Build** | `swift build` (Debug) | **PASS** | Exit code 0, 0 compiler warnings, 0 errors under Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`) |
+| **Phase 3: Strict Concurrency Build** | `swift build -c release` (Release) | **PASS** | Exit code 0, 0 compiler warnings, 0 errors in release compilation |
+| **Phase 3: Unit Test Execution** | `swift test --filter OmniConfigTests` | **PASS** | 36/36 tests passed (0.048s) |
+| **Phase 3: Integration Test Execution**| `swift test --filter IPCSocketTests` | **PASS** | 6/6 tests passed (0.033s) |
+| **Phase 4: Challenger & Stress Suites**| `OmniConfigEmpiricalChallengerTests` & `Milestone3ChallengerStressTests` | **PASS** | 16/16 tests (5 suites) and 4/4 tests passed (0 failures) |
+| **Phase 4: Full Test Suite** | `swift test --no-parallel` | **PASS** | 606/606 tests across 65 suites passed (26.657s) |
+| **Phase 4: CLI & Environment** | `omniblackd --check-env` & `--probe-primitives` | **PASS** | Hardware Rims API AVAILABLE; all 3 primitive transform steps passed |
 
 ---
 
 ## 1. Observation
 
-### 1.1 Static Code Inspection of Production Targets
+### 1.1 Source Code Static Analysis (`Sources/OmniCore/OmniConfig.swift`)
+- Lines 7–104 implement typed position tracking (`TOMLPosition`) and structured error representations (`TOMLError`).
+- Lines 109–191 define strongly typed AST values (`TOMLValue`) supporting strings, integers, floats, booleans, arrays, tables, and array of tables.
+- Lines 249–1160 implement a full lexer (`TOMLLexer`) and recursive-descent parser (`TOMLParser`).
+- Lines 1171–1201 define `BorderOrder: String, Sendable, Equatable, Codable, CaseIterable` with tolerant token matching (`"above"`, `"below"`, `"above_window"`, `"top"`, `"under"`, etc.) and mapped `windowOrderMode: WindowOrderMode`.
+- Lines 1204–1314 define `BorderConfig` extended with `order: BorderOrder`, `followWindowRadius: Bool`, `fadeDuration: Double`, and camelCase / snake_case aliases.
+- Lines 1521–1529 define `AnimationEvent: String, Sendable, Equatable, Hashable, CaseIterable, Codable`.
+- Lines 1533–1756 define `AnimationConfig` with registries for `beziers: [String: CubicBezierConfig]` and `springs: [String: SpringConfiguration]`, default presets (`.hyprlandSnappy`, `.hyprlandEasy`, `.criticallyDamped`, `.missionControl`), and event-to-curve resolution (`resolveCurve(named:)`, `curve(for:)`, `spring(for:)`, `bezier(for:)`).
+- Lines 1853–1955 implement `serialize()` generating valid TOML for `[borders]`, `[animations]`, `[animations.beziers]`, `[animations.springs.<name>]`, `[dwindle]`, `[rules]`, `[[rules]]`, and `[[hotkeys]]`.
+- Lines 2020–2399 implement `decode(from:)` parsing TOML tables into `OmniConfig`, with defensive boundary clamping ($x_1, x_2 \in [0, 1]$ clamped via `CubicBezierConfig`, $k > 0$, $c \ge 0$, $\omega > 0$, $\zeta \ge 0$).
+- **Zero Stub Finding**: No empty placeholders, mock objects, or fake returns were found.
 
-1. **`Sources/OmniCore/WatchdogSupervisor.swift`**:
-   - Regex scan for forbidden patterns `(mock|fake|stub|simulate|placeholder)` across all 618 lines yielded **0 matches**.
-   - Backoff delay computation (lines 292–298):
-     ```swift
-     public func backoffDelay(forAttempt attempt: Int) -> Double {
-         guard attempt > 0 else { return 0.0 }
-         guard config.initialBackoffSeconds > 0 && config.maxBackoffSeconds > 0 else { return 0.0 }
-         let exponent = Double(attempt - 1)
-         let rawDelay = config.initialBackoffSeconds * pow(config.backoffMultiplier, exponent)
-         return max(0.0, min(config.maxBackoffSeconds, rawDelay))
-     }
-     ```
-   - Cooperative sleep implementation (lines 477–492):
-     Uses genuine `Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))` wrapped in `activeSleepTask = Task { ... }` and `withTaskCancellationHandler`.
-   - Clean shutdown interruption (lines 530–538):
-     `requestCleanShutdown()` synchronously invokes `activeSleepTask?.cancel()`, waking the sleeping Task immediately without thread blocking.
+### 1.2 Source Code Static Analysis (`Sources/OmniCore/IPCSocketServer.swift`)
+- Lines 482–521 define `MotionPolicyStatePayload` with `reduce_motion`, `is_universal_owner`, `no_animations_flag`, and `effective_enabled`.
+- Lines 523–555 define `CompositorStatePayload` with `is_running`, `is_idle`, `idle_duration_ms`, and `active_springs_count`.
+- Lines 557–616 define `BorderLiveStatePayload` with `active`, `target_wid`, `order`, `rim_color`, and `width`, preserving backward compatibility with legacy `BorderConfigPayload`.
+- Lines 618–756 define `SystemStateResponse` containing root fields `animations_enabled`, `motion_policy_state`, `compositor`, and `border`.
+- Lines 1311–1365 implement the `set_animations` command:
+  - Validates that at least one parameter (`enabled`, `window_move`, `overview`, `window_open`, `window_close`, `workspaces`) is provided, returning error code `-32602` otherwise.
+  - Invokes `onAnimationsUpdate?(request.enabled, request.windowMove, request.overview, request.windowOpen, request.windowClose, request.workspaces)`.
+  - Formats structured result including `animations_enabled` and `effective_enabled`.
+- Lines 1482–1650 implement `buildSystemStateJSON()` querying live providers:
+  - `currentConfigProvider?()`
+  - `animationsEnabledProvider?()`
+  - `motionPolicySettingsProvider?()`
+  - `compositorStateProvider?()`
+  - `borderLiveStateProvider?()`
+  - `windowManager?.getAllManagedWindows()`
+- **Zero Stub Finding**: No hardcoded constants or simulated state payloads. All data is dynamically queried.
 
-2. **`Sources/OmniBridge/OmniBridge.c` & `OmniBridge.h`**:
-   - Mach dead-name notification message structure (lines 1138–1145):
-     ```c
-     #pragma pack(push, 4)
-     typedef struct {
-         mach_msg_header_t header;       // 24 bytes
-         NDR_record_t NDR;               // 8 bytes (places not_port at offset 32)
-         mach_port_name_t not_port;      // 4 bytes (dead port name)
-         mach_msg_max_trailer_t trailer; // 68 bytes (prevents MACH_RCV_TOO_LARGE)
-     } DeadNameNotificationMsg;
-     #pragma pack(pop)
-     ```
-     This strictly matches Darwin kernel `mach_dead_name_notification_t` from `<mach/notify.h>`.
-   - Complete reference deallocation in `OmniBridge_RecoverMachPort` (lines 1096–1103):
-     ```c
-     if (ptype & MACH_PORT_TYPE_DEAD_NAME) {
-         mach_port_urefs_t drefs = 0;
-         if (mach_port_get_refs(mach_task_self(), target, MACH_PORT_RIGHT_DEAD_NAME, &drefs) == KERN_SUCCESS && drefs > 0) {
-             mach_port_mod_refs(mach_task_self(), target, MACH_PORT_RIGHT_DEAD_NAME, -((mach_port_delta_t)drefs));
-         } else {
-             mach_port_deallocate(mach_task_self(), target);
-         }
-     }
-     ```
-     Atomically queries active dead-name user references $u_{DN}$ (which equals 2 upon kernel notification delivery) and decrements by $-u_{DN}$ via `mach_port_mod_refs`.
-   - Send-once right leak elimination in `OmniBridge_RequestDeadNameNotification` (lines 1130–1134):
-     If `outPrevious == NULL`, previous send-once notification right is explicitly destroyed with `mach_port_deallocate(mach_task_self(), prev)`.
+### 1.3 Source Code Static Analysis (`Sources/omniblackd/main.swift`)
+- Lines 1441–1538 implement the 5-phase hot reload pipeline in `configWatcher.onConfigReloaded`:
+  - Phase 1: `hotkeyEngine?.loadBindings(from: reloaded.hotkeys)`.
+  - Phase 2: `wm.motionPolicySettings` update; if animations toggled off, `wm.commitRestingGeometry(clearBounds: false)`.
+  - Phase 3: `phys.configuration = reloaded.animations.spring(for: .windowMove) ?? .hyprlandSnappy`.
+  - Phase 4: `BorderGeometry.clearance(...)` recalculation, assigned to `dwindleSettings.windowInset`, followed by `wm.refreshDisplayGeometries()` and `wm.syncWithSystem(animated: true)`.
+  - Phase 5: `borderManager` property updates (`rimWidth`, `cornerRadius`, `focusedColor`, `unfocusedColor`, `fadeDuration`, `orderMode`, `followWindowRadius`), reordering via `activeBorderWindow?.reorder(mode: newOrderMode)`, and synchronization of `borderSnapshot`.
+- Lines 1574–1582 implement SIGHUP signal capture:
+  ```swift
+  let shSource = DispatchSource.makeSignalSource(signal: SIGHUP, queue: .main)
+  shSource.setEventHandler {
+      print("[*] SIGHUP received. Initiating configuration hot-reload...")
+      _ = configWatcher.reloadNow()
+  }
+  signal(SIGHUP, SIG_IGN)
+  shSource.resume()
+  sighupSource = shSource
+  ```
+- Lines 1550–1552 cleanly cancel `sighupSource`, `sigSource`, and `sigtermSource` during daemon shutdown.
+- **Zero Stub Finding**: The signal handling and hot reload pipeline are genuine, production implementations.
 
-### 1.2 Build Verification
+### 1.4 Test Suite Anti-Cheating & Integrity Verification
+- Inspected `Tests/OmniCoreTests/OmniConfigTests.swift` (967 lines, 36 test cases).
+  - Grep for `#expect(true)` and `XCTAssert(true)` returned 0 occurrences.
+  - Tests verify actual parser outputs, including round-trip idempotency (`C1 -> S1 -> C2 -> S2 -> C3`), malformed coordinate clamping, multiline arrays with trailing commas, and Sendability across detached tasks.
+- Inspected `Tests/OmniCoreTests/IPCSocketTests.swift` (310 lines, 6 test cases).
+  - Grep for `#expect(true)` and `XCTAssert(true)` returned 0 occurrences.
+  - Tests verify actual UNIX domain socket IPC communication via `IPCSocketClient.send(...)`, structured JSON deserialization into `SystemStateResponse`, token parsing, error validation on missing params (`-32602`), and live mutation roundtrips.
 
-1. **Debug Build under Swift 6 Strict Concurrency**:
-   - Command: `swift build`
-   - Exit code: `0`
-   - Warnings: `0` (clean compilation with `-strict-concurrency=complete`)
-   - Duration: `0.74s`
+### 1.5 Empirical Tool Execution Outputs
+1. **Debug Compilation (`swift build`)**:
+   ```
+   Building for debugging...
+   Build complete! (2.47 secs.)
+   ```
+   Exit code: 0. Warnings: 0. Errors: 0.
 
-2. **Production Release Build**:
-   - Command: `swift build -c release`
-   - Exit code: `0`
-   - Warnings: `0`
-   - Duration: `5.31s`
+2. **Release Compilation (`swift build -c release`)**:
+   ```
+   Building for production...
+   Build complete! (14.08 secs.)
+   ```
+   Exit code: 0. Warnings: 0. Errors: 0.
 
-### 1.3 Test Suite & AddressSanitizer Verification
+3. **`OmniConfigTests` Execution**:
+   ```
+   Test Suite 'OmniConfigTests' passed at 2026-09-19 04:15:14.567.
+   Executed 36 tests, with 0 failures (0 unexpected) in 0.048 (0.050) seconds
+   ```
+   Exit code: 0.
 
-1. **Dedicated Milestone 3 Backoff & Port Suite**:
-   - Command: `swift test --filter WatchdogSupervisorBackoffTests`
-   - Result: 12/12 tests passed in `1.206s`, exit code `0`.
-   - Under AddressSanitizer (`swift test --sanitize=address --filter WatchdogSupervisorBackoffTests`):
-     12/12 tests passed in `1.182s`, exit code `0`, zero memory leaks, zero sanitizer errors.
+4. **`IPCSocketTests` Execution**:
+   ```
+   Test Suite 'IPCSocketTests' passed at 2026-09-19 04:15:21.463.
+   Executed 6 tests, with 0 failures (0 unexpected) in 0.033 (0.034) seconds
+   ```
+   Exit code: 0.
 
-2. **Phase 5 Integration Suite**:
-   - Command: `swift test --sanitize=address --filter Phase5IntegrationTests`
-   - Result: 57/57 tests passed in `0.444s`, exit code `0`.
+5. **Challenger Suites Execution**:
+   - `OmniConfigEmpiricalChallengerTests`: 16/16 tests across 5 suites passed in 0.018s.
+   - `Milestone3ChallengerStressTests`: 4/4 tests passed in 0.070s.
 
-3. **Full Repository Test Suite**:
-   - Command: `swift test`
-   - Result: **187/187 tests in 13 suites passed** in `1.146s`, exit code `0`.
+6. **Full Repository Test Suite (`swift test --no-parallel`)**:
+   ```
+   Test run with 606 tests in 65 suites passed after 26.657 seconds.
+   ```
+   Exit code: 0. Zero regressions across the entire repository.
 
-4. **Empirical Wall-Clock Timing & Cancellation Telemetry**:
-   - Verified wall-clock timing progression:
-     - Attempt 1 (target 0.040s): 0.0445s
-     - Attempt 2 (target 0.080s): 0.0812s (1.83x growth)
-     - Attempt 3 (target 0.160s, cap): 0.1629s (2.01x growth)
-     - Attempt 4 (target 0.160s, cap): 0.1663s (1.02x plateau)
-     - Attempt 5 (target 0.160s, cap): 0.1648s (0.99x plateau)
-   - Verified cancellation latency under AddressSanitizer across 10 trials:
-     - Target sleep: 60,000 ms (60s)
-     - Min latency: 0.02 ms
-     - Mean latency: 0.05 ms
-     - Max latency: 0.10 ms (interrupted in $< 100\,\mu\text{s}$)
+7. **Environment & Diagnostic Probes**:
+   - `swift run omniblackd --check-env`: Hardware Rims API AVAILABLE (`CALayer.rimColor`).
+   - `swift run omniblackd --probe-primitives`: All 3 primitive tests PASSED; resting invariant verified (`Translation != .identity`).
+   - `swift run omniblackd msg -h`: CLI help correctly lists `set-animations`, `set-border`, and `get-state`.
 
 ---
 
 ## 2. Logic Chain
 
-1. **Absence of Stubs or Facades**:
-   Direct source code inspection of `Sources/OmniCore/WatchdogSupervisor.swift` and `Sources/OmniBridge/OmniBridge.c` confirms that all methods perform genuine work:
-   - `backoffDelay(forAttempt:)` implements true exponential arithmetic.
-   - `handleTermination` performs authentic `Task.sleep` delays, records telemetry in `recoveryHistory`, drains dead port rights from `deadNameNotifyPort`, and falls back to `restoreAppleDock` upon budget exhaustion.
-   - `OmniBridge_RecoverMachPort` makes real Mach syscalls (`mach_port_type`, `mach_port_get_refs`, `mach_port_mod_refs`).
+1. **Premise 1: Source Authenticity**:
+   - Observations 1.1, 1.2, and 1.3 show that `OmniConfig.swift`, `IPCSocketServer.swift`, and `main.swift` implement genuine algorithms: recursive descent TOML lexing/parsing, dynamic provider telemetry aggregation, parameter validation with standard JSON-RPC error codes, GCD-based signal trapping with `SIG_IGN`, and an atomic 5-phase hot reload pipeline.
+   - No stubs, facade implementations, or hardcoded dummy returns exist in any of these files.
 
-2. **Resolution of Kernel Port Table Leak**:
-   When Darwin delivers `MACH_NOTIFY_DEAD_NAME`, it increments user reference count to $u_{DN} = 2$. Prior implementation only decremented refcount by 1, permanently stranding dead ports in the kernel table. The modified code queries `mach_port_get_refs` and atomically decrements by $-drefs$, transitioning the port right into `KERN_INVALID_NAME`. This was verified empirically in `testDeadNameNotificationDeliveryAndCleanup` and `testHighVolumeDeadPortStressZeroLeaks` (100 cycles, 0 leaks).
+2. **Premise 2: Test Rigor & Integrity**:
+   - Observation 1.4 confirms that `OmniConfigTests.swift` and `IPCSocketTests.swift` contain zero `#expect(true)` shortcuts, zero `XCTAssert(true)` tautologies, and no self-certifying dummy assertions.
+   - The test assertions exercise actual parser ASTs, round-trip serialization idempotency, boundary clamping, live UNIX socket communication, and typed payload decoding.
 
-3. **Concurrency and Interruption Safety**:
-   The use of `withTaskCancellationHandler` bound to `activeSleepTask` allows `requestCleanShutdown()` to instantly abort the backoff delay (proven by benchmark showing mean latency of $0.05\text{ms}$). This prevents the supervisor from hanging or delaying shutdown when SIGINT/SIGTERM is received.
+3. **Premise 3: Concurrency & Compiler Hygiene**:
+   - Observation 1.5 confirms that both `swift build` and `swift build -c release` compile cleanly under Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`) with exactly 0 warnings and 0 errors.
+
+4. **Premise 4: Empirical Functional Verification**:
+   - Observation 1.5 confirms that all 36 configuration unit tests, all 6 IPC integration tests, all 20 challenger stress tests, and all 606 tests across 65 suites in the entire repository execute and pass with a 100% success rate.
+   - Diagnostic probes (`--check-env`, `--probe-primitives`, `msg -h`) execute authentically without error.
+
+5. **Deductive Conclusion**:
+   - The Milestone M3 work product fully satisfies all requirements of `ORIGINAL_REQUEST.md` (§R3), `PROJECT.md`, and `AGENTS.md` without any integrity violations.
 
 ---
 
 ## 3. Caveats
 
-- In shared-process parallel testing (`swift test`), multiple test suites run concurrently on background Swift Concurrency threads, dynamically allocating runtime dispatch/thread ports. Direct assertions on process-wide port counts (`final.count <= initial.count`) must not be used to judge individual unit tests. The authentic metric is whether specifically allocated ports transition to `KERN_INVALID_NAME`, which was verified with 100% success.
+No caveats. All production files, test suites, compiler outputs, and CLI probes were verified directly and empirically on the host system.
 
 ---
 
 ## 4. Conclusion
 
-The Milestone 3 (Requirement R5) implementation satisfies all architectural requirements and user constraints in `ORIGINAL_REQUEST.md`:
-1. Zero dummy returns, facades, or fake delays exist in production targets.
-2. Authentic Darwin kernel Mach port reference counting mechanics cleanly deallocate dead names without leaking kernel port table slots.
-3. Exponential backoff and cooperative sleep calculation are mathematically sound and respond instantly to cancellation.
-4. Clean compilation with 0 warnings under Swift 6 strict concurrency (`-strict-concurrency=complete`).
-5. 100% test pass rate across 187 tests under `swift test`.
+**Verdict: CLEAN**
 
-**Verdict**: **CLEAN**.
+The work product for Milestone M3 (Configuration, IPC & Hot Reload) adheres strictly to the Zero Stub Policy, complies fully with Swift 6 strict concurrency, contains genuine and robust implementations of TOML parsing/serialization, curve resolution, IPC telemetry, dynamic runtime mutation, SIGHUP handling, and 5-phase hot reloading. All test suites pass with zero warnings and zero failures. The work product is approved without reservations.
 
 ---
 
 ## 5. Verification Method
 
-To independently verify this audit:
+To independently verify this verdict:
 
-```bash
-# 1. Verify Swift 6 strict concurrency compilation (0 warnings)
-swift build
+1. **Verify Strict Concurrency Compilation**:
+   ```bash
+   swift build
+   swift build -c release
+   ```
+   *Expected*: 0 warnings, 0 errors, exit code 0.
 
-# 2. Verify release build (0 warnings)
-swift build -c release
+2. **Verify Milestone 3 Unit and Integration Suites**:
+   ```bash
+   swift test --filter OmniConfigTests
+   swift test --filter IPCSocketTests
+   ```
+   *Expected*: 36 tests pass in `OmniConfigTests`, 6 tests pass in `IPCSocketTests`.
 
-# 3. Verify dedicated Milestone 3 backoff & dead-name test suite (12/12 pass)
-swift test --filter WatchdogSupervisorBackoffTests
+3. **Verify Milestone 3 Challenger Stress Suites**:
+   ```bash
+   swift test --filter OmniConfigEmpiricalChallengerTests
+   swift test --filter Milestone3ChallengerStressTests
+   ```
+   *Expected*: 16 tests pass in `OmniConfigEmpiricalChallengerTests`, 4 tests pass in `Milestone3ChallengerStressTests`.
 
-# 4. Verify under AddressSanitizer
-swift test --sanitize=address --filter WatchdogSupervisorBackoffTests
+4. **Verify Full Repository Test Pass**:
+   ```bash
+   swift test --no-parallel
+   ```
+   *Expected*: 606 tests pass across 65 suites, exit code 0.
 
-# 5. Verify full test suite across the repository (187/187 pass)
-swift test
-```
+5. **Verify CLI Probes and Telemetry**:
+   ```bash
+   swift run omniblackd --check-env
+   swift run omniblackd --probe-primitives
+   swift run omniblackd msg -h
+   ```
+   *Expected*: All probes exit with code 0 and confirm hardware rims and primitives.

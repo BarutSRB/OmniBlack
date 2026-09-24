@@ -16,6 +16,11 @@ When implementing or modifying system integrations, window management, IPC, inpu
 
 ---
 
+## External Compositor Boundary
+
+- OmniBlack must remain outside managed application processes. Do not use per-application injection, resident client agents, method swizzling, or application-memory patching as the window-management backend.
+- Investigate restricted ownership and macOS compositor/protocol changes instead. Changing server presentation bounds or scaling a surface does not establish native client layout or redraw at the requested size.
+
 ## Code Quality & Engineering Guidelines
 
 - **Swift 6 Strict Concurrency**: All Swift code must comply with Swift 6 strict concurrency checks (`.swiftLanguageMode(.v6)` / `-strict-concurrency=complete`) with zero warnings and zero errors.

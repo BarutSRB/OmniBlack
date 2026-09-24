@@ -220,16 +220,28 @@ struct ConfigWatcherAdversarialStressTests {
             counter.inc()
         }
 
-        // Burst 1: 30 writes rapidly within 40ms
+        // Helper to poll asynchronously until debounce settles or timeout expires
+        func waitUntilSettled(timeoutSeconds: Double = 3.0, condition: @Sendable () -> Bool) async -> Bool {
+            let deadline = ContinuousClock.now + .seconds(timeoutSeconds)
+            while ContinuousClock.now < deadline {
+                if condition() { return true }
+                try? await Task.sleep(nanoseconds: 20_000_000) // 20ms poll interval
+            }
+            return condition()
+        }
+
+        // Burst 1: 30 writes rapidly
         for i in 1...30 {
             var cfg = OmniConfig.default
             cfg.borders.width = CGFloat(i)
             try cfg.serialize().write(to: configURL, atomically: false, encoding: .utf8)
         }
 
-        // Wait for burst 1 debounce to complete (150ms + 150ms margin)
-        try await Task.sleep(nanoseconds: 300_000_000)
-        #expect(counter.value == 1, "Expected exactly 1 reload for first burst of 30 writes, got \(counter.value)")
+        // Wait for burst 1 debounce to complete asynchronously
+        let burst1Settled = await waitUntilSettled(timeoutSeconds: 3.0) {
+            counter.value == 1 && watcher.currentConfig.borders.width == 30.0
+        }
+        #expect(burst1Settled, "Expected exactly 1 reload for first burst of 30 writes, got count=\(counter.value), width=\(watcher.currentConfig.borders.width)")
 
         // Burst 2: Another 30 writes rapidly
         for i in 31...60 {
@@ -238,9 +250,11 @@ struct ConfigWatcherAdversarialStressTests {
             try cfg.serialize().write(to: configURL, atomically: false, encoding: .utf8)
         }
 
-        // Wait for burst 2 debounce to complete
-        try await Task.sleep(nanoseconds: 300_000_000)
-        #expect(counter.value == 2, "Expected exactly 2 reloads total for two distinct bursts, got \(counter.value)")
+        // Wait for burst 2 debounce to complete asynchronously
+        let burst2Settled = await waitUntilSettled(timeoutSeconds: 3.0) {
+            counter.value == 2 && watcher.currentConfig.borders.width == 60.0
+        }
+        #expect(burst2Settled, "Expected exactly 2 reloads total for two distinct bursts, got count=\(counter.value), width=\(watcher.currentConfig.borders.width)")
         #expect(watcher.currentConfig.borders.width == 60.0)
     }
 

@@ -69,6 +69,42 @@ public enum HotkeyAction: String, Sendable, CaseIterable {
     case reloadConfig = "reload_config"
 }
 
+// MARK: - BindingTrigger
+
+/// Trigger mode defining when and how a hotkey fires.
+public enum BindingTrigger: Sendable, Hashable {
+    case press(allowRepeat: Bool = false)
+    case release
+    case `repeat`
+    case longPress(duration: TimeInterval = 0.4)
+
+    public static let defaultPress = BindingTrigger.press(allowRepeat: false)
+}
+
+// MARK: - ConfiguredBinding
+
+/// Association between a KeyChord, its trigger mode, and the target HotkeyAction.
+public struct ConfiguredBinding: Sendable, Hashable {
+    public let chord: KeyChord
+    public let trigger: BindingTrigger
+    public let action: HotkeyAction
+
+    public init(chord: KeyChord, trigger: BindingTrigger = .press(allowRepeat: false), action: HotkeyAction) {
+        self.chord = chord
+        self.trigger = trigger
+        self.action = action
+    }
+}
+
+// MARK: - ChordState
+
+/// Multi-key chord state machine states.
+public enum ChordState: Sendable, Equatable {
+    case idle
+    case inChord(prefix: KeyChord, timestamp: TimeInterval)
+    case inSubmap(name: String)
+}
+
 // MARK: - SkyLightHotkeyEngine
 
 /// Global keyboard shortcut interceptor operating at the display server compositor level
@@ -76,9 +112,31 @@ public enum HotkeyAction: String, Sendable, CaseIterable {
 public final class SkyLightHotkeyEngine: @unchecked Sendable {
     private let lock = NSRecursiveLock()
 
+    // Symmetrical Interception State (Feature 38 / R4)
+    public private(set) var activeInterceptedKeyCodes = Set<CGKeyCode>()
+
     // Keybindings mapping
     private var bindings: [KeyChord: HotkeyAction] = [:]
+    private var configuredBindings: [KeyChord: ConfiguredBinding] = [:]
     private var customActionHandlers: [String: @Sendable () -> Void] = [:]
+
+    // Multi-key Chords & Submaps
+    public private(set) var chordState: ChordState = .idle
+    private var chordSequences: [[KeyChord]: HotkeyAction] = [:]
+    private var chordPrefixes: Set<KeyChord> = []
+    private var submaps: [String: [KeyChord: HotkeyAction]] = [:]
+
+    // Release & Long-press tracking
+    private var pendingReleaseKeys = Set<CGKeyCode>()
+    private var pendingReleaseBindings: [CGKeyCode: HotkeyAction] = [:]
+    private var longPressStartTimes: [CGKeyCode: (startTime: TimeInterval, action: HotkeyAction, duration: TimeInterval)] = [:]
+    private var longPressFired = Set<CGKeyCode>()
+    private var longPressTimers: [CGKeyCode: DispatchSourceTimer] = [:]
+
+    // Modifier Transition Tracking
+    public private(set) var currentFlags: CGEventFlags = []
+    public var onModifierTransition: (@Sendable (CGKeyCode, CGEventFlags, Bool) -> Void)?
+    public var onChordStateChanged: (@Sendable (ChordState) -> Void)?
 
     // Subsystems
     private weak var windowManager: LiveWindowManager?
@@ -289,19 +347,83 @@ public final class SkyLightHotkeyEngine: @unchecked Sendable {
         defer { lock.unlock() }
 
         bindings.removeAll()
+        configuredBindings.removeAll()
+        chordSequences.removeAll()
+        chordPrefixes.removeAll()
+        submaps.removeAll()
+        chordState = .idle
+
         for item in hotkeyConfigs {
             guard let chord = Self.parse(binding: item.binding) else { continue }
             if let action = HotkeyAction(rawValue: item.action) {
                 bindings[chord] = action
+                configuredBindings[chord] = ConfiguredBinding(chord: chord, trigger: .defaultPress, action: action)
             }
         }
     }
 
-    /// Registers or overrides a single key combination.
+    /// Registers or overrides a single key combination with default press trigger.
     public func register(chord: KeyChord, action: HotkeyAction) {
         lock.lock()
         defer { lock.unlock() }
         bindings[chord] = action
+        configuredBindings[chord] = ConfiguredBinding(chord: chord, trigger: .defaultPress, action: action)
+    }
+
+    /// Registers a configured binding with explicit trigger mode.
+    public func register(binding: ConfiguredBinding) {
+        lock.lock()
+        defer { lock.unlock() }
+        configuredBindings[binding.chord] = binding
+        bindings[binding.chord] = binding.action
+    }
+
+    /// Convenience for registering a chord with trigger mode and action.
+    public func register(chord: KeyChord, trigger: BindingTrigger, action: HotkeyAction) {
+        register(binding: ConfiguredBinding(chord: chord, trigger: trigger, action: action))
+    }
+
+    /// Registers a multi-key chord sequence (e.g. [prefix, next] -> action).
+    public func registerChordSequence(_ chords: [KeyChord], action: HotkeyAction) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard chords.count >= 2 else {
+            if let single = chords.first {
+                register(chord: single, action: action)
+            }
+            return
+        }
+        chordSequences[chords] = action
+        if let prefix = chords.first {
+            chordPrefixes.insert(prefix)
+        }
+    }
+
+    /// Registers a named modal submap (e.g. "resize" mode).
+    public func registerSubmap(_ name: String, bindings submapBindings: [KeyChord: HotkeyAction]) {
+        lock.lock()
+        defer { lock.unlock() }
+        submaps[name] = submapBindings
+    }
+
+    /// Enters a named modal submap.
+    public func enterSubmap(_ name: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        setChordState(.inSubmap(name: name))
+    }
+
+    /// Exits any active modal submap or chord sequence, returning to .idle.
+    public func exitSubmap() {
+        lock.lock()
+        defer { lock.unlock() }
+        setChordState(.idle)
+    }
+
+    private func setChordState(_ newState: ChordState) {
+        chordState = newState
+        let handler = onChordStateChanged
+        handler?(newState)
     }
 
     /// Registers a custom closure handler for an action string.
@@ -317,32 +439,241 @@ public final class SkyLightHotkeyEngine: @unchecked Sendable {
         return bindings.count
     }
 
-    // MARK: - Dispatch & Key Interception
+    // MARK: - Modifier Transition Helpers
 
-    /// Handles a raw key event. Returns `true` if handled and intercepted (should be swallowed), `false` to pass through.
-    @discardableResult
-    public func handleKeyEvent(keyCode: CGKeyCode, flags: CGEventFlags) -> Bool {
-        let chord = KeyChord(keyCode: keyCode, modifiers: flags)
+    public static func modifierMask(for keyCode: CGKeyCode) -> CGEventFlags? {
+        switch keyCode {
+        case 54, 55: return .maskCommand
+        case 56, 60: return .maskShift
+        case 57: return .maskAlphaShift
+        case 58, 61: return .maskAlternate
+        case 59, 62: return .maskControl
+        case 63: return .maskSecondaryFn
+        default: return nil
+        }
+    }
 
-        lock.lock()
-        let action = bindings[chord]
-        let wm = windowManager
-        let overviewHandler = onOverviewToggle
-        let reloadHandler = onConfigReloadRequested
-        let customHandler = (action != nil) ? customActionHandlers[action!.rawValue] : nil
-        lock.unlock()
-
-        guard let targetAction = action else {
+    public static func isModifierPressed(keyCode: CGKeyCode, newFlags: CGEventFlags, oldFlags: CGEventFlags) -> Bool {
+        guard let mask = modifierMask(for: keyCode) else {
             return false
         }
+        let wasActive = oldFlags.contains(mask)
+        let isActive = newFlags.contains(mask)
+        return isActive && !wasActive
+    }
 
-        // Execute custom handler if registered
-        if let custom = customHandler {
-            custom()
+    // MARK: - Dispatch & Key Interception
+
+    /// Handles a raw keyDown event. Returns `true` if handled and intercepted (should be swallowed), `false` to pass through.
+    @discardableResult
+    public func handleKeyDown(keyCode: CGKeyCode, flags: CGEventFlags, isRepeat: Bool = false) -> Bool {
+        let chord = KeyChord(keyCode: keyCode, modifiers: flags)
+        let now = Date().timeIntervalSinceReferenceDate
+
+        lock.lock()
+        defer { lock.unlock() }
+
+        // 1. Check Submap State
+        if case .inSubmap(let submapName) = chordState {
+            if let submapBindings = submaps[submapName], let action = submapBindings[chord] {
+                executeAction(action)
+                activeInterceptedKeyCodes.insert(keyCode)
+                return true
+            }
+            if keyCode == 53 /* Escape */ {
+                setChordState(.idle)
+                activeInterceptedKeyCodes.insert(keyCode)
+                return true
+            }
+        }
+
+        // 2. Check Multi-Key Chord State Machine (prefix timeout: 1.0s)
+        if case .inChord(let prefix, let prefixTime) = chordState {
+            if now - prefixTime <= 1.0 {
+                let sequence = [prefix, chord]
+                if let action = chordSequences[sequence] {
+                    setChordState(.idle)
+                    executeAction(action)
+                    activeInterceptedKeyCodes.insert(keyCode)
+                    return true
+                } else {
+                    // Unmatched second key within 1.0s resets chord state
+                    setChordState(.idle)
+                }
+            } else {
+                // Expired chord sequence (> 1.0s timeout)
+                setChordState(.idle)
+            }
+        }
+
+        // 3. Check if this chord starts a chord sequence
+        if chordPrefixes.contains(chord) {
+            setChordState(.inChord(prefix: chord, timestamp: now))
+            activeInterceptedKeyCodes.insert(keyCode)
             return true
         }
 
-        // Execute built-in desktop environment actions
+        // 4. Check Configured Bindings with explicit triggers
+        if let configured = configuredBindings[chord] {
+            switch configured.trigger {
+            case .press(let allowRepeat):
+                if isRepeat && !allowRepeat {
+                    activeInterceptedKeyCodes.insert(keyCode)
+                    return true // Swallow repeat without re-executing
+                }
+                executeAction(configured.action)
+                activeInterceptedKeyCodes.insert(keyCode)
+                return true
+
+            case .`repeat`:
+                executeAction(configured.action)
+                activeInterceptedKeyCodes.insert(keyCode)
+                return true
+
+            case .release:
+                pendingReleaseKeys.insert(keyCode)
+                pendingReleaseBindings[keyCode] = configured.action
+                activeInterceptedKeyCodes.insert(keyCode)
+                return true
+
+            case .longPress(let duration):
+                activeInterceptedKeyCodes.insert(keyCode)
+                if !isRepeat {
+                    startLongPressTimer(keyCode: keyCode, action: configured.action, duration: duration)
+                }
+                return true
+            }
+        }
+
+        // 5. Standard Bindings Fallback (default press)
+        if let action = bindings[chord] {
+            if isRepeat {
+                activeInterceptedKeyCodes.insert(keyCode)
+                return true // Swallow repeat without re-executing
+            }
+            executeAction(action)
+            activeInterceptedKeyCodes.insert(keyCode)
+            return true
+        }
+
+        return false
+    }
+
+    /// Handles a raw keyUp event.
+    /// Performs symmetrical keyUp suppression for intercepted hotkeys, release triggers, and cancels long-press timers.
+    @discardableResult
+    public func handleKeyUp(keyCode: CGKeyCode, flags: CGEventFlags) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+
+        // Cancel pending long-press timer if any
+        cancelLongPressTimer(keyCode: keyCode)
+
+        // Check if there is a pending release action
+        if pendingReleaseKeys.remove(keyCode) != nil, let action = pendingReleaseBindings.removeValue(forKey: keyCode) {
+            executeAction(action)
+            _ = activeInterceptedKeyCodes.remove(keyCode)
+            return true // Swallow keyUp
+        }
+
+        // Symmetric event suppression:
+        // When a key was intercepted on keyDown, swallow its keyUp symmetrically!
+        if activeInterceptedKeyCodes.remove(keyCode) != nil {
+            return true // Swallow keyUp
+        }
+
+        return false // Pass through non-intercepted keyUp
+    }
+
+    /// Handles a raw flagsChanged event for modifier transition tracking.
+    @discardableResult
+    public func handleFlagsChanged(keyCode: CGKeyCode, flags: CGEventFlags) -> Bool {
+        lock.lock()
+        let oldFlags = currentFlags
+        currentFlags = flags
+        let handler = onModifierTransition
+        lock.unlock()
+
+        let isDown = Self.isModifierPressed(keyCode: keyCode, newFlags: flags, oldFlags: oldFlags)
+        handler?(keyCode, flags, isDown)
+
+        let chord = KeyChord(keyCode: keyCode, modifiers: flags)
+        lock.lock()
+        let action = bindings[chord] ?? configuredBindings[chord]?.action
+        lock.unlock()
+
+        if let act = action, isDown {
+            executeAction(act)
+            lock.lock()
+            activeInterceptedKeyCodes.insert(keyCode)
+            lock.unlock()
+            return true
+        }
+
+        return false
+    }
+
+    /// Convenience wrapper for backward compatibility with existing callers.
+    @discardableResult
+    public func handleKeyEvent(keyCode: CGKeyCode, flags: CGEventFlags) -> Bool {
+        handleKeyDown(keyCode: keyCode, flags: flags, isRepeat: false)
+    }
+
+    // MARK: - Long Press Management
+
+    private func startLongPressTimer(keyCode: CGKeyCode, action: HotkeyAction, duration: TimeInterval) {
+        cancelLongPressTimer(keyCode: keyCode)
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global())
+        timer.schedule(deadline: .now() + duration)
+        timer.setEventHandler { [weak self] in
+            guard let self = self else { return }
+            self.lock.lock()
+            self.longPressFired.insert(keyCode)
+            self.cancelLongPressTimer(keyCode: keyCode)
+            self.lock.unlock()
+            self.executeAction(action)
+        }
+        longPressTimers[keyCode] = timer
+        longPressStartTimes[keyCode] = (Date().timeIntervalSinceReferenceDate, action, duration)
+        timer.resume()
+    }
+
+    private func cancelLongPressTimer(keyCode: CGKeyCode) {
+        if let timer = longPressTimers.removeValue(forKey: keyCode) {
+            timer.cancel()
+        }
+        longPressStartTimes.removeValue(forKey: keyCode)
+    }
+
+    /// Triggers long press check for synchronous testing without real-time delays.
+    package func checkLongPress(keyCode: CGKeyCode, elapsed: TimeInterval) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let entry = longPressStartTimes[keyCode] else { return false }
+        if elapsed >= entry.duration {
+            longPressFired.insert(keyCode)
+            cancelLongPressTimer(keyCode: keyCode)
+            executeAction(entry.action)
+            return true
+        }
+        return false
+    }
+
+    // MARK: - Action Execution Helper
+
+    private func executeAction(_ targetAction: HotkeyAction) {
+        lock.lock()
+        let wm = windowManager
+        let overviewHandler = onOverviewToggle
+        let reloadHandler = onConfigReloadRequested
+        let customHandler = customActionHandlers[targetAction.rawValue]
+        lock.unlock()
+
+        if let custom = customHandler {
+            custom()
+            return
+        }
+
         switch targetAction {
         case .focusLeft:
             _ = wm?.handleDirectionalMove(direction: .left)
@@ -402,8 +733,6 @@ public final class SkyLightHotkeyEngine: @unchecked Sendable {
         case .reloadConfig:
             reloadHandler?()
         }
-
-        return true
     }
 
     private func adjustSplitRatio(delta: CGFloat) {
@@ -449,7 +778,10 @@ public final class SkyLightHotkeyEngine: @unchecked Sendable {
             _ = OmniBridge_SetGlobalHotKeyOperatingMode(connectionID, Int32(kOmniGlobalHotKeyEnable))
         }
 
-        let mask = (1 << CGEventType.keyDown.rawValue)
+        // Expanded mask: keyDown (10), keyUp (11), flagsChanged (12) -> 0x1C00 (7168)
+        let mask: CGEventMask = (1 << CGEventType.keyDown.rawValue) |
+                                (1 << CGEventType.keyUp.rawValue) |
+                                (1 << CGEventType.flagsChanged.rawValue)
         let contextPtr = Unmanaged.passUnretained(self).toOpaque()
 
         // Create tap using restricted SkyLight _SLSEventTapCreate (falling back to CGEventTapCreate)
@@ -458,7 +790,7 @@ public final class SkyLightHotkeyEngine: @unchecked Sendable {
             location,
             .headInsertEventTap,
             .defaultTap,
-            CGEventMask(mask),
+            mask,
             hotkeyTapEventCallback,
             contextPtr
         ) else {
@@ -495,6 +827,17 @@ public final class SkyLightHotkeyEngine: @unchecked Sendable {
         defer { lock.unlock() }
 
         guard isListening else { return }
+
+        for (_, timer) in longPressTimers {
+            timer.cancel()
+        }
+        longPressTimers.removeAll()
+        longPressStartTimes.removeAll()
+        longPressFired.removeAll()
+        pendingReleaseKeys.removeAll()
+        pendingReleaseBindings.removeAll()
+        activeInterceptedKeyCodes.removeAll()
+        chordState = .idle
 
         if let tap = eventTapPort {
             OmniBridge_EnableEventTap(tap, false)
@@ -542,18 +885,32 @@ package func hotkeyTapEventCallback(
         return nil
     }
 
-    guard type == .keyDown else {
-        return Unmanaged.passUnretained(event)
-    }
-
     let keyCode = CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode))
     let flags = event.flags
 
-    if engine.handleKeyEvent(keyCode: keyCode, flags: flags) {
-        // Return nil to suppress the event from propagating to frontmost applications
-        return nil
-    }
+    switch type {
+    case .keyDown:
+        let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+        if engine.handleKeyDown(keyCode: keyCode, flags: flags, isRepeat: isRepeat) {
+            // Return nil to suppress the event from propagating to client applications
+            return nil
+        }
+        return Unmanaged.passUnretained(event)
 
-    // Pass through unhandled keyboard event
-    return Unmanaged.passUnretained(event)
+    case .keyUp:
+        if engine.handleKeyUp(keyCode: keyCode, flags: flags) {
+            // Symmetrically swallow keyUp for intercepted keys
+            return nil
+        }
+        return Unmanaged.passUnretained(event)
+
+    case .flagsChanged:
+        if engine.handleFlagsChanged(keyCode: keyCode, flags: flags) {
+            return nil
+        }
+        return Unmanaged.passUnretained(event)
+
+    default:
+        return Unmanaged.passUnretained(event)
+    }
 }

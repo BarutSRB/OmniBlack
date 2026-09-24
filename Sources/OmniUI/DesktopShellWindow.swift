@@ -41,6 +41,14 @@ public final class DesktopShellWindow: NSWindow {
         self.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
 
         setupContentView(size: screen.frame.size)
+
+        let wid = UInt32(self.windowNumber)
+        if wid > 0 {
+            _ = try? WindowServerConnection.current.withTransaction { txn in
+                txn.setSystemLevel(wid: wid, level: Int32(CGWindowLevelForKey(.desktopWindow)))
+                txn.setTrustedForObscuring(wid: wid, isTrusted: true)
+            }
+        }
     }
 
     private func setupContentView(size: CGSize) {

@@ -1,68 +1,54 @@
-# BRIEFING — 2026-09-18T11:45:00Z
+# BRIEFING — 2026-09-19T07:37:00Z
 
 ## Mission
-Empirically stress-test gesture routing, kinematics, and high-throughput bursts against HardwareTouchListener, WorkspaceSwipeCoordinator, and OverviewLayoutEngine.
+Empirically stress test and verify Milestone M2 Compositor Pipeline & Layout Transitions, specifically lockstep border tracking, zero-snap layout pipeline, display link lifecycle, motion policy permutations, and unit test suites.
 
 ## 🔒 My Identity
-- Archetype: empirical challenger
+- Archetype: empirical-challenger
 - Roles: critic, specialist
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m2_2
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 2 (M2)
+- Original parent: 8653fecb-0ead-471b-a436-434589bc065e
+- Milestone: M2
 - Instance: 2 of 2
 
 ## 🔒 Key Constraints
 - Review-only — do NOT modify implementation code
-- Run verification and stress tests empirically; do not trust claims
-- Never place source code or test files in .agents/
-- Report findings and deliver handoff.md
+- Report any failures as findings — do NOT fix them yourself
+- Adhere strictly to AGENTS.md API Selection Hierarchy, Swift 6 strict concurrency, Zero Stub Policy
+- Empirical challenge: write and execute verification tests, verify claims directly
 
 ## Current Parent
-- Conversation ID: 42de128c-5478-4b64-beea-a1026b5d2e6e
+- Conversation ID: 8653fecb-0ead-471b-a436-434589bc065e
 - Updated: not yet
 
 ## Review Scope
-- **Files to review**:
-  - `Sources/OmniBridge/include/OmniBridge.h`
-  - `Sources/OmniBridge/OmniBridge.c`
-  - `Sources/OmniCore/HardwareTouchListener.swift`
-  - `Sources/OmniCore/MultiTouchGestureEngine.swift`
-  - `Sources/OmniCore/WorkspaceSwipeCoordinator.swift`
-  - `Sources/OmniCore/OverviewLayoutEngine.swift`
-  - `Tests/OmniCoreTests/HardwareTouchListenerTests.swift`
-- **Interface contracts**:
-  - Live Multi-touch trackpad event ingestion (Requirement R3 in ORIGINAL_REQUEST.md)
-  - C0/C1 velocity continuity handoff into physics springs
-- **Review criteria**:
-  - 10,000-frame high throughput burst resilience
-  - Concurrent multi-threaded frame injection, data races, and lock contention
-  - Bidirectional gesture reversals
-  - Continuous spring velocity handoff into WorkspaceSwipeCoordinator and OverviewLayoutEngine
+- **Files to review**: CompositorAnimationLoop, LiveWindowManager, MotionPolicy, AnimatedLayoutCommitTests, worker handoff
+- **Interface contracts**: PROJECT.md, AGENTS.md, ORIGINAL_REQUEST.md
+- **Review criteria**: Lockstep border tracking, zero-snap layout pipeline, display link lifecycle, motion policy permutations, full test suite pass
 
 ## Key Decisions Made
-- Created dedicated test suite `Tests/OmniCoreTests/HardwareTouchAdversarialTests.swift` with 15 adversarial and stress tests covering all 4 assigned mission domains plus pathological inputs.
-- Verified empirical throughput: 10,000 frames completed in 0.0065s (>1,538,000 frames/sec), confirming zero-allocation stack buffer performance.
-- Verified 16-task concurrent frame injection and start/stop churn with 0 data races, 0 lock contention deadlocks, and 0 memory leaks under AddressSanitizer.
-- Verified bidirectional reversals mid-gesture: WorkspaceSwipeCoordinator dynamically recalculates target workspaces upon reversal; OverviewLayoutEngine reverses progress and collapses cleanly.
-- Verified analytical C0 position continuity jump is < 1e-12 pt and C1 velocity continuity jump is < 1e-12 pt/s.
+- Implemented and executed empirical stress test suite `Milestone2EmpiricalChallengerTests.swift` with 10 tests across 4 suites.
+- Verified lockstep border batching, zero-snap layout pipeline, display link lifecycle, and motion policy permutations.
+- Confirmed full build and test suite pass (574/574 tests pass across 57 suites).
+- Verdict: APPROVE.
 
 ## Artifact Index
-- /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m2_2/BRIEFING.md — Situational awareness index
-- /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m2_2/progress.md — Liveness heartbeat
-- /Users/barut/OmniBlack/.agents/teamwork_preview_challenger_m2_2/handoff.md — Final handoff report
-- /Users/barut/OmniBlack/Tests/OmniCoreTests/HardwareTouchAdversarialTests.swift — Empirical challenge test suite
+- DISPATCH.md — Initial dispatch message
+- BRIEFING.md — Situational awareness
+- progress.md — Liveness heartbeat
+- Tests/OmniCoreTests/Milestone2EmpiricalChallengerTests.swift — Empirical challenger test suite
+- handoff.md — Final challenger verification report
 
 ## Attack Surface
 - **Hypotheses tested**:
-  - H1: 10,000-frame high-throughput bursts overwhelm callback thread or cause allocation spikes (Disproven: O(1) stack buffer achieves ~1.54M fps with zero memory growth).
-  - H2: Concurrent multi-threaded injection causes data races on centroid/velocity or deadlocks between HardwareTouchListener and layout engines (Disproven: strict lock hierarchy and NSLock protection prevent data races).
-  - H3: Reversing gesture direction mid-swipe before liftoff corrupts workspace targeting or overview progress (Disproven: dynamic target recalculation and rubber-band clamping handle continuous reversals smoothly).
-  - H4: Velocity handoff on finger release produces discrete velocity jumps or discontinuities (Disproven: MissionControlSpring boundary condition matching ensures C0 jump < 1e-12 and C1 jump < 1e-12).
+  - H1: Lockstep border batching: animating window + active border produces transactions containing both window transform and border transform simultaneously in the exact same commit. (CONFIRMED PASS)
+  - H2: Zero-snap layout pipeline: sequential insertion, branch collapse on window destruction, and mid-flight interruption start smoothly from current rendered position without jumping to origin or snapping to final position on frame 0. (CONFIRMED PASS)
+  - H3: Display link lifecycle: starts on demand when animations begin, stays running during grace period, stops after 250ms of continuous idle. (CONFIRMED PASS)
+  - H4: MotionPolicy permutations: reduceMotion=true, noAnimations=true, universalOwner=false cleanly fall back to immediate AX positioning without queuing springs in physics engine and without crashing. (CONFIRMED PASS)
 - **Vulnerabilities found**:
-  - V1 (Minor / Handled): Large acceleration at t=0 on workspace release with high deltaP (>1000pt) causes high curvature in velocity over 1 frame, but analytical ODE solution remains mathematically exact.
-  - V2 (Minor / Handled): Retrograde timestamps from clock jitter or unsynchronized concurrent threads are guarded by `max(1e-4, dt)` preventing division by zero.
+  - In `LiveWindowManager.swift`, the non-animated immediate branch relies on `applyAXGeometry` to update `managed.physicalBounds`. If an application does not have an AX element (e.g. synthetic test window, AX permission denied), `managed.physicalBounds` remains unpopulated in `trackedWindows` (falling back to initial `info.bounds`), whereas the layout engine `engine.solve` correctly holds the solved geometry. This does not cause crashes or incorrect visual rendering on screen, but is noted for future cleanup.
 - **Untested angles**:
-  - Live kernel IOHID driver jitter in extreme thermal throttling environments (requires physical hardware test).
+  - Live WindowServer SPI with Universal Owner entitlement on production hardware (evaluated via emulated transactions and headless connection).
 
 ## Loaded Skills
-- None specified by prompt
+- None

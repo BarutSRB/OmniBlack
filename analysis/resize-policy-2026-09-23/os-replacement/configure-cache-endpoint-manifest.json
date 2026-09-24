@@ -1,0 +1,14 @@
+{
+  "purpose": "Offline WindowManagement endpoint replacement for isolated OS service experiment",
+  "source": "/System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e.03",
+  "destination": "/tmp/omniblack-os-replacement/configure-cache/dyld_shared_cache_arm64e.03",
+  "windowmanagement_uuid": "54fa4c44-30e9-3200-b870-5c7d2b75b167",
+  "file_offset": "0x69aea7d",
+  "original_endpoint": "com.apple.windowmanager.server",
+  "replacement_endpoint": "org.omniblack.wmprobe.serverxx",
+  "source_sha256": "41a28e05e7490a6326da6a8d5a01951266ce0468a5d01511f8499ddc260bfb54",
+  "modified_sha256": "0a29005e721e8fa71dfefa2860fa149bcf9104f6eca1065ef99a1e6c0dd55727",
+  "all_code_page_hashes_verified": true,
+  "system_installed": false,
+  "runtime_load_verified": false
+}

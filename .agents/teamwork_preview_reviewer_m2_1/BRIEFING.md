@@ -1,60 +1,68 @@
-# BRIEFING — 2026-09-18T11:43:00Z
+# BRIEFING — 2026-09-19T07:42:00Z
 
 ## Mission
-Objectively and adversarially review Milestone 2 implementation (R3: Live Multi-Touch Trackpad Event Ingestion) for correctness, memory safety, concurrency, and integrity.
+Objective and adversarial review of Milestone M2 (Animation Core & Compositor Pipeline).
 
 ## 🔒 My Identity
 - Archetype: reviewer-critic
 - Roles: reviewer, critic
-- Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m2_1/
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 2 (Live Multi-Touch Trackpad Event Ingestion via MultitouchSupport.framework)
+- Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m2_1
+- Original parent: 8653fecb-0ead-471b-a436-434589bc065e
+- Milestone: M2 (Animation Core & Compositor Pipeline)
 - Instance: 1 of 1
 
 ## 🔒 Key Constraints
 - Review-only — do NOT modify implementation code
-- Actively check for integrity violations (hardcoded test results, facade implementations, shortcuts, fabricated verification, self-certifying work)
-- Deliver verdict (APPROVE or REQUEST_CHANGES) with rigorous evidence
+- Check for integrity violations (hardcoded test results, facade logic, bypassed work, fabricated outputs)
+- Verify compliance with AGENTS.md (Restricted > Private > Public API hierarchy, Swift 6 strict concurrency, zero stubs, atomic SLSTransaction)
+- Build and test verification must be run directly
 
 ## Current Parent
-- Conversation ID: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Updated: 2026-09-18T11:43:00Z
+- Conversation ID: 8653fecb-0ead-471b-a436-434589bc065e
+- Updated: 2026-09-19T07:42:00Z
 
 ## Review Scope
 - **Files to review**:
-  - `Sources/OmniBridge/include/OmniBridge.h`
-  - `Sources/OmniBridge/OmniBridge.c`
-  - `Sources/OmniCore/HardwareTouchListener.swift`
-  - `Sources/omniblackd/main.swift`
-  - `Tests/OmniCoreTests/HardwareTouchListenerTests.swift`
-- **Interface contracts**:
-  - `PROJECT.md`
-  - `PLAN.md`
-  - `ORIGINAL_REQUEST.md`
-- **Review criteria**: correctness, integrity, memory safety, Swift 6 concurrency, edge cases, failure modes
+  - Sources/OmniBridge/OmniBridge.c & Headers/OmniBridge.h
+  - Sources/OmniCore/AnimationCurve.swift
+  - Sources/OmniCore/PhysicsEngine.swift
+  - Sources/OmniCore/CompositorAnimationLoop.swift
+  - Sources/OmniCore/LiveWindowManager.swift
+  - Tests/OmniCoreTests/DisplayLinkTimebaseTests.swift
+  - Tests/OmniCoreTests/AnimationCurveTests.swift
+  - Tests/OmniCoreTests/AnimatedLayoutCommitTests.swift
+  - Tests/OmniCoreTests/Milestone2EmpiricalChallengerTests.swift
+- **Interface contracts**: PROJECT.md, AGENTS.md, ORIGINAL_REQUEST.md
+- **Review criteria**: correctness, precision, edge cases, integrity, concurrency, performance
+
+## Key Decisions Made
+- Inspected all four core deliverables against requirements and interface contracts.
+- Executed specified build and test commands (swift build, DisplayLinkTimebaseTests, AnimationCurveTests, AnimatedLayoutCommitTests).
+- Executed full test suite (`swift test --no-parallel`) and identified regression failure in `Milestone2EmpiricalChallengerTests.swift:534:9` due to missing `physicalBounds` update in `LiveWindowManager.swift` immediate fallback path.
+- Issue verdict: REQUEST_CHANGES based on un-updated `managed.physicalBounds` in immediate commit path causing test failure.
+
+## Artifact Index
+- DISPATCH.md — Dispatch instructions
+- progress.md — Liveness and progress tracking
+- handoff.md — Review & challenge report
 
 ## Review Checklist
 - **Items reviewed**:
-  - `OmniBridge.h` & `OmniBridge.c`: Dynamic dlopen of `MultitouchSupport.framework`, `#pragma pack(push, 4)` 92-byte `MTTouch` struct, stack buffer conversion, atomic drain teardown synchronization, non-trackpad fallback.
-  - `HardwareTouchListener.swift`: `@convention(c)` trampoline, `Unmanaged` pointer safety, active state filtering (3/4), centroid & EMA velocity kinematics, 450.0pt travel gain.
-  - `omniblackd/main.swift`: Removal of mandatory `--simulate-gesture`, live touch listener boot, non-gesture fallback logging, clean `touchListener.stop()` signal teardown on SIGINT and SIGTERM.
-  - Test suite: 148 unit, integration, stress, and concurrency tests.
-- **Verdict**: APPROVE
-- **Unverified claims**: 0 remaining. All claims independently verified via compilation, test execution, ASan, and live daemon process execution.
+  - OmniBridge.c: OmniBridge_HostTimeToSeconds, OmniDisplayLink_OutputCallback
+  - AnimationCurve.swift: CubicBezierSolver, SpringConfiguration, AnimationCurve
+  - PhysicsEngine.swift: WindowPhysicsFrame (5D), SpringState1D, HyprlandPhysicsEngine queries, hooks, cancellation
+  - CompositorAnimationLoop.swift: step(dt:), atomic lockstep SLSTransaction batching, on-demand start/stop
+  - LiveWindowManager.swift: applyLayoutToDisplay 4-stage pipeline and immediate fallback
+  - DisplayLinkTimebaseTests.swift, AnimationCurveTests.swift, AnimatedLayoutCommitTests.swift, Milestone2EmpiricalChallengerTests.swift
+- **Verdict**: REQUEST_CHANGES
+- **Unverified claims**: None. All core claims verified empirically.
 
 ## Attack Surface
 - **Hypotheses tested**:
-  - `MTTouch` struct alignment and size: Verified 92 bytes with 4-byte packed layout via clang static assertion.
-  - Non-trackpad null handling: Verified graceful fallback without crashing.
-  - Driver thread memory safety: Verified zero-allocation 32-contact stack buffer.
-  - Teardown race conditions: Verified atomic callback drain synchronization.
-  - Signal termination: Verified clean shutdown on SIGINT and SIGTERM.
-  - Memory corruption: Verified 0 errors under AddressSanitizer.
-- **Vulnerabilities found**: 0 vulnerabilities or integrity violations.
-- **Untested angles**: None within scope of Milestone 2.
-
-## Key Decisions Made
-- Confirmed full compliance with Requirement R3 and issued verdict APPROVE.
-
-## Artifact Index
-- handoff.md — Complete 5-component review and adversarial challenge report
+  - Mach timebase scaling precision on Apple Silicon (24MHz clock, 125/3): CONFIRMED ACCURATE.
+  - Cubic Bezier overshoot (> 1.0) and anticipation (< 0.0) root solving: CONFIRMED ACCURATE.
+  - Single SLSTransaction batching for window and active border: CONFIRMED ACCURATE.
+  - LiveWindowManager non-animated / immediate fallback (reduceMotion / unentitled / no-animations): VULNERABILITY FOUND. `managed.physicalBounds` not updated in `trackedWindows`, leaving stale coordinates.
+- **Vulnerabilities found**:
+  - Major Defect in `LiveWindowManager.swift:1413-1449`: Immediate layout path commits AX write and resting transform to WindowServer but omits updating `trackedWindows[wid]?.physicalBounds`.
+- **Untested angles**: Full SIP/entitlement behavior on non-development macOS host.

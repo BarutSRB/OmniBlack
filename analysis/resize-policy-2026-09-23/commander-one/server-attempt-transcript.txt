@@ -1,0 +1,26 @@
+owner: READY pid=12753 cid=2904963
+observer: READY pid=12754 cid=3022155
+SEND owner: status 906
+owner: QUERY wid=906 frame=2559,45,950,550
+owner: STATUS wid=906 bounds_result=0 frame=2559,45,950,550 owner_result=0 owner_cid=703619 pid_ok=1 pid=9068
+owner: DONE
+recovery: RECOVERY_READY
+SEND owner: claim
+owner: CLAIM result=0
+owner: DONE
+SEND owner: txnshape 906 2560 45 100 100
+owner: TXNSHAPE submitted
+owner: DONE
+SEND observer: status 906
+observer: QUERY wid=906 frame=2560,45,950,550
+observer: STATUS wid=906 bounds_result=0 frame=2560,45,950,550 owner_result=0 owner_cid=703619 pid_ok=1 pid=9068
+observer: DONE
+SEND observer: status 906
+observer: QUERY wid=906 frame=2560,45,950,550
+observer: STATUS wid=906 bounds_result=0 frame=2560,45,950,550 owner_result=0 owner_cid=703619 pid_ok=1 pid=9068
+observer: DONE
+recovery: RESTORE 0 
+recovery: state = xpcproxy
+recovery: pid = 12763
+recovery: state = active
+recovery: state = active

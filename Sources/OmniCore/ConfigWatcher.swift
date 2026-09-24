@@ -38,6 +38,7 @@ public final class ConfigWatcher: @unchecked Sendable {
 
     // State & Callbacks
     public var onConfigReloaded: (@Sendable (OmniConfig) -> Void)?
+    public var onConfigError: (@Sendable (String) -> Void)?
     public private(set) var currentConfig: OmniConfig
     public private(set) var isRunning: Bool = false
 
@@ -274,6 +275,10 @@ public final class ConfigWatcher: @unchecked Sendable {
             callback?(reloaded)
         } catch {
             fputs("[!] OmniBlack ConfigWatcher: Configuration syntax error in \(configURL.path): \(error). Retaining active configuration.\n", stderr)
+            lock.lock()
+            let errCallback = self.onConfigError
+            lock.unlock()
+            errCallback?("Configuration syntax error in \(configURL.path): \(error)")
         }
     }
 
@@ -303,8 +308,10 @@ public final class ConfigWatcher: @unchecked Sendable {
         } catch {
             fputs("[!] OmniBlack ConfigWatcher: Configuration syntax error during reloadNow: \(error). Retaining active configuration.\n", stderr)
             lock.lock()
+            let errCallback = self.onConfigError
             let current = self.currentConfig
             lock.unlock()
+            errCallback?("Configuration syntax error during reloadNow: \(error)")
             return current
         }
     }

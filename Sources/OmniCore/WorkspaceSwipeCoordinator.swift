@@ -39,6 +39,9 @@ public final class WorkspaceSwipeCoordinator: @unchecked Sendable {
     public private(set) var state: WorkspaceSwipeState
     public private(set) var currentOffset: Double = 0.0
 
+    /// Callback invoked when the spring finishes settling to a workspace.
+    public var onSettled: (@Sendable (Int) -> Void)? = nil
+
     // Internal gesture accumulation
     private var cumulativeDeltaX: Double = 0.0
     private var isGated: Bool = false
@@ -192,34 +195,46 @@ public final class WorkspaceSwipeCoordinator: @unchecked Sendable {
 
     /// Advances the transition physics by dt seconds.
     public func step(dt: Double) -> (offset: Double, activeWorkspace: Int, targetWorkspace: Int, isSettled: Bool) {
-        lock.lock()
-        defer { lock.unlock() }
+        var callback: (@Sendable (Int) -> Void)? = nil
+        var settledWorkspace: Int = 0
 
-        switch state {
-        case .settling(let fromOffset, let targetOffset, let destWS, let spring, let elapsed):
-            let newElapsed = elapsed + dt
-            let eval = spring.evaluate(at: newElapsed)
-            currentOffset = eval.position
+        let result: (offset: Double, activeWorkspace: Int, targetWorkspace: Int, isSettled: Bool) = {
+            lock.lock()
+            defer { lock.unlock() }
 
-            // Convergence check
-            if abs(eval.position - targetOffset) < MissionControlConstants.geometricEpsilon &&
-               abs(eval.velocity) < MissionControlConstants.flickVelocityThreshold * 0.1 {
-                currentOffset = 0.0
-                activeWorkspace = destWS
-                state = .idle(workspace: destWS)
-                return (offset: 0.0, activeWorkspace: destWS, targetWorkspace: destWS, isSettled: true)
-            } else {
-                state = .settling(fromOffset: fromOffset, targetOffset: targetOffset, destinationWorkspace: destWS, spring: spring, elapsed: newElapsed)
-                let targetWS = determineTargetWorkspaceLocked(offset: currentOffset)
-                return (offset: currentOffset, activeWorkspace: activeWorkspace, targetWorkspace: targetWS, isSettled: false)
+            switch state {
+            case .settling(let fromOffset, let targetOffset, let destWS, let spring, let elapsed):
+                let newElapsed = elapsed + dt
+                let eval = spring.evaluate(at: newElapsed)
+                currentOffset = eval.position
+
+                // Convergence check
+                if abs(eval.position - targetOffset) < MissionControlConstants.geometricEpsilon &&
+                   abs(eval.velocity) < MissionControlConstants.flickVelocityThreshold * 0.1 {
+                    currentOffset = 0.0
+                    activeWorkspace = destWS
+                    state = .idle(workspace: destWS)
+                    settledWorkspace = destWS
+                    callback = self.onSettled
+                    return (offset: 0.0, activeWorkspace: destWS, targetWorkspace: destWS, isSettled: true)
+                } else {
+                    state = .settling(fromOffset: fromOffset, targetOffset: targetOffset, destinationWorkspace: destWS, spring: spring, elapsed: newElapsed)
+                    let targetWS = determineTargetWorkspaceLocked(offset: currentOffset)
+                    return (offset: currentOffset, activeWorkspace: activeWorkspace, targetWorkspace: targetWS, isSettled: false)
+                }
+
+            case .tracking(_, let targetWS, let offset, _):
+                return (offset: offset, activeWorkspace: activeWorkspace, targetWorkspace: targetWS, isSettled: false)
+
+            case .idle(let ws):
+                return (offset: 0.0, activeWorkspace: ws, targetWorkspace: ws, isSettled: true)
             }
+        }()
 
-        case .tracking(_, let targetWS, let offset, _):
-            return (offset: offset, activeWorkspace: activeWorkspace, targetWorkspace: targetWS, isSettled: false)
-
-        case .idle(let ws):
-            return (offset: 0.0, activeWorkspace: ws, targetWorkspace: ws, isSettled: true)
+        if let cb = callback {
+            cb(settledWorkspace)
         }
+        return result
     }
 
     private func determineTargetWorkspaceLocked(offset: Double) -> Int {

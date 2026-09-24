@@ -1,0 +1,26 @@
+{
+  "before": [
+    "QUERY wid=906 frame=2559,45,950,550",
+    "STATUS wid=906 bounds_result=0 frame=2559,45,950,550 owner_result=0 owner_cid=703619 pid_ok=1 pid=9068",
+    "DONE"
+  ],
+  "claim": [
+    "CLAIM result=0",
+    "DONE"
+  ],
+  "submission": [
+    "TXNSHAPE submitted",
+    "DONE"
+  ],
+  "server": [
+    "QUERY wid=906 frame=2560,45,950,550",
+    "STATUS wid=906 bounds_result=0 frame=2560,45,950,550 owner_result=0 owner_cid=703619 pid_ok=1 pid=9068",
+    "DONE"
+  ],
+  "client": "WINDOWS result=0 trusted=1\nWINDOW id=906 position_error=0 size_error=0 frame=2559.000,45.000,950.000,550.000\n",
+  "server_after_client_query": [
+    "QUERY wid=906 frame=2560,45,950,550",
+    "STATUS wid=906 bounds_result=0 frame=2560,45,950,550 owner_result=0 owner_cid=703619 pid_ok=1 pid=9068",
+    "DONE"
+  ]
+}

@@ -1,409 +1,153 @@
-# Handoff Report: Milestone M5 — LiveWindowManager & DwindleLayoutEngine Downscaling Integration
+# Handoff Report: Diagnostic Probes, IPC CLI Subcommands, and Atomic SLSTransaction Batching Audit
 
-**Date**: 2026-09-19T03:42:00Z  
-**Author**: teamwork_preview_explorer_m5_2  
-**Mission**: Milestone M5 (Hardware Downscaling Transforms & Live Window Management)  
-**Project**: OmniBlack (`/Users/barut/OmniBlack`)  
+**Agent**: `teamwork_preview_explorer_m5_2`  
+**Working Directory**: `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m5_2`  
+**Date**: 2026-09-22  
+**Handoff Type**: Hard (Audit Task Complete)
 
 ---
 
 ## 1. Observation
 
-### 1.1 Physical Window Size Tracking and AX Minimum Dimensions
-In `Sources/OmniCore/LiveWindowManager.swift:1140-1183`, `applyPhysicalFrame` resizes windows using Accessibility IPC and queries physical backing sizes from WindowServer:
-```swift
-// Sources/OmniCore/LiveWindowManager.swift:1150-1175
-guard let unmanagedAX = OmniBridge_CopyWindowAXElement(owningPID, wid) else { return }
-let axElem = unmanagedAX.takeRetainedValue()
-AXUIElementSetMessagingTimeout(axElem, 0.05)
-_ = OmniBridge_SetWindowPosition(axElem, targetBounds.origin)
-_ = OmniBridge_SetWindowSize(axElem, targetBounds.size)
-_ = OmniBridge_SetWindowPosition(axElem, targetBounds.origin)
+### 1.1 Diagnostic Probes & CLI Environment Inspection
+- `Sources/omniblackd/main.swift:72–73` & `lines 614–638`: `--check-env` inspects `WindowServerConnection.current` connection ID, `SIPStatus.current(connection:)` (SIP, AMFI relaxed status, universal owner claim, accessibility TCC, operational mode), and `omniwm_layer_border_available()` (`CALayer.rimColor`). Supports `--json` flag (`lines 618–623`).
+- `Sources/omniblackd/main.swift:50–67` & `lines 640–1080`: `--probe-primitives` executes `runProbePrimitives`:
+  - Acquires target window (`acquireTargetWindow`: lines 751–809), spawning temporary `NSPanel` (WID 118244/118258, bounds `(500, 300, 400, 300)`) with guaranteed cleanup via `defer { panel.orderOut(nil); panel.close() }`.
+  - Step 1: Applies `Translation(-500, -300)` via `WindowVisualTransform.concat(..., semantics: .absolute)` in `connection.withTransaction(synchronous: true)` (`lines 942–976`).
+  - Step 2: Applies `Concat(Translation(-500, -300), Scale(2, 2))` in `withTransaction(synchronous: true)` (`lines 978–1014`).
+  - Step 3: Validates resting transform invariant via `WindowVisualTransform.restingTransform(forPhysicalRect: target.initialBounds, semantics: .absolute)` asserting `restingTransform != .identity` and commits resting transform in `withTransaction(synchronous: true)` (`lines 1016–1050`).
+- Empirical run of `.build/release/omniblackd --probe-primitives`:
+  ```
+  [PASS] Step 1: Translation(-500, -300) (174 µs)
+  [PASS] Step 2: Concat(Translation(-500, -300), Scale(2, 2)) (29 µs)
+  [PASS] Step 3: RestingTransform Invariant & Baseline Restoration (35 µs)
+  Resting Invariant Check: PASSED (Translation != .identity)
+  Overall Status: ALL PRIMITIVE TESTS PASSED
+  ```
+  Exit code: `0`.
 
-// Query physical bounds via restricted WindowServer SPI to detect minimum size enforcement
-var actualBounds = CGRect.zero
-let status = OmniBridge_GetWindowBounds(connection.connectionID, wid, &actualBounds)
-let physSize: CGSize
-if status == .success && actualBounds.width > 0 && actualBounds.height > 0 {
-    physSize = actualBounds.size
-} else {
-    lock.lock()
-    physSize = trackedWindows[wid]?.physicalSize ?? trackedWindows[wid]?.info.bounds.size ?? targetBounds.size
-    lock.unlock()
-}
+### 1.2 IPC CLI Subcommands in `omniblackd msg`
+- In `Sources/omniblackd/main.swift:556–558`, `msg` routes to `handleIPCClientCommand(arguments:)` (`lines 271–554`):
+  1. `focus-col`: lines 406–422. Validates direction is `left` or `right`. Translates to JSON-RPC method `focus_column` (`params: {"direction": dir}`).
+  2. `consume-col`: lines 423–440. Defaults to `right`, validates direction. Translates to JSON-RPC method `consume_window` (`params: {"direction": dir}`).
+  3. `expel-col`: lines 441–458. Defaults to `right`, validates direction. Translates to JSON-RPC method `expel_window` (`params: {"direction": dir}`).
+  4. `set-column-width`: lines 459–480. Validates preset (`1/3`, `1/2`, `2/3`, `1/1`, `full`, `half`) or float proportion. Translates to JSON-RPC method `set_column_width` (`params: {"width": widthStr}`).
+  5. `togglespecialworkspace`: lines 316–330. Defaults name to `special`. Translates to JSON-RPC method `toggle_special_workspace` (`params: {"name": name}`).
+  6. `movetoworkspace`: lines 331–351. Validates workspace argument. Optional target window ID. Translates to JSON-RPC method `move_to_workspace` (`params: {"workspace": ws, "window_id": wid}`).
+  7. `splitratio`: lines 352–379. Validates numeric float delta or exact ratio. Translates to JSON-RPC method `split_ratio` (`params: {"delta": val}` or `{"ratio": val}`).
+  8. `windowrulev2`: lines 380–405. Validates rule string, unquotes outer quotes. Translates to JSON-RPC method `add_rule` (`params: {"rule": ruleStr}`).
+  9. `set-layout`: lines 481–497. Validates layout is `dwindle` or `ribbon`. Translates to JSON-RPC method `set_layout` (`params: {"layout": layoutStr}`).
+- Missing or malformed parameters emit verbatim validation error messages to `stderr` and exit with code `1`:
+  - `[-] Error: focus-col requires direction 'left' or 'right'`
+  - `[-] Error: consume-col direction must be 'left' or 'right'`
+  - `[-] Error: expel-col direction must be 'left' or 'right'`
+  - `[-] Error: set-column-width requires valid preset: 1/3, 1/2, 2/3, 1/1 (or numeric proportion)`
+  - `[-] Error: movetoworkspace requires target workspace (e.g. movetoworkspace 2 or movetoworkspace special:scratch)`
+  - `[-] Error: splitratio requires numeric float delta (e.g. splitratio 0.05 or splitratio -0.1)`
+  - `[-] Error: windowrulev2 requires rule string`
+  - `[-] Error: set-layout requires layout type 'dwindle' or 'ribbon'`
+- When daemon is offline, all commands print:
+  `[-] Error: omniblackd socket not found at /Users/barut/.config/omniblack/omniblack.sock`
+  `[i] Ensure omniblackd daemon is running. Start with: omniblackd`
 
-lock.lock()
-if var managed = trackedWindows[wid] {
-    managed.physicalSize = physSize
-    trackedWindows[wid] = managed
-}
-lock.unlock()
-engine.setPhysicalSize(windowID: wid, size: physSize)
-```
-- When an AppKit window has a minimum size constraint (`window.minSize`, Auto Layout, or `kAXMinSizeAttribute`), `OmniBridge_SetWindowSize` is rejected or clamped by AppKit.
-- `OmniBridge_GetWindowBounds` invokes restricted/private `SLSGetWindowBounds` (`OmniBridge.c:250-254`) directly on WindowServer, which returns the actual unscaled physical backing surface dimensions that the application accepted.
-- `ManagedWindow.physicalSize` in `LiveWindowManager.swift:328` and `DwindleLayoutEngine.physicalWindowSizes` in `DwindleLayoutEngine.swift:59` cache these backing dimensions.
+### 1.3 JSON-RPC 2.0 Socket Server (`Sources/OmniCore/IPCSocketServer.swift`)
+- In `IPCSocketServer.swift`:
+  - Lines 6–40: `enum JSONRPCID` decodes/encodes `int(Int)`, `string(String)`, `null`.
+  - Lines 132–150: Standard error payloads (`-32700` parse error, `-32600` invalid request, `-32601` method not found, `-32602` invalid params, `-32603` internal error).
+  - Lines 252–377: `IPCRequest` decodes both typed fields and nested `params` dictionary (`[String: AnyCodableValue]`).
+  - Lines 1370–1677: `execute(request:)` handles `focus_column`, `consume_window`, `expel_window`, `set_column_width`, `toggle_special_workspace`, `move_to_workspace`, `split_ratio`, `add_rule`, `get_rules`, `set_layout`, `set_animation_style`, `focus`, `swap`, `move`, `group_tab`, `ungroup_tab`, `cycle_tab`, `select_tab`, `toggle_fullscreen`, `toggle_floating`, `toggle_overview`, `get_state`, `set_border`, `set_animations`, `reload_config`, `ping`.
+  - Socket isolation: `0700` directory (`line 939`), `0600` socket file (`line 979`), `SO_NOSIGPIPE` on clients (`line 1081`), clean file unlinking on `stop()` (`line 1056`).
+- Empirical test execution:
+  - `swift test --filter Milestone4IPCChallengerTests`: 9/9 tests pass (0.119s).
+  - `swift test --filter IPCSocketServerTests`: 11/11 tests pass (0.070s).
+  - `swift test --filter IPCSocketConcurrencyAndChurnStressTests`: 9/9 tests pass (0.182s).
+  - `swift test --filter IPCSocketProtocolAdversarialTests`: 19/19 tests pass (0.219s).
 
-### 1.2 Layout Application & Downscaling in `applyLayoutToDisplay`
-In `Sources/OmniCore/LiveWindowManager.swift:1188-1268`:
-```swift
-// Sources/OmniCore/LiveWindowManager.swift:1241-1252
-for (wid, pid, rect) in toPosition {
-    applyPhysicalFrame(wid: wid, pid: pid, targetBounds: rect)
-}
-
-// Commit full display layout downscale batch and Z-order guarantee atomically
-if connection.isActive && (!toPosition.isEmpty || !tabGroups.isEmpty) {
-    _ = try? connection.withTransaction(synchronous: false) { [self] txn in
-        for (wid, _, targetRect) in toPosition {
-            let physSize = self.physicalSize(for: wid) ?? targetRect.size
-            txn.setTile(wid: wid, targetBounds: targetRect, physicalSize: physSize)
-        }
-        ...
-```
-- In `WindowTransactionContext.setTile` (`WindowTransaction.swift:103-123`):
-```swift
-setLockedBounds(wid: wid, bounds: targetBounds)
-if let phys = physicalSize, phys.width > 0, phys.height > 0,
-   (phys.width > targetBounds.size.width || phys.height > targetBounds.size.height) {
-    let scaleX = max(0.001, min(1.0, targetBounds.size.width / max(1.0, phys.width)))
-    let scaleY = max(0.001, min(1.0, targetBounds.size.height / max(1.0, phys.height)))
-    let transform = CGAffineTransform(scaleX: scaleX, y: scaleY)
-    setTransform(wid: wid, transform: transform)
-} else {
-    setTransform(wid: wid, transform: .identity)
-}
-```
-- In `DwindleLayoutEngine.applyLayout` (`DwindleLayoutEngine.swift:380-429`), `setTile` is also committed when non-animated layout runs directly on the engine.
-
-### 1.3 Scaled Window Bounding Boxes in DwindleTree vs WindowServer
-- In `DwindleTree.swift:828-898`, `solveInternal(in:)` computes purely geometric BSP partitions (`node.rect`). It does **not** alter partition geometry based on minimum window sizes.
-- `DwindleTree` produces the **logical solved bounds** (`targetRect`), representing the visible screen tile.
-- WindowServer holds the **physical backing surface** (`physicalSize`), and the GPU compositor renders the backing surface scaled down via `SLSTransactionSetWindowTransform`.
-- `CompositorAnimationLoop.swift:164-175` uses `physicsEngine` frames (animating towards `targetRect`) and applies `txn.setTile(wid: wid, targetBounds: rect, physicalSize: physSize)`.
-
-### 1.4 Transform Reset on Floating, Untiling, and Window Destruction
-In `Sources/OmniCore/LiveWindowManager.swift:1080-1111` (`toggleFloating`):
-```swift
-if newFloating {
-    engine.tree(for: ws).remove(windowID: wid)
-    engine.setFloating(windowID: wid, isFloating: true)
-} else {
-    engine.setFloating(windowID: wid, isFloating: false)
-    if let m = managed {
-        engine.insert(window: m.info, target: nil, workspaceID: ws)
-    }
-}
-```
-- **Observed Gap**: When a window transitions from tiled to floating (`newFloating == true`), it is removed from the Dwindle tree. Because `applyLayoutToDisplay` only processes windows in the tree, the floating window is **never** sent a transaction to reset its transform to `CGAffineTransform.identity` or release its `lockedBounds`. If it was downscaled while tiled, it remains shrunk at the downscaled ratio in WindowServer.
-- In `handleWindowDestroyed` (`LiveWindowManager.swift:755-774`), while WindowServer normally cleans up destroyed window surfaces, no explicit identity reset is sent if the window is simply unmanaged.
-
-### 1.5 Strict Single Border (`HardwareBorderManager`) Tracking
-In `Sources/OmniUI/HardwareBorderManager.swift:162-173, 230-239`:
-```swift
-var cgBounds = CGRect.zero
-let err = OmniBridge_GetWindowBounds(connectionID, wid, &cgBounds)
-guard err == .success, cgBounds.width > 0, cgBounds.height > 0 else {
-    unfocusActiveWindow()
-    return
-}
-targetFrame = Self.cgToCocoa(cgBounds: cgBounds)
-```
-- In `Sources/omniblackd/main.swift:671-679`:
-```swift
-compositorLoop.onFrameCommitted = { @Sendable frames in
-    Task { @MainActor in
-        guard let bm = borderManager,
-              let wid = bm.currentlyFocusedWindowID,
-              let cgBounds = frames[wid] else { return }
-        let cocoaBounds = HardwareBorderManager.cgToCocoa(cgBounds: cgBounds)
-        bm.updateWindowFrame(id: wid, frame: cocoaBounds, animated: false)
-    }
-}
-```
-- In `compositorLoop.onFrameCommitted`, the border correctly receives `frames[wid]` (the **logical target bounds**).
-- However, in `main.swift:683-699`:
-  - `wm.onLayoutUpdated` invokes `borderManager?.refreshFocusedWindowFrame()`.
-  - `wm.onFocusChanged` invokes `bm.focusWindow(id: wid)` without passing explicit bounds.
-  - Both fall back to `OmniBridge_GetWindowBounds(connectionID, wid, &cgBounds)`.
-  - In macOS WindowServer, `SLSGetWindowBounds` returns the window's **untransformed physical backing store frame** (e.g. 800x600).
-  - Consequently, calling `refreshFocusedWindowFrame()` or `focusWindow(id:)` can cause the border to snap to the unscaled 800x600 frame instead of the visible downscaled 400x300 tile.
-
-### 1.6 Concurrency and Build Verification
-- `LiveWindowManager` is declared as `@unchecked Sendable` with state synchronized via an `NSRecursiveLock` (`LiveWindowManager.swift:355-356`).
-- `Package.swift:37-38` enforces `.swiftLanguageMode(.v6)` and `-strict-concurrency=complete`.
-- `filterMatrix: WindowFilterMatrix` is a public mutable stored property (`LiveWindowManager.swift:363`) mutated during config reloading in `main.swift:759-760` without acquiring `lock`.
-- Tool execution results:
-  - `swift build`: Code 0, 0 warnings, 0 errors (0.76s).
-  - `swift test`: Code 0, 388 tests passing across 32 suites (5.40s).
-  - `swift build -c release`: Code 0, 0 warnings, 0 errors (10.42s).
+### 1.4 Atomic SLSTransaction Batching
+- `WindowTransaction.swift:270–309`: `WindowServerConnection.withTransaction` allocates a native transaction buffer via `OmniBridge_TransactionCreate(cid)` and guarantees a single atomic `OmniBridge_TransactionCommit(rawTxn, synchronous ? 1 : 0)`.
+- `LiveWindowManager.swift`:
+  - Stage 1 layout pre-commit (`lines 1765–1796`): Batches visual transforms (`txn.setVisualFrame`) and alphas (`txn.setAlpha`) for all windows alongside tab container ordering (`txn.order`) in a single `SLSTransaction`.
+  - Non-animated layout commit (`lines 1859–1886`): Batches resting frames, alphas, and tab ordering in a single transaction.
+  - Window activation / focus (`lines 2183–2186`): `txn.order(wid:wid, mode:.above, relativeTo:0)` and `txn.setSystemLevel(wid:wid, level:0)` committed synchronously.
+  - Unmapping dying window cleanup (`lines 1146–1151`, `1663–1668`): `txn.order(wid:wid, mode:.out)`, `txn.clearLockedBounds(wid:wid)`, and `txn.setAlpha(wid:0.0)` batched atomically.
+  - Special workspace toggles (`lines 2576–2582`, `2650–2654`, `2658–2663`, `2698–2707`, `2738–2744`): System level (`SpecialWorkspaceManager.floatingWindowLevel`), window ordering, and alpha batched atomically.
+  - Space migration (`lines 2475–2477`, `2532–2534`): `txn.moveWindow(wid:toSpace:)` committed atomically.
+  - Startup/shutdown baseline (`lines 1916–1930`): `commitRestingGeometry(clearBounds:)` executes a single synchronous transaction across all managed windows.
+- `CompositorAnimationLoop.swift:292–365`:
+  - In `step(dt:)`, every 120Hz display link tick batches all window visual transforms (`txn.setVisualFrame`), alphas (`txn.setAlpha`), AND the focused hardware border window's visual transform (`txn.setVisualFrame`) in a **single** `conn.withTransaction(synchronous: false)` call.
+- `HardwareBorderWindow.swift:204–207`:
+  - `reorder(mode:targetWindowID:)` updates system level and order atomically:
+    `txn.setSystemLevel(wid: borderWID, level: effectiveLevel)` and `txn.orderWindow(wid: borderWID, mode: mode, relativeTo: target)`.
 
 ---
 
 ## 2. Logic Chain
 
-1. **Physical Window Size Acquisition (AX vs SLS)**:
-   - *Observation 1.1*: AXUIElement `OmniBridge_SetWindowSize` is dispatched to the target process. AppKit checks `window.minSize` and rejects sizes below that limit.
-   - *Logic Step*: Relying solely on the requested size in `targetBounds` would fail because the app does not actually shrink. Relying solely on `kAXMinSizeAttribute` would fail because many third-party apps (Chromium/Electron, games, legacy apps) do not implement `kAXMinSizeAttribute`.
-   - *Inference*: The two-step handshake in `applyPhysicalFrame`—requesting `targetBounds.size` via AX, followed immediately by querying authoritative `SLSGetWindowBounds` from WindowServer—guarantees accurate measurement of the true clamped backing store size across 100% of applications.
-   - *Refinement*: Pre-checking `kAXMinSizeAttribute` ("AXMinSize") as an optional fast path enables instant clamp detection even before dispatching AX sizing.
-
-2. **Logical Solved Bounds vs Physical Bounds in DwindleTree**:
-   - *Observation 1.3*: `DwindleTree.solveInternal` recursively divides the display tiling area strictly by `splitRatio`, `innerGap`, and `outerGaps`.
-   - *Logic Step*: If `DwindleTree` were modified to expand leaf partitions to fit each window's physical minimum size, adjacent splits would be pushed out of bounds, windows would overlap, and the fundamental BSP binary invariant would break.
-   - *Inference*: Decoupling the **logical solved bounds** (`node.rect`) from the **physical backing dimensions** (`ManagedWindow.physicalSize`) is the only mathematically sound design. `DwindleTree` solves the layout as if all windows can fit any size, while `WindowTransactionContext.setTile` delegates the scale difference `(targetWidth / physWidth, targetHeight / physHeight)` to the GPU compositor via `SLSTransactionSetWindowTransform`.
-
-3. **Window Destruction, Untiling & Floating Lifecycle**:
-   - *Observation 1.4*: In `toggleFloating`, windows are removed from `DwindleTree` and marked floating. `applyLayoutToDisplay` only iterates over `solved` windows in the tree.
-   - *Logic Step*: Because the window is no longer in `solved`, no WindowServer transaction is submitted for it.
-   - *Inference*: Any window that was downscaled while tiled retains its hardware scaling transform (`scaleX < 1.0`, `scaleY < 1.0`) when floated or unmanaged.
-   - *Required Action*: When a window is floated, unmanaged, or untiled, `LiveWindowManager` must atomically dispatch `txn.setTransform(wid: wid, transform: .identity)` to restore natural 1:1 scaling.
-
-4. **Strict Single-Border Interaction (`HardwareBorderManager`)**:
-   - *Observation 1.5*: A downscaled window is visually confined to its logical tile bounds `targetBounds`.
-   - *Logic Step*: The single border overlay window (`HardwareBorderWindow`) sits in front of the focused window to visually outline it.
-   - *Inference*: If the border were to track the physical unscaled frame (e.g. 800x600), it would appear twice as large as the visible application window and overlap other tiles. Therefore, the border **must strictly track the logical target bounds**.
-   - *Resolution*: In `main.swift` and `HardwareBorderManager`, `wm.onFocusChanged` and `wm.onLayoutUpdated` must supply the logical resting frame (`wm.currentRestingFrame(for: wid)` or `solved[wid]`) directly to `focusWindow(id:cgBounds:)`, completely superseding raw `SLSGetWindowBounds` calls for tiled windows.
-
-5. **Swift 6 Strict Concurrency Compliance**:
-   - *Observation 1.6*: `LiveWindowManager` uses `NSRecursiveLock` to serialize multi-threaded access.
-   - *Logic Step*: `filterMatrix` is accessed in `reconcileDiscoveredWindows` / `discoverWindows` without `lock` and mutated from `main.swift` during config reload.
-   - *Inference*: To maintain complete thread safety under Swift 6, access to `filterMatrix` must be synchronized via `lock` or wrapped in a synchronized helper (`updateFilterMatrix`).
+1. From Observation 1.1, `omniblackd --check-env` and `omniblackd --probe-primitives` have dedicated CLI handlers in `main.swift` that execute synchronously, perform WindowServer SPI queries/claims, test affine transforms on a native test panel, verify the resting invariant (`Translation != .identity`), and exit cleanly with exit code 0.
+2. From Observation 1.2, `omniblackd msg` contains robust command routing for all 9 required subcommands (`focus-col`, `consume-col`, `expel-col`, `set-column-width`, `togglespecialworkspace`, `movetoworkspace`, `splitratio`, `windowrulev2`, `set-layout`), validating all arguments before formatting well-formed JSON-RPC 2.0 requests.
+3. From Observation 1.3, `IPCSocketServer` decodes the JSON-RPC 2.0 requests, dispatches them to `LiveWindowManager` / `WindowRuleV2Engine` / `NiriLayoutEngine`, returns structured responses, and handles edge cases, broken pipes, and corrupted inputs according to the JSON-RPC 2.0 specification.
+4. From Observation 1.4, all geometry updates, level changes, visual transforms, and ordering operations across `LiveWindowManager`, `CompositorAnimationLoop`, and `HardwareBorderManager` / `HardwareBorderWindow` commit strictly within `withTransaction` blocks (`OmniBridge_TransactionCommit`), ensuring frame-perfect atomicity and zero tearing.
+5. Therefore, the implementation across probes, CLI subcommands, JSON-RPC socket server, and atomic `SLSTransaction` batching is fully implemented, verified, and complies with OmniBlack architectural standards.
 
 ---
 
 ## 3. Caveats
 
-1. **Accessibility IPC Timeouts**:
-   - AX calls are synchronous IPC. Setting `AXUIElementSetMessagingTimeout(axElem, 0.05)` is critical to prevent beachballing `omniblackd` if an app is unresponsive. If an AX call times out, `applyPhysicalFrame` falls back safely to cached `physicalSize`.
-2. **Double Translation during SLSTransaction**:
-   - In `WindowTransactionContext.setTile`, `setLockedBounds(wid: wid, bounds: targetBounds)` locks the window origin, and `setTransform(wid: wid, transform: CGAffineTransform(scaleX: scaleX, y: scaleY))` scales the backing surface around the window's origin (0, 0).
-   - If an additional translation were included in the transform matrix, it would cause double translation. `setTile` correctly avoids translation in `setTransform`.
-3. **AppKit Window Level and Shadow with Downscaling**:
-   - Scaled windows in macOS retain their hardware window shadows unless disabled. For downscaled windows, macOS WindowServer renders the shadow scaled along with the backing surface.
-4. **Mouse Coordinate Space**:
-   - macOS WindowServer automatically routes mouse events through the window's affine transform. Clicks within the downscaled window are transformed into the application's local coordinate space by WindowServer.
+- **SIP / Kernel Entitlement Status**: On host machines where SIP is enabled or `com.apple.dock.server` is occupied by Apple's Dock without Universal Ownership entitlement, `--probe-primitives` correctly logs status code `1002` (unentitled) for foreign window mutation claims, but cleanly falls back to native test panel verification where 100% of primitive transform tests pass.
+- **Background Build Contention**: When running `swift run`, SwiftPM acquires a process lock on `.build`. To avoid contention during automated validation, running pre-compiled binaries directly (`.build/debug/omniblackd` or `.build/release/omniblackd`) is recommended.
 
 ---
 
-## 4. Conclusion & Architecture Blueprint
+## 4. Conclusion
 
-### 4.1 Architecture Blueprint
-
-```
-+-----------------------------------------------------------------------------+
-|                                 OmniBlack                                   |
-|                                                                             |
-|  +------------------------+             +--------------------------------+  |
-|  |       DwindleTree      |             |       LiveWindowManager        |  |
-|  |  (Pure BSP Partition)  |             |  - ManagedWindow.physicalSize  |  |
-|  |  - Solves logical tile |             |  - Accessibility IPC resize    |  |
-|  |    bounds [wid: rect]  |             |  - SLSGetWindowBounds check    |  |
-|  +-----------+------------+             +---------------+----------------+  |
-|              |                                          |                   |
-|              | logical solved bounds                    | physicalSize      |
-|              v                                          v                   |
-|  +-----------------------------------------------------------------------+  |
-|  |            WindowTransactionContext.setTile(wid:targetBounds:phys)    |  |
-|  |  - Locked Bounds: targetBounds (logical tile frame)                   |  |
-|  |  - Transform: scaleX = target.width / phys.width                     |  |
-|  |               scaleY = target.height / phys.height                    |  |
-|  |  - Clamping: max(0.001, min(1.0, scale))                              |  |
-|  +-----------------------------------+-----------------------------------+  |
-|                                      |                                      |
-|                       SLSTransaction | (Atomic VBlank Commit)               |
-|                                      v                                      |
-|  +-----------------------------------------------------------------------+  |
-|  |                   macOS WindowServer (SkyLight GPU)                   |  |
-|  |  - SLSTransactionSetWindowLockedBounds (Locks logical tile frame)     |  |
-|  |  - SLSTransactionSetWindowTransform    (Hardware scale transform)     |  |
-|  +-----------------------------------+-----------------------------------+  |
-|                                      |                                      |
-|                                      v                                      |
-|  +-----------------------------------------------------------------------+  |
-|  |               HardwareBorderManager (Strict Single Border)            |  |
-|  |  - Tracks LOGICAL target bounds (targetBounds), NOT physical bounds   |  |
-|  |  - Fed directly by CompositorAnimationLoop & wm.currentRestingFrame   |  |
-|  +-----------------------------------------------------------------------+  |
-+-----------------------------------------------------------------------------+
-```
-
-### 4.2 Concrete Code Proposals & Recipes
-
-#### Proposal 1: Ensure Hardware Transform Reset on Untiling and Floating
-In `Sources/OmniCore/LiveWindowManager.swift`, update `toggleFloating`:
-```swift
-// In Sources/OmniCore/LiveWindowManager.swift:1080-1111
-@discardableResult
-public func toggleFloating(windowID: WindowID? = nil, animated: Bool = true) -> Bool {
-    let result: (CGDirectDisplayID, UInt64, Bool, WindowID)? = {
-        lock.lock()
-        defer { lock.unlock() }
-
-        let targetID = windowID ?? focusedWindowID
-        guard let wid = targetID else { return nil }
-        let managed = trackedWindows[wid]
-        let ws = managed?.workspaceID ?? 0
-        let did = managed?.displayID ?? 0
-
-        let wasFloating = engine.isFloating(windowID: wid)
-        let newFloating = !wasFloating
-
-        if newFloating {
-            engine.tree(for: ws).remove(windowID: wid)
-            engine.setFloating(windowID: wid, isFloating: true)
-        } else {
-            engine.setFloating(windowID: wid, isFloating: false)
-            if let m = managed {
-                engine.insert(window: m.info, target: nil, workspaceID: ws)
-            }
-        }
-        return (did, ws, newFloating, wid)
-    }()
-
-    if let (did, ws, isFloat, wid) = result {
-        if isFloat && connection.isActive {
-            // Atomically reset hardware scale transform and unlock bounds
-            _ = try? connection.withTransaction(synchronous: false) { txn in
-                txn.setTransform(wid: wid, transform: .identity)
-            }
-        }
-        applyLayoutToDisplay(displayID: did, workspaceID: ws, animated: animated)
-        return isFloat
-    }
-    return false
-}
-```
-
-#### Proposal 2: Provide `applyPhysicalFrame` with Direct `physicalSize` Overload
-In `Sources/OmniCore/LiveWindowManager.swift`:
-```swift
-/// Direct overload taking known physical backing size to eliminate redundant queries.
-public func applyPhysicalFrame(
-    windowID: WindowID,
-    targetBounds: CGRect,
-    physicalSize: CGSize? = nil,
-    pid: pid_t? = nil
-) {
-    let owningPID: pid_t
-    if let p = pid {
-        owningPID = p
-    } else {
-        lock.lock()
-        owningPID = trackedWindows[windowID]?.info.owningPID ?? 0
-        lock.unlock()
-    }
-    guard owningPID > 0, owningPID != getpid() else { return }
-
-    if let unmanagedAX = OmniBridge_CopyWindowAXElement(owningPID, windowID) {
-        let axElem = unmanagedAX.takeRetainedValue()
-        AXUIElementSetMessagingTimeout(axElem, 0.05)
-        _ = OmniBridge_SetWindowPosition(axElem, targetBounds.origin)
-        _ = OmniBridge_SetWindowSize(axElem, targetBounds.size)
-        _ = OmniBridge_SetWindowPosition(axElem, targetBounds.origin)
-    }
-
-    let physSize: CGSize
-    if let explicit = physicalSize, explicit.width > 0, explicit.height > 0 {
-        physSize = explicit
-    } else {
-        var actualBounds = CGRect.zero
-        let status = OmniBridge_GetWindowBounds(connection.connectionID, windowID, &actualBounds)
-        if status == .success && actualBounds.width > 0 && actualBounds.height > 0 {
-            physSize = actualBounds.size
-        } else {
-            lock.lock()
-            physSize = trackedWindows[windowID]?.physicalSize ?? trackedWindows[windowID]?.info.bounds.size ?? targetBounds.size
-            lock.unlock()
-        }
-    }
-
-    lock.lock()
-    if var managed = trackedWindows[windowID] {
-        managed.physicalSize = physSize
-        trackedWindows[windowID] = managed
-    }
-    lock.unlock()
-    engine.setPhysicalSize(windowID: windowID, size: physSize)
-
-    if connection.isActive {
-        _ = try? connection.withTransaction(synchronous: false) { txn in
-            txn.setTile(wid: windowID, targetBounds: targetBounds, physicalSize: physSize)
-        }
-    }
-}
-```
-
-#### Proposal 3: Strict Single Border Synchronization to Logical Target Bounds
-In `Sources/omniblackd/main.swift`:
-```swift
-// Hook window manager layout and focus changes
-if let wm = windowManager {
-    wm.onLayoutUpdated = { [weak borderManager] solved in
-        Task { @MainActor in
-            guard let bm = borderManager,
-                  let wid = bm.currentlyFocusedWindowID else { return }
-            if let logicalRect = solved[wid] {
-                let cocoaBounds = HardwareBorderManager.cgToCocoa(cgBounds: logicalRect)
-                bm.updateWindowFrame(id: wid, frame: cocoaBounds, animated: false)
-            } else {
-                bm.refreshFocusedWindowFrame()
-            }
-        }
-    }
-    wm.onFocusChanged = { wid, appName, title in
-        Task { @MainActor in
-            if let bm = borderManager {
-                if wid != 0 {
-                    if let logicalFrame = windowManager?.currentRestingFrame(for: wid) {
-                        bm.focusWindow(id: wid, cgBounds: logicalFrame)
-                    } else {
-                        bm.focusWindow(id: wid)
-                    }
-                } else {
-                    bm.unfocusActiveWindow()
-                }
-            }
-            statusBarWindow?.updateFocusedWindow(title: title, appName: appName)
-        }
-    }
-}
-```
-
-#### Proposal 4: Synchronized `filterMatrix` Access in `LiveWindowManager`
-In `Sources/OmniCore/LiveWindowManager.swift`:
-```swift
-// Wrap filterMatrix mutation in synchronized helper
-public func updateFilterMatrix(_ block: (inout WindowFilterMatrix) -> Void) {
-    lock.lock()
-    defer { lock.unlock() }
-    block(&filterMatrix)
-}
-```
+- Milestone M0 diagnostic probes (`--probe-primitives`, `--check-env`) are **fully functional, verified, and passing in both debug and release binaries**.
+- Milestone M4 IPC CLI subcommands (all 9 subcommands) are **fully implemented in `main.swift`**, backed by complete input validation, and correctly dispatch to `IPCSocketServer`.
+- `IPCSocketServer.swift` conforms strictly to the JSON-RPC 2.0 protocol with robust error handling and concurrency protections.
+- `SLSTransaction` atomic batching is **strictly enforced** throughout `LiveWindowManager`, `CompositorAnimationLoop`, and `HardwareBorderManager`.
 
 ---
 
 ## 5. Verification Method
 
-### 5.1 Compilation Verification
-Run from `/Users/barut/OmniBlack`:
+To independently reproduce and verify this audit:
+
+### Command Execution
 ```bash
-swift build
+# 1. Verify release compilation
 swift build -c release
-```
-- **Expected result**: Zero compilation errors, zero warnings under Swift 6 strict concurrency (`-strict-concurrency=complete`).
 
-### 5.2 Test Suite Execution
-Run from `/Users/barut/OmniBlack`:
-```bash
-swift test
-```
-- **Expected result**: 388/388 tests pass across 32 test suites, specifically validating:
-  - `WindowTransactionContext.setTile` downscaling and identity restoration (`HotkeyAndDownscaleTests.swift`)
-  - `DwindleLayoutEngine` physical size tracking and layout commits (`DwindleTests.swift`)
-  - `HardwareBorderManager` single-border invariants and frame coordinate roundtrips (`HardwareBorderManagerTests.swift`)
+# 2. Verify environment inspection probe
+.build/release/omniblackd --check-env
+.build/release/omniblackd --check-env --json
 
-### 5.3 Invalidation Conditions
-- An app with a minimum size of 800x600 placed in a 400x300 tile overflowing its boundary or pushing siblings.
-- A floating window retaining a scaled transform (`scale < 1.0`) after being unmanaged from the tree.
-- The single border drawing at 800x600 around a 400x300 downscaled window.
+# 3. Verify WindowServer primitive and transform probe
+.build/release/omniblackd --probe-primitives
+.build/release/omniblackd --probe-primitives --json
+
+# 4. Verify CLI Help documentation
+.build/release/omniblackd --help
+.build/release/omniblackd msg --help
+
+# 5. Verify CLI subcommand validation guards (all should exit 1 with descriptive errors)
+.build/release/omniblackd msg focus-col
+.build/release/omniblackd msg consume-col up
+.build/release/omniblackd msg expel-col up
+.build/release/omniblackd msg set-column-width
+.build/release/omniblackd msg movetoworkspace
+.build/release/omniblackd msg splitratio
+.build/release/omniblackd msg windowrulev2
+.build/release/omniblackd msg set-layout invalid
+
+# 6. Verify automated test suites
+swift test --filter Milestone4IPCChallengerTests
+swift test --filter IPCSocketServerTests
+swift test --filter IPCSocketConcurrencyAndChurnStressTests
+swift test --filter IPCSocketProtocolAdversarialTests
+swift test --filter AnimatedLayoutCommitTests
+```
+
+### Invalidation Conditions
+- Any failure in `.build/release/omniblackd --probe-primitives` (exit code != 0 or `Resting Invariant Check: FAILED`).
+- Missing any of the 9 subcommands from `omniblackd msg --help`.
+- Any unhandled exception or crash when invoking `omniblackd msg` with invalid parameters.
+- Any non-atomic window geometry mutation bypassing `WindowServerConnection.withTransaction`.

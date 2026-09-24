@@ -28,6 +28,14 @@ public enum LayoutEvent: Sendable, Equatable {
     case cycleTab(WindowID?, forward: Bool, workspaceID: UInt64 = 0)
     /// Split ratio resize delta applied to active container.
     case ratioAdjusted(WindowID, delta: CGFloat, workspaceID: UInt64 = 0)
+    /// Swaps the first and second children of the parent container and inverts ratio.
+    case swapSplit(WindowID, workspaceID: UInt64 = 0)
+    /// Rotates the parent container's split orientation (clockwise or counter-clockwise).
+    case rotateSplit(WindowID, clockwise: Bool = true, workspaceID: UInt64 = 0)
+    /// Moves the window leaf to a primary branch at the root of the tree.
+    case moveToRoot(WindowID, workspaceID: UInt64 = 0)
+    /// Preselects the split direction for the next window insertion.
+    case preselect(Direction, WindowID? = nil, workspaceID: UInt64 = 0)
     /// Display usable screen geometry changed.
     case screenParametersChanged(displayID: CGDirectDisplayID, newBounds: CGRect, workspaceID: UInt64 = 0)
     /// Full relayout explicitly requested.
@@ -106,6 +114,19 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         workspaceTrees.removeValue(forKey: workspaceID)
+    }
+
+    /// Sets the windowInset across all workspace trees.
+    public func setWindowInset(_ inset: CGFloat) {
+        var updated = settings
+        updated.windowInset = max(0, inset)
+        self.settings = updated
+    }
+
+    /// Convenience to update windowInset using BorderGeometry clearance.
+    public func setWindowInset(rimWidth: CGFloat, backingScale: CGFloat) {
+        let clearance = BorderGeometry.clearance(width: rimWidth, scale: backingScale)
+        setWindowInset(clearance)
     }
 
     /// Configures the display bounds for a given display.
@@ -244,6 +265,76 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
     ) -> Bool {
         let t = tree(for: workspaceID)
         return t.adjustSplitRatio(windowID: windowID, delta: delta)
+    }
+
+    /// Sets the absolute split ratio for the container enclosing `windowID`.
+    @discardableResult
+    public func setSplitRatio(
+        windowID: WindowID,
+        ratio: CGFloat,
+        workspaceID: UInt64 = 0
+    ) -> Bool {
+        let t = tree(for: workspaceID)
+        return t.setSplitRatio(windowID: windowID, ratio: ratio)
+    }
+
+    /// Swaps the first and second children of the container enclosing `windowID` and inverts the split ratio.
+    @discardableResult
+    public func swapSplit(
+        windowID: WindowID,
+        workspaceID: UInt64 = 0
+    ) -> Bool {
+        let t = tree(for: workspaceID)
+        return t.swapSplit(windowID: windowID)
+    }
+
+    /// Rotates the split orientation of the container enclosing `windowID` (horizontal <-> vertical).
+    @discardableResult
+    public func rotateSplit(
+        windowID: WindowID,
+        clockwise: Bool = true,
+        workspaceID: UInt64 = 0
+    ) -> Bool {
+        let t = tree(for: workspaceID)
+        return t.rotateSplit(windowID: windowID, clockwise: clockwise)
+    }
+
+    /// Moves the window leaf to a primary branch at the root of the tree.
+    @discardableResult
+    public func moveToRoot(
+        windowID: WindowID,
+        workspaceID: UInt64 = 0
+    ) -> Bool {
+        let t = tree(for: workspaceID)
+        return t.moveToRoot(windowID: windowID)
+    }
+
+    /// Preselects the split direction for the next window insertion.
+    public func preselect(
+        direction: Direction,
+        windowID: WindowID? = nil,
+        workspaceID: UInt64 = 0
+    ) {
+        let t = tree(for: workspaceID)
+        t.preselect(direction: direction, windowID: windowID)
+    }
+
+    /// Queries the preselected direction.
+    public func preselection(
+        for windowID: WindowID? = nil,
+        workspaceID: UInt64 = 0
+    ) -> Direction? {
+        let t = tree(for: workspaceID)
+        return t.preselection(for: windowID)
+    }
+
+    /// Clears any active preselected split direction.
+    public func clearPreselection(
+        windowID: WindowID? = nil,
+        workspaceID: UInt64 = 0
+    ) {
+        let t = tree(for: workspaceID)
+        t.clearPreselection(windowID: windowID)
     }
 
     // MARK: - Tabbed Window Containers & Window Manipulation
@@ -509,6 +600,22 @@ public final class DwindleLayoutEngine: @unchecked Sendable {
         case let .ratioAdjusted(wid, delta, ws):
             targetWorkspace = ws
             adjustSplitRatio(windowID: wid, delta: delta, workspaceID: ws)
+
+        case let .swapSplit(wid, ws):
+            targetWorkspace = ws
+            swapSplit(windowID: wid, workspaceID: ws)
+
+        case let .rotateSplit(wid, cw, ws):
+            targetWorkspace = ws
+            rotateSplit(windowID: wid, clockwise: cw, workspaceID: ws)
+
+        case let .moveToRoot(wid, ws):
+            targetWorkspace = ws
+            moveToRoot(windowID: wid, workspaceID: ws)
+
+        case let .preselect(dir, wid, ws):
+            targetWorkspace = ws
+            preselect(direction: dir, windowID: wid, workspaceID: ws)
 
         case let .screenParametersChanged(did, bounds, ws):
             targetWorkspace = ws

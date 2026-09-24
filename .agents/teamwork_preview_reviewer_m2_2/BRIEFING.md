@@ -1,68 +1,49 @@
-# BRIEFING — 2026-09-18T11:42:00Z
+# BRIEFING — 2026-09-19T07:42:30Z
 
 ## Mission
-Independently review and adversarially stress-test Milestone 2 (Requirement R3: Live Multi-Touch Trackpad Event Ingestion) implementation for Swift 6 strict concurrency, thread safety, gesture routing correctness, and integrity violations.
+Perform an adversarial and robustness review of Milestone M2 (Animation Core & Compositor Pipeline).
 
 ## 🔒 My Identity
-- Archetype: reviewer_and_adversarial_critic
+- Archetype: reviewer_critic
 - Roles: reviewer, critic
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m2_2
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 2 (Requirement R3)
+- Original parent: 8653fecb-0ead-471b-a436-434589bc065e
+- Milestone: M2
 - Instance: 2 of 2
 
 ## 🔒 Key Constraints
 - Review-only — do NOT modify implementation code
-- Actively check for integrity violations (hardcoded test results, facade implementations, bypassed tasks, fabricated outputs)
-- Run independent builds and test runs; do not trust claims in docs or handoffs
-- Deliver verdict (APPROVE or REQUEST_CHANGES) in handoff.md and send_message to parent
+- Actively check for integrity violations (hardcoded test outputs, stubs/facades, bypassed tasks, fabricated logs/artifacts, self-certification)
+- Adhere to AGENTS.md API Selection Hierarchy (Restricted > Private > Public)
+- Swift 6 strict concurrency (.swiftLanguageMode(.v6) with 0 warnings)
 
 ## Current Parent
-- Conversation ID: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Updated: 2026-09-18T11:42:00Z
+- Conversation ID: 8653fecb-0ead-471b-a436-434589bc065e
+- Updated: not yet
 
 ## Review Scope
-- **Files to review**:
-  - `Sources/OmniCore/HardwareTouchListener.swift`
-  - `Sources/OmniCore/MultiTouchGestureEngine.swift`
-  - `Sources/OmniBridge/include/OmniBridge.h`
-  - `Sources/OmniBridge/OmniBridge.c`
-  - `Sources/omniblackd/main.swift`
-  - `Tests/OmniCoreTests/HardwareTouchListenerTests.swift`
-- **Interface contracts**: `PROJECT.md`, `PLAN.md`, `ORIGINAL_REQUEST.md`
-- **Review criteria**: Swift 6 strict concurrency, thread safety across C driver callback and Swift state, gesture routing logic (3-finger horizontal -> WorkspaceSwipeCoordinator, 3/4-finger vertical -> OverviewLayoutEngine), memory safety, zero integrity violations.
+- **Files to review**: Sources/OmniCore/LiveWindowManager.swift, Sources/OmniCore/MotionPolicy.swift, Sources/OmniCore/CompositorAnimationLoop.swift, and associated tests
+- **Interface contracts**: PROJECT.md, AGENTS.md, ORIGINAL_REQUEST.md
+- **Review criteria**: correctness, zero-snap 4-stage pipeline, motion policy truth table, on-demand/idle compositor loop, Swift 6 concurrency & thread safety, integrity, test suites
 
 ## Key Decisions Made
-- Confirmed zero integrity violations: no stubs, hardcoded returns, or bypassed logic.
-- Confirmed Swift 6 strict concurrency compliance (`.swiftLanguageMode(.v6)`, `-strict-concurrency=complete`) with 0 warnings across debug and release builds.
-- Confirmed driver callback thread safety: zero heap allocation (`stackContacts[32]`), atomic acquire/release drain loop, and clean lock release before teardown.
-- Confirmed gesture routing correctness for 3-finger horizontal and 3/4-finger vertical gestures.
-- Confirmed 100% test pass rate (148/148 tests across 9 suites) under normal test and AddressSanitizer modes.
-- Verdict: APPROVE.
+- Completed source inspection of LiveWindowManager.swift, MotionPolicy.swift, CompositorAnimationLoop.swift, OmniBridge.c, AnimationCurve.swift, PhysicsEngine.swift, main.swift
+- Verified 4-stage zero-snap pipeline, 87% popin, commitRestingGeometry on startup/shutdown, motion policy truth table, on-demand/250ms idle stop, and lockstep border batching
+- Verified build and tests (574/574 tests passing, release build 0 warnings)
+- Verdict: APPROVE
 
 ## Artifact Index
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m2_2/BRIEFING.md` — Agent working memory
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m2_2/progress.md` — Liveness heartbeat
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m2_2/handoff.md` — Final review report
+- DISPATCH.md — incoming dispatch instructions
+- progress.md — liveness heartbeat
+- BRIEFING.md — situational awareness
+- handoff.md — final review and challenge report
 
 ## Review Checklist
-- **Items reviewed**:
-  - `Sources/OmniBridge/include/OmniBridge.h`
-  - `Sources/OmniBridge/OmniBridge.c`
-  - `Sources/OmniCore/HardwareTouchListener.swift`
-  - `Sources/OmniCore/MultiTouchGestureEngine.swift`
-  - `Sources/omniblackd/main.swift`
-  - `Tests/OmniCoreTests/HardwareTouchListenerTests.swift`
-  - `Package.swift`
+- **Items reviewed**: Sources/OmniCore/LiveWindowManager.swift, Sources/OmniCore/MotionPolicy.swift, Sources/OmniCore/CompositorAnimationLoop.swift, Sources/OmniCore/AnimationCurve.swift, Sources/OmniCore/PhysicsEngine.swift, Sources/OmniBridge/OmniBridge.c, Sources/omniblackd/main.swift, test suites (DisplayLinkTimebaseTests, AnimationCurveTests, AnimatedLayoutCommitTests, Milestone2EmpiricalChallengerTests)
 - **Verdict**: APPROVE
-- **Unverified claims**: None. All claims independently verified.
+- **Unverified claims**: None
 
 ## Attack Surface
-- **Hypotheses tested**:
-  - Stack buffer overflow for >32 touches: Handled via clamping to `OMNI_MAX_TOUCH_CONTACTS (32)`.
-  - Division by zero on zero-dt frames: Handled via `max(1e-4, timestamp - lastTimestamp)`.
-  - Lock inversion / deadlock on driver teardown: Handled via unlocking before draining C callbacks.
-  - Headless CI / non-trackpad device presence: Handled via mock mode and null-safe detection.
-  - Concurrency churn and ASan stress: 148 tests pass with 0 leaks/errors.
-- **Vulnerabilities found**: None.
-- **Untested angles**: None within Milestone 2 scope.
+- **Hypotheses tested**: 1) Apple Silicon vs Intel timebase scale factor; 2) 120Hz spring settling stability and overshoot; 3) Cubic bezier bisection fallback on near-zero derivatives; 4) Lockstep border batching in single SLSTransaction; 5) Zero-snap transition pipeline on insertion and deletion; 6) DisplayLink on-demand start and 250ms idle stop; 7) Motion policy 16-permutation truth table and reduce-motion fallback; 8) In-flight retargeting handler accumulation; 9) CompositorAnimationLoop lock re-entrancy
+- **Vulnerabilities found**: 2 Minor design observations (settle handler accumulation on retargeting; non-recursive lock in loop callbacks). Zero critical/major defects. Zero integrity violations.
+- **Untested angles**: Hardware-level multi-monitor hotplugging during active spring animation on physical display (covered by headless test harnesses).

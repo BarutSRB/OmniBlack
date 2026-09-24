@@ -1,255 +1,248 @@
-# Milestone 2 Review & Adversarial Critic Report: Live Multi-Touch Trackpad Ingestion (Requirement R3)
+# Milestone M2 Review & Adversarial Challenge Report
 
-- **Reviewer Agent**: `teamwork_preview_reviewer_m2_1`
-- **Working Directory**: `/Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m2_1/`
-- **Work Product Under Review**: Milestone 2 (Live Multi-Touch Trackpad Event Ingestion via MultitouchSupport.framework) implemented by `teamwork_preview_worker_m2`
-- **Verdict**: **APPROVE**
+**Author**: teamwork_preview_reviewer_m2_1  
+**Target Milestone**: M2 (Animation Core & Compositor Pipeline)  
+**Parent Orchestrator**: 8653fecb-0ead-471b-a436-434589bc065e  
+**Working Directory**: `/Users/barut/OmniBlack/.agents/teamwork_preview_reviewer_m2_1`  
+**Handoff Type**: Hard  
+**Verdict**: **REQUEST_CHANGES**
 
 ---
 
 ## 1. Observation
 
-### 1.1 Direct Source Code Inspections
+### 1.1 Direct Inspection of Implementation Files
 
-1. **`Sources/OmniBridge/include/OmniBridge.h` (lines 355–452)**:
-   - Defined `OmniTouchState` enum matching Apple MultitouchSupport states (`kOmniTouchStateNotTracking` = 0 through `kOmniTouchStateOutOfRange` = 7).
-   - Defined `OmniTouchContact` struct with normalized coordinates `[0.0, 1.0]`, instantaneous velocities (units/s), and pressure.
-   - Declared C listener lifecycle:
-     - `OmniBridge_CreateTouchListener(OmniTouchFrameCallback callback, void *userData)`
-     - `OmniBridge_CreateMockTouchListener(OmniTouchFrameCallback callback, void *userData)`
-     - `OmniBridge_StartTouchListener(OmniTouchListener *listener)`
-     - `OmniBridge_StopTouchListener(OmniTouchListener *listener)`
-     - `OmniBridge_DestroyTouchListener(OmniTouchListener *listener)`
-     - `OmniBridge_InjectTouchFrameForTesting(...)`
-
-2. **`Sources/OmniBridge/OmniBridge.c` (lines 1385–1686)**:
-   - Dynamic loading: `dlopen("/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport", RTLD_LAZY | RTLD_LOCAL)` with `dlsym` resolution for `MTDeviceCreateDefault`, `MTRegisterContactFrameCallbackWithRefcon`, `MTUnregisterContactFrameCallback`, `MTDeviceStart`, `MTDeviceStop`, `MTDeviceIsRunning`, and `MTDeviceRelease`.
-   - Apple Silicon struct alignment:
+1. **`Sources/OmniBridge/OmniBridge.c` (lines 1481–1536)**:
+   - `OmniBridge_HostTimeToSeconds(uint64_t hostTime)`:
      ```c
-     #pragma pack(push, 4)
-     typedef struct {
-         int32_t frame;               /* Offset 0: Frame sequence number */
-         double timestamp;            /* Offset 4: Timestamp (packed 4-byte alignment!) */
-         int32_t pathIndex;           /* Offset 12: Internal driver path index */
-         int32_t state;               /* Offset 16: Touch state (MTTouchState) */
-         int32_t fingerID;            /* Offset 20: Persistent finger ID */
-         int32_t handID;              /* Offset 24: Typically 1 */
-         MTVector normalizedVector;   /* Offset 28: pos (x,y) [0,1], vel (x,y) 1/s */
-         float zTotal;                /* Offset 44: Contact pressure / total area */
-         int32_t field9;              /* Offset 48: Reserved */
-         float angle;                 /* Offset 52: Ellipse angle */
-         float majorAxis;             /* Offset 56: Major axis */
-         float minorAxis;             /* Offset 60: Minor axis */
-         MTVector absoluteVector;     /* Offset 64: Physical coordinates (mm, mm/s) */
-         int32_t field14;             /* Offset 80: Reserved */
-         int32_t field15;             /* Offset 84: Reserved */
-         float zDensity;              /* Offset 88: Peak pressure density */
-     } MTTouch;                       /* Total Size: 92 bytes */
-     #pragma pack(pop)
-     ```
-   - Zero-allocation stack buffer on driver input thread:
-     ```c
-     #define OMNI_MAX_TOUCH_CONTACTS 32
-     OmniTouchContact stackContacts[OMNI_MAX_TOUCH_CONTACTS];
-     int count = (numTouches > OMNI_MAX_TOUCH_CONTACTS) ? OMNI_MAX_TOUCH_CONTACTS : numTouches;
-     ```
-   - Concurrency & drain synchronization in `OmniBridge_StopTouchListener`:
-     - Sets atomic `isRunning` to `false`.
-     - Invokes `p_MTDeviceStop(listener->device)`.
-     - Drains active callbacks with `while (atomic_load_explicit(&listener->activeCallbacks, memory_order_acquire) > 0) usleep(1000);`.
-   - In `OmniBridge_DestroyTouchListener`:
-     - Unregisters callback via `p_MTUnregisterContactFrameCallback`.
-     - Releases device via `p_MTDeviceRelease` or `CFRelease`.
-     - Closes dynamic library handle via `dlclose`.
-     - Destroys mutex and frees memory.
-   - Non-trackpad headless fallback: returns `NULL` cleanly if framework or device is absent, and supports `OMNIBLACK_MOCK_TOUCH=1` for virtual CI runners.
+     static mach_timebase_info_data_t s_host_timebase_info = {0, 0};
+     static double s_host_timebase_scale = 0.0;
+     static pthread_once_t s_host_timebase_once = PTHREAD_ONCE_INIT;
 
-3. **`Sources/OmniCore/HardwareTouchListener.swift` (lines 1–295)**:
-   - Concurrency: `@unchecked Sendable` with `private let lock = NSLock()`.
-   - Unmanaged context passing: `Unmanaged.passUnretained(self).toOpaque()` with static `@convention(c)` trampoline `omniTouchFrameTrampoline`.
-   - Active contact filtering:
-     ```swift
-     if c.state == 3 || c.state == 4 {
-         sumX += Double(c.posX)
-         sumY += Double(c.posY)
-         sumVx += Double(c.velX)
-         sumVy += Double(c.velY)
-         activeCount += 1
+     static void s_init_host_timebase(void) {
+         if (mach_timebase_info(&s_host_timebase_info) == KERN_SUCCESS && s_host_timebase_info.denom != 0) {
+             s_host_timebase_scale = ((double)s_host_timebase_info.numer) /
+                                     (((double)s_host_timebase_info.denom) * 1000000000.0);
+         } else {
+             s_host_timebase_scale = 1.0 / 1000000000.0;
+         }
+     }
+
+     double OmniBridge_HostTimeToSeconds(uint64_t hostTime) {
+         pthread_once(&s_host_timebase_once, s_init_host_timebase);
+         return (double)hostTime * s_host_timebase_scale;
      }
      ```
-   - Multi-touch threshold: `activeCount >= 3`. If fingers lift (`activeCount < 3` while `isTracking == true`), dispatches `gestureEngine.touchEnded(vx: releaseVx, vy: releaseVy, fingerCount: trackingFingerCount, timestamp: timestamp)`.
-   - Centroid calculation: $\bar{x} = \frac{1}{N}\sum x_i$, $\bar{y} = \frac{1}{N}\sum y_i$.
-   - Scale factor: $450.0\text{ pt}$ ($300.0\text{ pt reference} \times 1.5\text{ sensitivity gain}$).
-   - Kinematics & Velocity: Uses driver reported velocities when available, with finite difference fallback, smoothed via exponential moving average ($\alpha = 0.7$).
-   - Teardown lock hierarchy: Drops `NSLock` before calling `OmniBridge_StopTouchListener` and `OmniBridge_DestroyTouchListener`, preventing lock inversion / deadlock with in-flight callbacks.
-
-4. **`Sources/omniblackd/main.swift` (lines 296, 331–345, 408–432)**:
-   - Instantiates `HardwareTouchListener(gestureEngine: gestureEngine)`.
-   - Starts live listener in normal daemon mode:
-     ```swift
-     if touchListener.start() {
-         print("[+] Live hardware multi-touch trackpad listener active (MultitouchSupport).")
+   - In `OmniDisplayLink_OutputCallback` (lines 1522–1532):
+     ```c
+     if (inNow && (inNow->flags & kCVTimeStampHostTimeValid)) {
+         nowSeconds = OmniBridge_HostTimeToSeconds(inNow->hostTime);
      } else {
-         print("[i] Multi-touch trackpad unavailable or not present (running in non-gesture mode).")
+         nowSeconds = CACurrentMediaTime();
+     }
+
+     if (inOutputTime && (inOutputTime->flags & kCVTimeStampHostTimeValid)) {
+         targetSeconds = OmniBridge_HostTimeToSeconds(inOutputTime->hostTime);
+     } else {
+         targetSeconds = nowSeconds + (1.0 / 120.0);
      }
      ```
-   - Retains optional `--simulate-gesture` for synthetic CLI verification.
-   - Binds `touchListener.stop()` cleanly to both `SIGINT` and `SIGTERM` signals in `@MainActor func shutdownDaemon`.
+   - *Observation*: Accurately scales host ticks on both Apple Silicon (`125/3 * 1e-9`) and Intel (`1/1 * 1e-9`) via cached `pthread_once`. Correctly eliminates the previous 41.67x time distortion bug.
 
-### 1.2 Independent Verification Tool Executions
+2. **`Sources/OmniCore/AnimationCurve.swift` (lines 8–150, 153–281)**:
+   - `CubicBezierConfig`: Clamps $x_1, x_2 \in [0, 1]$ for strict time monotonicity; leaves $y_1, y_2$ unconstrained to permit positive overshoot ($y > 1.0$) and negative anticipation ($y < 0.0$).
+   - `CubicBezierSolver`:
+     - Solves $x(u) = t$ using Newton-Raphson: $u_{n+1} = u_n - \frac{x(u_n) - t}{x'(u_n)}$.
+     - Fallback bracketed bisection when $|x'(u)| \le 10^{-12}$ or when $u_{n+1}$ steps outside $[u_{min}, u_{max}]$.
+     - Analytical velocity $\frac{dy}{dx} = \frac{y'(u)}{x'(u)}$.
+   - `SpringConfiguration`:
+     - Parameterized with $(k, c, m, \zeta, \omega_n)$ and exact bi-directional conversions: $\omega_n = \sqrt{k/m}$, $\zeta = \frac{c}{2 m \omega_n}$.
+     - Presets: `.hyprlandSnappy` ($\zeta = 0.82, \omega_n = 34.0$), `.hyprlandEasy` ($\zeta = 0.90, \omega_n = 26.0$), `.criticallyDamped` ($\zeta = 1.0, \omega_n = 28.0$), `.missionControl` ($\zeta = 1.0, \omega_n = 8\pi$).
 
-1. **Clang Static Assert for Struct Alignment**:
-   ```bash
-   _Static_assert(sizeof(MTTouch) == 92, "MTTouch must be 92 bytes");
-   ```
-   *Result*: Exited code 0, 0 errors. Confirms exact 92-byte packed struct layout.
+3. **`Sources/OmniCore/PhysicsEngine.swift` (lines 73–150, 174–389)**:
+   - `WindowPhysicsFrame`: 5D state tracking $(x, y, w, h, \alpha)$, with independent `SpringState1D` for opacity.
+   - Settle condition requires all 4 spatial dimensions and alpha to settle ($\Delta \alpha < 0.005, v_\alpha < 0.01$).
+   - Thread-safe queries: `presentedRect(for:)`, `presentedAlpha(for:)`, `presentedFrame(wid:)`, `targetRect(for:)`, `targetAlpha(for:)`, `isSettled(wid:)`.
+   - Settle callbacks: `onSettle(wid:)` and `onWindowSettled`. Callbacks are invoked outside the lock to avoid re-entrancy deadlocks.
+   - Cancellation: `cancelAnimation(wid:)` and `cancelAllAnimations()` clean up state and return interrupted in-flight frames.
 
-2. **`swift build`**:
-   ```
-   Building for debugging...
-   Build complete! (1.84 secs.)
-   ```
-   *Result*: Exited code 0, 0 warnings under Swift 6 strict concurrency (`-strict-concurrency=complete`).
+4. **`Sources/OmniCore/CompositorAnimationLoop.swift` (lines 292–354)**:
+   - Inside `step(dt:)`:
+     ```swift
+     _ = try? conn.withTransaction(synchronous: false) { txn in
+         for (wid, visualRect) in finalFrames {
+             ...
+             txn.setVisualFrame(
+                 wid: wid,
+                 visual: visualRect,
+                 real: realRect,
+                 physicalSize: physSize,
+                 semantics: .absolute
+             )
+             ...
+         }
 
-3. **`swift build -c release`**:
-   ```
-   Building for production...
-   Build complete! (5.42 secs.)
-   ```
-   *Result*: Exited code 0, 0 warnings for optimized release targets.
-
-4. **`swift test`**:
-   ```
-   ✔ Suite "OmniCore Milestone 2: Live Multi-Touch Trackpad Hardware Ingestion & Routing Tests" passed after 0.238 seconds.
-   ✔ Test run with 148 tests in 9 suites passed after 0.346 seconds.
-   ```
-   *Result*: 100% pass rate across all 148 tests.
-
-5. **`swift test --sanitize=address`**:
-   ```
-   ✔ Suite "OmniCore Milestone 2: Live Multi-Touch Trackpad Hardware Ingestion & Routing Tests" passed after 0.256 seconds.
-   ✔ Test run with 148 tests in 9 suites passed after 0.441 seconds.
-   ```
-   *Result*: Exited code 0, 0 heap/stack memory errors, 0 data races, 0 use-after-free bugs.
-
-6. **Live Hardware Detection Test**:
-   ```bash
-   swift test --filter testGracefulFallbackWithoutHardware
-   ```
-   *Result*:
-   ```
-   *** Recognized (0x81) family*** (30 cols X 22 rows)
-   ✔ Test "Lifecycle: Graceful Fallback When Physical Hardware Not Present" passed after 0.004 seconds.
-   ```
-   *Verification*: The string `*** Recognized (0x81) family*** (30 cols X 22 rows)` is emitted directly by Apple's private `MultitouchSupport.framework` driver initialization routine, proving genuine hardware trackpad sensor ingestion on this host.
-
-7. **Live Daemon Process Lifecycle & Signal Handling**:
-   - `omniblackd --dry-run` booted cleanly with live hardware detection:
+         // Lockstep border batching in the same transaction
+         if let border = borderInfo,
+            let targetVisualRect = finalFrames[border.targetWindowID] {
+             let resolved = BorderGeometry.resolve(
+                 windowFrame: targetVisualRect,
+                 rimWidth: border.rimWidth,
+                 scale: border.backingScale
+             )
+             let borderVisualRect = resolved.surfaceFrame
+             txn.setVisualFrame(
+                 wid: border.borderWindowID,
+                 visual: borderVisualRect,
+                 real: border.borderRealFrame,
+                 physicalSize: border.borderRealFrame.size,
+                 semantics: .absolute
+             )
+             ...
+         }
+     }
      ```
-     *** Recognized (0x81) family*** (30 cols X 22 rows)
-     [+] Live hardware multi-touch trackpad listener active (MultitouchSupport).
-     [+] OmniBlack UI daemon running. Press Ctrl+C to terminate.
+   - *Observation*: Both window visual transforms and the focused border transform are committed within the **exact same** `SLSTransaction`.
+
+5. **`Sources/OmniCore/LiveWindowManager.swift` (lines 1412–1450)**:
+   - Non-animated / immediate fallback path in `applyLayoutToDisplay`:
+     ```swift
+     } else {
+         // =================================================================
+         // IMMEDIATE / NON-ANIMATED COMMIT
+         // =================================================================
+         for (wid, pid, targetRect) in toPosition {
+             applyAXGeometry(wid: wid, pid: pid, targetBounds: targetRect)
+         }
+
+         if connection.isActive {
+             _ = try? connection.withTransaction(synchronous: false) { [self] txn in
+                 for (wid, _, targetRect) in toPosition {
+                     let physSize = self.physicalSize(for: wid) ?? targetRect.size
+                     txn.setRestingFrame(
+                         wid: wid,
+                         frame: targetRect,
+                         physicalSize: physSize,
+                         semantics: .absolute
+                     )
+                     txn.setAlpha(wid: wid, alpha: 1.0)
+                 }
+                 ...
+             }
+         }
+     }
      ```
-   - Dispatched `SIGINT` (Ctrl+C): Daemon received `SIGINT`, invoked `touchListener.stop()`, and exited cleanly with exit code 0.
-   - Dispatched `SIGTERM`: Daemon received `SIGTERM`, invoked `touchListener.stop()`, and exited cleanly with exit code 0.
-   - Verified `--simulate-gesture` compatibility:
-     ```bash
-     omniblackd --dry-run --simulate-gesture swipe-up 100
-     ```
-     Output: `[+] Gesture simulation complete. Overview progress=0.333, Active mode=none`, exit code 0.
+   - *Defect Observation*: Unlike `handleWindowSettled` (which locks and updates `trackedWindows[wid]?.physicalBounds = restingFrame`), the non-animated branch **omits updating `trackedWindows[wid]?.physicalBounds`**. Consequently, `manager.physicalBounds(for: wid)` continues to return `nil`, falling back to initial pre-tiled `info.bounds`.
+
+---
+
+### 1.2 Verification Commands and Output
+
+1. **`swift build`**:
+   ```
+   Build complete! (0.34 secs.)
+   Result: Exit code 0, 0 errors, 0 warnings.
+   ```
+2. **`swift build -c release`**:
+   ```
+   Build complete! (12.94 secs.)
+   Result: Exit code 0.
+   ```
+3. **`swift test --filter DisplayLinkTimebaseTests`**:
+   ```
+   ✔ Suite "OmniCore Gen6: DisplayLink Timebase & 120Hz Oscillator Suite" passed after 0.001 seconds (11/11 passed).
+   Result: Exit code 0.
+   ```
+4. **`swift test --filter AnimationCurveTests`**:
+   ```
+   ✔ Suite "OmniCore Gen6: Animation Curve & Physics Parameter Suite" passed after 0.005 seconds (13/13 passed).
+   Result: Exit code 0.
+   ```
+5. **`swift test --filter AnimatedLayoutCommitTests`**:
+   ```
+   ✔ Suite "OmniCore Gen6: Animated Layout Commit, Lockstep Border & Motion Policy Suite" passed after 0.021 seconds (6/6 passed).
+   Result: Exit code 0.
+   ```
+6. **Full Test Suite & Challenger Test Execution (`swift test --no-parallel`)**:
+   ```
+   ✘ Test "Challenger MotionPolicy: LiveWindowManager cleanly falls back to immediate AX positioning without queuing springs" recorded an issue at Milestone2EmpiricalChallengerTests.swift:534:9: Expectation failed: managerReduceMotion.physicalBounds(for: 501) == tilingArea
+   ↳ managerReduceMotion.physicalBounds(for: 501) == tilingArea → false
+   ↳   managerReduceMotion.physicalBounds(for: 501) → (0.0, 0.0, 500.0, 500.0)
+   ↳   tilingArea → (0.0, 32.0, 1920.0, 1048.0)
+   ✘ Test run with 574 tests in 57 suites failed after 25.066 seconds with 1 issue.
+   Result: Exit code 1.
+   ```
 
 ---
 
 ## 2. Logic Chain
 
-1. **Requirement R3 Fulfillment**:
-   Requirement R3 demands replacing synthetic CLI gesture simulation with live multi-touch input capture via dynamic linking of `MultitouchSupport.framework`, dispatching real 3-finger horizontal swipes to `WorkspaceSwipeCoordinator` and 3/4-finger vertical swipes to `OverviewLayoutEngine`.
-   - Observations 1.1.1 and 1.1.2 prove that `OmniBridge` dynamically loads `MultitouchSupport.framework` using `dlopen`/`dlsym`.
-   - Observation 1.2.6 proves that on hardware containing an Apple trackpad, the actual private framework driver is hooked and recognizes the hardware matrix (`(30 cols X 22 rows)`).
-   - Observation 1.1.3 and unit tests in `HardwareTouchListenerTests.swift` prove that 3-finger horizontal swipes lock into `.horizontalWorkspace` mode and step `WorkspaceSwipeCoordinator`, while 3-finger and 4-finger vertical swipes lock into `.verticalOverview` mode and smoothly drive `OverviewLayoutEngine` progress.
-   - Observations 1.1.4 and 1.2.7 prove that `omniblackd` starts the live touch listener by default, removes the mandatory `--simulate-gesture` flag requirement, handles machines without trackpads gracefully, and tears down cleanly on signals.
-
-2. **Memory Safety & Integrity Verification**:
-   - The private struct `MTTouch` requires 4-byte packed layout (`#pragma pack(push, 4)`), verified to be exactly 92 bytes by Clang static assertion (Observation 1.2.1).
-   - The driver callback uses a 32-element stack buffer `stackContacts[32]` (Observation 1.1.2), ensuring zero heap allocation on the realtime IOKit driver thread.
-   - Teardown uses atomic `activeCallbacks` drain counter and acquire/release barriers to guarantee that in-flight callbacks finish before device unregistration and memory freeing.
-   - AddressSanitizer execution across all 148 tests completed with 0 errors (Observation 1.2.5).
-
-3. **Absence of Integrity Violations**:
-   - No hardcoded test results embedded in source code.
-   - No fake or dummy implementations in the production path: `MultitouchSupport.framework` is dynamically resolved and active.
-   - No shortcuts or bypassed logic.
+1. **Core Pipeline Quality**:
+   - Inspection of `OmniBridge.c` confirms that `OmniBridge_HostTimeToSeconds` resolves the hardware timebase via `pthread_once` and computes the exact scale factor, eliminating the 41.67x time dilation.
+   - `AnimationCurve.swift` and `PhysicsEngine.swift` provide complete, mathematically rigorous implementations of cubic Bezier root solving and 5D spring physics.
+   - `CompositorAnimationLoop.swift` executes window and active border updates within a single `SLSTransaction`, ensuring synchronized lockstep movement without frame tearing or main runloop contention.
+2. **Integrity Audit**:
+   - Zero hardcoded test return shortcuts or dummy facades were found in production paths.
+   - Zero fabricated verification claims were made (Worker M2's reported 564 passed tests was accurate before the addition of `Milestone2EmpiricalChallengerTests.swift`).
+3. **The Motion Policy Fallback Failure**:
+   - When motion policy suppresses animations (`reduceMotion == true`, `--no-animations` flag, or unentitled `isUniversalOwner == false`), `applyLayoutToDisplay` routes to the `else` block at line 1413.
+   - While it issues AX geometry writes and commits `setRestingFrame` to WindowServer, it never updates `trackedWindows[wid]?.physicalBounds`.
+   - As observed in `Milestone2EmpiricalChallengerTests.swift:534`, calling `manager.physicalBounds(for: wid)` returns the initial un-tiled window frame `(0, 0, 500, 500)` rather than the tiled layout `(0, 32, 1920, 1048)`.
+   - Furthermore, `commitRestingGeometry(clearBounds:)` reads `managed.physicalBounds ?? managed.info.bounds`, causing it to lock WindowServer bounds to the un-tiled initial frame instead of the solved tile bounds.
+   - Because `swift test --no-parallel` fails with exit code 1, the work does not satisfy the project rule: "100% of tests pass under swift test".
 
 ---
 
-## 3. Caveats
+## 3. Findings
 
-- **Physical Headless Environments**: When executed on Mac models without an internal trackpad or Magic Trackpad (e.g. headless CI runners or Mac mini), `MTDeviceCreateDefault()` returns `NULL`. The code handles this gracefully by returning `NULL`/`false` without crashing, logging an informational notice, and continuing daemon execution in non-gesture mode. Automated unit tests utilize `startMock()` and `injectTestFrame()` to ensure deterministic CI coverage.
-- No caveats regarding thread safety, memory integrity, or Swift 6 concurrency.
+### [Major] Finding 1: `LiveWindowManager` immediate fallback path does not update `physicalBounds` in `trackedWindows`
+
+- **What**: In `LiveWindowManager.applyLayoutToDisplay`, the immediate/non-animated commit branch (lines 1413–1449) updates WindowServer and AX, but fails to update `managed.physicalBounds = targetRect` in `trackedWindows`.
+- **Where**: `Sources/OmniCore/LiveWindowManager.swift:1413–1449`
+- **Why**: 
+  1. `manager.physicalBounds(for: wid)` returns stale initial `WindowInfo.bounds` instead of the calculated layout rect whenever animations are disabled (e.g. reduce motion accessibility enabled, `--no-animations`, or missing Universal Owner entitlement).
+  2. `commitRestingGeometry` relies on `managed.physicalBounds ?? managed.info.bounds` and will commit incorrect pre-tiled coordinates.
+  3. Fails test `testLiveWindowManagerFallbacks` in `Tests/OmniCoreTests/Milestone2EmpiricalChallengerTests.swift:534:9`.
+- **Suggestion**: In `Sources/OmniCore/LiveWindowManager.swift`, within the `else` branch of `applyLayoutToDisplay` (or immediately following the AX and transaction writes), acquire `lock` and update `physicalBounds` for all windows in `toPosition`:
+  ```swift
+  lock.lock()
+  for (wid, _, targetRect) in toPosition {
+      if var managed = trackedWindows[wid] {
+          managed.physicalBounds = targetRect
+          trackedWindows[wid] = managed
+      }
+  }
+  lock.unlock()
+  ```
+  Additionally, in the animated branch where `currentRect == targetRect` (lines 1397–1410), ensure `managed.physicalBounds` is similarly recorded.
 
 ---
 
-## 4. Conclusion
+## 4. Caveats
 
-The Milestone 2 implementation (Requirement R3) satisfies all requirements:
-1. Live multi-touch ingestion via dynamic `MultitouchSupport.framework` linking is implemented, robust, and verified on live hardware.
-2. The 92-byte 4-byte packed struct alignment of `MTTouch` is mathematically and structurally verified.
-3. The zero-allocation stack buffer and atomic drain teardown synchronization guarantee memory safety under contention.
-4. Active contact state filtering, centroid computation, and 450pt scaled kinematics deliver smooth, continuous gesture inputs to the workspace and overview engines.
-5. `omniblackd` starts live ingestion by default and terminates cleanly on `SIGINT`/`SIGTERM`.
-6. 100% of unit, integration, stress, and AddressSanitizer test suites pass with 0 warnings.
-
-**Verdict: APPROVE**
+- The 4 core components specified in the objective (`OmniBridge.c`, `AnimationCurve.swift`, `PhysicsEngine.swift`, `CompositorAnimationLoop.swift`) and the 3 targeted test suites passed completely.
+- The failure was detected in the comprehensive integration test suite `Milestone2EmpiricalChallengerTests.swift`, which directly challenges `LiveWindowManager` fallback behavior.
+- Per review constraints, the reviewer does not apply code fixes directly.
 
 ---
 
-## 5. Verification Method
+## 5. Conclusion
 
-To reproduce and independently verify this review:
+**Verdict: REQUEST_CHANGES**
 
-1. **Verify Struct Alignment**:
+Milestone M2 demonstrates outstanding engineering quality across the core animation engine, timebase scaling, Bezier solvers, and atomic lockstep SLSTransaction batching. There are zero integrity violations. However, because the immediate layout fallback in `LiveWindowManager.swift` omits recording `physicalBounds` into `trackedWindows`, `swift test --no-parallel` fails with 1 error (573/574 passed). Once this missing state update is applied, Milestone M2 will be ready for approval.
+
+---
+
+## 6. Verification Method
+
+To independently verify this finding:
+
+1. Run the challenger test:
    ```bash
-   clang -x c -c - -o /dev/null << 'EOF'
-   #include <stdint.h>
-   typedef struct { float x; float y; } MTPoint;
-   typedef struct { MTPoint position; MTPoint velocity; } MTVector;
-   #pragma pack(push, 4)
-   typedef struct {
-       int32_t frame; double timestamp; int32_t pathIndex; int32_t state;
-       int32_t fingerID; int32_t handID; MTVector normalizedVector;
-       float zTotal; int32_t field9; float angle; float majorAxis;
-       float minorAxis; MTVector absoluteVector; int32_t field14;
-       int32_t field15; float zDensity;
-   } MTTouch;
-   #pragma pack(pop)
-   _Static_assert(sizeof(MTTouch) == 92, "MTTouch must be 92 bytes");
-   EOF
+   swift test --filter Milestone2EmpiricalChallengerTests
    ```
-   *Expected*: Exits 0 with no errors.
-
-2. **Verify Swift 6 Strict Concurrency Build**:
-   ```bash
-   swift build
-   swift build -c release
-   ```
-   *Expected*: Exits 0 with 0 warnings.
-
-3. **Verify Complete Test Suite & AddressSanitizer**:
-   ```bash
-   swift test
-   swift test --sanitize=address
-   ```
-   *Expected*: All 148 tests pass in 9 suites, 0 ASan errors.
-
-4. **Verify Live Hardware Trackpad Detection**:
-   ```bash
-   swift test --filter testGracefulFallbackWithoutHardware
-   ```
-   *Expected*: Displays MultitouchSupport family matrix recognition and passes.
-
-5. **Verify Daemon Signal Teardown**:
-   ```bash
-   .build/out/Products/Debug/omniblackd --dry-run & PID=$!; sleep 1; kill -INT $PID; wait $PID
-   .build/out/Products/Debug/omniblackd --dry-run & PID=$!; sleep 1; kill -TERM $PID; wait $PID
-   ```
-   *Expected*: Clean shutdown, exit code 0.
+   *Observed Failure:* `Milestone2EmpiricalChallengerTests.swift:534:9: Expectation failed: managerReduceMotion.physicalBounds(for: 501) == tilingArea`.
+2. Inspect `Sources/OmniCore/LiveWindowManager.swift` lines 1413–1449 and verify absence of `trackedWindows` mutation.
+3. Invalidation condition: After updating `managed.physicalBounds` in `trackedWindows` for immediate positioning, `swift test --no-parallel` passes with 574/574 tests (0 failures).

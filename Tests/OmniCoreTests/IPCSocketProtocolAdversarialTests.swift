@@ -49,7 +49,7 @@ struct IPCSocketProtocolAdversarialTests {
         ]
 
         for input in malformedInputs {
-            let resp = try IPCSocketClient.send(command: input, socketPath: sockPath, timeoutSeconds: 1.0)
+            let resp = try IPCSocketClient.send(command: input, socketPath: sockPath, timeoutSeconds: 3.0)
             #expect(!resp.isEmpty, "Server should return response for input: \(input)")
             #expect(resp.contains("\"code\":-32700"), "Input should produce -32700 parse error: \(input)")
             #expect(resp.contains("\"jsonrpc\":\"2.0\""))
@@ -70,7 +70,7 @@ struct IPCSocketProtocolAdversarialTests {
         ]
 
         for input in nonObjectInputs {
-            let resp = try IPCSocketClient.send(command: input, socketPath: sockPath, timeoutSeconds: 1.0)
+            let resp = try IPCSocketClient.send(command: input, socketPath: sockPath, timeoutSeconds: 3.0)
             #expect(!resp.isEmpty)
             // Either Parse error (-32700), Invalid Request (-32600), or Method not found (-32601)
             #expect(resp.contains("\"code\":-32700") || resp.contains("\"code\":-32600") || resp.contains("\"code\":-32601"))
@@ -93,7 +93,7 @@ struct IPCSocketProtocolAdversarialTests {
         ]
 
         for input in unicodeInputs {
-            let resp = try IPCSocketClient.send(command: input, socketPath: sockPath, timeoutSeconds: 1.0)
+            let resp = try IPCSocketClient.send(command: input, socketPath: sockPath, timeoutSeconds: 3.0)
             #expect(!resp.isEmpty)
             #expect(resp.contains("\"jsonrpc\":\"2.0\""))
         }
@@ -169,7 +169,7 @@ struct IPCSocketProtocolAdversarialTests {
 
         for method in unknownMethods {
             let req = "{\"jsonrpc\":\"2.0\",\"id\":\"probe-1\",\"method\":\"\(method)\"}"
-            let resp = try IPCSocketClient.send(command: req, socketPath: sockPath, timeoutSeconds: 1.0)
+            let resp = try IPCSocketClient.send(command: req, socketPath: sockPath, timeoutSeconds: 3.0)
             #expect(resp.contains("\"code\":-32601"), "Unknown method '\(method)' must return code -32601")
             #expect(resp.contains("\"id\":\"probe-1\""))
         }

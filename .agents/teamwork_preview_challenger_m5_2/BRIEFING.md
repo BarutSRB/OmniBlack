@@ -1,7 +1,7 @@
-# BRIEFING — 2026-09-19T03:48:35Z
+# BRIEFING — 2026-09-22T05:57:00Z
 
 ## Mission
-Adversarially stress-test live tiling churn, floating/unfloating transitions, and compositor animation loop under high frequency churn and multi-threaded load.
+Empirically challenge CLI subcommand intake validation, IPC socket server concurrency, and window rules v2 stress under high churn and adversarial inputs.
 
 ## 🔒 My Identity
 - Archetype: teamwork_preview_challenger
@@ -12,6 +12,8 @@ Adversarially stress-test live tiling churn, floating/unfloating transitions, an
 - Instance: 2 of 2
 - Updated parent: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
 - Updated milestone: Milestone R5 (Hardware Downscale, Floating Churn & Compositor Animation Loop Challenger)
+- Updated parent 2: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated milestone 2: Milestone M5 Final Acceptance (CLI Parameter Validation, IPC Concurrency & Window Rules V2 Challenger)
 
 ## 🔒 Key Constraints
 - Review-only — do NOT modify implementation code
@@ -19,48 +21,51 @@ Adversarially stress-test live tiling churn, floating/unfloating transitions, an
 - Verify claims empirically using code execution under AddressSanitizer
 - Do NOT trust worker claims or logs
 - Must provide an explicit verdict: APPROVE or REQUEST_CHANGES
+- Never place source code, tests, or data files in .agents/
+- Run verification code yourself. If you cannot reproduce a bug empirically, it does not count.
 
 ## Current Parent
-- Conversation ID: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Updated: 2026-09-19T03:47:24Z
+- Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated: 2026-09-22T05:57:00Z
 
 ## Review Scope
-- **Files to review**: `Sources/OmniCore/WindowTransaction.swift`, `Sources/OmniCore/LiveWindowManager.swift`, `Sources/OmniCore/CompositorAnimationLoop.swift`, `Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift`
+- **Files to review**:
+  - `Sources/omniblackd/main.swift` (CLI parameter validation guards for `omniblackd msg`)
+  - `Sources/OmniCore/IPCSocketServer.swift` / `IPCSocketClient.swift`
+  - `Sources/OmniCore/WindowRuleV2.swift`
+  - `Sources/OmniCore/TOMLConfig.swift`
+  - Challenge test suites: `Milestone4IPCChallengerTests`, `IPCSocketConcurrencyAndChurnStressTests`, `IPCSocketProtocolAdversarialTests`, `Milestone3RulesAndScratchpadChallengerTests`, `TOMLParserStressAndFuzzTests`
 - **Interface contracts**:
-  - Hardware downscale transforms via `setTile(wid:targetBounds:physicalSize:)` with non-singular GPU matrix guarantee
-  - `toggleFloating` hardware scale reset to `.identity` with zero residual scaling
-  - Rapid window resizing and split adjustments with oversized windows under high-frequency churn
-  - CompositorAnimationLoop 120Hz display link frame budget (<8.33ms) under multi-window load
-  - Swift 6 TaskGroup multi-threaded concurrent step vs physical size updates
-- **Review criteria**: Empirical proof, zero data races, Swift 6 strict concurrency compliance, zero residual scaling
+  - CLI subcommand parameter validation: all 9 subcommands in `omniblackd msg` exit with code 1 and descriptive stderr messages on invalid/missing arguments without crashing or unhandled exceptions.
+  - IPC socket concurrency & churn: survives concurrent clients, rapid disconnects, malformed framing, oversized payloads.
+  - Window rules v2 stress: regex matching, property cascading, priority evaluation under high churn.
+  - TOML parser fuzz/stress: survives deeply nested, malformed, or boundary TOML inputs without crashing.
+- **Review criteria**: Empirical verification, exit code 1 on CLI validation errors, 0 test failures, 0 test errors.
 
 ## Key Decisions Made
-- Created and executed dedicated empirical stress suite `Tests/OmniCoreTests/LiveTilingAndCompositorStressTests.swift`.
-- Tested 200 consecutive float/unfloat cycles on oversized window: verified zero residual scale and exact .identity reset (`scale == 1.0`, `tx == 0, ty == 0`, `det == 1.0`).
-- Tested 100 interleaved floating churn cycles across 4 windows of diverse dimensions: verified full scale isolation and pairwise tile disjointness.
-- Tested 500 rapid dynamic split adjustments with oversized windows: verified non-singular matrix invariant ($\det(M) \ge 10^{-6}$) and bounds clamping at every step.
-- Benchmarked 120Hz display link frame budget under 64-window load across 600 frames: measured mean latency < 1.0ms, p99 < 4.0ms, max < 8.33ms; verified critically damped spring settles to idle.
-- Stress-tested 16-task concurrent step(), size mutation, and floating toggle stress using Swift 6 TaskGroup: verified 0 data races, 0 deadlocks, 0 crashes under AddressSanitizer.
-- Validated all project test suites (410/410 tests passing across 35 suites).
-- Confirmed zero warnings under `swift build --build-tests -Xswiftc -warnings-as-errors`.
-- Confirmed clean production release compilation (`swift build -c release`).
+- Exercised 30 adversarial command invocations across both release and debug binaries for all 9 subcommands: 100% passed with exit code 1 and descriptive stderr.
+- Executed all 5 target empirical challenge test suites both in standard debug builds and under AddressSanitizer (`--sanitize=address`): 85/85 tests passed (100% pass rate).
+- Validated full project regression test suite: 848/848 tests passed in 29.5s.
+- Validated strict concurrency: 0 warnings and 0 errors under Swift 6 in Debug and Release builds.
+- Verified Zero-Stub policy and zero public AXUIElement mutations in production paths.
+- Issued verdict: **APPROVE**.
 
 ## Artifact Index
 - `.agents/teamwork_preview_challenger_m5_2/BRIEFING.md` — persistent situational memory
 - `.agents/teamwork_preview_challenger_m5_2/progress.md` — liveness heartbeat
+- `.agents/teamwork_preview_challenger_m5_2/analysis.md` — detailed empirical challenge analysis
 - `.agents/teamwork_preview_challenger_m5_2/handoff.md` — final handoff report with APPROVE verdict
-- `Tests/OmniCoreTests/LiveTilingAndCompositorStressTests.swift` — empirical adversarial test suite (6 exhaustive stress tests)
 
 ## Attack Surface
 - **Hypotheses tested**:
-  - H1 (Residual Scaling on Float Toggle): Hypothesis: Rapid toggleFloating leaves residual scale factor or fails to restore .identity. Result: REJECTED. Toggling to floating strictly resets transform to .identity with zero residual scale over 200 cycles.
-  - H2 (Singular Matrix / Collision during Resizing Churn): Hypothesis: Rapid split adjustment churn with oversized windows causes singular transform matrix or coordinate drift. Result: REJECTED. Invertibility ($\det(M) \ge 10^{-6}$) and non-overlapping partitions held across 500 dynamic split adjustments.
-  - H3 (Display Link Frame Budget Overrun): Hypothesis: CompositorAnimationLoop step latency exceeds 8.33ms budget under multi-window load. Result: REJECTED. 64-window load over 600 frames yielded mean latency << 1.0ms, p99 << 4.0ms, well within the 8.33ms budget.
-  - H4 (Concurrency Data Race in TaskGroup): Hypothesis: High-concurrency TaskGroup causes data races or deadlocks between step and size updates. Result: REJECTED. 16 worker tasks executed concurrently under ASan with zero data races and zero deadlocks.
-- **Vulnerabilities found**: None. System demonstrates extreme mathematical stability, zero residual scaling, and low latency.
-- **Untested angles**: WindowServer GPU memory exhaustion under millions of active window surfaces (out of scope for daemon host level).
+  - H1: Subcommands crash or dump stack traces on invalid arguments. Result: REJECTED. Clean exit code 1 with descriptive stderr on 30 test cases across Debug and Release binaries.
+  - H2: Concurrency burst (30 simultaneous clients via TaskGroup) causes socket drops or deadlocks. Result: REJECTED. 100% requests handled cleanly under both standard and ASan.
+  - H3: High-frequency connect/disconnect churn leaks file descriptors or triggers broken pipe server crashes. Result: REJECTED. Handled cleanly with `SO_NOSIGPIPE`.
+  - H4: Adversarial payloads (negative targetID, out-of-range indices, 250KB payloads) crash daemon with SIGTRAP. Result: REJECTED. Clean -32602/-32700 JSON-RPC errors returned.
+  - H5: Evil regex backtracking causes unbounded delays or crashes in Window Rules V2. Result: REJECTED. Bounded execution, evaluated 10,000 windows at 35,575 evals/sec.
+  - H6: Fuzzed TOML inputs crash parser. Result: REJECTED. 700 fuzzed inputs rejected with structured `TOMLError` and zero crashes.
+- **Vulnerabilities found**: None. System is robust against all tested attack vectors.
+- **Untested angles**: Host operating system kernel panic / Mach bootstrap subsystem failure (out of scope for daemon host level).
 
 ## Loaded Skills
 - None
-
-

@@ -1,76 +1,64 @@
-# BRIEFING — 2026-09-18T11:40:00Z
+# BRIEFING — 2026-09-19T07:37:00Z
 
 ## Mission
-Implement Milestone 2: Live Multi-Touch Trackpad Event Ingestion via MultitouchSupport.framework (Requirement R3) across OmniBridge C layer, Swift HardwareTouchListener, MultiTouchGestureEngine, omniblackd daemon loop, and comprehensive automated test suites.
+Deliver Milestone M2: Animation Core & Compositor Pipeline for OmniBlack with genuine implementations, zero stubs, Swift 6 strict concurrency compliance, and 100% test pass rate.
 
 ## 🔒 My Identity
-- Archetype: worker
+- Archetype: teamwork_preview_worker_m2
 - Roles: implementer, qa, specialist
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m2
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 2 (Requirement R3 - Live Multi-Touch Trackpad Event Ingestion)
+- Original parent: 8653fecb-0ead-471b-a436-434589bc065e
+- Milestone: M2 (Animation Core & Compositor Pipeline)
 
 ## 🔒 Key Constraints
-- Exclusively owned files for modification:
-  - Sources/OmniBridge/include/OmniBridge.h
-  - Sources/OmniBridge/OmniBridge.c
-  - Sources/OmniCore/HardwareTouchListener.swift (create)
-  - Sources/OmniCore/MultiTouchGestureEngine.swift
-  - Sources/omniblackd/main.swift
-  - Tests/OmniCoreTests/HardwareTouchListenerTests.swift (create)
-  - Tests/OmniCoreTests/ (any existing gesture test suites)
-- Strict Swift 6 Concurrency (`.swiftLanguageMode(.v6)`, `-strict-concurrency=complete`, zero warnings).
-- Genuine implementation — no hardcoded test results, dummy/facade implementations, or circumvention.
-- Zero heap allocations in driver callback path (stack buffer up to 32 contacts).
-- dlopen/dlsym dynamic loading of /System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport.
-- Graceful degradation on headless/non-trackpad hardware (no crash, safe NULL return).
-- Mock touch listener and synthetic frame injection for automated testing.
-- Must verify: swift build, swift build -c release, swift test, swift test --sanitize=address.
+- Swift 6 Strict Concurrency: zero warnings, zero errors (`.swiftLanguageMode(.v6)`).
+- API selection hierarchy: Restricted API > Private API > Public API.
+- Zero Stub Policy: production paths (`Sources/`) must contain real, functional implementations.
+- Batched atomic WindowServer transactions via `SLSTransaction`.
+- Exclusively owned files only.
 
 ## Current Parent
-- Conversation ID: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Updated: 2026-09-18T11:40:00Z
+- Conversation ID: 8653fecb-0ead-471b-a436-434589bc065e
+- Updated: 2026-09-19T07:37:00Z
 
 ## Task Summary
-- **What to build**: Full live multi-touch trackpad event ingestion pipeline:
-  1. C Bridge (OmniBridge.h / OmniBridge.c) with dynamic MultitouchSupport loader, 4-byte struct packing, zero-allocation stack buffer, atomic drain synchronization, mock listener, and frame injection.
-  2. Swift HardwareTouchListener wrapping C bridge via @convention(c) trampoline, active contact filtering, centroid kinematics, 450pt screen travel gain, EMA velocity smoothing, and test frame injection.
-  3. MultiTouchGestureEngine live routing verification for 3-finger horizontal (WorkspaceSwipeCoordinator) and 3/4-finger vertical (OverviewLayoutEngine).
-  4. omniblackd daemon loop update to start HardwareTouchListener in normal boot, retain --simulate-gesture as optional test flag, and handle non-trackpad gracefully.
-  5. Comprehensive test suite in Tests/OmniCoreTests/HardwareTouchListenerTests.swift.
-- **Success criteria**: 100% tests pass, swift build & swift build -c release with 0 warnings, swift test --sanitize=address passes.
-- **Interface contracts**: OmniBridge.h, HardwareTouchListener.swift, MultiTouchGestureEngine.swift.
-- **Code layout**: Sources/OmniBridge, Sources/OmniCore, Sources/omniblackd, Tests/OmniCoreTests.
+- **What to build**:
+  1. `OmniBridge_HostTimeToSeconds` & CVDisplayLink timebase fix in `OmniBridge.h`/`.c`.
+  2. `AnimationCurve.swift` (spring configuration + cubic bezier solver with Newton-Raphson/bisection fallback).
+  3. `PhysicsEngine.swift` (alpha track, presentedRect/alpha, settle hooks, cancelAnimation).
+  4. `WindowTransaction.swift` (setVisualFrame without bounds locking, setRestingFrame with bounds locking, moveWindowWithGroup, clearLockedBounds).
+  5. `LiveWindowManager.swift` (zero-snap applyLayoutToDisplay, commitRestingGeometry).
+  6. `CompositorAnimationLoop.swift` (lockstep batching with border ring, on-demand displaylink start/idle-stop).
+  7. `MotionPolicy.swift` & `main.swift` (motion reduction check, CLI flags, overview animations via setVisualFrame, windowsIn popin animation).
+  8. Comprehensive test suites: `DisplayLinkTimebaseTests.swift`, `AnimationCurveTests.swift`, `AnimatedLayoutCommitTests.swift`.
+- **Success criteria**: All tests pass (`swift test --no-parallel`), 0 Swift 6 warnings, zero stubs.
 
 ## Change Tracker
 - **Files modified**:
-  - Sources/OmniBridge/include/OmniBridge.h: Added OmniTouchContact, OmniTouchFrameCallback, OmniTouchListener functions.
-  - Sources/OmniBridge/OmniBridge.c: Implemented dynamic MultitouchSupport dlopen/dlsym, 4-byte struct packing, zero-allocation stack buffer (32 contacts), atomic teardown drain loop, mock touch listener, test injection.
-  - Sources/OmniCore/HardwareTouchListener.swift: Created Swift thread-safe manager with @convention(c) trampoline, active contact filtering, centroid kinematics, 450pt screen gain, EMA velocity smoothing, test injection.
-  - Sources/omniblackd/main.swift: Removed mandatory --simulate-gesture, started live HardwareTouchListener in boot, retained --simulate-gesture as test flag, added clean signal teardown (SIGINT & SIGTERM).
-  - Tests/OmniCoreTests/HardwareTouchListenerTests.swift: Created 17 tests across 5 suites (lifecycle, centroid math, 3-finger horizontal swipe, 3/4-finger vertical swipe, concurrency & ASan stress).
-- **Build status**: `swift build` (0 warnings), `swift build -c release` (0 warnings), `swift test` (148/148 passed), `swift test --sanitize=address` (148/148 passed).
+  - `Sources/OmniBridge/include/OmniBridge.h`: added `OmniBridge_HostTimeToSeconds`, `OmniBridge_TransactionMoveWindowWithGroup`, `OmniBridge_TransactionClearWindowLockedBounds`.
+  - `Sources/OmniBridge/OmniBridge.c`: implemented `OmniBridge_HostTimeToSeconds` with `pthread_once` cached `mach_timebase_info`; fixed CVDisplayLink 41.67x timebase bug; resolved and bound `SLSTransactionMoveWindowWithGroup` and `SLSTransactionClearWindowLockedBounds`.
+  - `Sources/OmniCore/AnimationCurve.swift`: created complete file with `CubicBezierConfig`, `CubicBezierSolver`, `SpringConfiguration`, and `AnimationCurve`.
+  - `Sources/OmniCore/PhysicsEngine.swift`: extracted `SpringConfiguration`, added 5D `WindowPhysicsFrame` with alpha spring track, presentedRect/Alpha queries, thread-safe settle hooks, and animation cancellation.
+  - `Sources/OmniCore/WindowTransaction.swift`: added `moveWindowWithGroup`, `clearLockedBounds`, and explicit throwing variants.
+  - `Sources/OmniCore/LiveWindowManager.swift`: 4-stage zero-snap pipeline, `currentVisualRect`, `physicalBounds`, `handleWindowSettled`, `commitRestingGeometry`, `windowsIn` 87% popin.
+  - `Sources/OmniCore/CompositorAnimationLoop.swift`: `ActiveBorderTrackInfo`, `CompositorCommitRecord`, single `SLSTransaction` lockstep window & border transform batching, on-demand start & 250ms idle stop.
+  - `Sources/OmniCore/MotionPolicy.swift`: created `MotionPolicy` and `DaemonOverviewController`.
+  - `Sources/omniblackd/main.swift`: `--no-animations` flag, `MotionPolicy` evaluation, `syncActiveBorderToCompositor`, `commitRestingGeometry` on startup & shutdown.
+  - `Tests/OmniCoreTests/DisplayLinkTimebaseTests.swift`: created 11 unit tests.
+  - `Tests/OmniCoreTests/AnimationCurveTests.swift`: created 13 unit tests.
+  - `Tests/OmniCoreTests/AnimatedLayoutCommitTests.swift`: created 6 unit tests.
+- **Build status**: `swift build` clean (0 warnings, 0 errors).
 - **Pending issues**: None.
 
 ## Quality Status
-- **Build/test result**: All 148 tests passing (100% pass rate).
-- **Lint status**: 0 warnings/violations.
-- **Tests added/modified**: Added HardwareTouchListenerTests.swift with 17 new tests covering null safety, idempotency, centroid math, active filtering, workspace swipe, vertical overview, bidirectional reversal, concurrency stress, and ASan burst.
+- **Build/test result**: 564/564 tests passed across 53 suites (`swift test --no-parallel`).
+- **Lint status**: Clean (Swift 6 strict concurrency checks: 0 warnings).
+- **Tests added/modified**: +30 tests across 3 new test suites.
 
 ## Loaded Skills
-- None.
-
-## Key Decisions Made
-- Use #pragma pack(push, 4) for MTTouch layout to ensure binary compatibility with MultitouchSupport.
-- Use atomic activeCallbacks counter with acquire-release semantics and 1ms usleep drain loop in StopTouchListener to guarantee zero UAF on teardown.
-- Implement OMNIBLACK_MOCK_TOUCH env var check and OmniBridge_CreateMockTouchListener to guarantee CI testability.
-- Use NSLock and @unchecked Sendable in HardwareTouchListener for strict Swift 6 concurrency compliance.
+None.
 
 ## Artifact Index
-- Sources/OmniBridge/include/OmniBridge.h — C bridge declarations
-- Sources/OmniBridge/OmniBridge.c — C bridge implementation
-- Sources/OmniCore/HardwareTouchListener.swift — Swift touch ingestion engine
-- Sources/OmniCore/MultiTouchGestureEngine.swift — Touch gesture routing
-- Sources/omniblackd/main.swift — Daemon integration
-- Tests/OmniCoreTests/HardwareTouchListenerTests.swift — Test suite
-- .agents/teamwork_preview_worker_m2/handoff.md — Final completion report
+- `.agents/teamwork_preview_worker_m2/DISPATCH.md` — Assignment
+- `.agents/teamwork_preview_worker_m2/progress.md` — Progress tracker
+- `.agents/teamwork_preview_worker_m2/handoff.md` — 5-Component handoff report

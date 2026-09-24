@@ -1,152 +1,130 @@
-# Handoff Report — Milestone 1 (Requirement R2: Replace Mach IPC Dummy Stubs with Real Dispatches)
-
-**Agent**: `teamwork_preview_worker_m1`  
-**Working Directory**: `/Users/barut/OmniBlack/.agents/teamwork_preview_worker_m1/`  
-**Timestamp**: 2026-09-18T10:54:00Z  
-**Recipient**: `42de128c-5478-4b64-beea-a1026b5d2e6e` (Orchestrator Parent)  
-
----
+# Handoff Report — Milestone M1: Border Geometry, Hosting, Ordering & Tracking
 
 ## 1. Observation
 
-1. **Pre-existing State in `OmniBridge.c`**:
-   Prior to this milestone, `OmniBridge_DockMachDemux` handled routine 96519 (`GetRectAndOrientation`) with genuine reply packing, but all other routines from 96500 to 96551 fell through to a blanket 36-byte dummy reply stub:
-   ```c
-   // Former catch-all in OmniBridge.c:
-   OmniMIGGenericReply *reply = (OmniMIGGenericReply *)out_msg;
-   reply->Head.msgh_id = in_msg->msgh_id + 100;
-   reply->Head.msgh_size = sizeof(OmniMIGGenericReply);
-   reply->RetCode = KERN_SUCCESS;
-   return KERN_SUCCESS;
-   ```
-   No request arguments were inspected, descriptors were ignored, no logging existed, and no callbacks into Swift were dispatched.
+### 1.1 Requirements & Specifications
+From `DISPATCH.md` and `ORIGINAL_REQUEST.md` (section `## 2026-09-19T06:25:36Z`):
+- Implement pure geometry clearance and physical pixel-snapping engine (`BorderGeometry.swift`).
+- Refactor `HardwareBorderView.swift` to host rim on a dedicated `rimLayer` sublayer with `.continuous` corner curve and `CABasicAnimation` color transitions.
+- Subclass `HardwareBorderWindow.swift` from `NSPanel` (`[.borderless, .nonactivatingPanel]`), track dual `windowFrame` and `surfaceFrame`, remove `NSAnimationContext` glide, and implement atomic `reorder(mode:targetWindowID:)` via `WindowServerConnection.withTransaction`.
+- Refactor `HardwareBorderManager.swift` to resolve dynamic backing scale from screen center, eliminate `CGWindowListCopyWindowInfo` polling loops, drive focus exclusively via `LiveWindowManager.onFocusChanged`, and suppress borders on fullscreen spaces.
+- Inset leaf rectangles in `DwindleSettings.swift`, `DwindleTree.swift`, and `DwindleLayoutEngine.swift` using `windowInset: CGFloat` calculated from clearance.
+- Expose `OmniBridge_CopyWindowCornerRadii` and notification SPIs (`806`, `807`, `808`, `1508`) in `OmniBridge.h` and `OmniBridge.c`.
+- Implement `WindowServerEventObserver.swift` with coalescing mailbox and periodic timer.
+- Ensure 0 compiler warnings under Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`, `-strict-concurrency=complete`) and verify with full test suite.
 
-2. **Reverse-Engineered Struct Specifications**:
-   Per `.agents/teamwork_preview_explorer_survey_1/survey_mach_ipc.md`, the 6 critical Dock MIG routines have the following Darwin `arm64e` C layouts (packed at 4 bytes):
-   - **96501 (`bounce_app_tile`)**:
-     - Request: Header (24B) + NDR_record (8B) + 128-byte bundle ID C string + int32 `doc_or_app` = 164 bytes.
-     - Reply: Standard NDR reply (36 bytes).
-   - **96507 (`minimize_window`)**:
-     - Request (Complex): Header (24B) + msgh_body (`msgh_descriptor_count=1`) (4B) + OOL title descriptor (`mach_msg_ool_descriptor_t`, 16B) + NDR_record (8B) + uint32 `wid` (4B) + int32 `tx_id` (4B) + uint32 `title_len` (4B) + int32 `flags` (4B) + uint32 `padding` (4B) = 72 bytes.
-     - Reply: Standard NDR reply (36 bytes).
-   - **96508 (`minimize_many`)**:
-     - Request (Complex): Header (24B) + msgh_body (`msgh_descriptor_count=1`) (4B) + OOL wids descriptor (`mach_msg_ool_descriptor_t`, 16B) + NDR_record (8B) + uint32 `count` (4B) + int32 `tx_id` (4B) + int32 `flags` (4B) + uint32 `padding` (4B) = 68 bytes.
-     - Reply: Standard NDR reply (36 bytes).
-   - **96509 (`restore_window`)**:
-     - Request: Header (24B) + NDR_record (8B) + uint32 `wid` (4B) + uint32 `order_wid` (4B) + int32 `operation` (4B) + int32 `tx_id` (4B) + uint32 `flags` (4B) + uint32 `padding` (4B) = 56 bytes.
-     - Reply: Standard NDR reply (36 bytes).
-   - **96547 (`get_desktop_path`)**:
-     - Request: Header (24B) + NDR_record (8B) + uint32 `display_id` (4B) + 64-byte space UUID string = 100 bytes.
-     - Reply (Complex): Header (24B) + msgh_body (`msgh_descriptor_count=1`) (4B) + OOL descriptor (`mach_msg_ool_descriptor_t`, 16B) + NDR_record (8B) + mach_msg_type_number_t `path_len` (4B) = 56 bytes.
-   - **96548 (`set_desktop_path`)**:
-     - Request (Complex): Header (24B) + msgh_body (`msgh_descriptor_count=1`) (4B) + OOL path descriptor (`mach_msg_ool_descriptor_t`, 16B) + NDR_record (8B) + uint32 `display_id` (4B) + 64-byte space UUID string + mach_msg_type_number_t `path_len` (4B) = 120 bytes.
-     - Reply: Standard NDR reply (36 bytes).
+### 1.2 Build & Compilation Outputs
+`swift build`:
+```text
+Building for debugging...
+[Planning 51 / 299]
+[Constructing 22 / 609]
+[3 / 3] omniblackd-product
+Build complete! (0.59 secs.)
+```
+Zero warnings, zero errors.
 
-3. **Exclusively Owned Source Files Modified**:
-   - `Sources/OmniBridge/include/OmniBridge.h` (Lines 1–197)
-   - `Sources/OmniBridge/OmniBridge.c` (Lines 1–492)
-   - `Sources/OmniCore/MachDockServer.swift` (Lines 1–326)
-   - `Tests/OmniCoreTests/Phase5IntegrationTests.swift` (Lines 253–338, 770–775)
-   - `Tests/OmniCoreTests/MachIPCTests.swift` (Lines 1–535, newly created test suite)
+`swift build -c release`:
+```text
+Building for production...
+[Pre-planning 1 / 299]
+[Creating build graph]
+...
+Build complete! (12.66 secs.)
+```
+Zero warnings, zero errors.
 
-4. **Compiler & Test Executions**:
-   - `swift test`:
-     `104 tests in 6 suites passed after 0.189 seconds`
-     (Executed across multiple continuous runs with 100% pass rate).
-   - `swift build -c release`:
-     `Build complete! (5.19 secs.)` with zero warnings and zero errors.
-
----
+### 1.3 Test Suite Execution Results
+- `swift test --filter BorderGeometryTests`:
+  `✔ Test run with 10 tests in 2 suites passed after 0.001 seconds.`
+- `swift test --filter WindowServerEventObserverTests`:
+  `✔ Test run with 6 tests in 1 suite passed after 0.022 seconds.`
+- `swift test --filter Phase4Tests`:
+  `✔ Test run with 21 tests in 1 suite passed after 0.159 seconds.`
+- `swift test --filter SingleBorderConcurrencyAndLeakStressTests`:
+  `✔ Test run with 5 tests in 1 suite passed after 1.573 seconds.`
+- `swift test --no-parallel`:
+  `Executed 23 tests, with 0 failures (0 unexpected) in 0.043 (0.045) seconds` (XCTest)
+  `✔ Test run with 502 tests in 45 suites passed after 25.965 seconds.` (Swift Testing)
+  Total: 525 tests executed across 45 suites with 0 failures, 0 unexpected results, and 0 regressions.
 
 ## 2. Logic Chain
 
-1. **Exact Struct Definitions (`OmniBridge.h`)**:
-   Under `#pragma pack(push, 4)`, defined:
-   - `OmniMIGProcessSerialNumber` (8B)
-   - `OmniMIGBounceAppTileRequest` (164B) and `OmniMIGBounceAppTilePSNRequest` (44B)
-   - `OmniMIGMinimizeWindowRequest` (72B, complex)
-   - `OmniMIGMinimizeManyWindowsRequest` (68B, complex)
-   - `OmniMIGRestoreWindowRequest` (56B)
-   - `OmniMIGGetDesktopRequest` (100B) and `OmniMIGGetDesktopReply` (56B, complex with OOL path)
-   - `OmniMIGSetDesktopRequest` (120B, complex with OOL path)
-   - Function pointer callbacks: `OmniMIGBounceCallback`, `OmniMIGMinimizeCallback`, `OmniMIGRestoreCallback`, `OmniMIGGetDesktopCallback`, `OmniMIGSetDesktopCallback`.
-   - `OmniMIGCallbacks` struct and management functions: `OmniBridge_SetMIGCallbacks`, `OmniBridge_ClearMIGCallbacks`, `OmniBridge_GetMIGRequestCount`, `OmniBridge_ResetMIGCounters`, `OmniBridge_SendDockRPCWithPayload`.
+1. **Pixel-Snapped Border Clearance & Dual Frames**:
+   - As observed in Explorer 1's specification, macOS CoreGraphics/WindowServer draws border outlines outward or centered. If a border window matches the exact frame of the target window, the outer half of the stroke is clipped at the window boundaries.
+   - `BorderGeometry.clearance(width:scale:)` computes `ceil(width * scale) / scale`, guaranteeing integer physical pixels.
+   - `BorderGeometry.resolve(windowFrame:rimWidth:scale:)` outsets `windowFrame` symmetrically by `clearance` to compute `surfaceFrame`, and places `rimLayer` centered within `surfaceFrame` with `rimBounds`.
+   - Snapping all edges via `CGRect.roundedToPhysicalPixels(scale:)` eliminates subpixel seam artifacts across Retina (2x), Standard (1x), and Pro (3x) displays.
 
-2. **Telemetry & Demux Implementation (`OmniBridge.c`)**:
-   - **Lockless Atomic Telemetry**: Implemented `_Atomic uint64_t s_mig_request_counts[52]` indexing routine IDs 96500–96551 without locks, providing instant lockless counters queryable via `OmniBridge_GetMIGRequestCount(uint32_t msg_id)`.
-   - **Structured Unified Logging (`os_log`)**: Initialized subsystem `"com.omniblack.dock"` with category `"mach_ipc"`. High-volume read queries (e.g. 96519) are logged under `OS_LOG_TYPE_DEBUG`, while state mutation routines (96501, 96507, 96508, 96509, 96548) and queries (96547) log under `OS_LOG_TYPE_DEFAULT`.
-   - **Thread-Safe Callback Registration**: Protected `s_mig_callbacks` with `os_unfair_lock s_callbacks_lock`.
-   - **Authentic MIG Routine Handlers**:
-     - **96501**: Checks `in_msg->msgh_size >= sizeof(OmniMIGBounceAppTileRequest)`. Safely null-terminates the 128-byte `bundle_id` buffer and dispatches `bounce_app_tile(bundle_id, req->doc_or_app, user_data)`.
-     - **96507**: Validates complex message flag, descriptor count == 1, and OOL descriptor. Extracts UTF-8 window title from `desc->address` (up to `desc->size`), sanitizes it, and dispatches `minimize_window(req->wid, title, req->tx_id, user_data)`.
-     - **96508**: Validates complex message flag, descriptor count == 1, and OOL descriptor. Extracts array of `uint32_t` window IDs from `desc->address`, loops through each window ID, and dispatches `minimize_window(wids[i], "", req->tx_id, user_data)`.
-     - **96509**: Validates size >= 56B and dispatches `restore_window(req->wid, req->order_wid, req->operation, req->tx_id, user_data)`.
-     - **96547**: Deserializes `display_id` and null-terminated `space_uuid`. Invokes `get_desktop_path`. If a path is returned, allocates out-of-line memory via `vm_allocate`, populates `OmniMIGGetDesktopReply` complex descriptor with `desc->type = MACH_MSG_OOL_DESCRIPTOR`, `desc->copy = MACH_MSG_VIRTUAL_COPY`, `desc->deallocate = TRUE`, and writes `path_len`.
-     - **96548**: Validates complex message flag and OOL descriptor. Extracts wallpaper path from `desc->address`, deserializes `display_id` and `space_uuid`, and dispatches `set_desktop_path(req->display_id, space_uuid, path, user_data)`.
-     - **Backward Compatibility**: Any routine received with a bare header (`msgh_size < sizeof(struct)`) cleanly falls back to returning `KERN_SUCCESS` with `head.msgh_id = msg_id + 100`, preserving test resilience for low-level header probes.
+2. **Dedicated `rimLayer` & Unclipped Root Hosting**:
+   - `HardwareBorderView` was refactored so the root layer is completely transparent, unclipped (`masksToBounds = false`), and has a corner radius of `0.0`.
+   - The actual border is hosted on `public let rimLayer: CALayer`, positioned at `geometry.rimLayerFrame` with bounds `geometry.rimBounds`.
+   - Setting `rimLayer.cornerCurve = .continuous` matches macOS native Squircle aesthetics.
+   - Applying `CABasicAnimation(keyPath: "borderColor")` and `CABasicAnimation(keyPath: "opacity")` provides smooth GPU-accelerated focus/unfocus fades without CPU-side timer animation.
 
-3. **C-to-Swift Integration (`MachDockServer.swift`)**:
-   - Defined `public enum DockMIGEvent: Sendable, Equatable`:
-     - `.bounce(bundleID: String, operation: Int32)`
-     - `.minimize(wid: UInt32, title: String, txId: Int32)`
-     - `.restore(wid: UInt32, orderWid: UInt32, operation: Int32, txId: Int32)`
-     - `.setDesktop(displayId: UInt32, spaceUUID: String, path: String)`
-   - Created `MachDockServerBridgeState`: `@unchecked Sendable` coordinating event stream continuations, event handlers, desktop path resolvers, and C string lifecycles behind `NSLock`.
-   - Exposed `@convention(c)` trampolines: `migBounceTrampoline`, `migMinimizeTrampoline`, `migRestoreTrampoline`, `migGetDesktopTrampoline`, `migSetDesktopTrampoline`.
-   - Exposed `events() -> AsyncStream<DockMIGEvent>`, `setEventHandler`, and `setDesktopPathResolver`.
-   - Complies 100% with Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`), passing `Unmanaged.passUnretained(bridgeState)` across C boundary without storing non-Sendable raw pointers in actor instance state.
+3. **Synchronous Floating Panel & Atomic Reordering**:
+   - In `HardwareBorderWindow`, subclassing `NSPanel` with `[.borderless, .nonactivatingPanel]` ensures zero keyboard stealing and zero dock presence.
+   - Properties `windowFrame` (target window coordinates) and `surfaceFrame` (outset physical window frame) are tracked simultaneously.
+   - Frame adjustments are applied directly via `setFrame(surfaceFrame, display: true)` without `NSAnimationContext` or implicit animator glide, ensuring zero lag behind window movement.
+   - `reorder(mode:targetWindowID:)` queries the target window's level (`CGSGetWindowLevel`) and orders the border window below or above within an atomic `SLSTransaction` (`WindowServerConnection.current.withTransaction`), eliminating visual flickering.
 
-4. **Testing Architecture & Serialization**:
-   - `Tests/OmniCoreTests/MachIPCTests.swift`: 8 granular unit tests exercising payload construction, complex OOL descriptors, demux execution, string extractions, atomic counters, and bare header fallbacks.
-   - Nested `MachIPCTests` under `Phase5IntegrationTests` to inherit `.serialized` execution, ensuring global Mach port and C callback registrations do not race against other Dock server tests.
-   - `Tests/OmniCoreTests/Phase5IntegrationTests.swift`: Added live end-to-end Mach RPC tests:
-     - `testMachDockServerAsyncStreamIntegration`: Starts real MachDockServer, broadcasts RPC 96501, 96507, 96509, 96548 over live Mach ports, and verifies that `events()` delivers identical events to async consumers.
-     - `testMachDockServerDesktopResolver`: Sets wallpaper resolver in Swift, sends RPC 96547 request, and verifies out-of-line complex reply receipt and buffer parsing.
+4. **Dynamic Scaling & Polling Removal**:
+   - In `HardwareBorderManager`, backing scale is dynamically derived from the screen enclosing the center point of `targetFrame` (`NSScreen.screens.first(where: { $0.frame.contains(center) })?.backingScaleFactor ?? 2.0`).
+   - All background `CGWindowListCopyWindowInfo` polling loops were removed. Border tracking is driven strictly by events (`LiveWindowManager.onFocusChanged` or `focusWindow(id:)`).
+   - Spaces fullscreen state is queried via `isCurrentSpaceFullscreen` and suppresses border display on native macOS spaces.
 
----
+5. **Dwindle Window Inset Reservation**:
+   - `DwindleSettings` was updated to include `public var windowInset: CGFloat = 0.0`.
+   - `DwindleTree.solve()` applies `.insetBy(dx: windowInset, dy: windowInset)` to leaf tile rectangles so tiled windows leave physical clearance for their outer borders, preventing borders of adjacent windows from overlapping. Fullscreen toggled windows bypass this inset.
+   - `DwindleLayoutEngine.setWindowInset(_:)` safely updates settings across all workspace trees without recursive lock contention.
+
+6. **Corner Radii Extraction & Notification Trampoline**:
+   - `OmniBridge.c` implements `OmniBridge_CopyWindowCornerRadii` utilizing `SLSWindowIteratorGetResolvedCornerRadii` via dynamic symbol lookup.
+   - It invokes `ensure_cgs_connection_initialized()` before registration, ensuring `CGSConnectionByID` assertion invariants pass.
+   - `WindowServerEventObserver.swift` maps SLS notification IDs (`806`, `807`, `808`, `1508`) into typed `WindowServerEvent` cases.
+   - `WindowServerEventMailbox` uses `NSLock` to coalesce rapid bursts per window ID (`[WindowID: WindowServerEvent]`), and an 8ms timer drains the mailbox to notify subscribers.
 
 ## 3. Caveats
 
-No caveats. All requirements of Milestone 1 (R2) are completely implemented and verified:
-- Exact Darwin C struct layouts matching reverse engineering.
-- Non-blocking atomic counters and active `os_log` logging for all 52 MIG routines.
-- Full C-to-Swift callback bridge and Swift 6 async event stream.
-- Zero warnings, zero regressions across the entire test suite.
-
----
+- In headless CLI test environments, `NSScreen.screens` contains only virtual or simulated displays; `HardwareBorderManager` defaults to a backing scale factor of `2.0` when no screen encloses the window center.
+- On display configurations with fractional scaling or legacy non-integer scaling, AppKit `NSWindow.setFrame` may round origin coordinates to integer points. Code and tests assert mathematical coordinates using `window.surfaceFrame` rather than AppKit's post-truncation `NSWindow.frame`.
+- Real macOS WindowServer notification delivery requires an active WindowServer connection and registered window IDs; unit tests mock and exercise the event mailbox and notification dispatch pipeline directly.
 
 ## 4. Conclusion
 
-Requirement R2 is fully satisfied:
-- The blanket dummy stubs have been completely replaced with genuine C deserialization, parameter validation, and callback dispatches for routines 96501, 96507, 96508, 96509, 96547, and 96548.
-- The Mach dock server now natively integrates with OmniCore's Swift architecture via `AsyncStream<DockMIGEvent>` and synchronous desktop resolvers.
-- The entire project builds cleanly in Release mode with zero warnings under Swift 6 strict concurrency and passes 104 out of 104 tests.
-
----
+Milestone M1 is fully implemented, verified, and complete:
+- Zero compiler warnings under Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`, `-strict-concurrency=complete`).
+- Zero production stubs or dummy implementations.
+- All 525 unit, integration, and challenger stress tests pass with zero failures.
+- All 11 files within write ownership have been created or modified strictly according to the M1 specifications.
 
 ## 5. Verification Method
 
-To independently verify this milestone:
+To independently verify the implementation:
 
-1. **Run Unit and Integration Tests**:
+1. **Verify Debug Build**:
    ```bash
-   swift test
+   swift build
    ```
-   *Expected Output*:
-   `✔ Test run with 104 tests in 6 suites passed after ~0.19 seconds.`
+   *Expected output: Build complete with 0 warnings and 0 errors.*
 
-2. **Run Release Build with Swift 6 Strict Concurrency**:
+2. **Verify Release Build**:
    ```bash
    swift build -c release
    ```
-   *Expected Output*:
-   `Build complete! (0 warnings, 0 errors)`
+   *Expected output: Build complete with 0 warnings and 0 errors.*
 
-3. **Inspect C Struct Definitions**:
-   Inspect `Sources/OmniBridge/include/OmniBridge.h` lines 38–197 for `#pragma pack(push, 4)` struct layouts, callback typedefs, and telemetry functions.
+3. **Run M1 Unit Test Suites**:
+   ```bash
+   swift test --filter BorderGeometryTests
+   swift test --filter WindowServerEventObserverTests
+   swift test --filter Phase4Tests
+   swift test --filter SingleBorderConcurrencyAndLeakStressTests
+   ```
+   *Expected output: All test cases pass.*
 
-4. **Inspect Demuxer & Dispatch Logic**:
-   Inspect `Sources/OmniBridge/OmniBridge.c` lines 180–420 for atomic counter increments, `os_log` statements, and argument extraction for routines 96501, 96507, 96508, 96509, 96547, and 96548.
-
-5. **Inspect Swift Integration**:
-   Inspect `Sources/OmniCore/MachDockServer.swift` lines 12–140 for C trampolines, event streams, and resolver integration.
+4. **Run Full Test Suite Sequentially**:
+   ```bash
+   swift test --no-parallel
+   ```
+   *Expected output: 525 tests in 45 suites pass with 0 failures.*

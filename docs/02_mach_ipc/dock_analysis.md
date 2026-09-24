@@ -224,3 +224,36 @@ Generated automatically via Ghidra Headless Analyzer.
 ### Class `WAWindow`
 
 ### Class `WindowDragController`
+
+---
+
+## 4. Launchd Bootstrap Service Lifecycle & `HideUntilCheckIn: true` (macOS 27.2)
+
+In macOS 27.2, `/System/Library/LaunchAgents/com.apple.dock.plist` retains:
+
+```plist
+<key>MachServices</key>
+<dict>
+    <key>com.apple.dock.server</key>
+    <dict>
+        <key>HideUntilCheckIn</key>
+        <true/>
+    </dict>
+    <key>com.apple.dock.spaces</key>
+    <dict>
+        <key>HideUntilCheckIn</key>
+        <true/>
+    </dict>
+    <key>com.apple.dock.fullscreen</key>
+    <dict>
+        <key>HideUntilCheckIn</key>
+        <true/>
+    </dict>
+</dict>
+```
+
+### Implications for OmniBlack
+1. **Bootstrap Lookup Gating**: Attempting `bootstrap_look_up` on `com.apple.dock.server` before Dock has completed its `bootstrap_check_in()` yields `BOOTSTRAP_UNKNOWN_SERVICE` (1100). OmniBlack's client layer must treat this as a transient bootstrap delay rather than a fatal configuration failure.
+2. **Watchdog Port Reclamation**: When supervising or intercepting Dock restart cycles, `omniblack-watchdog` waits for genuine port check-in confirmation using Mach port death notifications (`MACH_RCV_NOTIFY` / `MACH_NOTIFY_DEAD_NAME`) before attempting reconnection.
+3. **No Port Spoofing**: Because launchd owns the rendezvous names until explicit check-in by the designated Dock job, third-party processes cannot register fake endpoints or shadow Dock's MIG handlers.
+

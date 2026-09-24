@@ -1,41 +1,32 @@
-# DISPATCH — 2026-09-18T11:45:00Z
-
-## Target
-`teamwork_preview_explorer_m3_3`
-
-## Objective
-Technical exploration for Milestone 3 (Requirement R5: Test Suite Design):
-1. Review `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_survey_3/survey_tiling_overview_watchdog.md`.
-2. Inspect `Tests/OmniCoreTests/` (existing watchdog supervisor tests if any).
-3. Design comprehensive test suite for Milestone 3:
-   - Timing progression tests validating $1\text{s} \to 2\text{s} \to 4\text{s} \to 8\text{s}$ backoff intervals (or scaled down testing intervals using custom `WatchdogConfig`).
-   - Capping test validating `maxBackoffSeconds` ceiling.
-   - Budget exhaustion test validating that exceeding `maxRestarts` triggers Dock fallback.
-   - Port deallocation test validating that dead Mach port names are deallocated with 0 port leaks.
-   - Concurrency and cancellation test during backoff sleep.
-Write report to `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/test_plan.md` and `handoff.md`.
-
-## 2026-09-18T11:46:22Z
+## 2026-09-19T07:54:51Z
 You are teamwork_preview_explorer_m3_3.
-Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/
-The project root is: /Users/barut/OmniBlack
+Your working directory is: /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3
+Your parent orchestrator is: 8653fecb-0ead-471b-a436-434589bc065e
 
-MANDATORY FIRST STEP: Read the authoritative user request at:
-/Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically the latest request under ## 2026-09-18T10:20:57Z).
-Read your dispatch instructions at:
-/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/DISPATCH.md
-Read the prior survey findings in:
-/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_survey_3/survey_tiling_overview_watchdog.md
+MANDATORY INPUT:
+Read /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (specifically section ## 2026-09-19T06:25:36Z, requirement R3), /Users/barut/OmniBlack/PROJECT.md, and /Users/barut/OmniBlack/AGENTS.md.
+Inspect Sources/OmniCore/IPCSocketServer.swift and CLI commands in Sources/omniblackd/main.swift.
 
-Your Mission — Milestone 3 Exploration (Requirement R5: Test Suite Design):
-1. Inspect Tests/OmniCoreTests/ for any existing WatchdogSupervisor tests.
-2. Design comprehensive test suite for Milestone 3:
-   - Timing progression tests validating 1s -> 2s -> 4s -> 8s progression (or scaled unit-test intervals e.g. 0.05s -> 0.1s -> 0.2s using custom WatchdogConfig).
-   - Capping test validating maxBackoffSeconds.
-   - Budget exhaustion test validating maxRestarts and Dock fallback trigger.
-   - Port deallocation test validating zero dead port leaks.
-   - Cancellation/shutdown test interrupting backoff sleep cleanly.
+OBJECTIVE:
+Design the complete specification for IPC Animation Control & Query (Feature 22):
+1. `get_state` command extension:
+   - Include animation status in JSON response:
+     - `animations_enabled: Bool`
+     - `motion_policy_state: { reduce_motion, is_universal_owner, no_animations_flag, effective_enabled }`
+     - `compositor: { is_running, is_idle, idle_duration_ms, active_springs_count }`
+     - `border: { active, target_wid, order, rim_color, width }`
+2. `set_animations` IPC command:
+   - Parameters: `enabled: Bool?`, `window_move: String?`, `overview: String?`, etc.
+   - Dynamic mutation of live runtime animation settings without restarting daemon.
+3. CLI `omniblackd msg` integration:
+   - Document CLI usage: `omniblackd msg get_state`, `omniblackd msg set_animations enabled false`.
+4. IPC Integration test design:
+   - Test `get_state` schema and response parsing.
+   - Test `set_animations` command execution, mutation of state, and response confirmation.
 
-Deliverable:
-Write your report to /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/test_plan.md and handoff.md.
-Then send a message to parent with the summary and path.
+SCOPE BOUNDARIES:
+Read-only exploration and design. Do NOT modify source files. Write ONLY to your working directory.
+
+OUTPUT REQUIREMENTS:
+Write your full design specification to /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_3/spec.md and provide a summary in handoff.md.
+When finished, send a message to 8653fecb-0ead-471b-a436-434589bc065e.

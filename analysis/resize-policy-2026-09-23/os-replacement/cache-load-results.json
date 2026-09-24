@@ -1,0 +1,20 @@
+[
+  {
+    "cache": "control-cache",
+    "exit": 0,
+    "stdout": "cache=unavailable image=/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit frame=9435fd3e size=9435fd00\nendpoint=com.apple.windowmanager.server\n",
+    "stderr": ""
+  },
+  {
+    "cache": "policy-cache",
+    "exit": 0,
+    "stdout": "cache=unavailable image=/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit frame=d503201f size=d503201f\nendpoint=com.apple.windowmanager.server\n",
+    "stderr": ""
+  },
+  {
+    "cache": "configure-cache",
+    "exit": 0,
+    "stdout": "cache=unavailable image=/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit frame=d503201f size=d503201f\nendpoint=org.omniblack.wmprobe.serverxx\n",
+    "stderr": ""
+  }
+]

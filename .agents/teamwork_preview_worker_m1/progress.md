@@ -1,13 +1,16 @@
-# Progress — teamwork_preview_worker_m1
+# Progress — Milestone M1
 
-Last visited: 2026-09-18T10:54:30Z
+Last visited: 2026-09-19T07:05:00Z
 
-## Status: Complete
-- [x] Received dispatch & initialized BRIEFING.md
-- [x] Inspect existing OmniBridge.h, OmniBridge.c, MachDockServer.swift, and existing tests
-- [x] Run baseline build & test to verify current state
-- [x] Implement C structures, callbacks, logging, and demux dispatches in OmniBridge
-- [x] Implement MachDockServer event streams and callback trampolines in Swift
-- [x] Write unit & integration tests for MIG routines
-- [x] Verify build, test, and release build (0 warnings, 100% pass: 104/104 tests)
-- [x] Write handoff.md and notify parent
+- [x] Initialized workspace (DISPATCH.md, BRIEFING.md, progress.md)
+- [x] Review explorer specifications & relevant files
+- [x] Implement BorderGeometry.swift (outset math, physical pixel snapping, clearance, ResolvedBorderGeometry)
+- [x] Update OmniBridge.h and OmniBridge.c with OmniBridge_CopyWindowCornerRadii, connection variant, and notification SPIs
+- [x] Refactor HardwareBorderView.swift (rimLayer, unclipped root, continuous curve, CABasicAnimation) & HardwareBorderWindow.swift (NSPanel, synchronous layout, atomic reorder, movement group)
+- [x] Refactor HardwareBorderManager.swift (dynamic backing scale, eliminate CGWindowList polling, LiveWindowManager binding, fullscreen suppression)
+- [x] Inset leaf rects in DwindleSettings.swift, DwindleTree.swift, DwindleLayoutEngine.swift (windowInset)
+- [x] Implement WindowServerEventObserver.swift (806/807/808/1508, coalescing mailbox, 8ms timer)
+- [x] Create BorderGeometryTests.swift & WindowServerEventObserverTests.swift
+- [x] Update Phase4Tests.swift & SingleBorderConcurrencyAndLeakStressTests.swift
+- [x] Build & Test verification (0 warnings, release build passed, full test suite passed: 525 tests in 45 suites)
+- [x] Write handoff.md & send message to parent

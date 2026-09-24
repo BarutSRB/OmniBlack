@@ -57,7 +57,14 @@ struct WatchdogSupervisorAdversarialTests {
                 #expect(restarted == true, "Attempt \(attempt) should succeed")
             }
 
-            if observedDelays.count == restarts && observedDelays[0] <= 0.140 && observedDelays[1] <= 0.220 && observedDelays[1] > observedDelays[0] && observedDelays[2] > observedDelays[1] {
+            if observedDelays.count == restarts &&
+               observedDelays[0] <= 0.140 &&
+               observedDelays[1] <= 0.220 &&
+               observedDelays[1] > observedDelays[0] &&
+               observedDelays[2] > observedDelays[1] &&
+               observedDelays[2] <= 0.350 &&
+               observedDelays[3] <= 0.350 &&
+               observedDelays[4] <= 0.350 {
                 break
             }
         }

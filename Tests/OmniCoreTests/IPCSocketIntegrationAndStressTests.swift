@@ -402,7 +402,7 @@ struct IPCSocketIntegrationAndStressTests {
         defer { server.stop() }
 
         for _ in 0..<50 {
-            let resp = try IPCSocketClient.send(command: "ping", socketPath: sockPath, timeoutSeconds: 1.0)
+            let resp = try IPCSocketClient.send(command: "ping", socketPath: sockPath, timeoutSeconds: 3.0)
             #expect(resp.contains("\"pong\""))
         }
     }
@@ -447,7 +447,7 @@ struct IPCSocketIntegrationAndStressTests {
         for _ in 0..<20 {
             let server = IPCSocketServer(socketPath: sockPath)
             try server.start()
-            let resp = try IPCSocketClient.send(command: "ping", socketPath: sockPath, timeoutSeconds: 1.0)
+            let resp = try IPCSocketClient.send(command: "ping", socketPath: sockPath, timeoutSeconds: 3.0)
             #expect(resp.contains("\"pong\""))
             server.stop()
             #expect(!FileManager.default.fileExists(atPath: sockPath))

@@ -1,0 +1,25 @@
+server: ready endpoint=<BSServiceConnectionEndpoint: 0x7a4b0401e0; target: org.omniblack.wmprobe_OpenStep; service: com.apple.windowmanager.app-service>
+fixture: STATE 8412 100 180 720 552 720 520 640 480 0
+fixture: STATE 8413 180 260 720 552 720 520 640 480 0
+fixture: READY
+server: accepted pid=21453
+server: activated pid=21453
+fixture: DRAW 8412 720 520 1
+fixture: DRAW 8413 720 520 1
+server: snapshot pid=21453 wid=8412 id=3DD0421B-8237-48F8-999E-A4783A0918BD frame=0,0,0,0 type=2
+observer: READY
+server: snapshot pid=21453 wid=8413 id=95582FDD-B76C-4395-92B8-BD1C762ADF97 frame=0,0,0,0 type=2
+server: observed_transaction_ack pid=21453 actions=31 prototype_not_full_windowmanager
+server: sent pid=21453 wid=8412 id=3DD0421B-8237-48F8-999E-A4783A0918BD request=9595C74A-C742-4495-BADB-57E76DD405C1 frame=100,180,100,100
+fixture: RESIZE_EVENT 8412
+fixture: DRAW 8412 100 68 2
+fixture: STATE 8412 100 1160 100 100 100 68 640 480 2
+fixture: STATE 8413 180 260 720 552 720 520 640 480 1
+fixture: DONE
+server: resize_response pid=21453 request=9595C74A-C742-4495-BADB-57E76DD405C1
+observer: QUERY wid=8412 frame=100,708,720,552
+observer: DONE
+observer: QUERY wid=8412 frame=100,180,100,100
+observer: DONE
+server: observed_transaction_ack pid=21453 actions=3 prototype_not_full_windowmanager
+server: invalidated pid=21453

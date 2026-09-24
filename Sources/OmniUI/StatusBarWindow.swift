@@ -1,5 +1,6 @@
 import AppKit
 import QuartzCore
+import OmniBridge
 import OmniCore
 
 // MARK: - WorkspaceIndicatorView
@@ -151,6 +152,14 @@ public final class StatusBarWindow: NSWindow {
         self.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
 
         setupContentView(width: frame.width, height: height)
+
+        let wid = UInt32(self.windowNumber)
+        if wid > 0 {
+            _ = try? WindowServerConnection.current.withTransaction { txn in
+                txn.setSystemLevel(wid: wid, level: Int32(CGWindowLevelForKey(.statusWindow)))
+                txn.setTrustedForObscuring(wid: wid, isTrusted: true)
+            }
+        }
     }
 
     isolated deinit {
@@ -237,13 +246,9 @@ public final class StatusBarWindow: NSWindow {
         let appName = frontApp.localizedName
         var windowTitle: String? = nil
 
-        let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
-        for info in windowList {
-            if let windowPID = info[kCGWindowOwnerPID as String] as? pid_t, windowPID == pid,
-               let layer = info[kCGWindowLayer as String] as? Int32, layer == 0 {
-                windowTitle = info[kCGWindowName as String] as? String
-                break
-            }
+        if let unmanagedName = OmniBridge_CopyFrontWindowNameForPID(pid) {
+            let cfName = unmanagedName.takeRetainedValue()
+            windowTitle = cfName as String
         }
         updateFocusedWindow(title: windowTitle, appName: appName)
     }

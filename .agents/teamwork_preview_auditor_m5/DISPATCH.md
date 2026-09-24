@@ -29,3 +29,23 @@ Conduct a thorough Forensic Integrity Audit of Milestone 5 (Requirement R4: Prod
 4. **Binary Verdict**:
    - Deliver a binary verdict (**CLEAN** or **INTEGRITY VIOLATION**) with full evidence in `/Users/barut/OmniBlack/.agents/teamwork_preview_auditor_m5/handoff.md`.
 Then send a message to parent with the verdict and path.
+
+## 2026-09-22T05:48:32Z
+
+# Task Assignment: teamwork_preview_auditor_m5
+
+Authoritative user request: /Users/barut/OmniBlack/.agents/ORIGINAL_REQUEST.md (under header ## 2026-09-22T03:40:31Z)
+Authoritative feature roadmap: /Users/barut/OmniBlack/PROJECT.md
+Guidelines: /Users/barut/OmniBlack/AGENTS.md
+Worker Verification Report: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/verification_report.md
+Worker Handoff Report: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/handoff.md
+
+Task:
+Perform a strict, comprehensive forensic integrity audit on Milestone M5 and the entire OmniBlack codebase:
+1. Scan Sources/OmniCore/, Sources/OmniBridge/, Sources/OmniUI/, Sources/omniblackd/, and Sources/omniblack-watchdog/ for any dummy implementations, stubs, hardcoded test values, mock returns, or uncalled facades.
+2. Verify AGENTS.md API Selection Hierarchy compliance: Ensure 100% zero public AXUIElement or AppKit window mutations in production paths (Sources/). Confirm all window manipulation routes through restricted and private SPIs.
+3. Verify that all WindowServer visual transform, geometry, level, and order modifications are batched atomically via SLSTransaction.
+4. Verify Swift 6 strict concurrency compliance and zero build warnings under `.swiftLanguageMode(.v6)` and `-strict-concurrency=complete`.
+5. Verify that all 802 Swift Testing + 46 XCTest tests pass with 0 failures under `swift test --no-parallel`.
+6. Write your comprehensive audit report to /Users/barut/OmniBlack/.agents/teamwork_preview_auditor_m5/audit_report.md and your handoff report to /Users/barut/OmniBlack/.agents/teamwork_preview_auditor_m5/handoff.md with an explicit binary verdict: CLEAN or INTEGRITY VIOLATION.
+7. Send a brief message to parent pointing to your handoff report.

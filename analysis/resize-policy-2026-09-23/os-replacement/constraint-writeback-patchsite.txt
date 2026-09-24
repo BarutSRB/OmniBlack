@@ -1,0 +1,34 @@
+(lldb) target create /System/Applications/TextEdit.app/Contents/MacOS/TextEdit
+Current executable set to '/System/Applications/TextEdit.app/Contents/MacOS/TextEdit' (arm64e).
+(lldb) disassemble --bytes --start-address 0x1875aa458 --count 30
+AppKit`-[NSWindow(NSConstraintBasedLayoutInternal) _changeWindowFrameFromConstraintsIfNecessary]:
+AppKit[0x1875aa458] <+224>: 0xaa1303e0   mov    x0, x19
+AppKit[0x1875aa45c] <+228>: 0x942ab2f9   bl     0x188057040
+AppKit[0x1875aa460] <+232>: 0x4ea01c0a   mov.16b v10, v0
+AppKit[0x1875aa464] <+236>: 0x4ea11c2b   mov.16b v11, v1
+AppKit[0x1875aa468] <+240>: 0xaa1303e0   mov    x0, x19
+AppKit[0x1875aa46c] <+244>: 0x942ab2f9   bl     0x188057050
+AppKit[0x1875aa470] <+248>: 0x4ea01c0c   mov.16b v12, v0
+AppKit[0x1875aa474] <+252>: 0x4ea11c2d   mov.16b v13, v1
+AppKit[0x1875aa478] <+256>: 0xaa1303e0   mov    x0, x19
+AppKit[0x1875aa47c] <+260>: 0x9429baf5   bl     0x188019050
+AppKit[0x1875aa480] <+264>: 0x1e6c3800   fsub   d0, d0, d12
+AppKit[0x1875aa484] <+268>: 0x1e602940   fadd   d0, d10, d0
+AppKit[0x1875aa488] <+272>: 0x1e6d3821   fsub   d1, d1, d13
+AppKit[0x1875aa48c] <+276>: 0x1e612961   fadd   d1, d11, d1
+AppKit[0x1875aa490] <+280>: 0xaa1303e0   mov    x0, x19
+AppKit[0x1875aa494] <+284>: 0x4ea81d02   mov.16b v2, v8
+AppKit[0x1875aa498] <+288>: 0x4ea91d23   mov.16b v3, v9
+AppKit[0x1875aa49c] <+292>: 0x942a92bd   bl     0x18804ef90
+AppKit[0x1875aa4a0] <+296>: 0xaa1303e0   mov    x0, x19
+AppKit[0x1875aa4a4] <+300>: 0x942a9f33   bl     0x188052170
+AppKit[0x1875aa4a8] <+304>: 0x37000080   tbnz   w0, #0x0, 0x1875aa4b8     ; <+320>
+AppKit[0x1875aa4ac] <+308>: 0xaa1303e0   mov    x0, x19
+AppKit[0x1875aa4b0] <+312>: 0x942aae94   bl     0x188055f00
+AppKit[0x1875aa4b4] <+316>: 0x36000100   tbz    w0, #0x0, 0x1875aa4d4     ; <+348>
+AppKit[0x1875aa4b8] <+320>: 0xa9457bfd   ldp    x29, x30, [sp, #0x50]
+AppKit[0x1875aa4bc] <+324>: 0xa9444ff4   ldp    x20, x19, [sp, #0x40]
+AppKit[0x1875aa4c0] <+328>: 0xa94357f6   ldp    x22, x21, [sp, #0x30]
+AppKit[0x1875aa4c4] <+332>: 0x6d4223e9   ldp    d9, d8, [sp, #0x20]
+AppKit[0x1875aa4c8] <+336>: 0x6d412beb   ldp    d11, d10, [sp, #0x10]
+AppKit[0x1875aa4cc] <+340>: 0x6cc633ed   ldp    d13, d12, [sp], #0x60

@@ -1,17 +1,20 @@
-# Progress Tracking — teamwork_preview_explorer_m3_3
+# Progress Heartbeat - teamwork_preview_explorer_m3_3
 
-Last visited: 2026-09-18T11:48:00Z
+Last visited: 2026-09-19T07:58:00Z
+Status: Specification complete
 
-## Status
-- [x] Read ORIGINAL_REQUEST.md, DISPATCH.md, survey_tiling_overview_watchdog.md
-- [x] Initialized BRIEFING.md and progress.md
-- [x] Inspect Tests/OmniCoreTests/ for existing WatchdogSupervisor tests and test structure (Phase5IntegrationTests.swift:520-760)
-- [x] Inspect Sources/OmniCore/WatchdogSupervisor.swift, OmniBridge.c/OmniBridge.h (Mach port lifecycle, dead port management)
-- [x] Design test cases for:
-  - Timing progression (mathematical exactness + scaled wall-clock 0.05s -> 0.1s -> 0.2s)
-  - Capping validation (maxBackoffSeconds)
-  - Budget exhaustion and Dock fallback trigger (maxRestarts and immediate zero-delay fallback)
-  - Port deallocation and zero dead port leaks (Darwin mach_port_type, KERN_INVALID_NAME, 100-cycle stress)
-  - Concurrency and clean cancellation during backoff sleep (requestCleanShutdown interruption <100ms, Task.cancel)
-- [x] Compile comprehensive `test_plan.md`
-- [x] Generate `handoff.md` and report to parent agent
+## Steps Completed
+- [x] Initialized DISPATCH.md, BRIEFING.md, progress.md
+- [x] Inspected ORIGINAL_REQUEST.md, PROJECT.md, AGENTS.md
+- [x] Inspected Sources/OmniCore/IPCSocketServer.swift and Sources/omniblackd/main.swift
+- [x] Inspected MotionPolicy.swift, CompositorAnimationLoop.swift, PhysicsEngine.swift, and HardwareBorderManager.swift
+- [x] Inspected existing IPC test suites (IPCSocketTests.swift and IPCSocketIntegrationAndStressTests.swift)
+- [x] Designed get_state extension (animations_enabled, motion_policy_state, compositor, border)
+- [x] Designed set_animations command (JSON-RPC and CLI tokens) with live runtime mutation
+- [x] Documented CLI omniblackd msg integration and help usage
+- [x] Designed comprehensive IPC integration and concurrency stress test suites
+- [x] Written spec.md and handoff.md
+- [x] Ready to notify parent orchestrator
+
+## Next Steps
+- Send completion message to parent orchestrator (8653fecb-0ead-471b-a436-434589bc065e)

@@ -1,24 +1,15 @@
-# Progress - teamwork_preview_challenger_m4_1
+# Progress Log — teamwork_preview_challenger_m4_1
 
-Last visited: 2026-09-19T03:28:00Z
+Last visited: 2026-09-22T05:38:00Z
 
-## Milestone R4: SkyLight Hotkey Engine & Downscale Adversarial Challenge
-
-- [x] Step 1: Read DISPATCH.md, ORIGINAL_REQUEST.md (Milestone R4), AGENTS.md, and worker's handoff.md.
-- [x] Step 2: Update BRIEFING.md and progress.md.
-- [x] Step 3: Inspect `SkyLightHotkeyEngine.swift`, `SkyLightHotkeyEngineTests.swift`, and `HotkeyAndDownscaleTests.swift`.
-- [x] Step 4: Formulate adversarial probes and create dedicated test suite `Tests/OmniCoreTests/SkyLightHotkeyAdversarialTests.swift`:
-  - Exotic/malformed keybinding strings (empty strings, multiple +, trailing delimiters, case sensitivity, unknown keys, conflicting modifiers).
-  - Raw CGEventFlags normalization (Fn, CapsLock, Numpad, device-dependent bits).
-  - Edge-case keycodes (arrow keys, function keys F1-F12, symbols, whitespace, navigation, all letters, digits).
-  - Event callback handling (refcon nil, non-keyDown events, auto-recovery types, unregistered chords, re-entrancy under NSRecursiveLock, concurrent stress storm).
-- [x] Step 5: Execute verification commands:
-  - `swift test --filter SkyLightHotkeyEngineTests` -> FAILS (Test 11 fails on `SkyLightHotkeyEngine.parse(binding: "+h") == nil`).
-  - `swift test --filter SkyLightHotkeyAdversarialTests` -> FAILS (Test 1.2 fails on `SkyLightHotkeyEngine.parse(binding: "++") == nil`).
-  - `swift test --filter HotkeyAndDownscaleTests` -> PASSES (15/15 passed in 0.052s).
-  - `swift build --build-tests -Xswiftc -warnings-as-errors` -> PASSES (0 warnings, 0 errors).
-- [x] Step 6: Identify root cause of parser bugs in `SkyLightHotkeyEngine.swift`:
-  - Bug 1: `"++"` is erroneously accepted and parsed to `KeyChord(keyCode: 24, modifiers: [])` instead of returning `nil`.
-  - Bug 2: `"+<key>"` (e.g. `"+h"`, `"+space"`) with leading plus is erroneously accepted as valid key with empty modifiers instead of returning `nil`.
-- [x] Step 7: Formulate explicit verdict: REQUEST_CHANGES.
-- [x] Step 8: Write handoff report in `handoff.md` and send report to parent via `send_message`.
+## Status: COMPLETE
+- Step 1: Initialize briefing and dispatch [COMPLETED]
+- Step 2: Review mandatory input documents (ORIGINAL_REQUEST.md, PROJECT.md, AGENTS.md, Worker M4 handoff) [COMPLETED]
+- Step 3: Run baseline M4 challenger suite: `swift test --filter Milestone4IPCChallengerTests` [COMPLETED - 7/7 passed in 0.130s]
+- Step 4: Expand `Milestone4IPCChallengerTests.swift` with lower bound clamping, absolute clamping, second-child focus inversion, single-window/empty safety (Challenger 8), and nested BSP hierarchy (Challenger 9) [COMPLETED]
+- Step 5: Verify expanded test suite: `swift test --filter Milestone4IPCChallengerTests` [COMPLETED - 9/9 passed in 0.123s]
+- Step 6: Execute 5-iteration stress testing loop on `Milestone4IPCChallengerTests` [COMPLETED - 45 test runs, 0 failures, 0 flakes]
+- Step 7: Verify complete repository test suite: `swift test --no-parallel` [COMPLETED - 802/802 passed across 82 suites in 29.791s]
+- Step 8: Verify debug and release builds under Swift 6 strict concurrency [COMPLETED - 0 warnings, 0 errors]
+- Step 9: Produce `analysis.md` and `handoff.md` with explicit verdict: APPROVE [COMPLETED]
+- Step 10: Notify parent orchestrator via `send_message` [IN_PROGRESS]

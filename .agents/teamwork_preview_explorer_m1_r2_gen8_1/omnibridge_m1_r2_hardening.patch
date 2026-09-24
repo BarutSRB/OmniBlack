@@ -1,0 +1,30 @@
+--- a/Sources/OmniBridge/OmniBridge.c
++++ b/Sources/OmniBridge/OmniBridge.c
+@@ -574,7 +574,11 @@
+ 
+ CGError OmniBridge_CreateRegionWithRect(CGRect rect, CFTypeRef *outRegion) {
+     if (!outRegion) return kCGErrorIllegalArgument;
+-    if (CGRectIsNull(rect) || CGRectIsEmpty(rect) || rect.size.width <= 0 || rect.size.height <= 0) {
++    if (isnan(rect.origin.x) || isnan(rect.origin.y) ||
++        isnan(rect.size.width) || isnan(rect.size.height) ||
++        isinf(rect.origin.x) || isinf(rect.origin.y) ||
++        isinf(rect.size.width) || isinf(rect.size.height) ||
++        CGRectIsNull(rect) || CGRectIsEmpty(rect) || rect.size.width <= 0 || rect.size.height <= 0) {
+         *outRegion = NULL;
+         return kCGErrorIllegalArgument;
+     }
+@@ -600,10 +604,14 @@
+     return s_fn_SLPSSetFrontProcessWithOptions(psn, wid, mode);
+ }
+ 
++static pthread_mutex_t s_psn_mutex = PTHREAD_MUTEX_INITIALIZER;
++
+ bool OmniBridge_GetProcessSerialNumber(pid_t pid, ProcessSerialNumber *outPSN) {
+     if (pid <= 0 || !outPSN) return false;
+     ensure_symbols_initialized();
+     if (!s_fn_GetProcessForPID) return false;
++    pthread_mutex_lock(&s_psn_mutex);
+     OSStatus status = s_fn_GetProcessForPID(pid, outPSN);
++    pthread_mutex_unlock(&s_psn_mutex);
+     return (status == noErr);
+ }

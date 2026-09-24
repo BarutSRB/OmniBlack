@@ -1,18 +1,12 @@
-# Progress — teamwork_preview_explorer_m5_2
+# Progress Log - teamwork_preview_explorer_m5_2
 
-Last visited: 2026-09-19T03:42:30Z
-Status: Completed
+Last visited: 2026-09-22T05:44:35Z
 
-## Current Objective
-Explore LiveWindowManager and DwindleLayoutEngine integration for Milestone M5 (Hardware Downscaling Transforms).
-
-## Tasks
-- [x] Received dispatch and initialized BRIEFING.md
-- [x] Inspect `Sources/OmniCore/LiveWindowManager.swift` and `Sources/OmniCore/DwindleLayoutEngine.swift`
-- [x] Investigate physical window size querying / tracking (kAXMinimumWindowSize, AppKit, SLS)
-- [x] Investigate `applyPhysicalFrame` / `applyLayoutToDisplay`
-- [x] Investigate scaled window bounding boxes in DwindleTree (logical vs physical)
-- [x] Investigate window destruction / untiling transform reset
-- [x] Investigate interaction with `HardwareBorderManager` (logical vs physical)
-- [x] Check Swift 6 strict concurrency compliance in `LiveWindowManager`
-- [x] Write handoff.md and send message to parent
+- [x] Initialized DISPATCH.md and BRIEFING.md
+- [x] Inspect `Sources/omniblackd/main.swift` and `Sources/OmniCore/` for `--probe-primitives` and `--check-env`
+- [x] Inspect 9 CLI subcommands in `omniblackd msg` (`focus-col`, `consume-col`, `expel-col`, `set-column-width`, `togglespecialworkspace`, `movetoworkspace`, `splitratio`, `windowrulev2`, `set-layout`)
+- [x] Inspect JSON-RPC 2.0 socket methods in `IPCSocketServer.swift`
+- [x] Inspect SLSTransaction atomic batching across LiveWindowManager, CompositorAnimationLoop, and HardwareBorderManager
+- [x] Formulate exact execution instructions for M5 Worker to validate probes, CLI help, and IPC socket server
+- [x] Write analysis.md and handoff.md
+- [x] Send completion message to parent

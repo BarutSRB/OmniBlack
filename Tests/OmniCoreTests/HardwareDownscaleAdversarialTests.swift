@@ -438,13 +438,13 @@ struct HardwareDownscaleAdversarialTests: Sendable {
 
         // 4 windows with varying physical constraints:
         // W1: Oversized 4K minimum size
-        let w1 = WindowInfo(id: 101, owningPID: 1001, level: 0, bounds: CGRect(x: 0, y: 0, width: 3840, height: 2160), title: "4KApp")
+        let w1 = WindowInfo(id: 90101, owningPID: 1001, level: 0, bounds: CGRect(x: 0, y: 0, width: 3840, height: 2160), title: "4KApp")
         // W2: Extreme wide window
-        let w2 = WindowInfo(id: 102, owningPID: 1002, level: 0, bounds: CGRect(x: 0, y: 0, width: 5000, height: 200), title: "WideApp")
+        let w2 = WindowInfo(id: 90102, owningPID: 1002, level: 0, bounds: CGRect(x: 0, y: 0, width: 5000, height: 200), title: "WideApp")
         // W3: Extreme tall window
-        let w3 = WindowInfo(id: 103, owningPID: 1003, level: 0, bounds: CGRect(x: 0, y: 0, width: 100, height: 4000), title: "TallApp")
+        let w3 = WindowInfo(id: 90103, owningPID: 1003, level: 0, bounds: CGRect(x: 0, y: 0, width: 100, height: 4000), title: "TallApp")
         // W4: Normal fitting window
-        let w4 = WindowInfo(id: 104, owningPID: 1004, level: 0, bounds: CGRect(x: 0, y: 0, width: 400, height: 300), title: "NormalApp")
+        let w4 = WindowInfo(id: 90104, owningPID: 1004, level: 0, bounds: CGRect(x: 0, y: 0, width: 400, height: 300), title: "NormalApp")
 
         wm.handleWindowCreated(window: w1)
         wm.handleWindowCreated(window: w2)

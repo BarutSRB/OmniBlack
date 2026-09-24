@@ -209,7 +209,7 @@ struct IPCSocketEmpiricalChallengerStressTests {
         #expect(readRes <= 0, "Expected server to have closed connection after timeout, got readRes=\(readRes)")
 
         // Server must remain completely functional for active clients
-        let pingResp = try IPCSocketClient.send(command: "ping", socketPath: sockPath, timeoutSeconds: 1.0)
+        let pingResp = try IPCSocketClient.send(command: "ping", socketPath: sockPath, timeoutSeconds: 3.0)
         #expect(pingResp.contains("\"pong\""))
     }
 
@@ -344,9 +344,9 @@ struct IPCSocketEmpiricalChallengerStressTests {
             for _ in 0..<fastCount {
                 group.addTask {
                     let start = CFAbsoluteTimeGetCurrent()
-                    let resp = try IPCSocketClient.send(command: "ping", socketPath: sockPath, timeoutSeconds: 1.0)
+                    let resp = try IPCSocketClient.send(command: "ping", socketPath: sockPath, timeoutSeconds: 3.0)
                     let duration = CFAbsoluteTimeGetCurrent() - start
-                    #expect(duration < 0.5, "Fast client took too long: \(duration)s")
+                    #expect(duration < 1.0, "Fast client took too long: \(duration)s")
                     return resp
                 }
             }

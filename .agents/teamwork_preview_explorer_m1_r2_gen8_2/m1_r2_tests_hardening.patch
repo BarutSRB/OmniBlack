@@ -1,0 +1,280 @@
+--- a/Tests/OmniCoreTests/Milestone1EmpiricalChallengerTests.swift	2026-09-21 03:11:18
++++ b/Tests/OmniCoreTests/Milestone1EmpiricalChallengerTests.swift	2026-09-21 03:18:07
+@@ -72,12 +72,47 @@
+             }
+ 
+             print("EMPIRICAL FINDING: GetProcessSerialNumber under 50 concurrent tasks: valid PID successes=\(totalCurrentSuccess), valid PID failures=\(totalCurrentFailures), invalid PID successes=\(totalInvalidSuccess)")
+-            #expect(totalInvalidSuccess == 50 * 20) // 1000 invalid queries all cleanly rejected
+-            // Notice: Under high concurrency, Carbon's GetProcessForPID intermittently returns procNotFound (-600).
+-            // This is a documented limitation of legacy Carbon ProcessManager SPIs under un-synchronized multi-threaded contention.
++            #expect(totalInvalidSuccess == 50 * 20, "All 1000 invalid queries must be cleanly rejected")
++            #expect(totalCurrentFailures == 0, "High-concurrency PSN queries on current PID must have 0 failures under mutex synchronization")
++            #expect(totalCurrentSuccess == 50 * 10, "All 500 valid current PID queries must succeed under mutex protection (got \(totalCurrentSuccess)/500)")
+         }
+     }
+ 
++    @Test("Challenger M1: Concurrent multi-threaded resolution of OmniBridge_GetProcessSerialNumber with 50 parallel tasks asserts 100% success rate on getpid()")
++    func testProcessSerialNumber_FiftyParallelTasks_100PercentSuccessRate() async {
++        let currentPID = getpid()
++        let taskCount = 50
++        let iterationsPerTask = 20
++
++        await withTaskGroup(of: (successes: Int, failures: Int).self) { group in
++            for _ in 0..<taskCount {
++                group.addTask {
++                    var s = 0
++                    var f = 0
++                    for _ in 0..<iterationsPerTask {
++                        var psn = ProcessSerialNumber()
++                        if OmniBridge_GetProcessSerialNumber(currentPID, &psn) && (psn.highLongOfPSN != 0 || psn.lowLongOfPSN != 0) {
++                            s += 1
++                        } else {
++                            f += 1
++                        }
++                    }
++                    return (s, f)
++                }
++            }
++
++            var totalSuccess = 0
++            var totalFailures = 0
++            for await res in group {
++                totalSuccess += res.successes
++                totalFailures += res.failures
++            }
++
++            #expect(totalFailures == 0, "Concurrent PSN queries on current PID must achieve 0 failures under mutex synchronization")
++            #expect(totalSuccess == taskCount * iterationsPerTask, "Must achieve 100% success rate (\(totalSuccess)/\(taskCount * iterationsPerTask))")
++        }
++    }
++
+     @Test("Challenger M1: Serialized OmniBridge_GetProcessSerialNumber succeeds 100% without contention")
+     func testProcessSerialNumber_SerializedConsistency() {
+         let currentPID = getpid()
+@@ -89,6 +124,37 @@
+             }
+         }
+         #expect(successCount == 500, "Serialized queries to GetProcessSerialNumber must succeed 100% of the time (got \(successCount)/500)")
++    }
++
++    @Test("Challenger M1: PID-to-PSN resolution expectations (getpid() -> true, PID 1 launchd -> false)")
++    func testProcessSerialNumber_PIDExpectations() {
++        let currentPID = getpid()
++
++        // 1. Current process PID must succeed (expectSuccess = true)
++        var currentPSN = ProcessSerialNumber()
++        let currentSuccess = OmniBridge_GetProcessSerialNumber(currentPID, &currentPSN)
++        #expect(currentSuccess == true, "OmniBridge_GetProcessSerialNumber must succeed for current process getpid() (expectSuccess = true)")
++        #expect(currentPSN.highLongOfPSN != 0 || currentPSN.lowLongOfPSN != 0, "Current process PSN must be non-zero")
++
++        // 2. PID 1 (launchd root daemon lacking Carbon registration) must return false (expectSuccess = false)
++        var launchdPSN = ProcessSerialNumber()
++        let launchdSuccess = OmniBridge_GetProcessSerialNumber(1, &launchdPSN)
++        #expect(launchdSuccess == false, "PID 1 (launchd) must return false as it is not registered in Carbon ProcessManager (expectSuccess = false)")
++
++        // 3. Matrix verification across all PID categories
++        let pidMatrix: [(pid: pid_t, expectSuccess: Bool, label: String)] = [
++            (currentPID, true, "getpid()"),
++            (1, false, "PID 1 (launchd)"),
++            (0, false, "PID 0 (kernel / swapper)"),
++            (-1, false, "Negative PID -1"),
++            (9999999, false, "Non-existent PID 9999999")
++        ]
++
++        for tc in pidMatrix {
++            var psn = ProcessSerialNumber()
++            let resolved = OmniBridge_GetProcessSerialNumber(tc.pid, &psn)
++            #expect(resolved == tc.expectSuccess, "\(tc.label): expected expectSuccess=\(tc.expectSuccess), got \(resolved)")
++        }
+     }
+ 
+     // =========================================================================
+@@ -195,29 +261,41 @@
+         #expect(nullRectErr == .illegalArgument)
+         #expect(reg == nil)
+ 
++        // 3. Infinity rects: must be rejected with .illegalArgument and reg == nil
+         let infiniteRectErr = OmniBridge_CreateRegionWithRect(CGRect.infinite, &reg)
+-        #expect(infiniteRectErr == .illegalArgument || infiniteRectErr == .success || infiniteRectErr == .cannotComplete || infiniteRectErr == .failure)
+-        if infiniteRectErr == .success, let r = reg {
+-            r.release()
+-        }
++        #expect(infiniteRectErr == .illegalArgument, "CGRect.infinite must return .illegalArgument")
++        #expect(reg == nil, "CGRect.infinite must return nil region")
++        reg?.release()
++        reg = nil
+ 
+-        // 3. NaN coordinates and sizes
+-        // In IEEE 754, comparison with NaN evaluates to false (e.g. nan <= 0 is false),
+-        // causing CGSNewRegionWithRect to be invoked with NaN coordinates.
++        let infWidthRect = CGRect(x: 0, y: 0, width: .infinity, height: 100)
++        let infWidthErr = OmniBridge_CreateRegionWithRect(infWidthRect, &reg)
++        #expect(infWidthErr == .illegalArgument, "CGRect with width .infinity must return .illegalArgument")
++        #expect(reg == nil, "CGRect with width .infinity must return nil region")
++        reg?.release()
++        reg = nil
++
++        // 4. IEEE-754 NaN coordinates and sizes: must be rejected with .illegalArgument and reg == nil
++        let nanOriginXRect = CGRect(x: .nan, y: 0, width: 100, height: 100)
++        let nanOriginXErr = OmniBridge_CreateRegionWithRect(nanOriginXRect, &reg)
++        #expect(nanOriginXErr == .illegalArgument, "CGRect with x .nan must return .illegalArgument")
++        #expect(reg == nil, "CGRect with x .nan must return nil region")
++        reg?.release()
++        reg = nil
++
+         let nanWidthRect = CGRect(x: 0, y: 0, width: Double.nan, height: 600)
+         let nanWidthErr = OmniBridge_CreateRegionWithRect(nanWidthRect, &reg)
+-        if nanWidthErr == .success, let r = reg {
+-            r.release()
+-        }
++        #expect(nanWidthErr == .illegalArgument, "CGRect with width .nan must return .illegalArgument")
++        #expect(reg == nil, "CGRect with width .nan must return nil region")
++        reg?.release()
++        reg = nil
+ 
+         let nanOriginRect = CGRect(x: Double.nan, y: Double.nan, width: 800, height: 600)
+         let nanOriginErr = OmniBridge_CreateRegionWithRect(nanOriginRect, &reg)
+-        if nanOriginErr == .success, let r = reg {
+-            r.release()
+-        }
+-
+-        #expect(nanWidthErr == .illegalArgument || nanWidthErr == .success)
+-        #expect(nanOriginErr == .illegalArgument || nanOriginErr == .success)
++        #expect(nanOriginErr == .illegalArgument, "CGRect with origin (.nan, .nan) must return .illegalArgument")
++        #expect(reg == nil, "CGRect with origin (.nan, .nan) must return nil region")
++        reg?.release()
++        reg = nil
+     }
+ 
+     // =========================================================================
+--- a/Tests/OmniCoreTests/RestrictedSPIParityTests.swift	2026-09-21 03:00:06
++++ b/Tests/OmniCoreTests/RestrictedSPIParityTests.swift	2026-09-21 03:18:22
+@@ -359,12 +359,17 @@
+         var psn = ProcessSerialNumber()
+         let currentPID = getpid()
+ 
+-        // 1. Current running process
++        // 1. Current running process (expectSuccess = true)
+         let resolved = OmniBridge_GetProcessSerialNumber(currentPID, &psn)
+-        #expect(resolved == true, "Must successfully resolve PSN for current process PID \(currentPID)")
++        #expect(resolved == true, "Must successfully resolve PSN for current process PID \(currentPID) (expectSuccess = true)")
+         #expect(psn.highLongOfPSN != 0 || psn.lowLongOfPSN != 0, "PSN must not be zeroed for current process")
+ 
+-        // 2. Negative / invalid PID returns false gracefully
++        // 2. PID 1 (launchd is root UNIX daemon lacking Carbon ProcessManager registration -> expectSuccess = false)
++        var launchdPSN = ProcessSerialNumber()
++        let pid1Resolved = OmniBridge_GetProcessSerialNumber(1, &launchdPSN)
++        #expect(pid1Resolved == false, "PID 1 (launchd) must return false as it is not registered in Carbon ProcessManager (expectSuccess = false)")
++
++        // 3. Negative / invalid PID returns false gracefully (expectSuccess = false)
+         var dummyPSN = ProcessSerialNumber()
+         let negativeResolved = OmniBridge_GetProcessSerialNumber(-1, &dummyPSN)
+         #expect(negativeResolved == false)
+@@ -417,12 +422,13 @@
+         #expect(zeroSpaceResult == .illegalArgument)
+     }
+ 
+-    @Test("Feature 2: Concurrent front process resolution and activation executes race-free")
++    @Test("Feature 2: Concurrent front process resolution and activation executes race-free across 50 parallel tasks")
+     func testConcurrentFrontProcessActivation_ThreadSafety() async {
+         let currentPID = getpid()
++        let taskCount = 50
+ 
+         await withTaskGroup(of: Bool.self) { group in
+-            for _ in 0..<30 {
++            for _ in 0..<taskCount {
+                 group.addTask {
+                     var localPSN = ProcessSerialNumber()
+                     let ok = OmniBridge_GetProcessSerialNumber(currentPID, &localPSN)
+@@ -437,7 +443,42 @@
+             for await result in group {
+                 if result { successCount += 1 }
+             }
+-            #expect(successCount == 30, "All 30 concurrent PSN resolution tasks must succeed")
++            #expect(successCount == taskCount, "All \(taskCount) concurrent PSN resolution tasks must succeed")
++        }
++    }
++
++    @Test("Feature 2: Concurrent multi-threaded resolution of OmniBridge_GetProcessSerialNumber with 50 parallel tasks achieves 100% success rate on getpid()")
++    func testConcurrentProcessSerialNumberResolution_FiftyParallelTasks() async {
++        let currentPID = getpid()
++        let taskCount = 50
++        let queriesPerTask = 20
++
++        await withTaskGroup(of: (successCount: Int, failureCount: Int).self) { group in
++            for _ in 0..<taskCount {
++                group.addTask {
++                    var s = 0
++                    var f = 0
++                    for _ in 0..<queriesPerTask {
++                        var localPSN = ProcessSerialNumber()
++                        if OmniBridge_GetProcessSerialNumber(currentPID, &localPSN) && (localPSN.highLongOfPSN != 0 || localPSN.lowLongOfPSN != 0) {
++                            s += 1
++                        } else {
++                            f += 1
++                        }
++                    }
++                    return (s, f)
++                }
++            }
++
++            var totalSuccess = 0
++            var totalFailures = 0
++            for await result in group {
++                totalSuccess += result.successCount
++                totalFailures += result.failureCount
++            }
++
++            #expect(totalFailures == 0, "Concurrent PSN queries on current PID must achieve 0 failures under mutex synchronization")
++            #expect(totalSuccess == taskCount * queriesPerTask, "Must achieve 100% success rate across \(taskCount) parallel tasks (\(totalSuccess)/\(taskCount * queriesPerTask))")
+         }
+     }
+ 
+@@ -506,8 +547,47 @@
+         // 3. NULL shape parameter validation
+         let nullShapeStatus = OmniBridge_SetWindowShape(1, 101, 0, 0, nil)
+         #expect(nullShapeStatus == .illegalArgument)
++
++        // 4. IEEE-754 NaN and Infinity rect coordinates: must return .illegalArgument and region == nil
++        var nanRegion: Unmanaged<CFTypeRef>? = nil
++        let nanRect = CGRect(x: .nan, y: 0, width: 100, height: 100)
++        let nanStatus = OmniBridge_CreateRegionWithRect(nanRect, &nanRegion)
++        #expect(nanStatus == .illegalArgument, "NaN origin.x must be rejected with .illegalArgument")
++        #expect(nanRegion == nil, "NaN rect must return nil region")
++        nanRegion?.release()
++
++        var infRegion: Unmanaged<CFTypeRef>? = nil
++        let infRect = CGRect(x: 0, y: 0, width: .infinity, height: 100)
++        let infStatus = OmniBridge_CreateRegionWithRect(infRect, &infRegion)
++        #expect(infStatus == .illegalArgument, "Infinity width must be rejected with .illegalArgument")
++        #expect(infRegion == nil, "Infinity rect must return nil region")
++        infRegion?.release()
+     }
+ 
++    @Test("Feature 4: OmniBridge_CreateRegionWithRect rejects NaN and Infinity dimensions returning nil")
++    func testCreateRegionWithRect_NaNAndInfinityRejection() {
++        // Assert CGRect(x: .nan, y: 0, width: 100, height: 100) returns nil
++        var r1: Unmanaged<CFTypeRef>? = nil
++        let status1 = OmniBridge_CreateRegionWithRect(CGRect(x: .nan, y: 0, width: 100, height: 100), &r1)
++        #expect(status1 == .illegalArgument)
++        #expect(r1 == nil, "OmniBridge_CreateRegionWithRect must return nil for CGRect(x: .nan, y: 0, width: 100, height: 100)")
++        r1?.release()
++
++        // Assert CGRect(x: 0, y: 0, width: .infinity, height: 100) returns nil
++        var r2: Unmanaged<CFTypeRef>? = nil
++        let status2 = OmniBridge_CreateRegionWithRect(CGRect(x: 0, y: 0, width: .infinity, height: 100), &r2)
++        #expect(status2 == .illegalArgument)
++        #expect(r2 == nil, "OmniBridge_CreateRegionWithRect must return nil for CGRect(x: 0, y: 0, width: .infinity, height: 100)")
++        r2?.release()
++
++        // Assert CGRect.infinite returns nil
++        var r3: Unmanaged<CFTypeRef>? = nil
++        let status3 = OmniBridge_CreateRegionWithRect(CGRect.infinite, &r3)
++        #expect(status3 == .illegalArgument)
++        #expect(r3 == nil, "OmniBridge_CreateRegionWithRect must return nil for CGRect.infinite")
++        r3?.release()
++    }
++
+     @Test("Feature 4: Dynamic symbol fallback handles missing symbols gracefully without crashing")
+     func testGracefulFallbackWhenSymbolMissing() {
+         // Calling SPI with dummy parameters should return an error code, never trigger a SIGSEGV / crash

@@ -27,6 +27,11 @@ public final class HardwareBorderWindow: NSPanel {
     /// The physical-pixel-snapped screen frame of this panel, expanded by clearance to prevent clipping.
     public private(set) var surfaceFrame: CGRect = .zero
 
+    /// The physical-pixel-snapped screen frame converted to CoreGraphics screen coordinates (Y=0 at top of primary screen).
+    public var surfaceFrameCG: CGRect {
+        HardwareBorderManager.cocoaToCG(cocoaBounds: surfaceFrame)
+    }
+
     /// The backing scale factor of the screen hosting the border.
     public private(set) var backingScale: CGFloat = 2.0
 
@@ -193,28 +198,18 @@ public final class HardwareBorderWindow: NSPanel {
         // 1. Fetch target window's system level from WindowServer
         var targetLevel: Int32 = 0
         let err = OmniBridge_GetWindowLevel(connectionID, target, &targetLevel)
-        if err == .success {
-            self.level = NSWindow.Level(Int(targetLevel))
-            if !self.isVisible {
-                self.orderFront(nil)
-            }
-            // 2. Commit atomic level and ordering in WindowServer transaction
-            _ = try? WindowServerConnection.current.withTransaction { txn in
-                txn.setSystemLevel(wid: borderWID, level: targetLevel)
-                txn.orderWindow(wid: borderWID, mode: mode, relativeTo: target)
-            }
-        } else {
-            if !self.isVisible {
-                self.orderFront(nil)
-            }
-            // Fallback to standard AppKit ordering
-            if mode == .above {
-                self.order(.above, relativeTo: Int(target))
-            } else if mode == .below {
-                self.order(.below, relativeTo: Int(target))
-            } else {
-                self.orderOut(nil)
-            }
+        let effectiveLevel: Int32 = (err == .success) ? targetLevel : 0
+
+        self.level = NSWindow.Level(Int(effectiveLevel))
+        if !self.isVisible {
+            self.orderFront(nil)
+        }
+
+        // 2. Commit atomic level and ordering strictly in WindowServer transaction
+        _ = try? WindowServerConnection.current.withTransaction { txn in
+            txn.setSystemLevel(wid: borderWID, level: effectiveLevel)
+            txn.orderWindow(wid: borderWID, mode: mode, relativeTo: target)
+            txn.setTrustedForObscuring(wid: borderWID, isTrusted: true)
         }
     }
 

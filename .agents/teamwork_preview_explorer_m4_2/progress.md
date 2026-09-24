@@ -1,18 +1,14 @@
-# Progress Log: explorer_m4_2
+# Progress — teamwork_preview_explorer_m4_2
 
-Last visited: 2026-09-19T03:12:45Z
+Last visited: 2026-09-22T05:12:55Z
 
-- [x] Initialized DISPATCH.md and updated BRIEFING.md
-- [x] Inspect existing input or event tap handling in `Sources/OmniCore/`, `Sources/OmniBridge/`, and `Sources/omniblackd/`
-- [x] Inspect SkyLight SPI declarations and bindings in `Sources/OmniBridge/` (`_SLSSetGlobalHotKeyOperatingMode`, `_SLSEventTapCreate`, `_SLSSetEventTapTimeout`)
-- [x] Design `SkyLightHotkeyEngine` architecture:
-  - Global hotkey operating mode via `_SLSSetGlobalHotKeyOperatingMode(0)` (`kOmniGlobalHotKeyEnable = 0`)
-  - Event tap creation at `.cgSessionEventTap` location with `.defaultTap` / `.headInsert`
-  - Event mask: `keyDown` (and modifier handling)
-  - Integrating CFRunLoopSource into `CFRunLoopGetMain()` or target runloop for both `.commonModes` and `kCFRunLoopDefaultMode`
-  - Setting tap timeout to 0 via `_SLSSetEventTapTimeout(tap, 0)` for beachball immunity
-  - Auto-recovery callback for `kCGEventTapDisabledByTimeout` / `kCGEventTapDisabledByUserInput` with `CGEventTapEnable(tap, true)` and returning `nil` to drop invalid dummy events
-- [x] Design Hotkey registration & dispatch: matching keycode and modifier flags (Cmd, Opt, Ctrl, Shift) against registered actions
-- [x] Design Swift 6 strict concurrency architecture: thread-safety, `@Sendable` closures, nonisolated callbacks bridging to actor/main actor safely
-- [x] Verified test suite `HotkeyAndDownscaleTests` (15/15 passed)
-- [x] Author `handoff.md` and send completion message to parent
+## Status
+- [x] Initialized DISPATCH.md and BRIEFING.md
+- [x] Inspect ORIGINAL_REQUEST.md and PROJECT.md for M4 and Feature 17 requirements
+- [x] Inspect Sources/omniblackd/main.swift and existing CLI parser
+- [x] Inspect existing IPC server/client, JSON-RPC models, socket paths
+- [x] Inspect existing command handling and dispatch in OmniBlack
+- [x] Formulate exact CLI grammar, JSON-RPC payload mapping, socket client communication, error formatting, exit codes
+- [x] Write analysis.md and handoff.md
+- [x] Update BRIEFING.md
+- [x] Send report notification to parent

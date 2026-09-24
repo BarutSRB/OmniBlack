@@ -1,7 +1,7 @@
-# BRIEFING — 2026-09-19T03:38:05Z
+# BRIEFING — 2026-09-22T05:43:28Z
 
 ## Mission
-Investigate CompositorAnimationLoop integration and downscaled window animation (interpolating bounds and affine transforms during 120Hz display link frames), physicalSizeProvider structure, and design a comprehensive adversarial test strategy for Milestone M5 (Requirement R5: Restricted WindowServer Hardware Downscaling Transforms).
+Audit test suite architecture, Swift 6 strict concurrency, and release build requirements for Milestone M5: inspect Package.swift and package configuration, inventory all 82 test suites (800+ tests) in Tests/OmniCoreTests/ across key categories, verify execution flags (`swift test --no-parallel`), and formulate comprehensive verification workflow for M5 Worker and Challengers.
 
 ## 🔒 My Identity
 - Archetype: teamwork_preview_explorer
@@ -9,44 +9,46 @@ Investigate CompositorAnimationLoop integration and downscaled window animation 
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m5_3
 - Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
 - Milestone: Milestone 5 (Requirement R4: Gesture Ingestion, Transitions & Test Suite)
+- Updated Milestone: Milestone M5 (Test Suite Architecture, Concurrency & Release Build Audit)
 
 ## 🔒 Key Constraints
 - Read-only investigation — do NOT implement
 - Explore gesture ingestion (HardwareTouchListener & MultiTouchGestureEngine), hotkey triggering, interactive transition interpolation, and test suite architecture for Milestone 5
 - Adhere to Teamwork protocol, write only to /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m5_3/
 - Read-only investigation of CompositorAnimationLoop downscaling integration and adversarial test strategy for Milestone M5 (R5)
+- Read-only audit: verify Package.swift, OmniBridge C/ObjC bridging, Tests/OmniCoreTests/ 82 suites (800+ tests), and verification workflow for M5 Worker and Challengers
 
 ## Current Parent
-- Conversation ID: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Updated: 2026-09-19T03:38:05Z
+- Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated: 2026-09-22T05:38:23Z
 
 ## Investigation State
 - **Explored paths**:
-  - `Sources/OmniCore/CompositorAnimationLoop.swift`
-  - `Sources/OmniCore/WindowTransaction.swift`
-  - `Sources/OmniCore/LiveWindowManager.swift`
-  - `Sources/OmniCore/PhysicsEngine.swift`
-  - `Sources/OmniBridge/OmniBridge.c`
+  - `Package.swift`
+  - `Sources/OmniBridge/` (`OmniBridge.h`, `OmniBridge.c`, `OmniWMLayerCorners.h`, `OmniWMLayerCorners.m`)
+  - `Sources/OmniCore/` (all modules)
   - `Sources/omniblackd/main.swift`
-  - `Tests/OmniCoreTests/HotkeyAndDownscaleTests.swift`
-  - `Tests/OmniCoreTests/LiveWindowManagerConcurrencyTests.swift`
+  - `Tests/OmniCoreTests/` (all 72 test files)
 - **Key findings**:
-  - `CompositorAnimationLoop.step(dt:)` evaluates `finalFrames` across active subsystems and commits them atomically via `SLSTransaction` using `physicalSizeProvider` fallback to `physicalSizes` cache.
-  - `txn.setTile(wid:targetBounds:physicalSize:)` sets `setLockedBounds` directly and applies hardware affine scaling (`CGAffineTransform(scaleX: scaleX, y: scaleY)`) without translation offset, guaranteeing zero double-translation artifacts.
-  - Scaling factors are clamped to `max(0.001, min(1.0, ...))`, strictly preventing negative scale, singular matrices, or upscaling.
-  - 120Hz display link ticks at 8.33ms; `step(dt:)` benchmark measures ~0.015ms (15µs), using <0.5% of the frame budget.
-  - Value-type transactions and unidirectional locking eliminate memory leaks and deadlocks.
-  - 6-part comprehensive adversarial test suite blueprint designed in `handoff.md`.
-- **Unexplored areas**: None for M5 R5 downscaling exploration.
+  - `Package.swift` enforces `.swiftLanguageMode(.v6)` and `-strict-concurrency=complete` across every target.
+  - Debug (`swift build`) and release (`swift build -c release`) builds compile with 0 warnings and 0 errors.
+  - Test inventory: 82 Swift Testing suites (802 tests) + 3 XCTestCase suites (46 tests) = 85 distinct suites/classes with 848 tests total.
+  - 100% pass rate (848/848) in ~30s under `swift test --no-parallel`.
+  - Sequential execution (`--no-parallel`) is mandatory due to UNIX socket binds, SkyLight global hotkeys, and Mach port table contention.
+  - Zero stub policy confirmed across all `Sources/`.
+  - Zero public AXUIElement mutations confirmed across all production execution paths.
+  - WindowServer primitive probe (`omniblackd --probe-primitives`) passed all tests.
+- **Unexplored areas**: None. Audit is comprehensive and complete.
 
 ## Key Decisions Made
-- Confirmed zero double translation invariant and verified mathematical correctness of `setTile` hardware scaling.
-- Confirmed thread safety and unidirectional lock acquisition between `CompositorAnimationLoop` and `LiveWindowManager`.
-- Designed 6-part adversarial test suite covering oversized matrix, degenerate clamping, 1000-iteration churn, identity restoration, provider execution, and Swift 6 concurrency.
-- Authored hard handoff report to `handoff.md`.
+- Categorized all 85 test suites into 10 functional and architectural categories.
+- Established strict sequential testing contract (`swift test --no-parallel`) as the official M5 verification protocol.
+- Formulated 5-stage verification workflow for M5 Worker, Reviewers, and Challengers.
+- Authored detailed analysis in `analysis.md` and 5-component hard handoff in `handoff.md`.
 
 ## Artifact Index
-- DISPATCH.md — Initial task dispatch & appended M5 R5 exploration request
-- gesture_and_tests_plan.md — Architecture & test suite blueprint for M5 R4
-- handoff.md — 5-component hard handoff report for CompositorAnimationLoop & downscaling test strategy
-- progress.md — Liveness heartbeat and status log
+- `DISPATCH.md` — Task assignments and history
+- `BRIEFING.md` — Persistent working memory
+- `progress.md` — Liveness heartbeat and status log
+- `analysis.md` — Comprehensive analysis of Package.swift, test architecture, and verification workflow
+- `handoff.md` — Self-contained 5-component hard handoff report

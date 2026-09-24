@@ -164,10 +164,31 @@ public struct IPCRequest: Sendable, Codable {
     public var width: Double?
     public var color: String?
     public var radius: Double?
+    public var windowMove: String?
+    public var overview: String?
+    public var windowOpen: String?
+    public var windowClose: String?
+    public var workspaces: String?
+    public var name: String?
+    public var workspace: String?
+    public var delta: Double?
+    public var ratio: Double?
+    public var rule: String?
+    public var style: String?
+    public var layout: String?
+    public var columnWidthString: String?
+    public var clockwise: Bool?
     public var params: [String: AnyCodableValue]?
 
     enum CodingKeys: String, CodingKey {
         case jsonrpc, id, method, command, direction, targetID, windowID, index, forward, enabled, width, color, radius, params
+        case windowMove = "window_move"
+        case overview
+        case windowOpen = "window_open"
+        case windowClose = "window_close"
+        case workspaces
+        case name, workspace, delta, ratio, rule, style, layout, clockwise
+        case columnWidthString = "column_width"
     }
 
     public init(
@@ -180,6 +201,20 @@ public struct IPCRequest: Sendable, Codable {
         width: Double? = nil,
         color: String? = nil,
         radius: Double? = nil,
+        windowMove: String? = nil,
+        overview: String? = nil,
+        windowOpen: String? = nil,
+        windowClose: String? = nil,
+        workspaces: String? = nil,
+        name: String? = nil,
+        workspace: String? = nil,
+        delta: Double? = nil,
+        ratio: Double? = nil,
+        rule: String? = nil,
+        style: String? = nil,
+        layout: String? = nil,
+        columnWidthString: String? = nil,
+        clockwise: Bool? = nil,
         id: JSONRPCID? = nil,
         jsonrpc: String? = nil
     ) {
@@ -196,6 +231,20 @@ public struct IPCRequest: Sendable, Codable {
         self.width = width
         self.color = color
         self.radius = radius
+        self.windowMove = windowMove
+        self.overview = overview
+        self.windowOpen = windowOpen
+        self.windowClose = windowClose
+        self.workspaces = workspaces
+        self.name = name
+        self.workspace = workspace
+        self.delta = delta
+        self.ratio = ratio
+        self.rule = rule
+        self.style = style
+        self.layout = layout
+        self.columnWidthString = columnWidthString
+        self.clockwise = clockwise
         self.params = nil
     }
 
@@ -226,13 +275,30 @@ public struct IPCRequest: Sendable, Codable {
         self.width = try? container.decodeIfPresent(Double.self, forKey: .width)
         self.color = try? container.decodeIfPresent(String.self, forKey: .color)
         self.radius = try? container.decodeIfPresent(Double.self, forKey: .radius)
+        self.windowMove = try? container.decodeIfPresent(String.self, forKey: .windowMove)
+        self.overview = try? container.decodeIfPresent(String.self, forKey: .overview)
+        self.windowOpen = try? container.decodeIfPresent(String.self, forKey: .windowOpen)
+        self.windowClose = try? container.decodeIfPresent(String.self, forKey: .windowClose)
+        self.workspaces = try? container.decodeIfPresent(String.self, forKey: .workspaces)
+        self.name = try? container.decodeIfPresent(String.self, forKey: .name)
+        self.workspace = try? container.decodeIfPresent(String.self, forKey: .workspace)
+        self.delta = try? container.decodeIfPresent(Double.self, forKey: .delta)
+        self.ratio = try? container.decodeIfPresent(Double.self, forKey: .ratio)
+        self.rule = try? container.decodeIfPresent(String.self, forKey: .rule)
+        self.style = try? container.decodeIfPresent(String.self, forKey: .style)
+        self.layout = try? container.decodeIfPresent(String.self, forKey: .layout)
+        self.columnWidthString = try? container.decodeIfPresent(String.self, forKey: .columnWidthString)
+        self.clockwise = try? container.decodeIfPresent(Bool.self, forKey: .clockwise)
 
         if let paramsDict = try? container.decodeIfPresent([String: AnyCodableValue].self, forKey: .params) {
             self.params = paramsDict
+            if self.clockwise == nil, let cw = paramsDict["clockwise"]?.boolValue {
+                self.clockwise = cw
+            }
             if self.direction == nil, let d = paramsDict["direction"]?.stringValue {
                 self.direction = d
             }
-            if self.targetID == nil, let t = paramsDict["targetID"]?.uint32Value ?? paramsDict["windowID"]?.uint32Value {
+            if self.targetID == nil, let t = paramsDict["targetID"]?.uint32Value ?? paramsDict["windowID"]?.uint32Value ?? paramsDict["window_id"]?.uint32Value {
                 self.targetID = t
                 self.windowID = t
             }
@@ -254,7 +320,86 @@ public struct IPCRequest: Sendable, Codable {
             if self.radius == nil, let r = paramsDict["radius"]?.doubleValue {
                 self.radius = r
             }
+            if self.windowMove == nil, let wm = paramsDict["window_move"]?.stringValue ?? paramsDict["windowMove"]?.stringValue {
+                self.windowMove = wm
+            }
+            if self.overview == nil, let ov = paramsDict["overview"]?.stringValue {
+                self.overview = ov
+            }
+            if self.windowOpen == nil, let wo = paramsDict["window_open"]?.stringValue ?? paramsDict["windowOpen"]?.stringValue {
+                self.windowOpen = wo
+            }
+            if self.windowClose == nil, let wc = paramsDict["window_close"]?.stringValue ?? paramsDict["windowClose"]?.stringValue {
+                self.windowClose = wc
+            }
+            if self.workspaces == nil, let ws = paramsDict["workspaces"]?.stringValue {
+                self.workspaces = ws
+            }
+            if self.name == nil, let n = paramsDict["name"]?.stringValue {
+                self.name = n
+            }
+            if self.workspace == nil, let ws = paramsDict["workspace"]?.stringValue {
+                self.workspace = ws
+            }
+            if self.delta == nil {
+                if let d = paramsDict["delta"]?.doubleValue {
+                    self.delta = d
+                } else if let s = paramsDict["delta"]?.stringValue, let d = Double(s) {
+                    self.delta = d
+                }
+            }
+            if self.ratio == nil {
+                if let r = paramsDict["ratio"]?.doubleValue {
+                    self.ratio = r
+                } else if let s = paramsDict["ratio"]?.stringValue, let r = Double(s) {
+                    self.ratio = r
+                }
+            }
+            if self.rule == nil, let r = paramsDict["rule"]?.stringValue {
+                self.rule = r
+            }
+            if self.style == nil, let st = paramsDict["style"]?.stringValue {
+                self.style = st
+            }
+            if self.layout == nil, let l = paramsDict["layout"]?.stringValue {
+                self.layout = l
+            }
+            if self.columnWidthString == nil {
+                if let cw = paramsDict["column_width"]?.stringValue ?? paramsDict["width"]?.stringValue {
+                    self.columnWidthString = cw
+                } else if let cwNum = paramsDict["width"]?.doubleValue {
+                    self.columnWidthString = String(cwNum)
+                }
+            }
+        } else if let paramsStr = try? container.decodeIfPresent(String.self, forKey: .params) {
+            if self.rule == nil { self.rule = paramsStr }
+            if self.name == nil { self.name = paramsStr }
+            if self.workspace == nil { self.workspace = paramsStr }
+            if self.style == nil { self.style = paramsStr }
+            if self.layout == nil { self.layout = paramsStr }
+            if self.direction == nil { self.direction = paramsStr }
+            if self.columnWidthString == nil { self.columnWidthString = paramsStr }
         }
+    }
+}
+
+public struct RuleAddedResponse: Sendable, Codable {
+    public var status: String
+    public var rule: WindowRuleV2
+
+    public init(status: String, rule: WindowRuleV2) {
+        self.status = status
+        self.rule = rule
+    }
+}
+
+public struct RulesListResponse: Sendable, Codable {
+    public var status: String
+    public var rules: [WindowRuleV2]
+
+    public init(status: String, rules: [WindowRuleV2]) {
+        self.status = status
+        self.rules = rules
     }
 }
 
@@ -439,6 +584,142 @@ public struct WindowStatePayload: Sendable, Codable {
     }
 }
 
+public struct MotionPolicyStatePayload: Sendable, Codable, Equatable {
+    public var reduceMotion: Bool
+    public var isUniversalOwner: Bool
+    public var noAnimationsFlag: Bool
+    public var effectiveEnabled: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case reduceMotion = "reduce_motion"
+        case isUniversalOwner = "is_universal_owner"
+        case noAnimationsFlag = "no_animations_flag"
+        case effectiveEnabled = "effective_enabled"
+    }
+
+    public init(
+        reduceMotion: Bool,
+        isUniversalOwner: Bool,
+        noAnimationsFlag: Bool,
+        effectiveEnabled: Bool
+    ) {
+        self.reduceMotion = reduceMotion
+        self.isUniversalOwner = isUniversalOwner
+        self.noAnimationsFlag = noAnimationsFlag
+        self.effectiveEnabled = effectiveEnabled
+    }
+
+    public init(settings: MotionPolicy.Settings) {
+        self.reduceMotion = settings.reduceMotion
+        self.isUniversalOwner = settings.isUniversalOwner
+        self.noAnimationsFlag = settings.noAnimationsFlag
+        self.effectiveEnabled = MotionPolicy.shouldAnimate(settings: settings)
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.reduceMotion = (try? container.decode(Bool.self, forKey: .reduceMotion)) ?? false
+        self.isUniversalOwner = (try? container.decode(Bool.self, forKey: .isUniversalOwner)) ?? true
+        self.noAnimationsFlag = (try? container.decode(Bool.self, forKey: .noAnimationsFlag)) ?? false
+        self.effectiveEnabled = (try? container.decode(Bool.self, forKey: .effectiveEnabled)) ?? true
+    }
+}
+
+public struct CompositorStatePayload: Sendable, Codable, Equatable {
+    public var isRunning: Bool
+    public var isIdle: Bool
+    public var idleDurationMs: Double
+    public var activeSpringsCount: Int
+
+    enum CodingKeys: String, CodingKey {
+        case isRunning = "is_running"
+        case isIdle = "is_idle"
+        case idleDurationMs = "idle_duration_ms"
+        case activeSpringsCount = "active_springs_count"
+    }
+
+    public init(
+        isRunning: Bool,
+        isIdle: Bool,
+        idleDurationMs: Double,
+        activeSpringsCount: Int
+    ) {
+        self.isRunning = isRunning
+        self.isIdle = isIdle
+        self.idleDurationMs = idleDurationMs
+        self.activeSpringsCount = activeSpringsCount
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.isRunning = (try? container.decode(Bool.self, forKey: .isRunning)) ?? false
+        self.isIdle = (try? container.decode(Bool.self, forKey: .isIdle)) ?? true
+        self.idleDurationMs = (try? container.decode(Double.self, forKey: .idleDurationMs)) ?? 0.0
+        self.activeSpringsCount = (try? container.decode(Int.self, forKey: .activeSpringsCount)) ?? 0
+    }
+}
+
+public struct BorderLiveStatePayload: Sendable, Codable, Equatable {
+    public var active: Bool
+    public var targetWID: UInt32?
+    public var order: String
+    public var rimColor: String
+    public var width: Double
+
+    // Backward compatibility fields matching former BorderConfigPayload
+    public var enabled: Bool
+    public var color: String
+    public var radius: Double
+    public var followSystemAXBorders: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case active
+        case targetWID = "target_wid"
+        case order
+        case rimColor = "rim_color"
+        case width
+        case enabled
+        case color
+        case radius
+        case followSystemAXBorders = "follow_system_ax_borders"
+    }
+
+    public init(
+        active: Bool = false,
+        targetWID: UInt32? = nil,
+        order: String = "below",
+        rimColor: String = "#33D17A",
+        width: Double = 2.5,
+        enabled: Bool = true,
+        color: String? = nil,
+        radius: Double = 10.0,
+        followSystemAXBorders: Bool = false
+    ) {
+        self.active = active
+        self.targetWID = targetWID
+        self.order = order
+        self.rimColor = rimColor
+        self.width = width
+        self.enabled = enabled
+        self.color = color ?? rimColor
+        self.radius = radius
+        self.followSystemAXBorders = followSystemAXBorders
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.active = (try? container.decode(Bool.self, forKey: .active)) ?? false
+        self.targetWID = try? container.decodeIfPresent(UInt32.self, forKey: .targetWID)
+        self.order = (try? container.decode(String.self, forKey: .order)) ?? "below"
+        self.rimColor = (try? container.decode(String.self, forKey: .rimColor)) ?? "#33D17A"
+        self.width = (try? container.decode(Double.self, forKey: .width)) ?? 2.5
+        self.enabled = (try? container.decode(Bool.self, forKey: .enabled)) ?? self.active
+        self.color = (try? container.decode(String.self, forKey: .color)) ?? self.rimColor
+        self.radius = (try? container.decode(Double.self, forKey: .radius)) ?? 10.0
+        self.followSystemAXBorders = (try? container.decode(Bool.self, forKey: .followSystemAXBorders)) ?? false
+    }
+}
+
 public struct SystemStateResponse: Sendable, Codable {
     public var jsonrpc: String = "2.0"
     public var id: JSONRPCID?
@@ -454,7 +735,20 @@ public struct SystemStateResponse: Sendable, Codable {
     public var bordersEnabled: Bool
     public var borderWidth: Double
     public var borderColor: String
-    public var border: BorderConfigPayload
+    public var animationsEnabled: Bool
+    public var motionPolicyState: MotionPolicyStatePayload
+    public var compositor: CompositorStatePayload
+    public var border: BorderLiveStatePayload
+
+    enum CodingKeys: String, CodingKey {
+        case jsonrpc, id, status, focusedWindowID, managedCount
+        case displays, activeWorkspaces, trees, tabGroups, floatingWindows, windows
+        case bordersEnabled, borderWidth, borderColor
+        case animationsEnabled = "animations_enabled"
+        case motionPolicyState = "motion_policy_state"
+        case compositor
+        case border
+    }
 
     public init(
         jsonrpc: String = "2.0",
@@ -471,7 +765,20 @@ public struct SystemStateResponse: Sendable, Codable {
         bordersEnabled: Bool,
         borderWidth: Double,
         borderColor: String,
-        border: BorderConfigPayload? = nil
+        animationsEnabled: Bool = true,
+        motionPolicyState: MotionPolicyStatePayload = MotionPolicyStatePayload(
+            reduceMotion: false,
+            isUniversalOwner: true,
+            noAnimationsFlag: false,
+            effectiveEnabled: true
+        ),
+        compositor: CompositorStatePayload = CompositorStatePayload(
+            isRunning: false,
+            isIdle: true,
+            idleDurationMs: 0.0,
+            activeSpringsCount: 0
+        ),
+        border: BorderLiveStatePayload? = nil
     ) {
         self.jsonrpc = jsonrpc
         self.id = id
@@ -487,9 +794,16 @@ public struct SystemStateResponse: Sendable, Codable {
         self.bordersEnabled = bordersEnabled
         self.borderWidth = borderWidth
         self.borderColor = borderColor
-        self.border = border ?? BorderConfigPayload(
-            enabled: bordersEnabled,
+        self.animationsEnabled = animationsEnabled
+        self.motionPolicyState = motionPolicyState
+        self.compositor = compositor
+        self.border = border ?? BorderLiveStatePayload(
+            active: bordersEnabled && focusedWindowID != nil,
+            targetWID: focusedWindowID,
+            order: "below",
+            rimColor: borderColor,
             width: borderWidth,
+            enabled: bordersEnabled,
             color: borderColor,
             radius: 10.0,
             followSystemAXBorders: false
@@ -523,9 +837,26 @@ public struct SystemStateResponse: Sendable, Codable {
         self.bordersEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .bordersEnabled)) ?? true
         self.borderWidth = (try? container.decodeIfPresent(Double.self, forKey: .borderWidth)) ?? 2.0
         self.borderColor = (try? container.decodeIfPresent(String.self, forKey: .borderColor)) ?? "#33D17A"
-        self.border = (try? container.decodeIfPresent(BorderConfigPayload.self, forKey: .border)) ?? BorderConfigPayload(
-            enabled: self.bordersEnabled,
+        self.animationsEnabled = (try? container.decodeIfPresent(Bool.self, forKey: .animationsEnabled)) ?? true
+        self.motionPolicyState = (try? container.decodeIfPresent(MotionPolicyStatePayload.self, forKey: .motionPolicyState)) ?? MotionPolicyStatePayload(
+            reduceMotion: false,
+            isUniversalOwner: true,
+            noAnimationsFlag: false,
+            effectiveEnabled: true
+        )
+        self.compositor = (try? container.decodeIfPresent(CompositorStatePayload.self, forKey: .compositor)) ?? CompositorStatePayload(
+            isRunning: false,
+            isIdle: true,
+            idleDurationMs: 0.0,
+            activeSpringsCount: 0
+        )
+        self.border = (try? container.decodeIfPresent(BorderLiveStatePayload.self, forKey: .border)) ?? BorderLiveStatePayload(
+            active: self.bordersEnabled && self.focusedWindowID != nil,
+            targetWID: self.focusedWindowID,
+            order: "below",
+            rimColor: self.borderColor,
             width: self.borderWidth,
+            enabled: self.bordersEnabled,
             color: self.borderColor,
             radius: 10.0,
             followSystemAXBorders: false
@@ -552,6 +883,19 @@ public final class IPCSocketServer: @unchecked Sendable {
     public var onBorderUpdate: (@Sendable (Double?, String?) -> Void)?
     public var onFullBorderUpdate: (@Sendable (Bool?, Double?, String?, Double?) -> Void)?
     public var currentConfigProvider: (@Sendable () -> OmniConfig)?
+    public var motionPolicySettingsProvider: (@Sendable () -> MotionPolicy.Settings)?
+    public var compositorStateProvider: (@Sendable () -> CompositorStatePayload)?
+    public var borderLiveStateProvider: (@Sendable () -> BorderLiveStatePayload)?
+    public var animationsEnabledProvider: (@Sendable () -> Bool)?
+
+    public var onAnimationsUpdate: (@Sendable (
+        _ enabled: Bool?,
+        _ windowMove: String?,
+        _ overview: String?,
+        _ windowOpen: String?,
+        _ windowClose: String?,
+        _ workspaces: String?
+    ) -> Void)?
 
     public static var defaultSocketPath: String {
         let home = FileManager.default.homeDirectoryForCurrentUser
@@ -835,9 +1179,156 @@ public final class IPCSocketServer: @unchecked Sendable {
         var radius: Double? = nil
         var enabled: Bool? = nil
         var forward: Bool? = nil
+        var windowMove: String? = nil
+        var overview: String? = nil
+        var windowOpen: String? = nil
+        var windowClose: String? = nil
+        var workspaces: String? = nil
+        var name: String? = nil
+        var workspace: String? = nil
+        var delta: Double? = nil
+        var ratio: Double? = nil
+        var rule: String? = nil
+        var style: String? = nil
+        var layout: String? = nil
+        var columnWidthString: String? = nil
+        var clockwise: Bool? = nil
 
         // Support command aliases
-        if cmd == "window" && tokens.count > 1 {
+        if cmd == "windowrulev2" || cmd == "windowrule_v2" || cmd == "add_rule" {
+            cmd = "add_rule"
+            let prefixLen = first.count
+            let remainder = trimmed.dropFirst(prefixLen).trimmingCharacters(in: .whitespaces)
+            var ruleContent = remainder
+            if (ruleContent.hasPrefix("\"") && ruleContent.hasSuffix("\"")) ||
+               (ruleContent.hasPrefix("'") && ruleContent.hasSuffix("'")) {
+                ruleContent = String(ruleContent.dropFirst().dropLast())
+            }
+            rule = ruleContent
+        } else if cmd == "togglespecialworkspace" || cmd == "toggle_special_workspace" {
+            cmd = "toggle_special_workspace"
+            name = tokens.count > 1 ? tokens[1] : "special"
+        } else if cmd == "movetoworkspace" || cmd == "move_to_workspace" {
+            cmd = "move_to_workspace"
+            if tokens.count > 1 {
+                workspace = tokens[1]
+            }
+            if tokens.count > 2, let num = UInt32(tokens[2]) {
+                targetID = num
+            }
+        } else if cmd == "splitratio" || cmd == "split_ratio" {
+            cmd = "split_ratio"
+            if tokens.count > 1 {
+                if tokens[1].lowercased() == "exact" && tokens.count > 2 {
+                    ratio = Double(tokens[2])
+                    if tokens.count > 3, let num = UInt32(tokens[3]) {
+                        targetID = num
+                    }
+                } else {
+                    if let d = Double(tokens[1]) {
+                        delta = d
+                    }
+                    if tokens.count > 2, let num = UInt32(tokens[2]) {
+                        targetID = num
+                    }
+                }
+            }
+        } else if cmd == "focus_col" || cmd == "focus_column" {
+            cmd = "focus_column"
+            dir = tokens.count > 1 ? tokens[1].lowercased() : nil
+        } else if cmd == "move_col" || cmd == "move_column" {
+            cmd = "move_column"
+            dir = tokens.count > 1 ? tokens[1].lowercased() : nil
+        } else if cmd == "consume_col" || cmd == "consume_window" {
+            cmd = "consume_window"
+            dir = tokens.count > 1 ? tokens[1].lowercased() : "right"
+        } else if cmd == "expel_col" || cmd == "expel_window" {
+            cmd = "expel_window"
+            dir = tokens.count > 1 ? tokens[1].lowercased() : "right"
+        } else if cmd == "set_column_width" {
+            cmd = "set_column_width"
+            columnWidthString = tokens.count > 1 ? tokens[1] : nil
+        } else if cmd == "set_layout" {
+            cmd = "set_layout"
+            layout = tokens.count > 1 ? tokens[1].lowercased() : nil
+        } else if cmd == "swapsplit" || cmd == "swap_split" {
+            cmd = "swapsplit"
+            if tokens.count > 1, let num = UInt32(tokens[1]) {
+                targetID = num
+            }
+        } else if cmd == "rotatesplit" || cmd == "rotate_split" {
+            cmd = "rotatesplit"
+            clockwise = true
+            for tok in tokens.dropFirst() {
+                let lower = tok.lowercased()
+                if lower == "ccw" || lower == "counter-clockwise" || lower == "counterclockwise" || lower == "--ccw" {
+                    clockwise = false
+                } else if lower == "cw" || lower == "clockwise" || lower == "--cw" {
+                    clockwise = true
+                } else if let num = UInt32(tok) {
+                    targetID = num
+                }
+            }
+        } else if cmd == "movetoroot" || cmd == "move_to_root" {
+            cmd = "movetoroot"
+            if tokens.count > 1, let num = UInt32(tokens[1]) {
+                targetID = num
+            }
+        } else if cmd == "preselect" {
+            cmd = "preselect"
+            if tokens.count > 1 {
+                dir = tokens[1].lowercased()
+            }
+            if tokens.count > 2, let num = UInt32(tokens[2]) {
+                targetID = num
+            }
+        } else if cmd == "clear_preselect" || cmd == "clear_preselection" || cmd == "clearpreselect" || cmd == "clearpreselection" {
+            cmd = "clear_preselect"
+            if tokens.count > 1, let num = UInt32(tokens[1]) {
+                targetID = num
+            }
+        } else if cmd == "swap_window_in_place" || cmd == "swap-window-in-place" || cmd == "swap_in_place" || cmd == "swap-in-place" {
+            cmd = "swap_window_in_place"
+            if tokens.count > 1 {
+                dir = tokens[1].lowercased()
+            }
+            if tokens.count > 2, let num = UInt32(tokens[2]) {
+                targetID = num
+            }
+        } else if cmd == "maximize_column" || cmd == "maximize_col" || cmd == "maximize-col" {
+            cmd = "maximize_column"
+        } else if cmd == "expand_column" || cmd == "expand_col" || cmd == "expand-col" || cmd == "expand_column_to_available_width" {
+            cmd = "expand_column"
+        } else if cmd == "center_column" || cmd == "center_col" || cmd == "center-col" {
+            cmd = "center_column"
+        } else if cmd == "center_visible_columns" || cmd == "center_visible_cols" || cmd == "center-visible-cols" {
+            cmd = "center_visible_columns"
+        } else if cmd == "set_window_height" || cmd == "set-window-height" {
+            cmd = "set_window_height"
+            if tokens.count > 1, let d = Double(tokens[1]) {
+                delta = d
+            }
+            if tokens.count > 2, let num = UInt32(tokens[2]) {
+                targetID = num
+            }
+        } else if cmd == "reset_window_height" || cmd == "reset-window-height" {
+            cmd = "reset_window_height"
+            if tokens.count > 1, let num = UInt32(tokens[1]) {
+                targetID = num
+            }
+        } else if cmd == "get_rules" || cmd == "rules" {
+            cmd = "get_rules"
+        } else if cmd == "set_animation_style" || cmd == "set_animation" {
+            cmd = "set_animation_style"
+            let prefixLen = first.count
+            let remainder = trimmed.dropFirst(prefixLen).trimmingCharacters(in: .whitespaces)
+            var styleContent = remainder
+            if (styleContent.hasPrefix("\"") && styleContent.hasSuffix("\"")) ||
+               (styleContent.hasPrefix("'") && styleContent.hasSuffix("'")) {
+                styleContent = String(styleContent.dropFirst().dropLast())
+            }
+            style = styleContent
+        } else if cmd == "window" && tokens.count > 1 {
             cmd = tokens[1].lowercased().replacingOccurrences(of: "-", with: "_")
             if tokens.count > 2 {
                 let third = tokens[2].lowercased()
@@ -870,6 +1361,34 @@ public final class IPCSocketServer: @unchecked Sendable {
                 }
                 i += 1
             }
+        } else if cmd == "set_animations" || cmd == "animations" {
+            var i = 1
+            while i < tokens.count {
+                let tok = tokens[i].lowercased()
+                if tok == "--enable" || tok == "enable" {
+                    enabled = true
+                } else if tok == "--disable" || tok == "disable" {
+                    enabled = false
+                } else if tok == "--enabled" || tok == "enabled" {
+                    if i + 1 < tokens.count {
+                        let val = tokens[i + 1].lowercased()
+                        if val == "true" || val == "1" || val == "yes" { enabled = true }
+                        else if val == "false" || val == "0" || val == "no" { enabled = false }
+                        i += 1
+                    }
+                } else if tok == "--window-move" || tok == "window_move" || tok == "window-move" {
+                    if i + 1 < tokens.count { windowMove = tokens[i + 1]; i += 1 }
+                } else if tok == "--overview" || tok == "overview" {
+                    if i + 1 < tokens.count { overview = tokens[i + 1]; i += 1 }
+                } else if tok == "--window-open" || tok == "window_open" || tok == "window-open" {
+                    if i + 1 < tokens.count { windowOpen = tokens[i + 1]; i += 1 }
+                } else if tok == "--window-close" || tok == "window_close" || tok == "window-close" {
+                    if i + 1 < tokens.count { windowClose = tokens[i + 1]; i += 1 }
+                } else if tok == "--workspaces" || tok == "workspaces" {
+                    if i + 1 < tokens.count { workspaces = tokens[i + 1]; i += 1 }
+                }
+                i += 1
+            }
         } else if tokens.count > 1 {
             let second = tokens[1].lowercased()
             if ["left", "right", "up", "down", "forward", "backward", "next", "prev", "h", "l", "k", "j"].contains(second) {
@@ -891,7 +1410,21 @@ public final class IPCSocketServer: @unchecked Sendable {
             enabled: enabled,
             width: width,
             color: color,
-            radius: radius
+            radius: radius,
+            windowMove: windowMove,
+            overview: overview,
+            windowOpen: windowOpen,
+            windowClose: windowClose,
+            workspaces: workspaces,
+            name: name,
+            workspace: workspace,
+            delta: delta,
+            ratio: ratio,
+            rule: rule,
+            style: style,
+            layout: layout,
+            columnWidthString: columnWidthString,
+            clockwise: clockwise
         )
         return execute(request: req)
     }
@@ -1031,8 +1564,298 @@ public final class IPCSocketServer: @unchecked Sendable {
             onFullBorderUpdate?(request.enabled, request.width, request.color, request.radius)
             return formatResult(ActionResponse(status: "ok", action: "set_border"), id: request.id, extraFields: ["action": "set_border"])
 
+        case "set_animations", "animations":
+            let hasAnyParam = request.enabled != nil ||
+                              request.windowMove != nil ||
+                              request.overview != nil ||
+                              request.windowOpen != nil ||
+                              request.windowClose != nil ||
+                              request.workspaces != nil
+            guard hasAnyParam else {
+                return formatError(
+                    code: -32602,
+                    message: "Invalid params",
+                    data: "At least one animation parameter (enabled, window_move, overview, etc.) must be provided",
+                    id: request.id
+                )
+            }
+
+            onAnimationsUpdate?(
+                request.enabled,
+                request.windowMove,
+                request.overview,
+                request.windowOpen,
+                request.windowClose,
+                request.workspaces
+            )
+
+            let animsEnabled = animationsEnabledProvider?() ?? (request.enabled ?? true)
+            let effectiveEnabled: Bool
+            if let motionProvider = motionPolicySettingsProvider {
+                effectiveEnabled = MotionPolicy.shouldAnimate(settings: motionProvider())
+            } else {
+                effectiveEnabled = animsEnabled
+            }
+
+            var extra: [String: Any] = [
+                "action": "set_animations",
+                "animations_enabled": animsEnabled,
+                "effective_enabled": effectiveEnabled
+            ]
+            if let wm = request.windowMove {
+                extra["window_move"] = wm
+            }
+            if let ov = request.overview {
+                extra["overview"] = ov
+            }
+            if let wo = request.windowOpen {
+                extra["window_open"] = wo
+            }
+            if let wc = request.windowClose {
+                extra["window_close"] = wc
+            }
+            if let ws = request.workspaces {
+                extra["workspaces"] = ws
+            }
+
+            return formatResult(ActionResponse(status: "ok", action: "set_animations"), id: request.id, extraFields: extra)
+
         case "get_state", "state", "status":
             return buildSystemStateJSON(id: request.id)
+
+        case "toggle_special_workspace", "togglespecialworkspace":
+            let name = request.name?.trimmingCharacters(in: .whitespaces) ?? "special"
+            let targetName = name.isEmpty ? "special" : name
+            wm?.toggleSpecialWorkspace(name: targetName)
+            return formatResult(ActionResponse(status: "ok", action: "toggle_special_workspace", message: "Toggled special workspace '\(targetName)'"), id: request.id)
+
+        case "move_to_workspace", "movetoworkspace":
+            guard let ws = request.workspace?.trimmingCharacters(in: .whitespaces), !ws.isEmpty else {
+                return formatError(code: -32602, message: "Invalid params", data: "Missing target workspace parameter", id: request.id)
+            }
+            let targetWID = request.targetID ?? request.windowID
+            let success = wm?.moveToWorkspace(windowID: targetWID, workspace: ws) ?? false
+            if success {
+                return formatResult(ActionResponse(status: "ok", action: "move_to_workspace", message: "Moved window to workspace '\(ws)'"), id: request.id)
+            } else {
+                return formatError(code: -32602, message: "Invalid params", data: "Failed to move window to workspace '\(ws)'", id: request.id)
+            }
+
+        case "split_ratio", "splitratio":
+            guard request.delta != nil || request.ratio != nil else {
+                return formatError(code: -32602, message: "Invalid params", data: "split_ratio requires delta or ratio parameter", id: request.id)
+            }
+            let targetWID = request.targetID ?? request.windowID
+            let deltaCGFloat = request.delta.map { CGFloat($0) }
+            let ratioCGFloat = request.ratio.map { CGFloat($0) }
+            let success = wm?.adjustSplitRatio(windowID: targetWID, delta: deltaCGFloat, ratio: ratioCGFloat, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "split_ratio", message: success ? "Split ratio adjusted" : "Could not adjust split ratio"), id: request.id)
+
+        case "add_rule", "windowrulev2", "windowrule_v2":
+            guard let ruleStr = request.rule?.trimmingCharacters(in: .whitespaces), !ruleStr.isEmpty else {
+                return formatError(code: -32602, message: "Invalid params", data: "Missing rule parameter", id: request.id)
+            }
+            guard let wm = wm else {
+                return formatError(code: -32603, message: "Internal error", data: "Window manager unavailable", id: request.id)
+            }
+            if let added = wm.ruleV2Engine.parseAndAddRule(string: ruleStr) {
+                return formatResult(RuleAddedResponse(status: "ok", rule: added), id: request.id)
+            } else {
+                return formatError(code: -32602, message: "Invalid params", data: "Failed to parse window rule: '\(ruleStr)'", id: request.id)
+            }
+
+        case "get_rules", "rules":
+            let rules = wm?.ruleV2Engine.allRules() ?? []
+            return formatResult(RulesListResponse(status: "ok", rules: rules), id: request.id)
+
+        case "set_animation_style", "set_animation":
+            guard let styleStr = request.style?.trimmingCharacters(in: .whitespaces), !styleStr.isEmpty else {
+                return formatError(code: -32602, message: "Invalid params", data: "Missing style parameter", id: request.id)
+            }
+            guard let parsed = AnimationStyle.parse(string: styleStr) else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid animation style: '\(styleStr)'", id: request.id)
+            }
+            wm?.setDefaultAnimationStyle(parsed)
+            return formatResult(ActionResponse(status: "ok", action: "set_animation_style", message: "Animation style set to '\(styleStr)'"), id: request.id)
+
+        case "focus_column", "focus_col":
+            guard let dirStr = request.direction?.lowercased().trimmingCharacters(in: .whitespaces),
+                  let dir = parseDirection(dirStr),
+                  dir == .left || dir == .right else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction for focus_column (expected: left or right)", id: request.id)
+            }
+            let targetWID = wm?.focusColumn(direction: dir, animated: true)
+            var extra: [String: Any] = [:]
+            if let wid = targetWID { extra["focusedWindowID"] = wid }
+            return formatResult(ActionResponse(status: "ok", action: "focus_column_\(dir.rawValue)", focusedWindowID: targetWID), id: request.id, extraFields: extra)
+
+        case "move_column", "move_col":
+            guard let dirStr = request.direction?.lowercased().trimmingCharacters(in: .whitespaces),
+                  let dir = parseDirection(dirStr),
+                  dir == .left || dir == .right else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction for move_column (expected: left or right)", id: request.id)
+            }
+            let success = wm?.moveColumn(direction: dir, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "move_column_\(dir.rawValue)"), id: request.id)
+
+        case "consume_window", "consume_col":
+            let dir: Direction
+            if let dirStr = request.direction?.lowercased().trimmingCharacters(in: .whitespaces), !dirStr.isEmpty {
+                guard let parsed = parseDirection(dirStr) else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Invalid direction for consume_window", id: request.id)
+                }
+                dir = parsed
+            } else {
+                dir = .right
+            }
+            let success = wm?.consumeWindow(direction: dir, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "consume_window_\(dir.rawValue)"), id: request.id)
+
+        case "expel_window", "expel_col":
+            let dir: Direction
+            if let dirStr = request.direction?.lowercased().trimmingCharacters(in: .whitespaces), !dirStr.isEmpty {
+                guard let parsed = parseDirection(dirStr) else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Invalid direction for expel_window", id: request.id)
+                }
+                dir = parsed
+            } else {
+                dir = .right
+            }
+            let success = wm?.expelWindow(direction: dir, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "expel_window_\(dir.rawValue)"), id: request.id)
+
+        case "set_column_width":
+            let widthStr = request.columnWidthString ?? request.width.map { String($0) }
+            guard let colWidth = parseColumnWidth(widthStr) else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid column width (expected 1/3, 1/2, 2/3, 1/1, or proportion float)", id: request.id)
+            }
+            let success = wm?.setColumnWidth(colWidth, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "set_column_width"), id: request.id)
+
+        case "set_layout":
+            guard let layoutStr = request.layout?.lowercased().trimmingCharacters(in: .whitespaces), !layoutStr.isEmpty else {
+                return formatError(code: -32602, message: "Invalid params", data: "Missing layout parameter", id: request.id)
+            }
+            let engineType: LayoutEngineType
+            switch layoutStr {
+            case "dwindle": engineType = .dwindle
+            case "ribbon": engineType = .ribbon
+            default:
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid layout engine '\(layoutStr)' (expected: dwindle or ribbon)", id: request.id)
+            }
+            wm?.setLayoutType(engineType)
+            return formatResult(ActionResponse(status: "ok", action: "set_layout", message: "Layout switched to \(layoutStr)"), id: request.id)
+
+        case "swapsplit", "swap_split":
+            if let tid = request.targetID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+            }
+            let success = wm?.handleSwapSplit(windowID: request.targetID, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "swapsplit"), id: request.id)
+
+        case "rotatesplit", "rotate_split":
+            if let tid = request.targetID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+            }
+            let clockwise = request.clockwise ?? true
+            let success = wm?.handleRotateSplit(windowID: request.targetID, clockwise: clockwise, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "rotatesplit"), id: request.id)
+
+        case "movetoroot", "move_to_root":
+            if let tid = request.targetID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+            }
+            let success = wm?.handleMoveToRoot(windowID: request.targetID, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "movetoroot"), id: request.id)
+
+        case "clear_preselect", "clear_preselection", "clearpreselect":
+            if let tid = request.targetID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+            }
+            wm?.clearPreselection(windowID: request.targetID)
+            return formatResult(ActionResponse(status: "ok", action: "clear_preselect"), id: request.id)
+
+        case "preselect":
+            if let dirStr = request.direction?.lowercased().trimmingCharacters(in: .whitespaces),
+               dirStr == "clear" || dirStr == "cancel" || dirStr == "none" || dirStr == "reset" {
+                if let tid = request.targetID {
+                    guard wm?.isTracked(windowID: tid) == true else {
+                        return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                    }
+                }
+                wm?.clearPreselection(windowID: request.targetID)
+                return formatResult(ActionResponse(status: "ok", action: "clear_preselect"), id: request.id)
+            }
+            if let tid = request.targetID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+            }
+            guard let dirStr = request.direction?.lowercased().trimmingCharacters(in: .whitespaces),
+                  let dir = parseDirection(dirStr) else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction for preselect (expected: left, right, up, down)", id: request.id)
+            }
+            let success = wm?.handlePreselect(direction: dir, windowID: request.targetID) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "preselect_\(dir.rawValue)"), id: request.id)
+
+        case "swap_window_in_place", "swap_in_place":
+            if let tid = request.targetID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+            }
+            guard let dirStr = request.direction?.lowercased().trimmingCharacters(in: .whitespaces),
+                  let dir = parseDirection(dirStr),
+                  dir == .left || dir == .right else {
+                return formatError(code: -32602, message: "Invalid params", data: "Invalid direction for swap_window_in_place (expected: left or right)", id: request.id)
+            }
+            let success = wm?.handleSwapWindowInPlace(direction: dir, windowID: request.targetID, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "swap_window_in_place_\(dir.rawValue)"), id: request.id)
+
+        case "maximize_column", "maximize_col":
+            let success = wm?.maximizeColumn(animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "maximize_column"), id: request.id)
+
+        case "expand_column", "expand_col", "expand_column_to_available_width":
+            let success = wm?.expandColumnToAvailableWidth(animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "expand_column"), id: request.id)
+
+        case "center_column", "center_col":
+            let success = wm?.centerColumn(animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "center_column"), id: request.id)
+
+        case "center_visible_columns", "center_visible_cols":
+            let success = wm?.centerVisibleColumns(animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "center_visible_columns"), id: request.id)
+
+        case "set_window_height":
+            if let tid = request.targetID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+            }
+            guard let delta = request.delta else {
+                return formatError(code: -32602, message: "Invalid params", data: "Missing delta parameter for set_window_height", id: request.id)
+            }
+            let success = wm?.setWindowHeight(windowID: request.targetID, delta: CGFloat(delta), animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "set_window_height"), id: request.id)
+
+        case "reset_window_height":
+            if let tid = request.targetID {
+                guard wm?.isTracked(windowID: tid) == true else {
+                    return formatError(code: -32602, message: "Invalid params", data: "Window \(tid) not found", id: request.id)
+                }
+            }
+            let success = wm?.resetWindowHeight(windowID: request.targetID, animated: true) ?? false
+            return formatResult(ActionResponse(status: success ? "ok" : "noop", action: "reset_window_height"), id: request.id)
 
         default:
             return formatError(code: -32601, message: "Method not found", data: "Unknown command: '\(request.command)'", id: request.id)
@@ -1047,6 +1870,26 @@ public final class IPCSocketServer: @unchecked Sendable {
         case "up", "k", "north": return .up
         case "down", "j", "south": return .down
         default: return nil
+        }
+    }
+
+    private func parseColumnWidth(_ str: String?) -> ColumnWidth? {
+        guard let s = str?.lowercased().trimmingCharacters(in: .whitespaces), !s.isEmpty else { return nil }
+        switch s {
+        case "1/3", "one-third", "onethird":
+            return .presetOneThird
+        case "1/2", "half", "one-half", "onehalf":
+            return .presetOneHalf
+        case "2/3", "two-thirds", "twothirds":
+            return .presetTwoThirds
+        case "1/1", "1", "full":
+            return .presetFull
+        default:
+            if let d = Double(s) {
+                let clamped = max(0.05, min(1.0, CGFloat(d)))
+                return .proportion(clamped)
+            }
+            return nil
         }
     }
 
@@ -1147,7 +1990,34 @@ public final class IPCSocketServer: @unchecked Sendable {
     }
 
     private func buildSystemStateJSON(id: JSONRPCID? = nil) -> String {
+        let cfg = currentConfigProvider?() ?? OmniConfig.default
+        let animsEnabled = animationsEnabledProvider?() ?? cfg.animations.enabled
+        let motionSettings = motionPolicySettingsProvider?() ?? MotionPolicy.Settings(
+            configEnabled: cfg.animations.enabled,
+            noAnimationsFlag: !cfg.animations.enabled,
+            isUniversalOwner: true,
+            reduceMotion: false
+        )
+        let motionPayload = MotionPolicyStatePayload(settings: motionSettings)
+        let compositorPayload = compositorStateProvider?() ?? CompositorStatePayload(
+            isRunning: false,
+            isIdle: true,
+            idleDurationMs: 0.0,
+            activeSpringsCount: 0
+        )
+
         guard let wm = windowManager else {
+            let borderPayload = borderLiveStateProvider?() ?? BorderLiveStatePayload(
+                active: false,
+                targetWID: nil,
+                order: cfg.borders.order.rawValue,
+                rimColor: cfg.borders.color,
+                width: Double(cfg.borders.width),
+                enabled: cfg.borders.enabled,
+                color: cfg.borders.color,
+                radius: Double(cfg.borders.radius),
+                followSystemAXBorders: cfg.borders.followSystemAXBorders
+            )
             let emptyState = SystemStateResponse(
                 jsonrpc: "2.0",
                 id: id,
@@ -1160,9 +2030,13 @@ public final class IPCSocketServer: @unchecked Sendable {
                 tabGroups: [],
                 floatingWindows: [],
                 windows: [],
-                bordersEnabled: true,
-                borderWidth: 2.0,
-                borderColor: "#33D17A"
+                bordersEnabled: cfg.borders.enabled,
+                borderWidth: Double(cfg.borders.width),
+                borderColor: cfg.borders.color,
+                animationsEnabled: animsEnabled,
+                motionPolicyState: motionPayload,
+                compositor: compositorPayload,
+                border: borderPayload
             )
             let enc = JSONEncoder()
             enc.outputFormatting = [.sortedKeys]
@@ -1252,10 +2126,13 @@ public final class IPCSocketServer: @unchecked Sendable {
             )
         }
 
-        let cfg = currentConfigProvider?() ?? OmniConfig.default
-        let borderPayload = BorderConfigPayload(
-            enabled: cfg.borders.enabled,
+        let liveBorder = borderLiveStateProvider?() ?? BorderLiveStatePayload(
+            active: cfg.borders.enabled && focusedID != nil,
+            targetWID: focusedID,
+            order: cfg.borders.order.rawValue,
+            rimColor: cfg.borders.color,
             width: Double(cfg.borders.width),
+            enabled: cfg.borders.enabled,
             color: cfg.borders.color,
             radius: Double(cfg.borders.radius),
             followSystemAXBorders: cfg.borders.followSystemAXBorders
@@ -1276,7 +2153,10 @@ public final class IPCSocketServer: @unchecked Sendable {
             bordersEnabled: cfg.borders.enabled,
             borderWidth: Double(cfg.borders.width),
             borderColor: cfg.borders.color,
-            border: borderPayload
+            animationsEnabled: animsEnabled,
+            motionPolicyState: motionPayload,
+            compositor: compositorPayload,
+            border: liveBorder
         )
 
         let encoder = JSONEncoder()
@@ -1380,6 +2260,7 @@ public enum IPCSocketClient {
                 if written <= 0 {
                     let err = errno
                     if err == EINTR { continue }
+                    if err == EPIPE { break }
                     throw POSIXError(POSIXErrorCode(rawValue: err) ?? .EIO)
                 }
                 totalWritten += written

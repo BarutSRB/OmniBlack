@@ -37,6 +37,11 @@ struct CLIConfig {
     var probeTargetWID: UInt32? = nil
     /// Optional delay in milliseconds between probe steps for human visual observation (default: 0).
     var probeStepDelayMs: UInt32 = 0
+
+    /// Direct window resize targets
+    var resizeTargetWID: UInt32? = nil
+    var resizeTargetWidth: Double? = nil
+    var resizeTargetHeight: Double? = nil
 }
 
 func parseArguments() -> CLIConfig {
@@ -49,6 +54,19 @@ func parseArguments() -> CLIConfig {
         switch arg {
         case "--probe-primitives":
             config.probePrimitives = true
+        case "--resize-window":
+            if i + 3 < args.count,
+               let wid = UInt32(args[i + 1]),
+               let w = Double(args[i + 2]),
+               let h = Double(args[i + 3]) {
+                config.resizeTargetWID = wid
+                config.resizeTargetWidth = w
+                config.resizeTargetHeight = h
+                i += 3
+            } else {
+                fputs("[-] Error: --resize-window requires <wid> <width> <height> (e.g. --resize-window 906 80 80)\n", stderr)
+                exit(1)
+            }
         case "--target":
             if i + 1 < args.count, let wid = UInt32(args[i + 1]), wid > 0 {
                 config.probeTargetWID = wid
@@ -226,6 +244,32 @@ func printIPCClientUsage() {
                                       Dynamically configure runtime animation settings
       reload-config                   Hot-reload ~/.config/omniblack/config.toml
       ping                            Test IPC socket liveness
+      listen                          Stream real-time compositor events (newline-delimited JSON)
+
+      togglespecialworkspace [name]   Toggle visibility of named special scratchpad workspace
+      movetoworkspace <ws> [id]       Move window to workspace (e.g. special:scratch or 2)
+      splitratio <float>              Adjust split ratio of focused dwindle container (e.g. +0.1, -0.1)
+      windowrulev2 "<rule string>"    Add dynamic window rule v2
+      focus-col <left|right>          Focus adjacent column in ribbon mode
+      consume-col [left|right]        Consume adjacent window into active column
+      expel-col [left|right]          Expel active window into new adjacent column
+      set-column-width <1/3|1/2|2/3|1/1>
+                                      Set active column width preset in ribbon mode
+      set-layout <dwindle|ribbon>     Switch active layout engine
+      swapsplit [id]                  Swap first and second children in dwindle split container
+      rotatesplit [cw|ccw] [id]       Rotate dwindle split container orientation (90° CW or CCW)
+      movetoroot [id]                 Promote window to primary branch at root of dwindle tree
+      preselect <left|right|up|down|clear> [id]
+                                      Preselect split direction or clear preselection
+      clear-preselect [id]            Clear active split direction preselection
+      swap-window-in-place <left|right> [id]
+                                      Swap window with active tile in adjacent column in-place
+      maximize-col                    Toggle active column between saved width and full viewport
+      expand-col                      Expand active column to fill remaining available viewport width
+      center-col                      Re-center camera projection to active column
+      center-visible-cols             Center visible column bounding cluster within viewport
+      set-window-height <delta> [id]  Adjust fixed height constraint on window by delta
+      reset-window-height [id]        Reset window height to auto-proportional sizing
 
     Options:
       -s, --socket <path>             Custom socket path (default: ~/.config/omniblack/omniblack.sock)
@@ -235,15 +279,37 @@ func printIPCClientUsage() {
     """)
 }
 
-if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "msg" {
-    let rawArgs = Array(CommandLine.arguments.dropFirst(2))
+func resolveSocketPath(explicitPath: String?) -> String {
+    // Tier 1: Explicit CLI option (-s / --socket)
+    if let explicit = explicitPath, !explicit.isEmpty {
+        return explicit
+    }
+    // Tier 2: Environment variable OMNIBLACK_SOCKET
+    if let env = ProcessInfo.processInfo.environment["OMNIBLACK_SOCKET"], !env.isEmpty {
+        return env
+    }
+    // Tier 3: Default temporary socket (/tmp/omniblack.sock)
+    let tmpPath = "/tmp/omniblack.sock"
+    if FileManager.default.fileExists(atPath: tmpPath) {
+        return tmpPath
+    }
+    // Tier 4: User config socket (~/.config/omniblack/omniblack.sock)
+    let defaultPath = IPCSocketServer.defaultSocketPath
+    if FileManager.default.fileExists(atPath: defaultPath) {
+        return defaultPath
+    }
+    return defaultPath
+}
+
+func handleIPCClientCommand(arguments: [String]) {
+    let rawArgs = (arguments.first == "msg") ? Array(arguments.dropFirst()) : arguments
 
     if rawArgs.isEmpty || rawArgs.contains("-h") || rawArgs.contains("--help") || rawArgs.first == "help" {
         printIPCClientUsage()
         exit(0)
     }
 
-    var socketPath = IPCSocketServer.defaultSocketPath
+    var explicitSocketPath: String? = nil
     var timeoutSeconds: Double = 2.0
     var forceJSON = false
     var commandTokens: [String] = []
@@ -254,7 +320,7 @@ if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "msg" {
         switch arg {
         case "-s", "--socket":
             if idx + 1 < rawArgs.count {
-                socketPath = rawArgs[idx + 1]
+                explicitSocketPath = rawArgs[idx + 1]
                 idx += 1
             }
         case "-t", "--timeout":
@@ -275,10 +341,455 @@ if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "msg" {
         exit(1)
     }
 
-    let commandStr = commandTokens.joined(separator: " ")
+    let socketPath = resolveSocketPath(explicitPath: explicitSocketPath)
+    let primary = commandTokens[0].lowercased()
+    let subArgs = Array(commandTokens.dropFirst())
+
+    if primary == "listen" || primary == "events" {
+        let eventsSocketPath = explicitSocketPath ?? IPCPushEventStream.defaultSocketPath
+        do {
+            try IPCPushEventClient.listen(socketPath: eventsSocketPath) { line in
+                print(line)
+                fflush(stdout)
+                return true
+            }
+            exit(0)
+        } catch let err as POSIXError {
+            switch err.code {
+            case .ENOENT:
+                fputs("[-] Error: omniblack events socket not found at \(eventsSocketPath)\n", stderr)
+                fputs("[i] Ensure omniblackd daemon is running. Start with: omniblackd\n", stderr)
+            case .ECONNREFUSED:
+                fputs("[-] Error: Connection refused at \(eventsSocketPath)\n", stderr)
+                fputs("[i] omniblackd daemon may have stopped or events socket is stale.\n", stderr)
+            default:
+                fputs("[-] Error connecting to event stream: \(err.localizedDescription)\n", stderr)
+            }
+            exit(1)
+        } catch {
+            fputs("[-] Error connecting to event stream: \(error.localizedDescription)\n", stderr)
+            exit(1)
+        }
+    }
+
+    let commandPayload: String
+    switch primary {
+    case "togglespecialworkspace", "toggle-special-workspace":
+        let name = subArgs.first ?? "special"
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "toggle_special_workspace",
+            "params": ["name": name]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "togglespecialworkspace \(name)"
+        }
+
+    case "movetoworkspace", "move-to-workspace":
+        guard let targetWS = subArgs.first, !targetWS.isEmpty else {
+            fputs("[-] Error: movetoworkspace requires target workspace (e.g. movetoworkspace 2 or movetoworkspace special:scratch)\n", stderr)
+            exit(1)
+        }
+        var params: [String: Any] = ["workspace": targetWS]
+        if subArgs.count > 1, let wid = UInt32(subArgs[1]) {
+            params["window_id"] = wid
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "move_to_workspace",
+            "params": params
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = commandTokens.joined(separator: " ")
+        }
+
+    case "splitratio", "split-ratio":
+        guard let floatStr = subArgs.first, let val = Double(floatStr) else {
+            fputs("[-] Error: splitratio requires numeric float delta (e.g. splitratio 0.05 or splitratio -0.1)\n", stderr)
+            exit(1)
+        }
+        var params: [String: Any] = [:]
+        if floatStr.hasPrefix("+") || floatStr.hasPrefix("-") {
+            params["delta"] = val
+        } else if subArgs.first?.lowercased() == "exact" && subArgs.count > 1, let exactVal = Double(subArgs[1]) {
+            params["ratio"] = exactVal
+        } else {
+            params["delta"] = val
+        }
+        if subArgs.count > 1, let wid = UInt32(subArgs.last!) {
+            params["window_id"] = wid
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "split_ratio",
+            "params": params
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = commandTokens.joined(separator: " ")
+        }
+
+    case "windowrulev2", "windowrule-v2", "windowrule_v2":
+        guard !subArgs.isEmpty else {
+            fputs("[-] Error: windowrulev2 requires rule string\n", stderr)
+            exit(1)
+        }
+        var ruleStr = subArgs.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        if (ruleStr.hasPrefix("\"") && ruleStr.hasSuffix("\"")) ||
+           (ruleStr.hasPrefix("'") && ruleStr.hasSuffix("'")) {
+            ruleStr = String(ruleStr.dropFirst().dropLast())
+        }
+        guard !ruleStr.isEmpty else {
+            fputs("[-] Error: windowrulev2 requires rule string\n", stderr)
+            exit(1)
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "add_rule",
+            "params": ["rule": ruleStr]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "add_rule \(ruleStr)"
+        }
+
+    case "focus-col", "focus_col", "focus-column", "focus_column":
+        guard let dir = subArgs.first?.lowercased(), dir == "left" || dir == "right" else {
+            fputs("[-] Error: focus-col requires direction 'left' or 'right'\n", stderr)
+            exit(1)
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "focus_column",
+            "params": ["direction": dir]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "focus_column \(dir)"
+        }
+
+    case "consume-col", "consume_col", "consume-window", "consume_window":
+        let dir = subArgs.first?.lowercased() ?? "right"
+        guard dir == "left" || dir == "right" else {
+            fputs("[-] Error: consume-col direction must be 'left' or 'right'\n", stderr)
+            exit(1)
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "consume_window",
+            "params": ["direction": dir]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "consume_window \(dir)"
+        }
+
+    case "expel-col", "expel_col", "expel-window", "expel_window":
+        let dir = subArgs.first?.lowercased() ?? "right"
+        guard dir == "left" || dir == "right" else {
+            fputs("[-] Error: expel-col direction must be 'left' or 'right'\n", stderr)
+            exit(1)
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "expel_window",
+            "params": ["direction": dir]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "expel_window \(dir)"
+        }
+
+    case "set-column-width", "set_column_width":
+        guard let widthStr = subArgs.first, !widthStr.isEmpty else {
+            fputs("[-] Error: set-column-width requires valid preset: 1/3, 1/2, 2/3, 1/1 (or numeric proportion)\n", stderr)
+            exit(1)
+        }
+        let validPresets = ["1/3", "1/2", "2/3", "1/1", "full", "half"]
+        if !validPresets.contains(widthStr.lowercased()) && Double(widthStr) == nil {
+            fputs("[-] Error: set-column-width requires valid preset: 1/3, 1/2, 2/3, 1/1 (or numeric proportion)\n", stderr)
+            exit(1)
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "set_column_width",
+            "params": ["width": widthStr]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "set_column_width \(widthStr)"
+        }
+
+    case "set-layout", "set_layout":
+        guard let layoutStr = subArgs.first?.lowercased(), layoutStr == "dwindle" || layoutStr == "ribbon" else {
+            fputs("[-] Error: set-layout requires layout type 'dwindle' or 'ribbon'\n", stderr)
+            exit(1)
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "set_layout",
+            "params": ["layout": layoutStr]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "set_layout \(layoutStr)"
+        }
+
+    case "swapsplit", "swap-split", "swap_split":
+        var params: [String: Any] = [:]
+        if let first = subArgs.first, let num = UInt32(first) {
+            params["targetID"] = num
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "swapsplit",
+            "params": params
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "swapsplit"
+        }
+
+    case "rotatesplit", "rotate-split", "rotate_split":
+        var params: [String: Any] = ["clockwise": true]
+        for arg in subArgs {
+            let lower = arg.lowercased()
+            if lower == "ccw" || lower == "counter-clockwise" || lower == "counterclockwise" || lower == "--ccw" {
+                params["clockwise"] = false
+            } else if lower == "cw" || lower == "clockwise" || lower == "--cw" {
+                params["clockwise"] = true
+            } else if let num = UInt32(arg) {
+                params["targetID"] = num
+            }
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "rotatesplit",
+            "params": params
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "rotatesplit"
+        }
+
+    case "movetoroot", "move-to-root", "move_to_root":
+        var params: [String: Any] = [:]
+        if let first = subArgs.first, let num = UInt32(first) {
+            params["targetID"] = num
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "movetoroot",
+            "params": params
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "movetoroot"
+        }
+
+    case "preselect":
+        guard let dirStr = subArgs.first?.lowercased() else {
+            fputs("[-] Error: preselect requires direction: left, right, up, down, or clear\n", stderr)
+            exit(1)
+        }
+        if dirStr == "clear" || dirStr == "cancel" || dirStr == "reset" {
+            var params: [String: Any] = [:]
+            if subArgs.count > 1, let num = UInt32(subArgs[1]) {
+                params["targetID"] = num
+            }
+            let reqDict: [String: Any] = [
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "clear_preselect",
+                "params": params
+            ]
+            if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+                commandPayload = s
+            } else {
+                commandPayload = "clear_preselect"
+            }
+        } else {
+            guard ["left", "right", "up", "down", "h", "l", "k", "j"].contains(dirStr) else {
+                fputs("[-] Error: preselect requires direction: left, right, up, down, or clear\n", stderr)
+                exit(1)
+            }
+            var params: [String: Any] = ["direction": dirStr]
+            if subArgs.count > 1, let num = UInt32(subArgs[1]) {
+                params["targetID"] = num
+            }
+            let reqDict: [String: Any] = [
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "preselect",
+                "params": params
+            ]
+            if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+                commandPayload = s
+            } else {
+                commandPayload = "preselect \(dirStr)"
+            }
+        }
+
+    case "clear-preselect", "clear_preselect", "clearpreselect":
+        var params: [String: Any] = [:]
+        if let first = subArgs.first, let num = UInt32(first) {
+            params["targetID"] = num
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "clear_preselect",
+            "params": params
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "clear_preselect"
+        }
+
+    case "swap-window-in-place", "swap_window_in_place", "swap-in-place", "swap_in_place":
+        guard let dirStr = subArgs.first?.lowercased(), dirStr == "left" || dirStr == "right" else {
+            fputs("[-] Error: swap-window-in-place direction must be 'left' or 'right'\n", stderr)
+            exit(1)
+        }
+        var params: [String: Any] = ["direction": dirStr]
+        if subArgs.count > 1, let num = UInt32(subArgs[1]) {
+            params["targetID"] = num
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "swap_window_in_place",
+            "params": params
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "swap_window_in_place \(dirStr)"
+        }
+
+    case "maximize-col", "maximize_col", "maximize-column", "maximize_column":
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "maximize_column",
+            "params": [:]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "maximize_column"
+        }
+
+    case "expand-col", "expand_col", "expand-column", "expand_column":
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "expand_column",
+            "params": [:]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "expand_column"
+        }
+
+    case "center-col", "center_col", "center-column", "center_column":
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "center_column",
+            "params": [:]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "center_column"
+        }
+
+    case "center-visible-cols", "center_visible_cols", "center-visible-columns", "center_visible_columns":
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "center_visible_columns",
+            "params": [:]
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "center_visible_columns"
+        }
+
+    case "set-window-height", "set_window_height":
+        guard let deltaStr = subArgs.first, let d = Double(deltaStr) else {
+            fputs("[-] Error: set-window-height requires numeric delta (e.g. +50 or -50)\n", stderr)
+            exit(1)
+        }
+        var params: [String: Any] = ["delta": d]
+        if subArgs.count > 1, let num = UInt32(subArgs[1]) {
+            params["targetID"] = num
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "set_window_height",
+            "params": params
+        ]
+        if let data = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: data, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "set_window_height \(d)"
+        }
+
+    case "reset-window-height", "reset_window_height":
+        var params: [String: Any] = [:]
+        if let first = subArgs.first, let num = UInt32(first) {
+            params["targetID"] = num
+        }
+        let reqDict: [String: Any] = [
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "reset_window_height",
+            "params": params
+        ]
+        if let d = try? JSONSerialization.data(withJSONObject: reqDict), let s = String(data: d, encoding: .utf8) {
+            commandPayload = s
+        } else {
+            commandPayload = "reset_window_height"
+        }
+
+    default:
+        commandPayload = commandTokens.joined(separator: " ")
+    }
 
     do {
-        let response = try IPCSocketClient.send(command: commandStr, socketPath: socketPath, timeoutSeconds: timeoutSeconds)
+        let response = try IPCSocketClient.send(command: commandPayload, socketPath: socketPath, timeoutSeconds: timeoutSeconds)
 
         // Parse JSON response to verify success/error status
         if let data = response.data(using: .utf8),
@@ -296,7 +807,7 @@ if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "msg" {
             }
 
             let primaryCommand = commandTokens.first?.lowercased().replacingOccurrences(of: "-", with: "_") ?? ""
-            if forceJSON || primaryCommand == "get_state" || primaryCommand == "status" {
+            if forceJSON || primaryCommand == "get_state" || primaryCommand == "status" || primaryCommand == "get_rules" || primaryCommand == "rules" {
                 if let prettyData = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]),
                    let prettyStr = String(data: prettyData, encoding: .utf8) {
                     print(prettyStr)
@@ -329,6 +840,10 @@ if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "msg" {
         fputs("[i] Is omniblackd running? Check \(socketPath)\n", stderr)
         exit(1)
     }
+}
+
+if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "msg" {
+    handleIPCClientCommand(arguments: Array(CommandLine.arguments.dropFirst(2)))
 }
 
 // MARK: - Main Execution
@@ -848,6 +1363,84 @@ func runProbePrimitives(
     return finalSuccess ? 0 : 1
 }
 
+func runResizeWindow(
+    wid: UInt32,
+    width: Double,
+    height: Double,
+    connection: WindowServerConnection
+) -> Int32 {
+    let cid = connection.connectionID
+    guard connection.isActive && cid > 0 else {
+        fputs("[-] Error: WindowServer connection is not active (CID: \(cid))\n", stderr)
+        return 1
+    }
+
+    var ownerPID: Int32 = 0
+    let errOwner = OmniBridge_GetWindowOwner(cid, wid, &ownerPID)
+    var currentBounds = CGRect.zero
+    _ = OmniBridge_GetWindowBounds(cid, wid, &currentBounds)
+
+    print("================================================================================")
+    print("                    OmniBlack Direct Window Resizer                             ")
+    print("================================================================================")
+    print("Target Window ID: \(wid)")
+    print("Owner PID:        \(ownerPID) (status: \(errOwner))")
+    print("Current Bounds:   origin=(\(currentBounds.origin.x), \(currentBounds.origin.y)), size=\(currentBounds.width)x\(currentBounds.height)")
+    print("Target Size:      \(width)x\(height)")
+    print("--------------------------------------------------------------------------------")
+
+    let targetBounds = CGRect(
+        x: currentBounds.origin.x,
+        y: currentBounds.origin.y,
+        width: CGFloat(width),
+        height: CGFloat(height)
+    )
+
+    // 1. Dispatch native client view reflow via Mach MIG Routine 860005 (zero public AX)
+    if ownerPID > 0 {
+        print("[*] Dispatching native Mach MIG layout reflow request to PID \(ownerPID)...")
+        let res = resizeClientWindowDirect(
+            port: 0,
+            pid: ownerPID,
+            windowID: wid,
+            width: width,
+            height: height,
+            timeoutMs: 250
+        )
+        print("[+] Mach MIG client reflow result: \(res)")
+    }
+
+    // 2. Commit atomic WindowServer display transaction
+    print("[*] Committing atomic WindowServer display transaction...")
+    do {
+        try connection.withTransaction(synchronous: true) { txn in
+            txn.setLockedBounds(wid: wid, bounds: targetBounds)
+            if CGFloat(width) < currentBounds.width || CGFloat(height) < currentBounds.height {
+                let tx = WindowVisualTransform.screenTransform(
+                    forPresentedRect: targetBounds,
+                    physicalRect: currentBounds,
+                    physicalSize: currentBounds.size,
+                    semantics: .absolute
+                )
+                txn.setTransform(wid: wid, transform: tx)
+            } else {
+                txn.setTransform(wid: wid, transform: .identity)
+            }
+        }
+        print("[+] SUCCESS: Window \(wid) successfully resized to \(width)x\(height) in WindowServer!")
+        print("================================================================================")
+        return 0
+    } catch {
+        fputs("[-] Transaction failed: \(error)\n", stderr)
+        return 1
+    }
+}
+
+if let wid = config.resizeTargetWID, let w = config.resizeTargetWidth, let h = config.resizeTargetHeight {
+    let exitCode = runResizeWindow(wid: wid, width: w, height: h, connection: connection)
+    exit(exitCode)
+}
+
 if config.probePrimitives {
     let exitCode = runProbePrimitives(config: config, connection: connection, sipStatus: sipStatus)
     exit(exitCode)
@@ -953,17 +1546,57 @@ if config.enableTiling && !config.dryRun {
     print("[+] Live window lifecycle event listeners active (NSWorkspace & AXObserver).")
 }
 
-// 4. Initialize Overview, Workspace, and Gesture Engines
+// 4. Initialize Overview, Workspace, Ribbon, and Gesture Engines
 let overviewEngine = OverviewLayoutEngine()
 let workspaceCoordinator = WorkspaceSwipeCoordinator()
-let gestureEngine = MultiTouchGestureEngine(overviewEngine: overviewEngine, workspaceCoordinator: workspaceCoordinator)
+let ribbonCoordinator = RibbonSwipeCoordinator()
+let gestureEngine = MultiTouchGestureEngine(
+    overviewEngine: overviewEngine,
+    workspaceCoordinator: workspaceCoordinator,
+    ribbonCoordinator: ribbonCoordinator,
+    isRibbonModeEnabled: (windowManager?.activeLayoutType == .ribbon)
+)
 let compositorLoop = CompositorAnimationLoop(
     connectionID: connection.connectionID,
     physicsEngine: physics,
     overviewEngine: overviewEngine,
-    workspaceCoordinator: workspaceCoordinator
+    workspaceCoordinator: workspaceCoordinator,
+    ribbonCoordinator: ribbonCoordinator
 )
 let touchListener = HardwareTouchListener(gestureEngine: gestureEngine)
+
+gestureEngine.ribbonDataProvider = { [weak windowManager] in
+    guard let wm = windowManager else { return nil }
+    let ws = wm.activeWorkspace(for: 0)
+    return wm.niriEngine.ribbonSwipeData(for: ws, displayID: 0)
+}
+
+gestureEngine.onOverviewProgressChanged = { [weak compositorLoop] _ in
+    compositorLoop?.requestAnimation()
+}
+gestureEngine.onWorkspaceOffsetChanged = { [weak compositorLoop] _, _ in
+    compositorLoop?.requestAnimation()
+}
+gestureEngine.onRibbonOffsetChanged = { [weak compositorLoop] _, _ in
+    compositorLoop?.requestAnimation()
+}
+
+ribbonCoordinator.onSettled = { [weak windowManager, weak ribbonCoordinator] settledColumn in
+    Task { @MainActor in
+        guard let wm = windowManager else { return }
+        let ws = wm.activeWorkspace(for: 0)
+        wm.niriEngine.focusColumn(index: settledColumn, in: ws)
+        _ = try? wm.syncWithSystem(animated: false)
+        ribbonCoordinator?.resetOffset(0.0)
+    }
+}
+
+workspaceCoordinator.onSettled = { [weak windowManager] destWS in
+    Task { @MainActor in
+        guard let wm = windowManager else { return }
+        wm.switchToWorkspace(destWS, animated: false)
+    }
+}
 
 // Hook overviewEngine to sync live managed windows on demand
 let liveWM = windowManager
@@ -1013,6 +1646,9 @@ compositorLoop.physicalSizeProvider = { [weak windowManager] wid in
 }
 compositorLoop.realFrameProvider = { [weak windowManager] wid in
     windowManager?.physicalBounds(for: wid)
+}
+compositorLoop.activeWindowsProvider = { [weak windowManager] in
+    windowManager?.activeTiledWindowFrames() ?? [:]
 }
 
 if config.enableCompositor {
@@ -1265,7 +1901,7 @@ func syncActiveBorderToCompositor() {
     let info = ActiveBorderTrackInfo(
         targetWindowID: wid,
         borderWindowID: UInt32(abw.windowNumber),
-        borderRealFrame: abw.surfaceFrame,
+        borderRealFrame: abw.surfaceFrameCG,
         rimWidth: abw.borderWidth,
         backingScale: abw.backingScale
     )
@@ -1442,8 +2078,73 @@ do {
 }
 ipcSocketServer = socketServer
 
+// 10b. Push Event Stream & Native Compositor Disarm (Milestone Gen 15 M1)
+var pushEventStream: IPCPushEventStream?
+var wsEventObserver: WindowServerEventObserver?
+
+// Disarm conflicting native symbolic hotkeys (32, 33, 34, 79, 80, 81-85)
+let disarmedHotkeys = SymbolicHotkeyDisarmManager.shared.disarmConflictingHotkeys()
+if !disarmedHotkeys.isEmpty {
+    print("[+] Disarmed \(disarmedHotkeys.count) conflicting native Mission Control / Spaces hotkeys (\(disarmedHotkeys.map(String.init).joined(separator: ", "))).")
+}
+
+// Disarm native macOS 15+ edge-drag tiling
+if NativeTilingDisarmManager.shared.disarm() {
+    print("[+] Disarmed native macOS 15+ edge-drag tiling and margins.")
+}
+
+// Fail-safe deterministic restoration on unhandled exit
+atexit {
+    _ = SymbolicHotkeyDisarmManager.shared.restoreAll()
+    _ = NativeTilingDisarmManager.shared.restore()
+}
+
+// Initialize and start IPC push event stream
+let pes = IPCPushEventStream()
+pes.snapshotProvider = { [weak windowManager] in
+    windowManager?.captureCompositorSnapshot()
+}
+do {
+    try pes.start()
+    print("[+] IPC push event stream listening on \(pes.socketPath)")
+    pushEventStream = pes
+    windowManager?.pushEventStream = pes
+} catch {
+    print("[-] Failed to start IPC push event stream: \(error)")
+}
+
+if connection.connectionID > 0 {
+    let observer = WindowServerEventObserver(connectionID: connection.connectionID)
+    observer.onEventsDispatched = { [weak pes] events in
+        for ev in events {
+            switch ev {
+            case .moved(let wid, let frame):
+                if frame != .zero {
+                    pes?.emitWindowGeometry(windowID: wid, bounds: frame, isAnimating: false)
+                }
+            case .resized(let wid, let frame):
+                if frame != .zero {
+                    pes?.emitWindowGeometry(windowID: wid, bounds: frame, isAnimating: false)
+                }
+            case .focusOrSpaceChanged(let wid):
+                if wid > 0 {
+                    pes?.emitWindowFocused(windowID: wid, prevWindowID: nil)
+                }
+            default:
+                break
+            }
+        }
+    }
+    observer.start()
+    wsEventObserver = observer
+}
+
+configWatcher.onConfigError = { [weak pes] errorMsg in
+    pes?.emitConfigError(message: errorMsg)
+}
+
 // 11. Wire Configuration Hot-Reloading
-configWatcher.onConfigReloaded = { [weak windowManager, weak borderManager, weak hotkeyEngine, weak compositorLoop, weak physics] reloaded in
+configWatcher.onConfigReloaded = { [weak windowManager, weak borderManager, weak hotkeyEngine, weak compositorLoop, weak physics, weak gestureEngine] reloaded in
     Task { @MainActor in
         print("[+] Configuration hot-reloaded from \(configWatcher.configURL.path)")
 
@@ -1492,8 +2193,8 @@ configWatcher.onConfigReloaded = { [weak windowManager, weak borderManager, weak
             dwindleSettings.windowInset = requiredClearance
             wm.engine.settings = dwindleSettings
 
-            wm.filterMatrix.floatingBundleIDs = WindowFilterMatrix.defaultFloatingBundleIDs.union(reloaded.rules.float)
-            wm.filterMatrix.blacklistedOwnerNames = WindowFilterMatrix.defaultBlacklistedOwnerNames.union(reloaded.rules.ignore)
+            wm.applyConfig(reloaded)
+            gestureEngine?.isRibbonModeEnabled = (wm.activeLayoutType == .ribbon)
 
             wm.refreshDisplayGeometries()
             _ = try? wm.syncWithSystem(animated: true)
@@ -1570,6 +2271,17 @@ func shutdownDaemon(sig: Int32) {
     borderManager?.removeAllBorders()
     borderManager?.stopTrackingFocus()
     borderSnapshot.update(active: false, targetWID: nil)
+    wsEventObserver?.stop()
+    pushEventStream?.stop()
+
+    // Restore symbolic hotkeys and native macOS tiling
+    let restoredHotkeys = SymbolicHotkeyDisarmManager.shared.restoreAll()
+    if !restoredHotkeys.isEmpty {
+        print("[+] Restored \(restoredHotkeys.count) native symbolic hotkeys.")
+    }
+    _ = NativeTilingDisarmManager.shared.restore()
+    print("[+] Restored native macOS tiling preferences.")
+
     Task {
         await machServer.stop()
         exit(0)

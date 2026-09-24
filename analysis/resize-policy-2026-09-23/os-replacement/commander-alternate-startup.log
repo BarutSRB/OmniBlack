@@ -1,0 +1,1 @@
+objc[21786]: Class FSItem is implemented in both /System/Library/Frameworks/FSKit.framework/Versions/A/FSKit (0x1ef1f1770) and /Applications/Commander One PRO.app/Contents/MacOS/Commander One PRO (0x104ca6880). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.

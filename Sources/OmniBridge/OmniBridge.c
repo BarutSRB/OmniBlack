@@ -8,8 +8,10 @@
 #include <os/log.h>
 #include <stdatomic.h>
 #include <unistd.h>
+#include <mach/mach_time.h>
 #include <CoreVideo/CoreVideo.h>
 #include <QuartzCore/QuartzCore.h>
+#include <IOKit/pwr_mgt/IOPMLib.h>
 
 /* ========================================================================= */
 /* Dynamic Symbol Loader & Handle Management                                 */
@@ -71,15 +73,45 @@ typedef void (*fn_SLSTransactionSetWindowTransform)(void *transaction, uint32_t 
 typedef void (*fn_SLSTransactionSetWindowAlpha)(void *transaction, uint32_t wid, float alpha);
 typedef void (*fn_TransactionMoveWindowsToSpace)(void *transaction, CFArrayRef windowIDs, uint64_t spaceID);
 typedef void (*fn_SLSTransactionSetWindowLockedBounds)(void *transaction, uint32_t wid, CGRect bounds);
-typedef CFStringRef (*fn_CopyDisplayUUID)(int32_t, CFStringRef);
+typedef CGError (*fn_SLSTransactionMoveWindowWithGroup)(void *transaction, uint32_t wid, CGPoint delta);
+typedef void (*fn_SLSTransactionClearWindowLockedBounds)(void *transaction, uint32_t wid);
+typedef CGError (*fn_CopyDisplayUUID)(CGDirectDisplayID, CFUUIDRef *);
+typedef CFDictionaryRef (*fn_SLSCopyDisplayInfoDictionary)(CGDirectDisplayID);
+typedef CGError (*fn_SLSBeginDisplayConfiguration)(CGSDisplayConfigRef *);
+typedef CGError (*fn_SLSConfigureDisplayOrigin)(CGSDisplayConfigRef, CGDirectDisplayID, int32_t, int32_t);
+typedef CGError (*fn_SLSCompleteDisplayConfiguration)(CGSDisplayConfigRef, CGConfigureOption);
+typedef CGError (*fn_SLSCancelDisplayConfiguration)(CGSDisplayConfigRef);
+typedef CGError (*fn_SLRestorePermanentDisplayConfiguration)(void);
+typedef CGError (*fn_SLSGetDisplayMenubarHeight)(CGDirectDisplayID, int32_t *);
+typedef CGError (*fn_SLSSetDockRectWithReason)(int32_t, CGRect, int32_t);
 typedef CGError (*fn_SLSSetUniversalOwner)(int32_t);
 typedef CGError (*fn_SLSSetOtherUniversalConnection)(int32_t, int32_t);
 typedef void (*fn_SLSTransactionSetWindowSystemLevel)(void *, uint32_t, int32_t);
+typedef void (*fn_SLSTransactionSetWindowTrustedForObscuring)(void *, uint32_t, Boolean);
+typedef CGError (*fn_SLSWindowSetTrustedForObscuring)(int32_t, uint32_t);
+typedef void (*fn_SLSTransactionSetWindowTouchCornerResizeRegion)(void *, uint32_t, CFTypeRef);
+typedef void (*fn_SLSTransactionSetWindowTransform3D)(void *, uint32_t, const void *);
+typedef CFDictionaryRef (*fn_SLSWindowDescriptionDictionaryCreateCleansedCopy)(CFDictionaryRef, uint32_t);
+typedef CFArrayRef (*fn_SLSWindowDescriptionArrayCreateCleansedCopy)(CFArrayRef, uint32_t);
+typedef SLSLegacyCursorData (*fn_SLSCopyLegacyCursorData)(void);
+typedef CFTypeRef (*fn_SLSGetCornerTouchResizeRegionLegacy)(uint32_t);
+typedef CGError (*fn_SLSLegacyCursorDataTransformLayerToISpace)(void *, void *);
 typedef CGError (*fn_CGSAddWindowToWindowMovementGroup)(int32_t, uint32_t, uint32_t);
 typedef CGError (*fn_CGSRemoveWindowFromWindowMovementGroup)(int32_t, uint32_t, uint32_t);
 typedef CGError (*fn_CGSConnectionGetPID)(int32_t, pid_t *);
 typedef void* (*fn_CGSConnectionByID)(int32_t);
-typedef AXError (*fn_AXUIElementGetWindow)(AXUIElementRef, CGWindowID *);
+typedef CGError (*fn_SLSCaptureWindowsContentsToRectWithOptions)(int32_t, const uint32_t *, bool, CGRect, uint32_t, CGImageRef *);
+typedef CFArrayRef (*fn_SLSHWCaptureWindowListInRect)(int32_t, const uint32_t *, uint32_t, uint32_t, CGRect);
+typedef void (*fn_SACLockScreenImmediate)(void);
+typedef double (*fn_SLSSecondsSinceLastInputEvent)(uint32_t);
+typedef CGError (*fn_DisplayServicesSetPowerMode)(CGDirectDisplayID, int);
+typedef int (*fn_DisplayServicesGetPowerMode)(CGDirectDisplayID);
+typedef CGError (*fn_SLSDisplayManagerRequestDisplaysIdle)(void);
+typedef void (*fn_SLSTransactionSetWindowCornerRadius)(void *, uint32_t, double);
+typedef void (*fn_SLSTransactionSetWindowContentBlurRadius)(void *, uint32_t, double);
+typedef void (*fn_SLSTransactionSetWindowBrightness)(void *, uint32_t, float);
+typedef CGError (*fn_SLSSetWindowListBrightness)(int32_t, const uint32_t *, const float *, uint32_t);
+typedef CGError (*fn_SLSSetWindowShadowAndRimParameters)(int32_t, uint32_t, double, double, double, double, double);
 
 static fn_GetConnectionID                  s_fn_GetConnectionID = NULL;
 static fn_GetActiveSpace                   s_fn_GetActiveSpace = NULL;
@@ -96,19 +128,115 @@ static fn_SLSTransactionSetWindowTransform s_fn_SLSTransactionSetWindowTransform
 static fn_SLSTransactionSetWindowAlpha     s_fn_SLSTransactionSetWindowAlpha = NULL;
 static fn_TransactionMoveWindowsToSpace    s_fn_TransactionMoveWindowsToSpace = NULL;
 static fn_SLSTransactionSetWindowLockedBounds s_fn_SLSTransactionSetWindowLockedBounds = NULL;
+static fn_SLSTransactionMoveWindowWithGroup s_fn_SLSTransactionMoveWindowWithGroup = NULL;
+static fn_SLSTransactionClearWindowLockedBounds s_fn_SLSTransactionClearWindowLockedBounds = NULL;
 static fn_CopyDisplayUUID                  s_fn_CopyDisplayUUID = NULL;
 static fn_SLSSetUniversalOwner             s_fn_SLSSetUniversalOwner = NULL;
 static fn_SLSSetOtherUniversalConnection   s_fn_SLSSetOtherUniversalConnection = NULL;
 static fn_SLSTransactionSetWindowSystemLevel s_fn_SLSTransactionSetWindowSystemLevel = NULL;
+static fn_SLSTransactionSetWindowTrustedForObscuring s_fn_SLSTransactionSetWindowTrustedForObscuring = NULL;
+static fn_SLSWindowSetTrustedForObscuring  s_fn_SLSWindowSetTrustedForObscuring = NULL;
+static fn_SLSTransactionSetWindowTouchCornerResizeRegion s_fn_SLSTransactionSetWindowTouchCornerResizeRegion = NULL;
+static fn_SLSTransactionSetWindowTransform3D s_fn_SLSTransactionSetWindowTransform3D = NULL;
+static fn_SLSWindowDescriptionDictionaryCreateCleansedCopy s_fn_SLSWindowDescriptionDictionaryCreateCleansedCopy = NULL;
+static fn_SLSWindowDescriptionArrayCreateCleansedCopy s_fn_SLSWindowDescriptionArrayCreateCleansedCopy = NULL;
+static fn_SLSCopyLegacyCursorData          s_fn_SLSCopyLegacyCursorData = NULL;
+static fn_SLSGetCornerTouchResizeRegionLegacy s_fn_SLSGetCornerTouchResizeRegionLegacy = NULL;
+static fn_SLSLegacyCursorDataTransformLayerToISpace s_fn_SLSLegacyCursorDataTransformLayerToISpace = NULL;
 static fn_CGSAddWindowToWindowMovementGroup s_fn_CGSAddWindowToWindowMovementGroup = NULL;
 static fn_CGSRemoveWindowFromWindowMovementGroup s_fn_CGSRemoveWindowFromWindowMovementGroup = NULL;
 static fn_CGSConnectionGetPID              s_fn_CGSConnectionGetPID = NULL;
 static fn_CGSConnectionByID                s_fn_CGSConnectionByID = NULL;
-static fn_AXUIElementGetWindow             s_fn_AXUIElementGetWindow = NULL;
+
+/* Function pointer typedefs for Window Query and Corner Radii */
+typedef void* (*fn_SLSWindowQueryCreate)(CFDictionaryRef);
+typedef void* (*fn_SLSWindowQueryRun)(int32_t, void*, uint64_t);
+typedef void* (*fn_SLSWindowQueryResultCopyWindows)(void*);
+typedef int32_t (*fn_SLSWindowIteratorGetCount)(void*);
+typedef uint32_t (*fn_SLSWindowIteratorGetWindowID)(void*, int32_t);
+typedef CFArrayRef (*fn_SLSWindowIteratorGetResolvedCornerRadii)(void*, int32_t);
+typedef bool (*fn_SLSWindowIteratorAdvance)(void*);
+
+/* Function pointer typedefs for Connection Notifications */
+typedef CGError (*fn_CGSRegisterConnectionNotifyProc)(int32_t, OmniWindowNotifyProc, uint32_t, void*);
+typedef CGError (*fn_CGSRemoveConnectionNotifyProc)(int32_t, OmniWindowNotifyProc, uint32_t, void*);
+typedef CGError (*fn_SLSRequestNotificationsForWindows)(int32_t, const uint32_t*, int32_t);
+
+/* Function pointer typedefs for Window Movement, Shaping & Fronting SPIs */
+typedef CGError (*fn_SLSMoveWindow)(int32_t, uint32_t, const CGPoint *);
+typedef CGError (*fn_SLSMoveWindowWithGroup)(int32_t, uint32_t, const CGPoint *);
+typedef CGError (*fn_SLSSetWindowShape)(int32_t, uint32_t, float, float, CFTypeRef);
+typedef CGError (*fn_CGSNewRegionWithRect)(const CGRect *, CFTypeRef *);
+typedef CGError (*fn_SLPSSetFrontProcessWithOptions)(ProcessSerialNumber *, uint32_t, uint32_t);
+typedef OSStatus (*fn_GetProcessForPID)(pid_t, ProcessSerialNumber *);
+typedef CGError (*fn_SLSSpaceSetFrontPSN)(int32_t, uint64_t, ProcessSerialNumber);
+typedef uint64_t (*fn_SLSWindowIteratorGetTags)(void*, int32_t);
+typedef uint32_t (*fn_SLSWindowIteratorGetParentID)(void*, int32_t);
+typedef CGError (*fn_SLPSPostEventRecordTo)(ProcessSerialNumber *, const uint8_t *);
+typedef CGError (*fn_SLSGetSymbolicHotKeyValue)(uint32_t, uint16_t *, uint16_t *, uint32_t *);
+typedef bool (*fn_SLSIsSymbolicHotKeyEnabled)(uint32_t);
+typedef CGError (*fn_SLSSetSymbolicHotKeyEnabled)(uint32_t, bool);
+typedef CGError (*fn_SLSGetSymbolicHotKeyValuesAndStates)(const uint32_t *, uint32_t, uint16_t *, uint16_t *, uint32_t *, unsigned char *);
+typedef int32_t (*fn_SLSSpaceGetType)(int32_t, uint64_t);
+typedef CGError (*fn_SLSWarpCursorPosition)(int32_t, float, float);
+typedef CGError (*fn_SLSSetMouseFocusWindow)(int32_t, uint32_t);
+typedef CGError (*fn_SLSTakeMouseFocusTracking)(bool, ...);
+
+static fn_SLSWindowQueryCreate                  s_fn_SLSWindowQueryCreate = NULL;
+static fn_SLSWindowQueryRun                     s_fn_SLSWindowQueryRun = NULL;
+static fn_SLSWindowQueryResultCopyWindows       s_fn_SLSWindowQueryResultCopyWindows = NULL;
+static fn_SLSWindowIteratorGetCount             s_fn_SLSWindowIteratorGetCount = NULL;
+static fn_SLSWindowIteratorGetWindowID          s_fn_SLSWindowIteratorGetWindowID = NULL;
+static fn_SLSWindowIteratorGetResolvedCornerRadii s_fn_SLSWindowIteratorGetResolvedCornerRadii = NULL;
+static fn_SLSWindowIteratorAdvance              s_fn_SLSWindowIteratorAdvance = NULL;
+
+static fn_CGSRegisterConnectionNotifyProc       s_fn_CGSRegisterConnectionNotifyProc = NULL;
+static fn_CGSRemoveConnectionNotifyProc          s_fn_CGSRemoveConnectionNotifyProc = NULL;
+static fn_SLSRequestNotificationsForWindows      s_fn_SLSRequestNotificationsForWindows = NULL;
+
+static fn_SLSMoveWindow                   s_fn_SLSMoveWindow = NULL;
+static fn_SLSMoveWindowWithGroup          s_fn_SLSMoveWindowWithGroup = NULL;
+static fn_SLSSetWindowShape               s_fn_SLSSetWindowShape = NULL;
+static fn_CGSNewRegionWithRect            s_fn_CGSNewRegionWithRect = NULL;
+static fn_SLPSSetFrontProcessWithOptions  s_fn_SLPSSetFrontProcessWithOptions = NULL;
+static fn_GetProcessForPID                s_fn_GetProcessForPID = NULL;
+static fn_SLSSpaceSetFrontPSN             s_fn_SLSSpaceSetFrontPSN = NULL;
+static fn_SLSWindowIteratorGetTags        s_fn_SLSWindowIteratorGetTags = NULL;
+static fn_SLSWindowIteratorGetParentID    s_fn_SLSWindowIteratorGetParentID = NULL;
+static fn_SLPSPostEventRecordTo           s_fn_SLPSPostEventRecordTo = NULL;
+static fn_SLSGetSymbolicHotKeyValue       s_fn_SLSGetSymbolicHotKeyValue = NULL;
+static fn_SLSIsSymbolicHotKeyEnabled      s_fn_SLSIsSymbolicHotKeyEnabled = NULL;
+static fn_SLSSetSymbolicHotKeyEnabled     s_fn_SLSSetSymbolicHotKeyEnabled = NULL;
+static fn_SLSGetSymbolicHotKeyValuesAndStates s_fn_SLSGetSymbolicHotKeyValuesAndStates = NULL;
+static fn_SLSSpaceGetType                 s_fn_SLSSpaceGetType = NULL;
+static fn_SLSWarpCursorPosition            s_fn_SLSWarpCursorPosition = NULL;
+static fn_SLSSetMouseFocusWindow           s_fn_SLSSetMouseFocusWindow = NULL;
+static fn_SLSTakeMouseFocusTracking        s_fn_SLSTakeMouseFocusTracking = NULL;
+static fn_SLSCopyDisplayInfoDictionary    s_fn_SLSCopyDisplayInfoDictionary = NULL;
+static fn_SLSBeginDisplayConfiguration    s_fn_SLSBeginDisplayConfiguration = NULL;
+static fn_SLSConfigureDisplayOrigin       s_fn_SLSConfigureDisplayOrigin = NULL;
+static fn_SLSCompleteDisplayConfiguration s_fn_SLSCompleteDisplayConfiguration = NULL;
+static fn_SLSCancelDisplayConfiguration   s_fn_SLSCancelDisplayConfiguration = NULL;
+static fn_SLRestorePermanentDisplayConfiguration s_fn_SLRestorePermanentDisplayConfiguration = NULL;
+static fn_SLSGetDisplayMenubarHeight      s_fn_SLSGetDisplayMenubarHeight = NULL;
+static fn_SLSSetDockRectWithReason        s_fn_SLSSetDockRectWithReason = NULL;
+static fn_SLSCaptureWindowsContentsToRectWithOptions s_fn_SLSCaptureWindowsContentsToRectWithOptions = NULL;
+static fn_SLSHWCaptureWindowListInRect    s_fn_SLSHWCaptureWindowListInRect = NULL;
+static fn_SACLockScreenImmediate          s_fn_SACLockScreenImmediate = NULL;
+static fn_SLSSecondsSinceLastInputEvent   s_fn_SLSSecondsSinceLastInputEvent = NULL;
+static fn_DisplayServicesSetPowerMode     s_fn_DisplayServicesSetPowerMode = NULL;
+static fn_DisplayServicesGetPowerMode     s_fn_DisplayServicesGetPowerMode = NULL;
+static fn_SLSDisplayManagerRequestDisplaysIdle s_fn_SLSDisplayManagerRequestDisplaysIdle = NULL;
+static fn_SLSTransactionSetWindowCornerRadius s_fn_SLSTransactionSetWindowCornerRadius = NULL;
+static fn_SLSTransactionSetWindowContentBlurRadius s_fn_SLSTransactionSetWindowContentBlurRadius = NULL;
+static fn_SLSTransactionSetWindowBrightness s_fn_SLSTransactionSetWindowBrightness = NULL;
+static fn_SLSSetWindowListBrightness      s_fn_SLSSetWindowListBrightness = NULL;
+static fn_SLSSetWindowShadowAndRimParameters s_fn_SLSSetWindowShadowAndRimParameters = NULL;
+
+static _Atomic(uint64_t) s_ax_mutation_count = 0;
 
 static pthread_once_t s_symbols_init_once = PTHREAD_ONCE_INIT;
 static pthread_once_t s_cgs_conn_init_once = PTHREAD_ONCE_INIT;
-static pthread_once_t s_ax_init_once = PTHREAD_ONCE_INIT;
 
 static void* resolve_with_fallbacks(const char *primary, const char *secondary) {
     void *sym = OmniBridge_ResolveSkyLightSymbol(primary);
@@ -134,31 +262,154 @@ static void OmniBridge_InitAllSymbolsInternal(void) {
     s_fn_SLSTransactionSetWindowAlpha = (fn_SLSTransactionSetWindowAlpha)resolve_with_fallbacks("SLSTransactionSetWindowAlpha", NULL);
     s_fn_TransactionMoveWindowsToSpace = (fn_TransactionMoveWindowsToSpace)resolve_with_fallbacks("SLSTransactionMoveWindowsToManagedSpace", "SLSTransactionMoveWindowsToSpace");
     s_fn_SLSTransactionSetWindowLockedBounds = (fn_SLSTransactionSetWindowLockedBounds)resolve_with_fallbacks("SLSTransactionSetWindowLockedBounds", NULL);
+    s_fn_SLSTransactionMoveWindowWithGroup = (fn_SLSTransactionMoveWindowWithGroup)resolve_with_fallbacks("SLSTransactionMoveWindowWithGroup", NULL);
+    s_fn_SLSTransactionClearWindowLockedBounds = (fn_SLSTransactionClearWindowLockedBounds)resolve_with_fallbacks("SLSTransactionClearWindowLockedBounds", NULL);
     s_fn_CopyDisplayUUID = (fn_CopyDisplayUUID)resolve_with_fallbacks("SLSCopyDisplayUUID", "CGSCopyDisplayUUID");
     s_fn_SLSSetUniversalOwner = (fn_SLSSetUniversalOwner)resolve_with_fallbacks("SLSSetUniversalOwner", "CGSSetUniversalOwner");
     s_fn_SLSSetOtherUniversalConnection = (fn_SLSSetOtherUniversalConnection)resolve_with_fallbacks("SLSSetOtherUniversalConnection", "CGSSetOtherUniversalConnection");
     s_fn_SLSTransactionSetWindowSystemLevel = (fn_SLSTransactionSetWindowSystemLevel)resolve_with_fallbacks("SLSTransactionSetWindowSystemLevel", NULL);
+    s_fn_SLSTransactionSetWindowTrustedForObscuring = (fn_SLSTransactionSetWindowTrustedForObscuring)resolve_with_fallbacks("SLSTransactionSetWindowTrustedForObscuring", "_SLSTransactionSetWindowTrustedForObscuring");
+    s_fn_SLSWindowSetTrustedForObscuring = (fn_SLSWindowSetTrustedForObscuring)resolve_with_fallbacks("SLSWindowSetTrustedForObscuring", "_SLSWindowSetTrustedForObscuring");
+    s_fn_SLSTransactionSetWindowTouchCornerResizeRegion = (fn_SLSTransactionSetWindowTouchCornerResizeRegion)resolve_with_fallbacks("SLSTransactionSetWindowTouchCornerResizeRegion", "SLSTransactionSetWindowDirectTouchResizeEventShape");
+    if (!s_fn_SLSTransactionSetWindowTouchCornerResizeRegion) {
+        s_fn_SLSTransactionSetWindowTouchCornerResizeRegion = (fn_SLSTransactionSetWindowTouchCornerResizeRegion)resolve_with_fallbacks("_SLSTransactionSetWindowTouchCornerResizeRegion", NULL);
+    }
+    s_fn_SLSTransactionSetWindowTransform3D = (fn_SLSTransactionSetWindowTransform3D)resolve_with_fallbacks("SLSTransactionSetWindowTransform3D", "_SLSTransactionSetWindowTransform3D");
+    s_fn_SLSWindowDescriptionDictionaryCreateCleansedCopy = (fn_SLSWindowDescriptionDictionaryCreateCleansedCopy)resolve_with_fallbacks("SLSWindowDescriptionDictionaryCreateCleansedCopy", "SLSWindowDescriptionCreateCleansedCopyStrippingRestrictedValues");
+    s_fn_SLSWindowDescriptionArrayCreateCleansedCopy = (fn_SLSWindowDescriptionArrayCreateCleansedCopy)resolve_with_fallbacks("SLSWindowDescriptionArrayCreateCleansedCopy", "SLSWindowDescriptionArrayCreateCleansedCopyStrippingDefaultUncapturable");
+    s_fn_SLSCopyLegacyCursorData = (fn_SLSCopyLegacyCursorData)resolve_with_fallbacks("SLSCopyLegacyCursorData", "_SLSCopyLegacyCursorData");
+    s_fn_SLSGetCornerTouchResizeRegionLegacy = (fn_SLSGetCornerTouchResizeRegionLegacy)resolve_with_fallbacks("SLSGetCornerTouchResizeRegionLegacy", "_SLSGetCornerTouchResizeRegionLegacy");
+    s_fn_SLSLegacyCursorDataTransformLayerToISpace = (fn_SLSLegacyCursorDataTransformLayerToISpace)resolve_with_fallbacks("SLSLegacyCursorDataTransformLayerToISpace", "_SLSLegacyCursorDataTransformLayerToISpace");
     s_fn_CGSAddWindowToWindowMovementGroup = (fn_CGSAddWindowToWindowMovementGroup)resolve_with_fallbacks("SLSAddWindowToWindowMovementGroup", "CGSAddWindowToWindowMovementGroup");
     s_fn_CGSRemoveWindowFromWindowMovementGroup = (fn_CGSRemoveWindowFromWindowMovementGroup)resolve_with_fallbacks("SLSRemoveWindowFromWindowMovementGroup", "CGSRemoveWindowFromWindowMovementGroup");
     s_fn_CGSConnectionGetPID = (fn_CGSConnectionGetPID)resolve_with_fallbacks("SLSConnectionGetPID", "CGSConnectionGetPID");
-}
 
-static void OmniBridge_InitAXSymbolsInternal(void) {
+    s_fn_SLSWindowQueryCreate = (fn_SLSWindowQueryCreate)resolve_with_fallbacks("SLSWindowQueryCreate", "CGSWindowQueryCreate");
+    s_fn_SLSWindowQueryRun = (fn_SLSWindowQueryRun)resolve_with_fallbacks("SLSWindowQueryRun", "CGSWindowQueryRun");
+    s_fn_SLSWindowQueryResultCopyWindows = (fn_SLSWindowQueryResultCopyWindows)resolve_with_fallbacks("SLSWindowQueryResultCopyWindows", NULL);
+    s_fn_SLSWindowIteratorGetCount = (fn_SLSWindowIteratorGetCount)resolve_with_fallbacks("SLSWindowIteratorGetCount", NULL);
+    s_fn_SLSWindowIteratorGetWindowID = (fn_SLSWindowIteratorGetWindowID)resolve_with_fallbacks("SLSWindowIteratorGetWindowID", NULL);
+    s_fn_SLSWindowIteratorGetResolvedCornerRadii = (fn_SLSWindowIteratorGetResolvedCornerRadii)resolve_with_fallbacks("SLSWindowIteratorGetResolvedCornerRadii", NULL);
+    s_fn_SLSWindowIteratorAdvance = (fn_SLSWindowIteratorAdvance)resolve_with_fallbacks("SLSWindowIteratorAdvance", NULL);
+
+    s_fn_CGSRegisterConnectionNotifyProc = (fn_CGSRegisterConnectionNotifyProc)resolve_with_fallbacks("CGSRegisterConnectionNotifyProc", "SLSRegisterConnectionNotifyProc");
+    s_fn_CGSRemoveConnectionNotifyProc = (fn_CGSRemoveConnectionNotifyProc)resolve_with_fallbacks("CGSRemoveConnectionNotifyProc", "SLSRemoveConnectionNotifyProc");
+    s_fn_SLSRequestNotificationsForWindows = (fn_SLSRequestNotificationsForWindows)resolve_with_fallbacks("SLSRequestNotificationsForWindows", "CGSRequestNotificationsForWindows");
+
+    s_fn_SLSMoveWindow = (fn_SLSMoveWindow)resolve_with_fallbacks("SLSMoveWindow", "CGSMoveWindow");
+    s_fn_SLSMoveWindowWithGroup = (fn_SLSMoveWindowWithGroup)resolve_with_fallbacks("SLSMoveWindowWithGroup", "CGSMoveWindowWithGroup");
+    s_fn_SLSSetWindowShape = (fn_SLSSetWindowShape)resolve_with_fallbacks("SLSSetWindowShape", "CGSSetWindowShape");
+    s_fn_CGSNewRegionWithRect = (fn_CGSNewRegionWithRect)resolve_with_fallbacks("CGSNewRegionWithRect", "SLSNewRegionWithRect");
+    s_fn_SLPSSetFrontProcessWithOptions = (fn_SLPSSetFrontProcessWithOptions)resolve_with_fallbacks("_SLPSSetFrontProcessWithOptions", "SLPSSetFrontProcessWithOptions");
+    if (!s_fn_SLPSSetFrontProcessWithOptions) {
+        s_fn_SLPSSetFrontProcessWithOptions = (fn_SLPSSetFrontProcessWithOptions)dlsym(RTLD_DEFAULT, "_SLPSSetFrontProcessWithOptions");
+        if (!s_fn_SLPSSetFrontProcessWithOptions) {
+            s_fn_SLPSSetFrontProcessWithOptions = (fn_SLPSSetFrontProcessWithOptions)dlsym(RTLD_DEFAULT, "SLPSSetFrontProcessWithOptions");
+        }
+    }
+    s_fn_SLSSpaceSetFrontPSN = (fn_SLSSpaceSetFrontPSN)resolve_with_fallbacks("SLSSpaceSetFrontPSN", "CGSSpaceSetFrontPSN");
+    s_fn_SLSWindowIteratorGetTags = (fn_SLSWindowIteratorGetTags)resolve_with_fallbacks("SLSWindowIteratorGetTags", "CGSWindowIteratorGetTags");
+    s_fn_SLSWindowIteratorGetParentID = (fn_SLSWindowIteratorGetParentID)resolve_with_fallbacks("SLSWindowIteratorGetParentID", "CGSWindowIteratorGetParentID");
+
+    s_fn_SLPSPostEventRecordTo = (fn_SLPSPostEventRecordTo)resolve_with_fallbacks("SLPSPostEventRecordTo", "_SLPSPostEventRecordTo");
+    if (!s_fn_SLPSPostEventRecordTo) {
+        s_fn_SLPSPostEventRecordTo = (fn_SLPSPostEventRecordTo)dlsym(RTLD_DEFAULT, "SLPSPostEventRecordTo");
+        if (!s_fn_SLPSPostEventRecordTo) {
+            s_fn_SLPSPostEventRecordTo = (fn_SLPSPostEventRecordTo)dlsym(RTLD_DEFAULT, "_SLPSPostEventRecordTo");
+        }
+    }
+    s_fn_SLSGetSymbolicHotKeyValue = (fn_SLSGetSymbolicHotKeyValue)resolve_with_fallbacks("SLSGetSymbolicHotKeyValue", "CGSGetSymbolicHotKeyValue");
+    s_fn_SLSIsSymbolicHotKeyEnabled = (fn_SLSIsSymbolicHotKeyEnabled)resolve_with_fallbacks("SLSIsSymbolicHotKeyEnabled", "CGSIsSymbolicHotKeyEnabled");
+    s_fn_SLSSetSymbolicHotKeyEnabled = (fn_SLSSetSymbolicHotKeyEnabled)resolve_with_fallbacks("SLSSetSymbolicHotKeyEnabled", "CGSSetSymbolicHotKeyEnabled");
+    s_fn_SLSGetSymbolicHotKeyValuesAndStates = (fn_SLSGetSymbolicHotKeyValuesAndStates)resolve_with_fallbacks("SLSGetSymbolicHotKeyValuesAndStates", "CGSGetSymbolicHotKeyValuesAndStates");
+    s_fn_SLSSpaceGetType = (fn_SLSSpaceGetType)resolve_with_fallbacks("SLSSpaceGetType", "CGSSpaceGetType");
+    s_fn_SLSWarpCursorPosition = (fn_SLSWarpCursorPosition)resolve_with_fallbacks("SLSWarpCursorPosition", "CGSWarpCursorPosition");
+    if (!s_fn_SLSWarpCursorPosition) {
+        s_fn_SLSWarpCursorPosition = (fn_SLSWarpCursorPosition)resolve_with_fallbacks("_SLSWarpCursorPosition", "_CGSWarpCursorPosition");
+    }
+    s_fn_SLSSetMouseFocusWindow = (fn_SLSSetMouseFocusWindow)resolve_with_fallbacks("SLSSetMouseFocusWindow", "CGSSetMouseFocusWindow");
+    if (!s_fn_SLSSetMouseFocusWindow) {
+        s_fn_SLSSetMouseFocusWindow = (fn_SLSSetMouseFocusWindow)resolve_with_fallbacks("_SLSSetMouseFocusWindow", "_CGSSetMouseFocusWindow");
+    }
+    s_fn_SLSTakeMouseFocusTracking = (fn_SLSTakeMouseFocusTracking)resolve_with_fallbacks("SLSTakeMouseFocusTracking", "_SLSTakeMouseFocusTracking");
+    if (!s_fn_SLSTakeMouseFocusTracking) {
+        s_fn_SLSTakeMouseFocusTracking = (fn_SLSTakeMouseFocusTracking)resolve_with_fallbacks("CGSTakeMouseFocusTracking", "_CGSTakeMouseFocusTracking");
+    }
+
+    s_fn_SLSCopyDisplayInfoDictionary = (fn_SLSCopyDisplayInfoDictionary)resolve_with_fallbacks("SLSCopyDisplayInfoDictionary", "CGSCopyDisplayInfoDictionary");
+    s_fn_SLSBeginDisplayConfiguration = (fn_SLSBeginDisplayConfiguration)resolve_with_fallbacks("SLSBeginDisplayConfiguration", "CGSBeginDisplayConfiguration");
+    s_fn_SLSConfigureDisplayOrigin = (fn_SLSConfigureDisplayOrigin)resolve_with_fallbacks("SLSConfigureDisplayOrigin", "CGSConfigureDisplayOrigin");
+    s_fn_SLSCompleteDisplayConfiguration = (fn_SLSCompleteDisplayConfiguration)resolve_with_fallbacks("SLSCompleteDisplayConfiguration", "CGSCompleteDisplayConfiguration");
+    s_fn_SLSCancelDisplayConfiguration = (fn_SLSCancelDisplayConfiguration)resolve_with_fallbacks("SLSCancelDisplayConfiguration", "CGSCancelDisplayConfiguration");
+    s_fn_SLRestorePermanentDisplayConfiguration = (fn_SLRestorePermanentDisplayConfiguration)resolve_with_fallbacks("SLRestorePermanentDisplayConfiguration", "SLSRestorePermanentDisplayConfiguration");
+    s_fn_SLSGetDisplayMenubarHeight = (fn_SLSGetDisplayMenubarHeight)resolve_with_fallbacks("SLSGetDisplayMenubarHeight", "CGSGetDisplayMenubarHeight");
+    s_fn_SLSSetDockRectWithReason = (fn_SLSSetDockRectWithReason)resolve_with_fallbacks("SLSSetDockRectWithReason", "CGSSetDockRectWithReason");
+
+    s_fn_SLSCaptureWindowsContentsToRectWithOptions = (fn_SLSCaptureWindowsContentsToRectWithOptions)resolve_with_fallbacks("SLSCaptureWindowsContentsToRectWithOptions", "_SLSCaptureWindowsContentsToRectWithOptions");
+    s_fn_SLSHWCaptureWindowListInRect = (fn_SLSHWCaptureWindowListInRect)resolve_with_fallbacks("SLSHWCaptureWindowListInRect", "_SLSHWCaptureWindowListInRect");
+
+    void *login_handle = dlopen("/System/Library/PrivateFrameworks/login.framework/login", RTLD_LAZY | RTLD_GLOBAL);
+    if (login_handle) {
+        s_fn_SACLockScreenImmediate = (fn_SACLockScreenImmediate)dlsym(login_handle, "SACLockScreenImmediate");
+        if (!s_fn_SACLockScreenImmediate) {
+            s_fn_SACLockScreenImmediate = (fn_SACLockScreenImmediate)dlsym(login_handle, "_SACLockScreenImmediate");
+        }
+    }
+    if (!s_fn_SACLockScreenImmediate) {
+        s_fn_SACLockScreenImmediate = (fn_SACLockScreenImmediate)dlsym(RTLD_DEFAULT, "SACLockScreenImmediate");
+        if (!s_fn_SACLockScreenImmediate) {
+            s_fn_SACLockScreenImmediate = (fn_SACLockScreenImmediate)dlsym(RTLD_DEFAULT, "_SACLockScreenImmediate");
+        }
+    }
+
+    s_fn_SLSSecondsSinceLastInputEvent = (fn_SLSSecondsSinceLastInputEvent)resolve_with_fallbacks("SLSSecondsSinceLastInputEvent", "_SLSSecondsSinceLastInputEvent");
+    if (!s_fn_SLSSecondsSinceLastInputEvent) {
+        s_fn_SLSSecondsSinceLastInputEvent = (fn_SLSSecondsSinceLastInputEvent)resolve_with_fallbacks("CGSSecondsSinceLastInputEvent", "_CGSSecondsSinceLastInputEvent");
+    }
+
+    void *ds_handle = dlopen("/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices", RTLD_LAZY | RTLD_GLOBAL);
+    if (ds_handle) {
+        s_fn_DisplayServicesSetPowerMode = (fn_DisplayServicesSetPowerMode)dlsym(ds_handle, "DisplayServicesSetPowerMode");
+        if (!s_fn_DisplayServicesSetPowerMode) {
+            s_fn_DisplayServicesSetPowerMode = (fn_DisplayServicesSetPowerMode)dlsym(ds_handle, "_DisplayServicesSetPowerMode");
+        }
+        s_fn_DisplayServicesGetPowerMode = (fn_DisplayServicesGetPowerMode)dlsym(ds_handle, "DisplayServicesGetPowerMode");
+        if (!s_fn_DisplayServicesGetPowerMode) {
+            s_fn_DisplayServicesGetPowerMode = (fn_DisplayServicesGetPowerMode)dlsym(ds_handle, "_DisplayServicesGetPowerMode");
+        }
+    }
+    if (!s_fn_DisplayServicesSetPowerMode) {
+        s_fn_DisplayServicesSetPowerMode = (fn_DisplayServicesSetPowerMode)dlsym(RTLD_DEFAULT, "DisplayServicesSetPowerMode");
+    }
+    if (!s_fn_DisplayServicesGetPowerMode) {
+        s_fn_DisplayServicesGetPowerMode = (fn_DisplayServicesGetPowerMode)dlsym(RTLD_DEFAULT, "DisplayServicesGetPowerMode");
+    }
+
+    s_fn_SLSDisplayManagerRequestDisplaysIdle = (fn_SLSDisplayManagerRequestDisplaysIdle)resolve_with_fallbacks("SLSDisplayManagerRequestDisplaysIdle", "_SLSDisplayManagerRequestDisplaysIdle");
+
+    s_fn_SLSTransactionSetWindowCornerRadius = (fn_SLSTransactionSetWindowCornerRadius)resolve_with_fallbacks("SLSTransactionSetWindowCornerRadius", "_SLSTransactionSetWindowCornerRadius");
+    s_fn_SLSTransactionSetWindowContentBlurRadius = (fn_SLSTransactionSetWindowContentBlurRadius)resolve_with_fallbacks("SLSTransactionSetWindowContentBlurRadius", "_SLSTransactionSetWindowContentBlurRadius");
+    s_fn_SLSTransactionSetWindowBrightness = (fn_SLSTransactionSetWindowBrightness)resolve_with_fallbacks("SLSTransactionSetWindowBrightness", "_SLSTransactionSetWindowBrightness");
+    s_fn_SLSSetWindowListBrightness = (fn_SLSSetWindowListBrightness)resolve_with_fallbacks("SLSSetWindowListBrightness", "_SLSSetWindowListBrightness");
+    s_fn_SLSSetWindowShadowAndRimParameters = (fn_SLSSetWindowShadowAndRimParameters)resolve_with_fallbacks("SLSSetWindowShadowAndRimParameters", "_SLSSetWindowShadowAndRimParameters");
+
     void *hiservices = dlopen("/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/HIServices", RTLD_LAZY | RTLD_GLOBAL);
     if (hiservices) {
-        s_fn_AXUIElementGetWindow = (fn_AXUIElementGetWindow)dlsym(hiservices, "_AXUIElementGetWindow");
+        s_fn_GetProcessForPID = (fn_GetProcessForPID)dlsym(hiservices, "GetProcessForPID");
+        if (!s_fn_GetProcessForPID) {
+            s_fn_GetProcessForPID = (fn_GetProcessForPID)dlsym(hiservices, "_GetProcessForPID");
+        }
     }
-    if (!s_fn_AXUIElementGetWindow) {
-        s_fn_AXUIElementGetWindow = (fn_AXUIElementGetWindow)dlsym(RTLD_DEFAULT, "_AXUIElementGetWindow");
+    if (!s_fn_GetProcessForPID) {
+        s_fn_GetProcessForPID = (fn_GetProcessForPID)dlsym(RTLD_DEFAULT, "GetProcessForPID");
+        if (!s_fn_GetProcessForPID) {
+            s_fn_GetProcessForPID = (fn_GetProcessForPID)dlsym(RTLD_DEFAULT, "_GetProcessForPID");
+        }
     }
 }
 
 static inline void ensure_symbols_initialized(void) {
     pthread_once(&s_symbols_init_once, OmniBridge_InitAllSymbolsInternal);
-}
-
-static inline void ensure_ax_symbols_initialized(void) {
-    pthread_once(&s_ax_init_once, OmniBridge_InitAXSymbolsInternal);
 }
 
 #if defined(__aarch64__) || defined(__arm64__)
@@ -267,7 +518,18 @@ CGError OmniBridge_GetWindowLevel(int32_t cid, uint32_t wid, int32_t *outLevel) 
 
 CFArrayRef OmniBridge_CopyWindowsWithOptionsAndTags(int32_t cid, uint32_t owner, CFArrayRef spaces, uint32_t options, uint32_t *setTags, uint32_t *clearTags) {
     ensure_symbols_initialized();
-    return (s_fn_CopyWindowsWithOptionsAndTags && cid > 0) ? s_fn_CopyWindowsWithOptionsAndTags(cid, owner, spaces, options, setTags, clearTags) : NULL;
+    if (!s_fn_CopyWindowsWithOptionsAndTags || cid <= 0) return NULL;
+    CFArrayRef emptySpaces = NULL;
+    CFArrayRef effectiveSpaces = spaces;
+    if (!effectiveSpaces) {
+        emptySpaces = CFArrayCreate(kCFAllocatorDefault, NULL, 0, &kCFTypeArrayCallBacks);
+        effectiveSpaces = emptySpaces;
+    }
+    CFArrayRef res = s_fn_CopyWindowsWithOptionsAndTags(cid, owner, effectiveSpaces, options, setTags, clearTags);
+    if (emptySpaces) {
+        CFRelease(emptySpaces);
+    }
+    return res;
 }
 
 void* OmniBridge_TransactionCreate(int32_t cid) {
@@ -334,6 +596,30 @@ CGError OmniBridge_TransactionSetWindowLockedBounds(void *txn, uint32_t wid, CGR
     return OmniBridge_TransactionSetWindowTransform(txn, wid, 0, 0, &transform);
 }
 
+CGError OmniBridge_TransactionMoveWindowWithGroup(void *txn, uint32_t wid, CGPoint delta) {
+    if (!txn || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTransactionMoveWindowWithGroup) {
+        return s_fn_SLSTransactionMoveWindowWithGroup(txn, wid, delta);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_TransactionClearWindowLockedBounds(void *txn, uint32_t wid) {
+    if (!txn || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTransactionClearWindowLockedBounds) {
+        s_fn_SLSTransactionClearWindowLockedBounds(txn, wid);
+        return kCGErrorSuccess;
+    }
+    // Graceful fallback: reset locked bounds to zero rect
+    if (s_fn_SLSTransactionSetWindowLockedBounds) {
+        s_fn_SLSTransactionSetWindowLockedBounds(txn, wid, CGRectZero);
+        return kCGErrorSuccess;
+    }
+    return kCGErrorNotImplemented;
+}
+
 CGError OmniBridge_SetWindowTransform(int32_t cid, uint32_t wid, const CGAffineTransform *transform) {
     if (cid <= 0 || wid == 0 || !transform) return kCGErrorIllegalArgument;
     void *sym = resolve_with_fallbacks("SLSSetWindowTransform", "CGSSetWindowTransform");
@@ -347,12 +633,127 @@ CGError OmniBridge_SetWindowTransform(int32_t cid, uint32_t wid, const CGAffineT
 CGError OmniBridge_CopyDisplayUUID(CGDirectDisplayID did, CFUUIDRef *outUUID) {
     if (!outUUID) return kCGErrorIllegalArgument;
     ensure_symbols_initialized();
+    if (s_fn_CopyDisplayUUID) {
+        CGError err = s_fn_CopyDisplayUUID(did, outUUID);
+        if (err == kCGErrorSuccess && *outUUID) {
+            return kCGErrorSuccess;
+        }
+    }
     CFUUIDRef uuid = (CFUUIDRef)CGDisplayCreateUUIDFromDisplayID(did);
     if (uuid) {
         *outUUID = uuid;
         return kCGErrorSuccess;
     }
     return kCGErrorFailure;
+}
+
+CFDictionaryRef OmniBridge_CopyDisplayInfoDictionary(CGDirectDisplayID did) {
+    ensure_symbols_initialized();
+    if (s_fn_SLSCopyDisplayInfoDictionary) {
+        return s_fn_SLSCopyDisplayInfoDictionary(did);
+    }
+    return NULL;
+}
+
+CGError OmniBridge_BeginDisplayConfiguration(CGSDisplayConfigRef *outConfig) {
+    if (!outConfig) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSBeginDisplayConfiguration) {
+        return s_fn_SLSBeginDisplayConfiguration(outConfig);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_ConfigureDisplayOrigin(CGSDisplayConfigRef config, CGDirectDisplayID did, int32_t x, int32_t y) {
+    if (!config) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSConfigureDisplayOrigin) {
+        return s_fn_SLSConfigureDisplayOrigin(config, did, x, y);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_CompleteDisplayConfiguration(CGSDisplayConfigRef config, CGConfigureOption option) {
+    if (!config) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSCompleteDisplayConfiguration) {
+        return s_fn_SLSCompleteDisplayConfiguration(config, option);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_CancelDisplayConfiguration(CGSDisplayConfigRef config) {
+    if (!config) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSCancelDisplayConfiguration) {
+        return s_fn_SLSCancelDisplayConfiguration(config);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_RestorePermanentDisplayConfiguration(void) {
+    ensure_symbols_initialized();
+    if (s_fn_SLRestorePermanentDisplayConfiguration) {
+        return s_fn_SLRestorePermanentDisplayConfiguration();
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGFloat OmniBridge_GetDisplayMenubarHeight(CGDirectDisplayID did) {
+    ensure_symbols_initialized();
+    if (s_fn_SLSGetDisplayMenubarHeight) {
+        int32_t height = 0;
+        CGError err = s_fn_SLSGetDisplayMenubarHeight(did, &height);
+        if (err == kCGErrorSuccess && height > 0) {
+            return (CGFloat)height;
+        }
+    }
+    return 25.0;
+}
+
+CGError OmniBridge_SetDockRectWithReason(int32_t cid, CGRect rect, int32_t reason) {
+    if (cid <= 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSSetDockRectWithReason) {
+        return s_fn_SLSSetDockRectWithReason(cid, rect, reason);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CFDictionaryRef SLSCopyDisplayInfoDictionary(CGDirectDisplayID did) {
+    return OmniBridge_CopyDisplayInfoDictionary(did);
+}
+
+CGError SLSBeginDisplayConfiguration(CGSDisplayConfigRef *outConfig) {
+    return OmniBridge_BeginDisplayConfiguration(outConfig);
+}
+
+CGError SLSConfigureDisplayOrigin(CGSDisplayConfigRef config, CGDirectDisplayID did, int32_t x, int32_t y) {
+    return OmniBridge_ConfigureDisplayOrigin(config, did, x, y);
+}
+
+CGError SLSCompleteDisplayConfiguration(CGSDisplayConfigRef config, CGConfigureOption option) {
+    return OmniBridge_CompleteDisplayConfiguration(config, option);
+}
+
+CGError SLSCancelDisplayConfiguration(CGSDisplayConfigRef config) {
+    return OmniBridge_CancelDisplayConfiguration(config);
+}
+
+CGError SLRestorePermanentDisplayConfiguration(void) {
+    return OmniBridge_RestorePermanentDisplayConfiguration();
+}
+
+CGFloat SLSGetDisplayMenubarHeight(CGDirectDisplayID did) {
+    return OmniBridge_GetDisplayMenubarHeight(did);
+}
+
+CGError SLSSetDockRectWithReason(int32_t cid, CGRect rect, int32_t reason) {
+    return OmniBridge_SetDockRectWithReason(cid, rect, reason);
+}
+
+CGError SLSCopyDisplayUUID(CGDirectDisplayID did, CFUUIDRef *outUUID) {
+    return OmniBridge_CopyDisplayUUID(did, outUUID);
 }
 
 CGError OmniBridge_SetUniversalOwner(int32_t cid) {
@@ -397,6 +798,313 @@ CGError OmniBridge_TransactionSetWindowSystemLevel(void *txn, uint32_t wid, int3
     return kCGErrorNotImplemented;
 }
 
+CGError OmniBridge_SetWindowTrustedForObscuring(int32_t cid, uint32_t wid) {
+    if (cid <= 0 || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSWindowSetTrustedForObscuring) {
+        return s_fn_SLSWindowSetTrustedForObscuring(cid, wid);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_TransactionSetWindowTrustedForObscuring(void *txn, uint32_t wid, bool isTrusted) {
+    if (!txn || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTransactionSetWindowTrustedForObscuring) {
+        s_fn_SLSTransactionSetWindowTrustedForObscuring(txn, wid, isTrusted ? 1 : 0);
+        return kCGErrorSuccess;
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_TransactionSetWindowTouchCornerResizeRegion(void *txn, uint32_t wid, CFTypeRef region) {
+    if (!txn || wid == 0 || !region) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTransactionSetWindowTouchCornerResizeRegion) {
+        s_fn_SLSTransactionSetWindowTouchCornerResizeRegion(txn, wid, region);
+        return kCGErrorSuccess;
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_TransactionSetWindowTransform3D(void *txn, uint32_t wid, const void *transform3D) {
+    if (!txn || wid == 0 || !transform3D) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTransactionSetWindowTransform3D) {
+        s_fn_SLSTransactionSetWindowTransform3D(txn, wid, transform3D);
+        return kCGErrorSuccess;
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_TransactionSetWindowCornerRadius(void *txn, uint32_t wid, float radius) {
+    if (!txn || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTransactionSetWindowCornerRadius) {
+        s_fn_SLSTransactionSetWindowCornerRadius(txn, wid, (double)radius);
+        return kCGErrorSuccess;
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_TransactionSetWindowContentBlurRadius(void *txn, uint32_t wid, float radius) {
+    if (!txn || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTransactionSetWindowContentBlurRadius) {
+        s_fn_SLSTransactionSetWindowContentBlurRadius(txn, wid, (double)radius);
+        return kCGErrorSuccess;
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_TransactionSetWindowBrightness(void *txn, uint32_t wid, float brightness) {
+    if (!txn || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTransactionSetWindowBrightness) {
+        s_fn_SLSTransactionSetWindowBrightness(txn, wid, brightness);
+        return kCGErrorSuccess;
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_SetWindowListBrightness(int32_t cid, const uint32_t *wids, const float *brightness, uint32_t count) {
+    if (!wids || !brightness || count == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (cid <= 0 && s_fn_GetConnectionID) {
+        cid = s_fn_GetConnectionID();
+    }
+    if (s_fn_SLSSetWindowListBrightness) {
+        return s_fn_SLSSetWindowListBrightness(cid, wids, brightness, count);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_SetWindowShadowAndRimParameters(int32_t cid, uint32_t wid, double standard, double density, double radius, double shadowOffsetX, double shadowOffsetY) {
+    if (wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (cid <= 0 && s_fn_GetConnectionID) {
+        cid = s_fn_GetConnectionID();
+    }
+    if (s_fn_SLSSetWindowShadowAndRimParameters) {
+        return s_fn_SLSSetWindowShadowAndRimParameters(cid, wid, standard, density, radius, shadowOffsetX, shadowOffsetY);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CFDictionaryRef OmniBridge_WindowDescriptionDictionaryCreateCleansedCopy(CFDictionaryRef desc) {
+    if (!desc) return NULL;
+    ensure_symbols_initialized();
+    if (s_fn_SLSWindowDescriptionDictionaryCreateCleansedCopy) {
+        return s_fn_SLSWindowDescriptionDictionaryCreateCleansedCopy(desc, 3 /* kSLSWindowDescriptionCleanseDefault */);
+    }
+    return (CFDictionaryRef)CFRetain(desc);
+}
+
+CFArrayRef OmniBridge_WindowDescriptionArrayCreateCleansedCopy(CFArrayRef descArray) {
+    if (!descArray) return NULL;
+    ensure_symbols_initialized();
+    if (s_fn_SLSWindowDescriptionArrayCreateCleansedCopy) {
+        return s_fn_SLSWindowDescriptionArrayCreateCleansedCopy(descArray, 3 /* kSLSWindowDescriptionCleanseDefault */);
+    }
+    return (CFArrayRef)CFRetain(descArray);
+}
+
+CFArrayRef OmniBridge_CopyCleansedOnScreenWindowDescriptions(void) {
+    ensure_symbols_initialized();
+    ensure_cgs_connection_initialized();
+
+    int32_t cid = OmniBridge_GetConnectionID();
+    if (cid <= 0) return NULL;
+
+    CFArrayRef arr = NULL;
+    if (s_fn_SLSWindowQueryCreate && s_fn_SLSWindowQueryRun &&
+        s_fn_SLSWindowQueryResultCopyWindows && s_fn_SLSWindowIteratorGetCount &&
+        s_fn_SLSWindowIteratorGetWindowID) {
+        void *query = s_fn_SLSWindowQueryCreate(NULL);
+        if (query) {
+            void *result = s_fn_SLSWindowQueryRun(cid, query, 0);
+            CFRelease(query);
+            if (result) {
+                void *iter = s_fn_SLSWindowQueryResultCopyWindows(result);
+                if (iter) {
+                    int32_t count = s_fn_SLSWindowIteratorGetCount(iter);
+                    if (count > 0) {
+                        const void **wids = (const void **)malloc((size_t)count * sizeof(void *));
+                        if (wids) {
+                            int32_t collected = 0;
+                            for (int32_t i = 0; i < count; i++) {
+                                uint32_t wid = s_fn_SLSWindowIteratorGetWindowID(iter, i);
+                                if (wid > 0) {
+                                    wids[collected++] = (const void *)(uintptr_t)wid;
+                                }
+                            }
+                            if (collected > 0) {
+                                arr = CFArrayCreate(kCFAllocatorDefault, wids, collected, NULL);
+                            }
+                            free(wids);
+                        }
+                    }
+                    CFRelease(iter);
+                }
+                CFRelease(result);
+            }
+        }
+    }
+
+    if (!arr) {
+        uint32_t setTags[2] = {0, 0};
+        uint32_t clearTags[2] = {0, 0};
+        CFArrayRef numArr = OmniBridge_CopyWindowsWithOptionsAndTags(cid, 0, NULL, 2 /* on-screen */, setTags, clearTags);
+        if (numArr) {
+            CFIndex numCount = CFArrayGetCount(numArr);
+            if (numCount > 0) {
+                const void **wids = (const void **)malloc((size_t)numCount * sizeof(void *));
+                if (wids) {
+                    CFIndex collected = 0;
+                    for (CFIndex i = 0; i < numCount; i++) {
+                        CFNumberRef num = (CFNumberRef)CFArrayGetValueAtIndex(numArr, i);
+                        if (num) {
+                            uint32_t wid = 0;
+                            if (CFNumberGetValue(num, kCFNumberSInt32Type, &wid) && wid > 0) {
+                                wids[collected++] = (const void *)(uintptr_t)wid;
+                            }
+                        }
+                    }
+                    if (collected > 0) {
+                        arr = CFArrayCreate(kCFAllocatorDefault, wids, collected, NULL);
+                    }
+                    free(wids);
+                }
+            }
+            CFRelease(numArr);
+        }
+    }
+
+    if (!arr) return NULL;
+
+    CFIndex n = CFArrayGetCount(arr);
+    if (n <= 0) {
+        CFRelease(arr);
+        return NULL;
+    }
+
+    CFArrayRef rawInfoList = CGWindowListCreateDescriptionFromArray(arr);
+    CFRelease(arr);
+    if (!rawInfoList) return NULL;
+
+    CFArrayRef cleansed = OmniBridge_WindowDescriptionArrayCreateCleansedCopy(rawInfoList);
+    CFRelease(rawInfoList);
+    return cleansed;
+}
+
+CFStringRef OmniBridge_CopyFrontWindowNameForPID(pid_t targetPID) {
+    if (targetPID <= 0) return NULL;
+
+    CFArrayRef infoList = OmniBridge_CopyCleansedOnScreenWindowDescriptions();
+    if (!infoList) return NULL;
+
+    CFStringRef resultName = NULL;
+    CFIndex descCount = CFArrayGetCount(infoList);
+    for (CFIndex i = 0; i < descCount; i++) {
+        CFDictionaryRef dict = (CFDictionaryRef)CFArrayGetValueAtIndex(infoList, i);
+        if (!dict) continue;
+
+        CFNumberRef pidNum = (CFNumberRef)CFDictionaryGetValue(dict, kCGWindowOwnerPID);
+        CFNumberRef layerNum = (CFNumberRef)CFDictionaryGetValue(dict, kCGWindowLayer);
+        if (!pidNum || !layerNum) continue;
+
+        int windowPID = 0;
+        int layer = 0;
+        CFNumberGetValue(pidNum, kCFNumberIntType, &windowPID);
+        CFNumberGetValue(layerNum, kCFNumberIntType, &layer);
+
+        if ((pid_t)windowPID == targetPID && layer == 0) {
+            CFStringRef name = (CFStringRef)CFDictionaryGetValue(dict, kCGWindowName);
+            if (name && CFStringGetLength(name) > 0) {
+                resultName = (CFStringRef)CFRetain(name);
+                break;
+            }
+        }
+    }
+    CFRelease(infoList);
+    return resultName;
+}
+
+uint32_t OmniBridge_CopyFrontWindowIDForPID(pid_t targetPID) {
+    if (targetPID <= 0) return 0;
+
+    CFArrayRef infoList = OmniBridge_CopyCleansedOnScreenWindowDescriptions();
+    if (!infoList) return 0;
+
+    uint32_t resultWID = 0;
+    CFIndex descCount = CFArrayGetCount(infoList);
+    for (CFIndex i = 0; i < descCount; i++) {
+        CFDictionaryRef dict = (CFDictionaryRef)CFArrayGetValueAtIndex(infoList, i);
+        if (!dict) continue;
+
+        CFNumberRef pidNum = (CFNumberRef)CFDictionaryGetValue(dict, kCGWindowOwnerPID);
+        CFNumberRef layerNum = (CFNumberRef)CFDictionaryGetValue(dict, kCGWindowLayer);
+        if (!pidNum || !layerNum) continue;
+
+        int windowPID = 0;
+        int layer = 0;
+        CFNumberGetValue(pidNum, kCFNumberIntType, &windowPID);
+        CFNumberGetValue(layerNum, kCFNumberIntType, &layer);
+
+        if ((pid_t)windowPID == targetPID && layer == 0) {
+            CFNumberRef widNum = (CFNumberRef)CFDictionaryGetValue(dict, kCGWindowNumber);
+            if (widNum) {
+                int wid = 0;
+                if (CFNumberGetValue(widNum, kCFNumberIntType, &wid) && wid > 0) {
+                    resultWID = (uint32_t)wid;
+                    break;
+                }
+            }
+        }
+    }
+    CFRelease(infoList);
+    return resultWID;
+}
+
+bool OmniBridge_CopyLegacyCursorData(SLSLegacyCursorData *outData) {
+    if (!outData) return false;
+    ensure_symbols_initialized();
+    if (s_fn_SLSCopyLegacyCursorData) {
+        *outData = s_fn_SLSCopyLegacyCursorData();
+        return true;
+    }
+    memset(outData, 0, sizeof(*outData));
+    return false;
+}
+
+CGError OmniBridge_GetCornerTouchResizeRegionLegacy(int32_t cid, uint32_t wid, CFTypeRef *outRegion) {
+    (void)cid;
+    if (wid == 0 || !outRegion) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSGetCornerTouchResizeRegionLegacy) {
+        CFTypeRef region = s_fn_SLSGetCornerTouchResizeRegionLegacy(wid);
+        *outRegion = region;
+        return region ? kCGErrorSuccess : kCGErrorFailure;
+    }
+    *outRegion = NULL;
+    return kCGErrorNotImplemented;
+}
+
+CFTypeRef OmniBridge_CopyCornerTouchResizeRegionLegacy(uint32_t wid) {
+    if (wid == 0) return NULL;
+    ensure_symbols_initialized();
+    return s_fn_SLSGetCornerTouchResizeRegionLegacy ? s_fn_SLSGetCornerTouchResizeRegionLegacy(wid) : NULL;
+}
+
+CGError OmniBridge_LegacyCursorDataTransformLayerToISpace(void *layer, void *matrix) {
+    if (!layer || !matrix) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSLegacyCursorDataTransformLayerToISpace) {
+        return s_fn_SLSLegacyCursorDataTransformLayerToISpace(layer, matrix);
+    }
+    return kCGErrorNotImplemented;
+}
+
 CGError OmniBridge_AddWindowToWindowMovementGroup(int32_t cid, uint32_t parentWID, uint32_t childWID) {
     if (cid <= 0 || parentWID == 0 || childWID == 0) return kCGErrorIllegalArgument;
     ensure_symbols_initialized();
@@ -409,20 +1117,425 @@ CGError OmniBridge_RemoveWindowFromWindowMovementGroup(int32_t cid, uint32_t par
     return s_fn_CGSRemoveWindowFromWindowMovementGroup ? s_fn_CGSRemoveWindowFromWindowMovementGroup(cid, parentWID, childWID) : kCGErrorNotImplemented;
 }
 
-typedef CGImageRef (*fn_CGWindowListCreateImageFromArray)(CGRect, CFArrayRef, uint32_t);
-static fn_CGWindowListCreateImageFromArray s_fn_CGWindowListCreateImageFromArray = NULL;
+/* ========================================================================= */
+/* Runtime AX Mutation Tracking for Verification                             */
+/* ========================================================================= */
+
+uint64_t OmniBridge_GetAXMutationCount(void) {
+    return atomic_load(&s_ax_mutation_count);
+}
+
+void OmniBridge_ResetAXMutationCount(void) {
+    atomic_store(&s_ax_mutation_count, 0);
+}
+
+/* ========================================================================= */
+/* Private SkyLight Window Movement, Shaping & Fronting SPIs                 */
+/* ========================================================================= */
+
+CGError OmniBridge_MoveWindow(int32_t cid, uint32_t wid, CGPoint point) {
+    if (cid <= 0 || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (!s_fn_SLSMoveWindow) return kCGErrorNotImplemented;
+    return s_fn_SLSMoveWindow(cid, wid, &point);
+}
+
+CGError OmniBridge_MoveWindowWithGroup(int32_t cid, uint32_t wid, CGPoint point) {
+    if (cid <= 0 || wid == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSMoveWindowWithGroup) {
+        return s_fn_SLSMoveWindowWithGroup(cid, wid, &point);
+    }
+    if (s_fn_SLSMoveWindow) {
+        return s_fn_SLSMoveWindow(cid, wid, &point);
+    }
+    return kCGErrorNotImplemented;
+}
+
+CGError OmniBridge_SetWindowShape(int32_t cid, uint32_t wid, float xOffset, float yOffset, CFTypeRef shapeRegion) {
+    if (cid <= 0 || wid == 0 || !shapeRegion) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (!s_fn_SLSSetWindowShape) return kCGErrorNotImplemented;
+    return s_fn_SLSSetWindowShape(cid, wid, xOffset, yOffset, shapeRegion);
+}
+
+CGError OmniBridge_CreateRegionWithRect(CGRect rect, CFTypeRef *outRegion) {
+    if (!outRegion) return kCGErrorIllegalArgument;
+    if (isnan(rect.origin.x) || isnan(rect.origin.y) ||
+        isnan(rect.size.width) || isnan(rect.size.height) ||
+        isinf(rect.origin.x) || isinf(rect.origin.y) ||
+        isinf(rect.size.width) || isinf(rect.size.height) ||
+        CGRectIsInfinite(rect) ||
+        CGRectIsNull(rect) || CGRectIsEmpty(rect) || rect.size.width <= 0 || rect.size.height <= 0) {
+        *outRegion = NULL;
+        return kCGErrorIllegalArgument;
+    }
+    ensure_symbols_initialized();
+    if (!s_fn_CGSNewRegionWithRect) {
+        *outRegion = NULL;
+        return kCGErrorNotImplemented;
+    }
+    CFTypeRef region = NULL;
+    CGError err = s_fn_CGSNewRegionWithRect(&rect, &region);
+    if (err == kCGErrorSuccess && region != NULL) {
+        *outRegion = region;
+        return kCGErrorSuccess;
+    }
+    *outRegion = NULL;
+    return (err != kCGErrorSuccess) ? err : kCGErrorFailure;
+}
+
+CGError OmniBridge_SetFrontProcessWithOptions(ProcessSerialNumber *psn, uint32_t wid, uint32_t mode) {
+    if (!psn) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (!s_fn_SLPSSetFrontProcessWithOptions) return kCGErrorNotImplemented;
+    return s_fn_SLPSSetFrontProcessWithOptions(psn, wid, mode);
+}
+
+static pthread_mutex_t s_psn_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+bool OmniBridge_GetProcessSerialNumber(pid_t pid, ProcessSerialNumber *outPSN) {
+    if (pid <= 0 || !outPSN) return false;
+    ensure_symbols_initialized();
+    if (!s_fn_GetProcessForPID) return false;
+    pthread_mutex_lock(&s_psn_mutex);
+    OSStatus status = s_fn_GetProcessForPID(pid, outPSN);
+    if (status != noErr) {
+        // Retry once after brief yield in case Carbon process table experienced lock contention
+        usleep(500);
+        status = s_fn_GetProcessForPID(pid, outPSN);
+    }
+    pthread_mutex_unlock(&s_psn_mutex);
+    return (status == noErr);
+}
+
+CGError OmniBridge_SetSpaceFrontPSN(int32_t cid, uint64_t spaceID, ProcessSerialNumber psn) {
+    if (cid <= 0 || spaceID == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (!s_fn_SLSSpaceSetFrontPSN) return kCGErrorNotImplemented;
+    return s_fn_SLSSpaceSetFrontPSN(cid, spaceID, psn);
+}
+
+bool OmniBridge_GetWindowTagsAndParent(int32_t cid, uint32_t wid, uint64_t *outTags, uint32_t *outParentID) {
+    if (cid <= 0 || wid == 0) return false;
+    ensure_cgs_connection_initialized();
+    if (!s_fn_SLSWindowQueryCreate || !s_fn_SLSWindowQueryRun || 
+        !s_fn_SLSWindowQueryResultCopyWindows || !s_fn_SLSWindowIteratorGetCount || 
+        !s_fn_SLSWindowIteratorGetWindowID || !s_fn_SLSWindowIteratorAdvance) {
+        return false;
+    }
+
+    void *query = s_fn_SLSWindowQueryCreate(NULL);
+    if (!query) return false;
+    void *result = s_fn_SLSWindowQueryRun(cid, query, 0);
+    CFRelease(query);
+    if (!result) return false;
+
+    void *iter = s_fn_SLSWindowQueryResultCopyWindows(result);
+    if (!iter) {
+        CFRelease(result);
+        return false;
+    }
+
+    int32_t count = s_fn_SLSWindowIteratorGetCount(iter);
+    bool found = false;
+    for (int32_t i = 0; i < count; i++) {
+        if (s_fn_SLSWindowIteratorGetWindowID(iter, i) == wid) {
+            if (outTags && s_fn_SLSWindowIteratorGetTags) {
+                *outTags = s_fn_SLSWindowIteratorGetTags(iter, i);
+            }
+            if (outParentID && s_fn_SLSWindowIteratorGetParentID) {
+                *outParentID = s_fn_SLSWindowIteratorGetParentID(iter, i);
+            }
+            found = true;
+            break;
+        }
+    }
+    CFRelease(iter);
+    CFRelease(result);
+    return found;
+}
+
+CGError OmniBridge_PostEventRecordTo(ProcessSerialNumber *psn, const uint8_t *bytes) {
+    if (!psn || !bytes) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (!s_fn_SLPSPostEventRecordTo) return kCGErrorNotImplemented;
+    return s_fn_SLPSPostEventRecordTo(psn, bytes);
+}
+
+CGError OmniBridge_FocusTargetWindowInProcess(ProcessSerialNumber *psn, uint32_t targetWID, uint32_t prevWID) {
+    if (!psn || targetWID == 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (!s_fn_SLPSPostEventRecordTo) return kCGErrorNotImplemented;
+
+    // Step 1: Deactivate previous key window if in same process
+    if (prevWID > 0 && prevWID != targetWID) {
+        uint8_t deactBytes[256] = {0};
+        deactBytes[0x04] = 0xF8;
+        deactBytes[0x08] = 0x0D; // Focus handoff event
+        deactBytes[0x8A] = 0x02; // Deactivated
+        memcpy(deactBytes + 0x3C, &prevWID, sizeof(uint32_t));
+        s_fn_SLPSPostEventRecordTo(psn, deactBytes);
+    }
+
+    // Step 2: Activate target window
+    uint8_t actBytes[256] = {0};
+    actBytes[0x04] = 0xF8;
+    actBytes[0x08] = 0x0D; // Focus handoff event
+    actBytes[0x8A] = 0x01; // Activated
+    memcpy(actBytes + 0x3C, &targetWID, sizeof(uint32_t));
+    s_fn_SLPSPostEventRecordTo(psn, actBytes);
+
+    // Step 3: Front process with user-generated flag
+    if (s_fn_SLPSSetFrontProcessWithOptions) {
+        s_fn_SLPSSetFrontProcessWithOptions(psn, targetWID, 0x0001 /* kCPSUserGenerated */);
+    }
+
+    // Step 4: Make key window via synthetic mouse down / up
+    uint8_t keyBytes[256] = {0};
+    keyBytes[0x04] = 0xF8;
+    keyBytes[0x3A] = 0x10; // Key window flag
+    memcpy(keyBytes + 0x3C, &targetWID, sizeof(uint32_t));
+    double farX = 300000.0;
+    double farY = 300000.0;
+    memcpy(keyBytes + 0x20, &farX, sizeof(double));
+    memcpy(keyBytes + 0x28, &farY, sizeof(double));
+
+    keyBytes[0x08] = 0x01; // MouseDown
+    s_fn_SLPSPostEventRecordTo(psn, keyBytes);
+
+    keyBytes[0x08] = 0x02; // MouseUp
+    s_fn_SLPSPostEventRecordTo(psn, keyBytes);
+
+    return kCGErrorSuccess;
+}
+
+CGError OmniBridge_GetSymbolicHotKeyValue(uint32_t hotkey, uint32_t *outKey, uint32_t *outMods) {
+    if (!outKey || !outMods) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (!s_fn_SLSGetSymbolicHotKeyValue) return kCGErrorNotImplemented;
+
+    uint16_t key = 0;
+    uint16_t unk = 0;
+    uint32_t mods = 0;
+    CGError err = s_fn_SLSGetSymbolicHotKeyValue(hotkey, &key, &unk, &mods);
+    if (err == kCGErrorSuccess) {
+        *outKey = (unk != 0 && unk != 0xFFFF) ? (uint32_t)unk : (uint32_t)key;
+        *outMods = mods;
+    }
+    return err;
+}
+
+bool OmniBridge_IsSymbolicHotKeyEnabled(uint32_t hotkey) {
+    ensure_symbols_initialized();
+    if (!s_fn_SLSIsSymbolicHotKeyEnabled) return false;
+    return s_fn_SLSIsSymbolicHotKeyEnabled(hotkey);
+}
+
+CGError OmniBridge_SetSymbolicHotKeyEnabled(uint32_t hotkey, bool enabled) {
+    ensure_symbols_initialized();
+    if (!s_fn_SLSSetSymbolicHotKeyEnabled) return kCGErrorNotImplemented;
+    return s_fn_SLSSetSymbolicHotKeyEnabled(hotkey, enabled);
+}
+
+CGError OmniBridge_GetSymbolicHotKeyValuesAndStates(
+    const uint32_t *hotkeyIDs,
+    uint32_t count,
+    uint16_t *outKeys,
+    uint32_t *outMods,
+    bool *outEnabled
+) {
+    if (!hotkeyIDs || count == 0 || count > 256) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (!s_fn_SLSGetSymbolicHotKeyValuesAndStates) return kCGErrorNotImplemented;
+
+    uint16_t rawKeys[256] = {0};
+    uint16_t keyCodes[256] = {0};
+    uint32_t localMods[256] = {0};
+    unsigned char localEnabled[256] = {0};
+
+    CGError err = s_fn_SLSGetSymbolicHotKeyValuesAndStates(
+        hotkeyIDs,
+        count,
+        rawKeys,
+        keyCodes,
+        localMods,
+        localEnabled
+    );
+
+    if (err == kCGErrorSuccess) {
+        if (outKeys) {
+            for (uint32_t i = 0; i < count; i++) {
+                outKeys[i] = (keyCodes[i] != 0 && keyCodes[i] != 0xFFFF) ? keyCodes[i] : rawKeys[i];
+            }
+        }
+        if (outMods) {
+            for (uint32_t i = 0; i < count; i++) {
+                outMods[i] = localMods[i];
+            }
+        }
+        if (outEnabled) {
+            for (uint32_t i = 0; i < count; i++) {
+                outEnabled[i] = (localEnabled[i] != 0);
+            }
+        }
+    }
+    return err;
+}
+
+int32_t OmniBridge_GetSpaceType(int32_t cid, uint64_t spaceID) {
+    if (cid <= 0 || spaceID == 0) return 3 /* kSLSSpaceTypeInvalid */;
+    ensure_symbols_initialized();
+    if (!s_fn_SLSSpaceGetType) return 0;
+    return s_fn_SLSSpaceGetType(cid, spaceID);
+}
+
+CGError OmniBridge_CaptureWindowsContentsToRectWithOptions(
+    int32_t cid,
+    const uint32_t *wids,
+    bool includeClip,
+    CGRect rect,
+    uint32_t flags,
+    CGImageRef *outImage
+) {
+    if (!wids || !outImage) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (cid <= 0 && s_fn_GetConnectionID) {
+        cid = s_fn_GetConnectionID();
+    }
+    if (s_fn_SLSCaptureWindowsContentsToRectWithOptions) {
+        return s_fn_SLSCaptureWindowsContentsToRectWithOptions(cid, wids, includeClip, rect, flags, outImage);
+    }
+    *outImage = NULL;
+    return kCGErrorNotImplemented;
+}
+
+CFArrayRef OmniBridge_HWCaptureWindowListInRect(
+    int32_t cid,
+    const uint32_t *wids,
+    uint32_t count,
+    uint32_t options,
+    CGRect rect
+) {
+    if (!wids || count == 0) return NULL;
+    ensure_symbols_initialized();
+    if (cid <= 0 && s_fn_GetConnectionID) {
+        cid = s_fn_GetConnectionID();
+    }
+    if (s_fn_SLSHWCaptureWindowListInRect) {
+        return s_fn_SLSHWCaptureWindowListInRect(cid, wids, count, options, rect);
+    }
+    return NULL;
+}
 
 CGImageRef OmniBridge_CaptureWindowContents(int32_t cid, uint32_t wid, CGRect rect, uint32_t options) {
-    (void)cid;
-    (void)options;
-    if (!s_fn_CGWindowListCreateImageFromArray) {
-        s_fn_CGWindowListCreateImageFromArray = (fn_CGWindowListCreateImageFromArray)dlsym(RTLD_DEFAULT, "CGWindowListCreateImageFromArray");
+    if (wid == 0) return NULL;
+    ensure_symbols_initialized();
+    if (cid <= 0 && s_fn_GetConnectionID) {
+        cid = s_fn_GetConnectionID();
     }
-    if (!s_fn_CGWindowListCreateImageFromArray) return NULL;
-    CFArrayRef windowIDs = CFArrayCreate(kCFAllocatorDefault, (const void*[]){ (const void*)(uintptr_t)wid }, 1, NULL);
-    CGImageRef image = s_fn_CGWindowListCreateImageFromArray(rect, windowIDs, 1 /* kCGWindowListOptionIncludingWindow */);
-    if (windowIDs) CFRelease(windowIDs);
-    return image;
+
+    // Tier 1: SLSCaptureWindowsContentsToRectWithOptions
+    if (s_fn_SLSCaptureWindowsContentsToRectWithOptions) {
+        CGImageRef image = NULL;
+        uint32_t flags = (options != 0) ? options : (1 << 8);
+        CGError err = s_fn_SLSCaptureWindowsContentsToRectWithOptions(cid, &wid, true, rect, flags, &image);
+        if (err == kCGErrorSuccess && image != NULL) {
+            return image;
+        }
+    }
+
+    // Tier 2: SLSHWCaptureWindowListInRect
+    if (s_fn_SLSHWCaptureWindowListInRect) {
+        CFArrayRef arr = s_fn_SLSHWCaptureWindowListInRect(cid, &wid, 1, options, rect);
+        if (arr) {
+            CGImageRef image = NULL;
+            if (CFArrayGetCount(arr) > 0) {
+                image = (CGImageRef)CFArrayGetValueAtIndex(arr, 0);
+                if (image) CFRetain(image);
+            }
+            CFRelease(arr);
+            if (image) return image;
+        }
+    }
+
+    return NULL;
+}
+
+int OmniBridge_SACLockScreenImmediate(void) {
+    ensure_symbols_initialized();
+    if (s_fn_SACLockScreenImmediate) {
+        s_fn_SACLockScreenImmediate();
+        return 0;
+    }
+    return -1;
+}
+
+double OmniBridge_SecondsSinceLastInputEvent(int32_t cid) {
+    ensure_symbols_initialized();
+    if (s_fn_SLSSecondsSinceLastInputEvent) {
+        uint32_t eventType = (cid > 0) ? (uint32_t)cid : 0xFFFFFFFF;
+        return s_fn_SLSSecondsSinceLastInputEvent(eventType);
+    }
+    return 0.0;
+}
+
+uint32_t OmniBridge_CreateKeepAwakeAssertion(CFStringRef reason, uint32_t *outAssertionID) {
+    if (!outAssertionID) return kIOReturnBadArgument;
+    CFStringRef assertionType = kIOPMAssertionTypePreventUserIdleDisplaySleep;
+    CFStringRef name = reason ? reason : CFSTR("OmniBlack Display Keep-Awake");
+    IOPMAssertionID assertionID = kIOPMNullAssertionID;
+    IOReturn kr = IOPMAssertionCreateWithName(
+        assertionType,
+        kIOPMAssertionLevelOn,
+        name,
+        &assertionID
+    );
+    if (kr == kIOReturnSuccess) {
+        *outAssertionID = (uint32_t)assertionID;
+    } else {
+        *outAssertionID = 0;
+    }
+    return (uint32_t)kr;
+}
+
+uint32_t OmniBridge_ReleaseKeepAwakeAssertion(uint32_t assertionID) {
+    if (assertionID == 0) return kIOReturnBadArgument;
+    return (uint32_t)IOPMAssertionRelease((IOPMAssertionID)assertionID);
+}
+
+CGError OmniBridge_SetDisplayPowerMode(CGDirectDisplayID displayID, int powerMode) {
+    ensure_symbols_initialized();
+    if (s_fn_DisplayServicesSetPowerMode) {
+        return s_fn_DisplayServicesSetPowerMode(displayID, powerMode);
+    }
+    return kCGErrorNotImplemented;
+}
+
+int OmniBridge_GetDisplayPowerMode(CGDirectDisplayID displayID) {
+    ensure_symbols_initialized();
+    if (s_fn_DisplayServicesGetPowerMode) {
+        return s_fn_DisplayServicesGetPowerMode(displayID);
+    }
+    return -1;
+}
+
+CGError OmniBridge_RequestDisplaysIdle(void) {
+    ensure_symbols_initialized();
+    if (s_fn_SLSDisplayManagerRequestDisplaysIdle) {
+        return s_fn_SLSDisplayManagerRequestDisplaysIdle();
+    }
+    return kCGErrorNotImplemented;
+}
+
+int32_t OmniBridge_SleepSystem(void) {
+    io_connect_t fb = IOPMFindPowerManagement(MACH_PORT_NULL);
+    if (fb == MACH_PORT_NULL) {
+        return (int32_t)kIOReturnNotPrivileged;
+    }
+    IOReturn kr = IOPMSleepSystem(fb);
+    IOServiceClose(fb);
+    return (int32_t)kr;
 }
 
 CGError OmniBridge_GetConnectionPID(int32_t cid, pid_t *outPID) {
@@ -1249,24 +2362,28 @@ bool OmniBridge_GetWindowPID(int32_t cid, uint32_t wid, pid_t *outPID) {
     }
     CFArrayRef windowIDs = CFArrayCreate(kCFAllocatorDefault, (const void*[]){ (const void*)(uintptr_t)wid }, 1, NULL);
     if (windowIDs) {
-        CFArrayRef infoList = CGWindowListCreateDescriptionFromArray(windowIDs);
+        CFArrayRef rawInfoList = CGWindowListCreateDescriptionFromArray(windowIDs);
         CFRelease(windowIDs);
-        if (infoList) {
-            if (CFArrayGetCount(infoList) > 0) {
-                CFDictionaryRef info = (CFDictionaryRef)CFArrayGetValueAtIndex(infoList, 0);
-                if (info) {
-                    CFNumberRef pidNum = (CFNumberRef)CFDictionaryGetValue(info, kCGWindowOwnerPID);
-                    if (pidNum) {
-                        int val = 0;
-                        if (CFNumberGetValue(pidNum, kCFNumberIntType, &val) && val > 0) {
-                            *outPID = (pid_t)val;
-                            CFRelease(infoList);
-                            return true;
+        if (rawInfoList) {
+            CFArrayRef infoList = OmniBridge_WindowDescriptionArrayCreateCleansedCopy(rawInfoList);
+            CFRelease(rawInfoList);
+            if (infoList) {
+                if (CFArrayGetCount(infoList) > 0) {
+                    CFDictionaryRef info = (CFDictionaryRef)CFArrayGetValueAtIndex(infoList, 0);
+                    if (info) {
+                        CFNumberRef pidNum = (CFNumberRef)CFDictionaryGetValue(info, kCGWindowOwnerPID);
+                        if (pidNum) {
+                            int val = 0;
+                            if (CFNumberGetValue(pidNum, kCFNumberIntType, &val) && val > 0) {
+                                *outPID = (pid_t)val;
+                                CFRelease(infoList);
+                                return true;
+                            }
                         }
                     }
                 }
+                CFRelease(infoList);
             }
-            CFRelease(infoList);
         }
     }
     return false;
@@ -1274,115 +2391,6 @@ bool OmniBridge_GetWindowPID(int32_t cid, uint32_t wid, pid_t *outPID) {
 
 bool OmniBridge_IsProcessTrusted(void) {
     return AXIsProcessTrusted();
-}
-
-AXUIElementRef OmniBridge_CopyWindowAXElement(pid_t pid, uint32_t wid) {
-    if (pid <= 0 || wid == 0) return NULL;
-    ensure_ax_symbols_initialized();
-    AXUIElementRef appRef = AXUIElementCreateApplication(pid);
-    if (!appRef) return NULL;
-
-    CFTypeRef windowListRef = NULL;
-    AXError err = AXUIElementCopyAttributeValue(appRef, (CFStringRef)kAXWindowsAttribute, &windowListRef);
-    if (err != kAXErrorSuccess || !windowListRef || CFGetTypeID(windowListRef) != CFArrayGetTypeID()) {
-        if (windowListRef) CFRelease(windowListRef);
-        CFRelease(appRef);
-        return NULL;
-    }
-
-    CFArrayRef windows = (CFArrayRef)windowListRef;
-    CFIndex count = CFArrayGetCount(windows);
-    AXUIElementRef matchedElement = NULL;
-
-    if (s_fn_AXUIElementGetWindow) {
-        for (CFIndex i = 0; i < count; i++) {
-            AXUIElementRef win = (AXUIElementRef)CFArrayGetValueAtIndex(windows, i);
-            if (!win || CFGetTypeID(win) != AXUIElementGetTypeID()) continue;
-            CGWindowID winID = 0;
-            if (s_fn_AXUIElementGetWindow(win, &winID) == kAXErrorSuccess && winID == wid) {
-                matchedElement = (AXUIElementRef)CFRetain(win);
-                break;
-            }
-        }
-    }
-
-    if (!matchedElement) {
-        int32_t cid = OmniBridge_GetConnectionID();
-        CGRect targetBounds = CGRectNull;
-        if (cid > 0 && OmniBridge_GetWindowBounds(cid, wid, &targetBounds) == kCGErrorSuccess && !CGRectIsNull(targetBounds)) {
-            for (CFIndex i = 0; i < count; i++) {
-                AXUIElementRef win = (AXUIElementRef)CFArrayGetValueAtIndex(windows, i);
-                if (!win || CFGetTypeID(win) != AXUIElementGetTypeID()) continue;
-                CFTypeRef posVal = NULL, sizeVal = NULL;
-                CGPoint pos = CGPointZero;
-                CGSize size = CGSizeZero;
-                bool hasPos = false, hasSize = false;
-
-                if (AXUIElementCopyAttributeValue(win, (CFStringRef)kAXPositionAttribute, &posVal) == kAXErrorSuccess && posVal) {
-                    if (CFGetTypeID(posVal) == AXValueGetTypeID()) {
-                        hasPos = AXValueGetValue((AXValueRef)posVal, kAXValueTypeCGPoint, &pos);
-                    }
-                    CFRelease(posVal);
-                }
-                if (AXUIElementCopyAttributeValue(win, (CFStringRef)kAXSizeAttribute, &sizeVal) == kAXErrorSuccess && sizeVal) {
-                    if (CFGetTypeID(sizeVal) == AXValueGetTypeID()) {
-                        hasSize = AXValueGetValue((AXValueRef)sizeVal, kAXValueTypeCGSize, &size);
-                    }
-                    CFRelease(sizeVal);
-                }
-                if (hasPos && hasSize) {
-                    if (fabs(pos.x - targetBounds.origin.x) < 3.0 &&
-                        fabs(pos.y - targetBounds.origin.y) < 3.0 &&
-                        fabs(size.width - targetBounds.size.width) < 3.0 &&
-                        fabs(size.height - targetBounds.size.height) < 3.0) {
-                        matchedElement = (AXUIElementRef)CFRetain(win);
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    CFRelease(windowListRef);
-    CFRelease(appRef);
-    return matchedElement;
-}
-
-bool OmniBridge_SetWindowPosition(AXUIElementRef windowElement, CGPoint pos) {
-    if (!windowElement) return false;
-    AXValueRef valRef = AXValueCreate(kAXValueTypeCGPoint, &pos);
-    if (!valRef) return false;
-    AXError err = AXUIElementSetAttributeValue(windowElement, (CFStringRef)kAXPositionAttribute, valRef);
-    CFRelease(valRef);
-    return (err == kAXErrorSuccess);
-}
-
-bool OmniBridge_SetWindowSize(AXUIElementRef windowElement, CGSize size) {
-    if (!windowElement || size.width <= 0 || size.height <= 0) return false;
-    AXValueRef valRef = AXValueCreate(kAXValueTypeCGSize, &size);
-    if (!valRef) return false;
-    AXError err = AXUIElementSetAttributeValue(windowElement, (CFStringRef)kAXSizeAttribute, valRef);
-    CFRelease(valRef);
-    return (err == kAXErrorSuccess);
-}
-
-bool OmniBridge_RaiseWindow(AXUIElementRef windowElement) {
-    if (!windowElement) return false;
-    return (AXUIElementPerformAction(windowElement, (CFStringRef)kAXRaiseAction) == kAXErrorSuccess);
-}
-
-bool OmniBridge_FocusWindow(AXUIElementRef windowElement) {
-    if (!windowElement) return false;
-    AXUIElementSetAttributeValue(windowElement, (CFStringRef)kAXMainAttribute, kCFBooleanTrue);
-    pid_t pid = 0;
-    if (AXUIElementGetPid(windowElement, &pid) == kAXErrorSuccess && pid > 0) {
-        AXUIElementRef appRef = AXUIElementCreateApplication(pid);
-        if (appRef) {
-            AXUIElementSetAttributeValue(appRef, (CFStringRef)kAXFrontmostAttribute, kCFBooleanTrue);
-            CFRelease(appRef);
-        }
-    }
-    return true;
 }
 
 /* ========================================================================= */
@@ -1405,6 +2413,30 @@ CGError OmniBridge_RegisterForSystemGestures(int32_t cid, uint32_t wid, uint32_t
     return kCGErrorCannotComplete;
 }
 
+/* ========================================================================= */
+/* Mach Timebase Info & Host Time Conversion                                 */
+/* ========================================================================= */
+
+static mach_timebase_info_data_t s_host_timebase_info = {0, 0};
+static double s_host_timebase_scale = 0.0;
+static pthread_once_t s_host_timebase_once = PTHREAD_ONCE_INIT;
+
+static void s_init_host_timebase(void) {
+    if (mach_timebase_info(&s_host_timebase_info) == KERN_SUCCESS && s_host_timebase_info.denom != 0) {
+        // scale = (numer / denom) / 1e9 = numer / (denom * 1,000,000,000.0)
+        s_host_timebase_scale = ((double)s_host_timebase_info.numer) /
+                                (((double)s_host_timebase_info.denom) * 1000000000.0);
+    } else {
+        // Fallback to 1 tick = 1 ns
+        s_host_timebase_scale = 1.0 / 1000000000.0;
+    }
+}
+
+double OmniBridge_HostTimeToSeconds(uint64_t hostTime) {
+    pthread_once(&s_host_timebase_once, s_init_host_timebase);
+    return (double)hostTime * s_host_timebase_scale;
+}
+
 typedef struct {
     CVDisplayLinkRef cvLink;
     OmniDisplayLinkCallback callback;
@@ -1425,13 +2457,15 @@ static CVReturn OmniDisplayLink_OutputCallback(
 
     double nowSeconds = 0.0;
     double targetSeconds = 0.0;
+
     if (inNow && (inNow->flags & kCVTimeStampHostTimeValid)) {
-        nowSeconds = (double)inNow->hostTime / 1000000000.0;
+        nowSeconds = OmniBridge_HostTimeToSeconds(inNow->hostTime);
     } else {
         nowSeconds = CACurrentMediaTime();
     }
+
     if (inOutputTime && (inOutputTime->flags & kCVTimeStampHostTimeValid)) {
-        targetSeconds = (double)inOutputTime->hostTime / 1000000000.0;
+        targetSeconds = OmniBridge_HostTimeToSeconds(inOutputTime->hostTime);
     } else {
         targetSeconds = nowSeconds + (1.0 / 120.0);
     }
@@ -1942,4 +2976,155 @@ CGError OmniBridge_SetGlobalHotKeyOperatingMode(int32_t connectionId, int32_t mo
     }
     return kCGErrorNotImplemented;
 }
+
+/* ========================================================================= */
+/* Window Server Corner Radii & Notification Implementations                 */
+/* ========================================================================= */
+
+bool OmniBridge_CopyWindowCornerRadii(uint32_t wid, double radii[4]) {
+    int32_t cid = OmniBridge_GetConnectionID();
+    return OmniBridge_CopyWindowCornerRadiiWithConnection(cid, wid, radii);
+}
+
+bool OmniBridge_CopyWindowCornerRadiiWithConnection(int32_t cid, uint32_t wid, double radii[4]) {
+    if (radii == NULL) {
+        return false;
+    }
+    radii[0] = 0.0;
+    radii[1] = 0.0;
+    radii[2] = 0.0;
+    radii[3] = 0.0;
+
+    if (cid <= 0 || wid == 0) {
+        return false;
+    }
+
+    ensure_cgs_connection_initialized();
+
+    if (!s_fn_SLSWindowQueryCreate || !s_fn_SLSWindowQueryRun || 
+        !s_fn_SLSWindowQueryResultCopyWindows || !s_fn_SLSWindowIteratorGetCount || 
+        !s_fn_SLSWindowIteratorGetWindowID || !s_fn_SLSWindowIteratorGetResolvedCornerRadii || 
+        !s_fn_SLSWindowIteratorAdvance) {
+        return false;
+    }
+
+    void *query = s_fn_SLSWindowQueryCreate(NULL);
+    if (!query) {
+        return false;
+    }
+
+    void *result = s_fn_SLSWindowQueryRun(cid, query, 0);
+    CFRelease(query);
+    if (!result) {
+        return false;
+    }
+
+    void *iter = s_fn_SLSWindowQueryResultCopyWindows(result);
+    if (!iter) {
+        CFRelease(result);
+        return false;
+    }
+
+    int32_t count = s_fn_SLSWindowIteratorGetCount(iter);
+    bool found = false;
+
+    for (int32_t i = 0; i < count; i++) {
+        uint32_t currentWID = s_fn_SLSWindowIteratorGetWindowID(iter, i);
+        if (currentWID == wid) {
+            CFArrayRef radiiArr = s_fn_SLSWindowIteratorGetResolvedCornerRadii(iter, i);
+            if (radiiArr) {
+                CFIndex numCorners = CFArrayGetCount(radiiArr);
+                for (CFIndex c = 0; c < 4 && c < numCorners; c++) {
+                    CFNumberRef num = (CFNumberRef)CFArrayGetValueAtIndex(radiiArr, c);
+                    if (num) {
+                        CFNumberGetValue(num, kCFNumberDoubleType, &radii[c]);
+                    }
+                }
+                CFRelease(radiiArr);
+                found = true;
+            }
+            break;
+        }
+    }
+
+    CFRelease(iter);
+    CFRelease(result);
+    return found;
+}
+
+CGError OmniBridge_RegisterConnectionNotifyProc(
+    int32_t cid,
+    OmniWindowNotifyProc proc,
+    uint32_t eventType,
+    void *userData
+) {
+    if (cid <= 0 || !proc) {
+        return kCGErrorIllegalArgument;
+    }
+    ensure_cgs_connection_initialized();
+    if (s_fn_CGSRegisterConnectionNotifyProc) {
+        return s_fn_CGSRegisterConnectionNotifyProc(cid, proc, eventType, userData);
+    }
+    return kCGErrorCannotComplete;
+}
+
+CGError OmniBridge_RemoveConnectionNotifyProc(
+    int32_t cid,
+    OmniWindowNotifyProc proc,
+    uint32_t eventType,
+    void *userData
+) {
+    if (cid <= 0 || !proc) {
+        return kCGErrorIllegalArgument;
+    }
+    ensure_cgs_connection_initialized();
+    if (s_fn_CGSRemoveConnectionNotifyProc) {
+        return s_fn_CGSRemoveConnectionNotifyProc(cid, proc, eventType, userData);
+    }
+    return kCGErrorCannotComplete;
+}
+
+CGError OmniBridge_RequestNotificationsForWindows(
+    int32_t cid,
+    const uint32_t *windowList,
+    int32_t windowCount
+) {
+    if (cid <= 0 || !windowList || windowCount <= 0) {
+        return kCGErrorIllegalArgument;
+    }
+    ensure_cgs_connection_initialized();
+    if (s_fn_SLSRequestNotificationsForWindows) {
+        return s_fn_SLSRequestNotificationsForWindows(cid, windowList, windowCount);
+    }
+    return kCGErrorCannotComplete;
+}
+
+CGError OmniBridge_WarpCursorPosition(int32_t cid, float x, float y) {
+    if (cid <= 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSWarpCursorPosition) {
+        return s_fn_SLSWarpCursorPosition(cid, x, y);
+    }
+    return kCGErrorCannotComplete;
+}
+
+CGError OmniBridge_SetMouseFocusWindow(int32_t cid, uint32_t wid) {
+    if (cid <= 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSSetMouseFocusWindow) {
+        return s_fn_SLSSetMouseFocusWindow(cid, wid);
+    }
+    return kCGErrorCannotComplete;
+}
+
+CGError OmniBridge_TakeMouseFocusTracking(int32_t cid, bool enable) {
+    if (cid <= 0) return kCGErrorIllegalArgument;
+    ensure_symbols_initialized();
+    if (s_fn_SLSTakeMouseFocusTracking) {
+        return s_fn_SLSTakeMouseFocusTracking(enable, 0, 0, 0, 0, 0);
+    }
+    return kCGErrorCannotComplete;
+}
+
+
 

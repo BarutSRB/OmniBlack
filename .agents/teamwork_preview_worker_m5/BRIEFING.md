@@ -1,80 +1,58 @@
-# BRIEFING — 2026-09-19T03:43:00Z
+# BRIEFING — 2026-09-22T05:49:00Z
 
 ## Mission
-Implement Milestone R5: Restricted WindowServer Hardware Downscaling Transforms & Floating Window Transform Reset. Specifically:
-1. LiveWindowManager: atomically reset hardware transform to .identity in toggleFloating(windowID:) when newFloating == true.
-2. Verify applyPhysicalFrame, applyLayoutToDisplay, and CompositorAnimationLoop.step(dt:) use setTile(wid:targetBounds:physicalSize:) with physicalSize correctly.
-3. Implement comprehensive test suite in Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift covering tests 1 through 6.
-4. Verify with build and test commands (zero warnings under Swift 6 strict concurrency).
+Execute Milestone M5 Comprehensive Verification & Acceptance Suite (Feature 19) for OmniBlack.
 
 ## 🔒 My Identity
-- Archetype: teamwork_preview_worker
+- Archetype: teamwork_preview_worker_m5
 - Roles: implementer, qa, specialist
-- Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 5 (Requirement R4: Production Mission Control Overview Integration)
-- Updated Milestone: Milestone R5 (Restricted WindowServer Hardware Downscaling Transforms)
+- Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5
+- Original parent: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Milestone: M5
 
 ## 🔒 Key Constraints
-- Swift 6 strict concurrency (`.swiftLanguageMode(.v6)`, `-strict-concurrency=complete`) with 0 warnings.
-- Zero stub policy: production paths must contain real functional implementations.
-- WindowServer / SkyLight atomic transactions for window movement and level updates.
-- 0 pairwise overlaps for dynamic grid solver across any window count N.
-- Quartz display coordinates (top-left origin, Y-down).
-- All tests pass, including address sanitizer (`swift test --sanitize=address`).
-- Hardware downscaling transforms: max(0.001, ...) lower bound, min(1.0, ...) upper bound, pure scale transform (tx=0, ty=0) with setLockedBounds to prevent double translation.
-- Floating windows must have hardware transform reset to .identity.
+- Swift 6 strict concurrency checks (.swiftLanguageMode(.v6) / -strict-concurrency=complete) with 0 warnings and 0 errors.
+- Zero stub policy in Sources/.
+- Zero public AXUIElement mutations in production paths (Sources/).
+- Restricted SPI > Private SPI > Public API hierarchy.
+- Integrity mandate: genuine verification, no hardcoded results or fake outputs.
 
 ## Current Parent
-- Conversation ID: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Updated: 2026-09-19T03:43:00Z
+- Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated: 2026-09-22T05:49:00Z
 
 ## Task Summary
-- **What to build**:
-  1. LiveWindowManager.swift: reset hardware transform to .identity in toggleFloating(windowID:) when newFloating == true.
-  2. Verify applyPhysicalFrame and applyLayoutToDisplay use setTile(wid:targetBounds:physicalSize:).
-  3. CompositorAnimationLoop.swift: verify step(dt:) invokes txn.setTile(wid: wid, targetBounds: rect, physicalSize: physSize) using cachedSizes[wid] ?? provider?(wid).
-  4. Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift: 6 comprehensive tests covering oversized scaling, asymmetric scaling, degenerate clamping, identity restoration, floating reset, and CompositorAnimationLoop 120Hz simulation.
+- **What to build**: Milestone M5 Comprehensive Verification & Acceptance Suite (Feature 19)
 - **Success criteria**:
-  - `swift test --filter HardwareDownscaleIntegrationTests` passes.
-  - `swift test --filter HotkeyAndDownscaleTests` passes.
-  - `swift test` passes 100%.
-  - `swift build --build-tests -Xswiftc -warnings-as-errors` passes.
-  - `swift build -c release` passes.
-- **Interface contracts**: AGENTS.md, ORIGINAL_REQUEST.md
-- **Code layout**: Sources/OmniCore, Tests/OmniCoreTests
-
-## Key Decisions Made
-- Follow Explorer 2 & 3 recipes: reset transform atomically via connection.withTransaction in toggleFloating.
-- Test suite in Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift following Testing framework (`@Suite`, `@Test`, `#expect`).
-
-## Artifact Index
-- Sources/OmniCore/LiveWindowManager.swift — Live window management and floating transform reset
-- Sources/OmniCore/CompositorAnimationLoop.swift — 120Hz animation loop with hardware downscaling
-- Sources/OmniCore/WindowTransaction.swift — WindowTransactionContext.setTile and screenTransform
-- Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift — Milestone R5 comprehensive test suite
+  1. `swift build -Xswiftc -warnings-as-errors` passes cleanly (0 warnings, 0 errors) — VERIFIED.
+  2. `swift build -c release` passes cleanly (WMO, 0 warnings, 0 errors) — VERIFIED.
+  3. `swift test --no-parallel` passes 100% (848 tests total: 802 Swift Testing across 82 suites + 46 XCTest across 3 suites, 0 failures, 0 errors) — VERIFIED.
+  4. Primitive probes (`--probe-primitives` and `--check-env`) execute and pass cleanly — VERIFIED.
+  5. CLI subcommand intake & help verified (`msg --help`, parameter validation error exits) — VERIFIED.
+  6. Zero-stub and Zero-AX invariants confirmed — VERIFIED.
+  7. Verification report and handoff report compiled — VERIFIED.
+- **Interface contracts**: /Users/barut/OmniBlack/PROJECT.md
+- **Code layout**: /Users/barut/OmniBlack/PROJECT.md
 
 ## Change Tracker
-- **Files modified**:
-  - `Sources/OmniCore/LiveWindowManager.swift`: in `toggleFloating(windowID:)`, when `newFloating == true`, atomically reset hardware transform to `.identity` via `connection.withTransaction(synchronous: false)` so floating windows render unscaled.
-  - `Sources/OmniCore/LiveWindowManager.swift`: verified `applyPhysicalFrame` and `applyLayoutToDisplay` dispatch `txn.setTile(wid:targetBounds:physicalSize:)` with `physicalSize(for: wid)`.
-  - `Sources/OmniCore/CompositorAnimationLoop.swift`: verified `step(dt:)` invokes `txn.setTile(wid: wid, targetBounds: rect, physicalSize: physSize)` with cached / provider fallback.
-  - `Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift`: comprehensive test suite implementing Tests 1 through 6 plus concurrency stress.
-- **Build status**: `swift build` and `swift build -c release` passed (0 warnings, 0 errors, Swift 6 strict concurrency)
+- **Files modified**: None (Verification & acceptance task)
+- **Build status**: PASS (Debug & Release 0 warnings, 0 errors)
 - **Pending issues**: None
 
 ## Quality Status
-- **Build/test result**:
-  - `swift test --filter HardwareDownscaleIntegrationTests`: 7/7 passed in 0.033s (100%)
-  - `swift test --filter HotkeyAndDownscaleTests`: 15/15 passed in 0.048s (100%)
-  - `swift test`: 395/395 passed across 33 test suites in 5.241s (100%)
-  - `swift build --build-tests -Xswiftc -warnings-as-errors`: 0 warnings, 0 errors
-  - `swift build -c release`: clean production compilation (0 warnings, 0 errors)
-- **Lint status**: 0 compiler warnings/errors under Swift 6 strict concurrency (`-strict-concurrency=complete`)
-- **Tests added/modified**: `Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift` (7 tests covering all Milestone R5 requirements)
+- **Build/test result**: PASS (848/848 tests passed, 0 failures, 0 errors in 29.536s)
+- **Lint status**: Clean (0 warnings under -warnings-as-errors)
+- **Tests added/modified**: Full suite audit completed
 
 ## Loaded Skills
-None
+- None
 
-## Loaded Skills
-None
+## Key Decisions Made
+- Executed strict compilation checks, sequential test suite run, diagnostic probe runs, CLI parameter validations, and code audits in full accordance with Milestone M5 requirements.
+
+## Artifact Index
+- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/DISPATCH.md — Assignment from orchestrator
+- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/BRIEFING.md — Working memory and status
+- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/progress.md — Liveness heartbeat and progress log
+- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/verification_report.md — Comprehensive M5 acceptance report
+- /Users/barut/OmniBlack/.agents/teamwork_preview_worker_m5/handoff.md — 5-component handoff report

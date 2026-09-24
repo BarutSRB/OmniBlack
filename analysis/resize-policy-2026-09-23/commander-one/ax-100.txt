@@ -1,0 +1,4 @@
+WINDOWS result=0 trusted=1
+WINDOW id=906 position_error=0 size_error=0 frame=2559.000,45.000,1259.000,1380.000
+RESIZE requested=100.000,100.000 result=0
+WINDOW id=906 position_error=0 size_error=0 frame=2559.000,45.000,950.000,550.000

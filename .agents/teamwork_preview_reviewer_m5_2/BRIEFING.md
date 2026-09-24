@@ -1,7 +1,7 @@
-# BRIEFING — 2026-09-19T03:52:00Z
+# BRIEFING — 2026-09-22T05:48:32Z
 
 ## Mission
-Review downscaling math, CompositorAnimationLoop, and test coverage for Milestone R5 (Restricted WindowServer Hardware Downscaling Transforms).
+Perform independent review and adversarial analysis of Swift 6 Strict Concurrency, API Selection Hierarchy, and Atomic SLSTransaction Batching for Milestone M5 (Comprehensive Verification & Acceptance Suite).
 
 ## 🔒 My Identity
 - Archetype: teamwork_preview_reviewer
@@ -12,55 +12,68 @@ Review downscaling math, CompositorAnimationLoop, and test coverage for Mileston
 - Instance: 2 of 2
 - Active Dispatch: Milestone R5 (Downscaling Math, CompositorAnimationLoop, HardwareDownscaleIntegrationTests)
 - Caller parent: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
+- M5 Milestone Review: Swift 6 Strict Concurrency, API Selection Hierarchy, and Atomic SLSTransaction Batching
+- Parent Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
 
 ## 🔒 Key Constraints
 - Review-only — do NOT modify implementation code
 - Report any integrity violations (hardcoded test results, facade implementations, bypassed tasks, fabricated outputs) as REQUEST_CHANGES with Critical finding
 - Adhere strictly to OmniBlack guidelines (Swift 6 strict concurrency, Zero Stub Policy, Restricted/Private API hierarchy)
+- Verify 100% elimination of public AXUIElement and AppKit window mutations in production paths (Sources/)
+- Verify atomic SLSTransaction batching across LiveWindowManager, CompositorAnimationLoop, and HardwareBorderManager
 
 ## Current Parent
-- Conversation ID: 6616cef2-7460-4c15-b7ab-c3558ea04b5d
-- Updated: 2026-09-19T03:52:00Z
+- Conversation ID: 9200cf59-708f-4c5d-b05b-8e2687eddf63
+- Updated: 2026-09-22T05:48:32Z
 
 ## Review Scope
 - **Files to review**:
-  - `Sources/OmniCore/WindowTransaction.swift` (`setTile(wid:targetBounds:physicalSize:)`)
-  - `Sources/OmniCore/CompositorAnimationLoop.swift` (`step(dt:)` & physical size resolution)
-  - `Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift` (7 integration tests)
-- **Interface contracts**: `PROJECT.md`, `AGENTS.md`, `ORIGINAL_REQUEST.md` (Milestone R5)
+  - `Sources/OmniCore/LiveWindowManager.swift`
+  - `Sources/OmniCore/CompositorAnimationLoop.swift`
+  - `Sources/OmniCore/HardwareBorderManager.swift` / `HardwareBorderWindow.swift`
+  - `Sources/OmniCore/WindowTransaction.swift`
+  - `Sources/OmniBridge/OmniBridge.c` & `Sources/OmniBridge/include/OmniBridge.h`
+  - `Sources/omniblackd/main.swift`
+  - `Tests/OmniCoreTests/RestrictedSPIParityTests.swift`
+- **Interface contracts**: `PROJECT.md`, `AGENTS.md`, `ORIGINAL_REQUEST.md` (Milestone M5)
 - **Review criteria**:
-  - Downscale math: `scaleX = targetBounds.width / phys.width`, `scaleY = targetBounds.height / phys.height`
-  - Clamping: `max(0.001, min(1.0, ...))`
-  - Non-singular matrix guarantee ($\det(M) \ge 10^{-6} > 0$)
-  - Pure scale (`tx=0, ty=0`) avoiding double translation
-  - Identity restoration when window fits
-  - Animation loop: `cachedSizes[wid] ?? provider?(wid)` passed to `txn.setTile`
-  - Test thoroughness and integrity
-  - Concurrency, builds, and test passes
+  - Swift 6 strict concurrency: `swift build -Xswiftc -warnings-as-errors` and `swift build -c release` with 0 warnings and 0 errors.
+  - API Selection Hierarchy: 100% elimination of public AXUIElement and AppKit window mutations in production paths (`Sources/`). Zero AX mutations in `RestrictedSPIParityTests`.
+  - Atomic SLSTransaction batching: all window geometry, ordering, transform updates committed atomically via `SLSTransaction` across `LiveWindowManager`, `CompositorAnimationLoop`, and `HardwareBorderManager`.
+  - Integrity: No hardcoded test results, facade implementations, bypassed tasks, or fabricated outputs.
 
 ## Review Checklist
 - **Items reviewed**:
-  - `Sources/OmniCore/WindowTransaction.swift` (`setTile` and `screenTransform` verified)
-  - `Sources/OmniCore/CompositorAnimationLoop.swift` (`step(dt:)` and dual-tier physical size resolution verified)
-  - `Tests/OmniCoreTests/HardwareDownscaleIntegrationTests.swift` (7/7 tests verified and passing)
-  - Full test suite (410/410 tests passing across 35 test suites)
+  - `Sources/OmniCore/LiveWindowManager.swift` (atomic batching, zero AX focus/geometry)
+  - `Sources/OmniCore/CompositorAnimationLoop.swift` (120Hz display link and lockstep border batching)
+  - `Sources/OmniCore/WindowTransaction.swift` (RAII rollback, ~Copyable context, setTile downscaling)
+  - `Sources/OmniUI/HardwareBorderWindow.swift` (movement groups, atomic system level ordering)
+  - `Sources/OmniBridge/OmniBridge.c` (zero AX callers, real MIG demuxing, mutex-guarded PSN)
+  - `Sources/omniblackd/main.swift` (no mocks, real window sync, live touch listener)
+  - `Tests/OmniCoreTests/RestrictedSPIParityTests.swift` (21/21 passed)
+  - Debug & Release builds: `swift build -Xswiftc -warnings-as-errors` and `swift build -c release` (0 warnings, 0 errors)
+  - Full sequential test suite: `swift test --no-parallel` (848/848 tests passed)
+  - Live WindowServer probes: `--probe-primitives` and `--check-env` (ALL PASS)
 - **Verdict**: APPROVE
-- **Unverified claims**: 0 unverified claims remaining
+- **Unverified claims**: 0 remaining
 
 ## Attack Surface
 - **Hypotheses tested**:
-  - Matrix singularity under zero/negative/nan target bounds: verified $\det(M) \ge 10^{-6} > 0$
-  - Double translation bug in window transform vs locked bounds: verified $tx=0, ty=0$ pure scale
-  - Identity restoration on unconstrained axis vs over-scaling: verified $\min(1.0, \dots)$ clamping
-  - Cache vs provider fallback order in CompositorAnimationLoop: verified `cachedSizes[wid] ?? provider?(wid)`
-  - Concurrency and lock contention during 120Hz ProMotion animation steps: verified under Swift 6 TaskGroup
-- **Vulnerabilities found**: None
-- **Untested angles**: None
+  - Matrix singularity under subnormal/NaN/zero bounds: verified det(M) >= 1e-6 > 0 via safe clamping.
+  - Transaction rollback under failure: verified uncommitted buffers released without leak.
+  - 120Hz lock contention: verified fine-grained state extraction before transaction commits.
+  - Cross-space focus bleeding: verified space binding via OmniBridge_SetSpaceFrontPSN.
+  - Anti-cheating invariants: confirmed zero hardcoded test facades or dummy returns.
+- **Vulnerabilities found**: None.
+- **Untested angles**: None.
 
 ## Key Decisions Made
-- Fully verified all requirements for Milestone R5. Issued unambiguous APPROVE verdict with 100/100 quality score.
+- Confirmed 100% compliance with Swift 6 strict concurrency, API Selection Hierarchy, and atomic SLSTransaction batching.
+- Issued unambiguous APPROVE verdict for Milestone M5.
 
 ## Artifact Index
-- handoff.md — Complete 5-component review and challenge report
+- analysis.md — Detailed review and adversarial challenge analysis
+- handoff.md — Complete 5-component handoff report
 - progress.md — Liveness heartbeat
 - BRIEFING.md — Situational awareness
+

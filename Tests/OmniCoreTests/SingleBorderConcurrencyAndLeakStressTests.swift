@@ -215,13 +215,15 @@ struct SingleBorderConcurrencyAndLeakStressTests {
         manager.focusWindow(id: 4001, frame: validFrame, animated: false)
 
         #expect(manager.currentlyFocusedWindowID == 4001)
-        #expect(manager.activeBorderWindow?.frame == validFrame)
+        #expect(manager.activeBorderWindow?.windowFrame == validFrame)
+        let clearance = BorderGeometry.clearance(width: manager.rimWidth, scale: manager.activeBorderWindow?.backingScaleFactor ?? 2.0)
+        #expect(manager.activeBorderWindow?.surfaceFrame == validFrame.insetBy(dx: -clearance, dy: -clearance).roundedToPhysicalPixels(scale: manager.activeBorderWindow?.backingScaleFactor ?? 2.0))
 
         // Attempting to update frame for an INACTIVE window (e.g. 4002) must NOT alter active border frame
         let inactiveFrame = CGRect(x: 999, y: 999, width: 100, height: 100)
         manager.updateWindowFrame(id: 4002, frame: inactiveFrame, animated: false)
         #expect(manager.currentlyFocusedWindowID == 4001)
-        #expect(manager.activeBorderWindow?.frame == validFrame, "Active border frame was corrupted by update for inactive window!")
+        #expect(manager.activeBorderWindow?.windowFrame == validFrame, "Active border frame was corrupted by update for inactive window!")
 
         // Unfocusing an inactive window (4002) must NOT unfocus active window (4001)
         manager.unfocusWindow(id: 4002)

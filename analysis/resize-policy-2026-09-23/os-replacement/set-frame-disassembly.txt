@@ -1,0 +1,1082 @@
+(lldb) target create "/System/Applications/TextEdit.app/Contents/MacOS/TextEdit"
+Current executable set to '/System/Applications/TextEdit.app/Contents/MacOS/TextEdit' (arm64e).
+(lldb) disassemble -n "-[NSWindow _setFrameCommon:display:fromServer:]"
+AppKit`-[NSWindow _setFrameCommon:display:fromServer:]:
+AppKit[0x18698fac8] <+0>:    pacibsp 
+AppKit[0x18698facc] <+4>:    stp    d15, d14, [sp, #-0xa0]!
+AppKit[0x18698fad0] <+8>:    stp    d13, d12, [sp, #0x10]
+AppKit[0x18698fad4] <+12>:   stp    d11, d10, [sp, #0x20]
+AppKit[0x18698fad8] <+16>:   stp    d9, d8, [sp, #0x30]
+AppKit[0x18698fadc] <+20>:   stp    x28, x27, [sp, #0x40]
+AppKit[0x18698fae0] <+24>:   stp    x26, x25, [sp, #0x50]
+AppKit[0x18698fae4] <+28>:   stp    x24, x23, [sp, #0x60]
+AppKit[0x18698fae8] <+32>:   stp    x22, x21, [sp, #0x70]
+AppKit[0x18698faec] <+36>:   stp    x20, x19, [sp, #0x80]
+AppKit[0x18698faf0] <+40>:   stp    x29, x30, [sp, #0x90]
+AppKit[0x18698faf4] <+44>:   add    x29, sp, #0x90
+AppKit[0x18698faf8] <+48>:   sub    sp, sp, #0x210
+AppKit[0x18698fafc] <+52>:   mov    x25, x3
+AppKit[0x18698fb00] <+56>:   str    w2, [sp, #0x3c]
+AppKit[0x18698fb04] <+60>:   mov.16b v8, v3
+AppKit[0x18698fb08] <+64>:   mov.16b v9, v2
+AppKit[0x18698fb0c] <+68>:   mov.16b v10, v1
+AppKit[0x18698fb10] <+72>:   mov.16b v11, v0
+AppKit[0x18698fb14] <+76>:   mov    x20, x0
+AppKit[0x18698fb18] <+80>:   add    x27, sp, #0x170
+AppKit[0x18698fb1c] <+84>:   adrp   x8, 366679
+AppKit[0x18698fb20] <+88>:   ldr    x8, [x8, #0x340]
+AppKit[0x18698fb24] <+92>:   ldr    x8, [x8]
+AppKit[0x18698fb28] <+96>:   stur   x8, [x29, #-0xa8]
+AppKit[0x18698fb2c] <+100>:  stp    d0, d1, [sp, #0x90]
+AppKit[0x18698fb30] <+104>:  stp    d2, d3, [sp, #0xa0]
+AppKit[0x18698fb34] <+108>:  bl     0x187557538               ; __AppKitLogWindow
+AppKit[0x18698fb38] <+112>:  mov    x21, x0
+AppKit[0x18698fb3c] <+116>:  bl     0x1880cabb0
+AppKit[0x18698fb40] <+120>:  cbz    w0, 0x18698fbd8           ; <+272>
+AppKit[0x18698fb44] <+124>:  mov    x0, x21
+AppKit[0x18698fb48] <+128>:  mov    x1, x20
+AppKit[0x18698fb4c] <+132>:  bl     0x1880d30c0
+AppKit[0x18698fb50] <+136>:  sub    x8, x0, #0x1
+AppKit[0x18698fb54] <+140>:  cmn    x8, #0x3
+AppKit[0x18698fb58] <+144>:  b.hi   0x18698fbd8               ; <+272>
+AppKit[0x18698fb5c] <+148>:  mov    x22, x0
+AppKit[0x18698fb60] <+152>:  mov    x0, x21
+AppKit[0x18698fb64] <+156>:  bl     0x1880cabb0
+AppKit[0x18698fb68] <+160>:  cbz    w0, 0x18698fbd8           ; <+272>
+AppKit[0x18698fb6c] <+164>:  mov.16b v0, v11
+AppKit[0x18698fb70] <+168>:  mov.16b v1, v10
+AppKit[0x18698fb74] <+172>:  mov.16b v2, v9
+AppKit[0x18698fb78] <+176>:  mov.16b v3, v8
+AppKit[0x18698fb7c] <+180>:  bl     0x1880dc1b0
+AppKit[0x18698fb80] <+184>:  mov    x24, x0
+AppKit[0x18698fb84] <+188>:  mov    x0, x20
+AppKit[0x18698fb88] <+192>:  bl     0x1872aff58               ; -[NSWindow _publicDescription]
+AppKit[0x18698fb8c] <+196>:  adrp   x8, 4998
+AppKit[0x18698fb90] <+200>:  ldr    d0, [x8, #0xe28]
+AppKit[0x18698fb94] <+204>:  str    s0, [sp, #0x170]
+AppKit[0x18698fb98] <+208>:  stur   x24, [x27, #0x4]
+AppKit[0x18698fb9c] <+212>:  mov    w8, #0x842                ; =2114 
+AppKit[0x18698fba0] <+216>:  strh   w8, [sp, #0x17c]
+AppKit[0x18698fba4] <+220>:  stur   x0, [x27, #0xe]
+AppKit[0x18698fba8] <+224>:  adrp   x0, -123
+AppKit[0x18698fbac] <+228>:  add    x0, x0, #0x0
+AppKit[0x18698fbb0] <+232>:  adrp   x4, 5530
+AppKit[0x18698fbb4] <+236>:  add    x4, x4, #0x937            ; "SetFrameCommon"
+AppKit[0x18698fbb8] <+240>:  adrp   x5, 5530
+AppKit[0x18698fbbc] <+244>:  add    x5, x5, #0x912            ; "setFrame: %{public}@ self=%{public}@"
+AppKit[0x18698fbc0] <+248>:  add    x6, sp, #0x170
+AppKit[0x18698fbc4] <+252>:  mov    x1, x21
+AppKit[0x18698fbc8] <+256>:  mov    w2, #0x0                  ; =0 
+AppKit[0x18698fbcc] <+260>:  mov    x3, x22
+AppKit[0x18698fbd0] <+264>:  mov    w7, #0x16                 ; =22 
+AppKit[0x18698fbd4] <+268>:  bl     0x1880ca5d0
+AppKit[0x18698fbd8] <+272>:  mov    x0, x20
+AppKit[0x18698fbdc] <+276>:  bl     0x1880caae0
+AppKit[0x18698fbe0] <+280>:  bl     0x1880ca960
+AppKit[0x18698fbe4] <+284>:  adrp   x8, 411454
+AppKit[0x18698fbe8] <+288>:  ldrsw  x8, [x8, #0x6b4]
+AppKit[0x18698fbec] <+292>:  add    x24, x20, x8
+AppKit[0x18698fbf0] <+296>:  ldp    d8, d9, [x24]
+AppKit[0x18698fbf4] <+300>:  ldp    d11, d10, [x24, #0x10]
+AppKit[0x18698fbf8] <+304>:  adrp   x8, 411454
+AppKit[0x18698fbfc] <+308>:  ldrsw  x19, [x8, #0x6b0]
+AppKit[0x18698fc00] <+312>:  add    x21, x20, x19
+AppKit[0x18698fc04] <+316>:  ldr    x0, [x21]
+AppKit[0x18698fc08] <+320>:  bl     0x1880a4490
+AppKit[0x18698fc0c] <+324>:  str    x0, [sp, #0x48]
+AppKit[0x18698fc10] <+328>:  mov    x0, x20
+AppKit[0x18698fc14] <+332>:  bl     0x188052170
+AppKit[0x18698fc18] <+336>:  str    w0, [sp, #0x38]
+AppKit[0x18698fc1c] <+340>:  mov    x0, x20
+AppKit[0x18698fc20] <+344>:  bl     0x188095dc0
+AppKit[0x18698fc24] <+348>:  mov    x23, x0
+AppKit[0x18698fc28] <+352>:  ldr    x8, [x21]
+AppKit[0x18698fc2c] <+356>:  ldr    x8, [x8, #0xf8]
+AppKit[0x18698fc30] <+360>:  str    x8, [sp, #0x30]
+AppKit[0x18698fc34] <+364>:  tbnz   w25, #0x0, 0x18698feec    ; <+1060>
+AppKit[0x18698fc38] <+368>:  adrp   x8, 411454
+AppKit[0x18698fc3c] <+372>:  ldrsw  x22, [x8, #0x6c8]
+AppKit[0x18698fc40] <+376>:  add    x8, x20, x22
+AppKit[0x18698fc44] <+380>:  ldr    x2, [x8]
+AppKit[0x18698fc48] <+384>:  mov.16b v12, v8
+AppKit[0x18698fc4c] <+388>:  mov.16b v13, v9
+AppKit[0x18698fc50] <+392>:  mov.16b v14, v11
+AppKit[0x18698fc54] <+396>:  mov.16b v15, v10
+AppKit[0x18698fc58] <+400>:  cmp    x2, #0x1
+AppKit[0x18698fc5c] <+404>:  b.lt   0x18698fdd8               ; <+784>
+AppKit[0x18698fc60] <+408>:  adrp   x21, 368011
+AppKit[0x18698fc64] <+412>:  ldr    x0, [x21, #0x508]
+AppKit[0x18698fc68] <+416>:  bl     0x1880c0a90
+AppKit[0x18698fc6c] <+420>:  cbz    x0, 0x18698fc88           ; <+448>
+AppKit[0x18698fc70] <+424>:  bl     0x188019050
+AppKit[0x18698fc74] <+428>:  mov.16b v12, v0
+AppKit[0x18698fc78] <+432>:  mov.16b v13, v1
+AppKit[0x18698fc7c] <+436>:  mov.16b v14, v2
+AppKit[0x18698fc80] <+440>:  mov.16b v15, v3
+AppKit[0x18698fc84] <+444>:  b      0x18698fc98               ; <+464>
+AppKit[0x18698fc88] <+448>:  adrp   x8, 366590
+AppKit[0x18698fc8c] <+452>:  ldr    x8, [x8, #0x600]
+AppKit[0x18698fc90] <+456>:  ldp    d12, d13, [x8]
+AppKit[0x18698fc94] <+460>:  ldp    d14, d15, [x8, #0x10]
+AppKit[0x18698fc98] <+464>:  ldp    d0, d1, [x24]
+AppKit[0x18698fc9c] <+468>:  ldp    d2, d3, [x24, #0x10]
+AppKit[0x18698fca0] <+472>:  mov.16b v4, v12
+AppKit[0x18698fca4] <+476>:  mov.16b v5, v13
+AppKit[0x18698fca8] <+480>:  mov.16b v6, v14
+AppKit[0x18698fcac] <+484>:  mov.16b v7, v15
+AppKit[0x18698fcb0] <+488>:  bl     0x1880f9040
+AppKit[0x18698fcb4] <+492>:  tbnz   w0, #0x0, 0x18698fdd8     ; <+784>
+AppKit[0x18698fcb8] <+496>:  ldr    w2, [x20, x22]
+AppKit[0x18698fcbc] <+500>:  ldr    x0, [x21, #0x508]
+AppKit[0x18698fcc0] <+504>:  bl     0x1880c0a90
+AppKit[0x18698fcc4] <+508>:  cbz    x0, 0x18698fcf0           ; <+552>
+AppKit[0x18698fcc8] <+512>:  bl     0x188019050
+AppKit[0x18698fccc] <+516>:  mov.16b v12, v0
+AppKit[0x18698fcd0] <+520>:  mov.16b v13, v1
+AppKit[0x18698fcd4] <+524>:  mov.16b v14, v2
+AppKit[0x18698fcd8] <+528>:  mov.16b v15, v3
+AppKit[0x18698fcdc] <+532>:  adrp   x8, 368011
+AppKit[0x18698fce0] <+536>:  ldr    x0, [x8, #0x4e8]
+AppKit[0x18698fce4] <+540>:  bl     0x1880869e0
+AppKit[0x18698fce8] <+544>:  eor    w28, w0, #0x1
+AppKit[0x18698fcec] <+548>:  b      0x18698fd04               ; <+572>
+AppKit[0x18698fcf0] <+552>:  mov    w28, #0x0                 ; =0 
+AppKit[0x18698fcf4] <+556>:  adrp   x8, 366590
+AppKit[0x18698fcf8] <+560>:  ldr    x8, [x8, #0x600]
+AppKit[0x18698fcfc] <+564>:  ldp    d12, d13, [x8]
+AppKit[0x18698fd00] <+568>:  ldp    d14, d15, [x8, #0x10]
+AppKit[0x18698fd04] <+572>:  bl     0x186921f08               ; NSScreenLoggingEnabled
+AppKit[0x18698fd08] <+576>:  cbz    w0, 0x18698fdc4           ; <+764>
+AppKit[0x18698fd0c] <+580>:  bl     0x187556c08               ; __AppKitLogScreen
+AppKit[0x18698fd10] <+584>:  mov    x21, x0
+AppKit[0x18698fd14] <+588>:  mov    w1, #0x0                  ; =0 
+AppKit[0x18698fd18] <+592>:  bl     0x1880d30b0
+AppKit[0x18698fd1c] <+596>:  cbz    w0, 0x18698fdc4           ; <+764>
+AppKit[0x18698fd20] <+600>:  adrp   x8, 366590
+AppKit[0x18698fd24] <+604>:  ldr    x26, [x8, #0xb20]
+AppKit[0x18698fd28] <+608>:  mov    x0, x20
+AppKit[0x18698fd2c] <+612>:  bl     0x1880caa70
+AppKit[0x18698fd30] <+616>:  ldr    x8, [x20, x22]
+AppKit[0x18698fd34] <+620>:  stp    x20, x8, [sp, #0x8]
+AppKit[0x18698fd38] <+624>:  str    x0, [sp]
+AppKit[0x18698fd3c] <+628>:  adrp   x2, 375958
+AppKit[0x18698fd40] <+632>:  add    x2, x2, #0xb78            ; @0x0020000007d9fc40
+AppKit[0x18698fd44] <+636>:  mov    x0, x26
+AppKit[0x18698fd48] <+640>:  bl     0x188015f30
+AppKit[0x18698fd4c] <+644>:  adrp   x8, 5000
+AppKit[0x18698fd50] <+648>:  ldr    d0, [x8, #0x6f8]
+AppKit[0x18698fd54] <+652>:  str    s0, [sp, #0x170]
+AppKit[0x18698fd58] <+656>:  adrp   x8, 5136
+AppKit[0x18698fd5c] <+660>:  add    x8, x8, #0xe12            ; "-[NSWindow _setFrameCommon:display:fromServer:]"
+AppKit[0x18698fd60] <+664>:  stur   x8, [x27, #0x4]
+AppKit[0x18698fd64] <+668>:  mov    w8, #0x842                ; =2114 
+AppKit[0x18698fd68] <+672>:  strh   w8, [sp, #0x17c]
+AppKit[0x18698fd6c] <+676>:  stur   x0, [x27, #0xe]
+AppKit[0x18698fd70] <+680>:  mov    w8, #0x800                ; =2048 
+AppKit[0x18698fd74] <+684>:  strh   w8, [sp, #0x186]
+AppKit[0x18698fd78] <+688>:  str    d12, [sp, #0x188]
+AppKit[0x18698fd7c] <+692>:  strh   w8, [sp, #0x190]
+AppKit[0x18698fd80] <+696>:  stur   d13, [x27, #0x22]
+AppKit[0x18698fd84] <+700>:  strh   w8, [sp, #0x19a]
+AppKit[0x18698fd88] <+704>:  stur   d14, [x27, #0x2c]
+AppKit[0x18698fd8c] <+708>:  strh   w8, [sp, #0x1a4]
+AppKit[0x18698fd90] <+712>:  stur   d15, [x27, #0x36]
+AppKit[0x18698fd94] <+716>:  mov    w8, #0x400                ; =1024 
+AppKit[0x18698fd98] <+720>:  strh   w8, [sp, #0x1ae]
+AppKit[0x18698fd9c] <+724>:  str    w28, [sp, #0x1b0]
+AppKit[0x18698fda0] <+728>:  adrp   x0, -123
+AppKit[0x18698fda4] <+732>:  add    x0, x0, #0x0
+AppKit[0x18698fda8] <+736>:  adrp   x3, 5530
+AppKit[0x18698fdac] <+740>:  add    x3, x3, #0x946            ; "%{public}s self=%{public}@ _NSWindowGetCurrentBoundsFromServer returned cgFrame={{%g, %g}, {%g, %g}} isValid=%d "
+AppKit[0x18698fdb0] <+744>:  add    x4, sp, #0x170
+AppKit[0x18698fdb4] <+748>:  mov    x1, x21
+AppKit[0x18698fdb8] <+752>:  mov    w2, #0x0                  ; =0 
+AppKit[0x18698fdbc] <+756>:  mov    w5, #0x44                 ; =68 
+AppKit[0x18698fdc0] <+760>:  bl     0x1880d1f80
+AppKit[0x18698fdc4] <+764>:  tbnz   w28, #0x0, 0x18698fdd8    ; <+784>
+AppKit[0x18698fdc8] <+768>:  mov.16b v12, v8
+AppKit[0x18698fdcc] <+772>:  mov.16b v13, v9
+AppKit[0x18698fdd0] <+776>:  mov.16b v14, v11
+AppKit[0x18698fdd4] <+780>:  mov.16b v15, v10
+AppKit[0x18698fdd8] <+784>:  mov    x0, x20
+AppKit[0x18698fddc] <+788>:  bl     0x188095750
+AppKit[0x18698fde0] <+792>:  cbz    w0, 0x18698fe34           ; <+876>
+AppKit[0x18698fde4] <+796>:  mov    x0, x20
+AppKit[0x18698fde8] <+800>:  bl     0x18804a0e0
+AppKit[0x18698fdec] <+804>:  cbz    x0, 0x18698fe34           ; <+876>
+AppKit[0x18698fdf0] <+808>:  mov    x0, x20
+AppKit[0x18698fdf4] <+812>:  bl     0x18804ee50
+AppKit[0x18698fdf8] <+816>:  tbnz   w0, #0x0, 0x18698fe34     ; <+876>
+AppKit[0x18698fdfc] <+820>:  mov    x0, x20
+AppKit[0x18698fe00] <+824>:  bl     0x18804eed0
+AppKit[0x18698fe04] <+828>:  tbnz   w0, #0x0, 0x18698fe34     ; <+876>
+AppKit[0x18698fe08] <+832>:  mov    x0, x20
+AppKit[0x18698fe0c] <+836>:  bl     0x18804a0e0
+AppKit[0x18698fe10] <+840>:  ldp    d0, d1, [sp, #0x90]
+AppKit[0x18698fe14] <+844>:  ldp    d2, d3, [sp, #0xa0]
+AppKit[0x18698fe18] <+848>:  mov    w2, #0x1                  ; =1 
+AppKit[0x18698fe1c] <+852>:  mov    x3, x20
+AppKit[0x18698fe20] <+856>:  bl     0x18803d490
+AppKit[0x18698fe24] <+860>:  add    x8, sp, #0x90
+AppKit[0x18698fe28] <+864>:  str    d0, [sp, #0x90]
+AppKit[0x18698fe2c] <+868>:  stp    d1, d2, [x8, #0x8]
+AppKit[0x18698fe30] <+872>:  stur   d3, [x8, #0x18]
+AppKit[0x18698fe34] <+876>:  cbz    w23, 0x18698fe50          ; <+904>
+AppKit[0x18698fe38] <+880>:  mov    x0, x20
+AppKit[0x18698fe3c] <+884>:  bl     0x1880411c0
+AppKit[0x18698fe40] <+888>:  cbz    w0, 0x18698fe50           ; <+904>
+AppKit[0x18698fe44] <+892>:  add    x0, sp, #0x90
+AppKit[0x18698fe48] <+896>:  mov    x1, x20
+AppKit[0x18698fe4c] <+900>:  bl     0x18733a734               ; _NSAdjustSecondaryScreenFillingFrameForScreensHaveSeparateSpaces
+AppKit[0x18698fe50] <+904>:  ldr    x8, [x20, x19]
+AppKit[0x18698fe54] <+908>:  ldrb   w8, [x8, #0xfc]
+AppKit[0x18698fe58] <+912>:  tbz    w8, #0x0, 0x18698feac     ; <+996>
+AppKit[0x18698fe5c] <+916>:  ldr    x8, [sp, #0x48]
+AppKit[0x18698fe60] <+920>:  mov    x21, x8
+AppKit[0x18698fe64] <+924>:  cbnz   x8, 0x18698fe74           ; <+940>
+AppKit[0x18698fe68] <+928>:  mov    x0, x20
+AppKit[0x18698fe6c] <+932>:  bl     0x188040360
+AppKit[0x18698fe70] <+936>:  mov    x21, x0
+AppKit[0x18698fe74] <+940>:  ldp    d0, d1, [sp, #0x90]
+AppKit[0x18698fe78] <+944>:  ldp    d2, d3, [sp, #0xa0]
+AppKit[0x18698fe7c] <+948>:  mov    w0, #0x0                  ; =0 
+AppKit[0x18698fe80] <+952>:  mov    w1, #0x0                  ; =0 
+AppKit[0x18698fe84] <+956>:  bl     0x186b9fd24               ; _screenForRect
+AppKit[0x18698fe88] <+960>:  cmp    x0, x21
+AppKit[0x18698fe8c] <+964>:  b.eq   0x18698feac               ; <+996>
+AppKit[0x18698fe90] <+968>:  add    x0, sp, #0x90
+AppKit[0x18698fe94] <+972>:  mov    x1, x21
+AppKit[0x18698fe98] <+976>:  mov    x2, #0x0                  ; =0 
+AppKit[0x18698fe9c] <+980>:  mov    x3, #0x0                  ; =0 
+AppKit[0x18698fea0] <+984>:  mov    x4, x20
+AppKit[0x18698fea4] <+988>:  mov    w5, #0x1                  ; =1 
+AppKit[0x18698fea8] <+992>:  bl     0x18695dcdc               ; _NSPositionWindowOnScreen
+AppKit[0x18698feac] <+996>:  ldr    w8, [sp, #0x38]
+AppKit[0x18698feb0] <+1000>: orn    w8, w8, w23
+AppKit[0x18698feb4] <+1004>: tbnz   w8, #0x0, 0x18698fee0     ; <+1048>
+AppKit[0x18698feb8] <+1008>: ldp    d0, d1, [sp, #0x90]
+AppKit[0x18698febc] <+1012>: ldp    d2, d3, [sp, #0xa0]
+AppKit[0x18698fec0] <+1016>: mov    x0, x20
+AppKit[0x18698fec4] <+1020>: mov    x2, #0x0                  ; =0 
+AppKit[0x18698fec8] <+1024>: mov    w3, #0x0                  ; =0 
+AppKit[0x18698fecc] <+1028>: bl     0x18805bd10
+AppKit[0x18698fed0] <+1032>: add    x8, sp, #0x90
+AppKit[0x18698fed4] <+1036>: str    d0, [sp, #0x90]
+AppKit[0x18698fed8] <+1040>: stp    d1, d2, [x8, #0x8]
+AppKit[0x18698fedc] <+1044>: stur   d3, [x8, #0x18]
+AppKit[0x18698fee0] <+1048>: ldr    x8, [x20, x19]
+AppKit[0x18698fee4] <+1052>: ldr    x9, [x8, #0xe8]
+AppKit[0x18698fee8] <+1056>: tbnz   w9, #0x8, 0x18698fef8     ; <+1072>
+AppKit[0x18698feec] <+1060>: mov    w8, #0x1                  ; =1 
+AppKit[0x18698fef0] <+1064>: str    w8, [sp, #0x2c]
+AppKit[0x18698fef4] <+1068>: b      0x18698ff1c               ; <+1108>
+AppKit[0x18698fef8] <+1072>: str    wzr, [sp, #0x2c]
+AppKit[0x18698fefc] <+1076>: and    x9, x9, #0xfffffffffffffeff
+AppKit[0x18698ff00] <+1080>: ldr    x10, [x20, x22]
+AppKit[0x18698ff04] <+1084>: cmp    x10, #0x1
+AppKit[0x18698ff08] <+1088>: fcsel  d10, d10, d15, lt
+AppKit[0x18698ff0c] <+1092>: fcsel  d11, d11, d14, lt
+AppKit[0x18698ff10] <+1096>: fcsel  d9, d9, d13, lt
+AppKit[0x18698ff14] <+1100>: fcsel  d8, d8, d12, lt
+AppKit[0x18698ff18] <+1104>: str    x9, [x8, #0xe8]
+AppKit[0x18698ff1c] <+1108>: mov    x0, x20
+AppKit[0x18698ff20] <+1112>: bl     0x1880caa70
+AppKit[0x18698ff24] <+1116>: ldp    d0, d1, [sp, #0x90]
+AppKit[0x18698ff28] <+1120>: ldp    d2, d3, [sp, #0xa0]
+AppKit[0x18698ff2c] <+1124>: mov.16b v4, v8
+AppKit[0x18698ff30] <+1128>: mov.16b v5, v9
+AppKit[0x18698ff34] <+1132>: mov.16b v6, v11
+AppKit[0x18698ff38] <+1136>: mov.16b v7, v10
+AppKit[0x18698ff3c] <+1140>: bl     0x188053660
+AppKit[0x18698ff40] <+1144>: ldr    x8, [sp, #0x30]
+AppKit[0x18698ff44] <+1148>: ubfx   x27, x8, #4, #1
+AppKit[0x18698ff48] <+1152>: add    x8, sp, #0x90
+AppKit[0x18698ff4c] <+1156>: str    d0, [sp, #0x90]
+AppKit[0x18698ff50] <+1160>: stp    d1, d2, [x8, #0x8]
+AppKit[0x18698ff54] <+1164>: stur   d3, [x8, #0x18]
+AppKit[0x18698ff58] <+1168>: orr    w8, w25, w27
+AppKit[0x18698ff5c] <+1172>: ldr    w9, [sp, #0x38]
+AppKit[0x18698ff60] <+1176>: orr    w8, w8, w9
+AppKit[0x18698ff64] <+1180>: and    w2, w8, #0x1
+AppKit[0x18698ff68] <+1184>: mov    x0, x20
+AppKit[0x18698ff6c] <+1188>: bl     0x188040350
+AppKit[0x18698ff70] <+1192>: str    x0, [sp, #0x40]
+AppKit[0x18698ff74] <+1196>: ldp    x0, x8, [sp, #0x40]
+AppKit[0x18698ff78] <+1200>: cmp    x0, x8
+AppKit[0x18698ff7c] <+1204>: b.eq   0x18698ff9c               ; <+1236>
+AppKit[0x18698ff80] <+1208>: bl     0x188063370
+AppKit[0x18698ff84] <+1212>: mov    x26, x0
+AppKit[0x18698ff88] <+1216>: ldr    x0, [sp, #0x48]
+AppKit[0x18698ff8c] <+1220>: bl     0x188063370
+AppKit[0x18698ff90] <+1224>: cmp    x26, x0
+AppKit[0x18698ff94] <+1228>: cset   w28, ne
+AppKit[0x18698ff98] <+1232>: b      0x18698ffa0               ; <+1240>
+AppKit[0x18698ff9c] <+1236>: mov    w28, #0x0                 ; =0 
+AppKit[0x18698ffa0] <+1240>: ldp    d0, d1, [sp, #0x90]
+AppKit[0x18698ffa4] <+1244>: ldp    d2, d3, [sp, #0xa0]
+AppKit[0x18698ffa8] <+1248>: ldp    d4, d5, [x24]
+AppKit[0x18698ffac] <+1252>: mov    x21, x24
+AppKit[0x18698ffb0] <+1256>: ldr    d6, [x21, #0x10]!
+AppKit[0x18698ffb4] <+1260>: mov    x22, x24
+AppKit[0x18698ffb8] <+1264>: ldr    d7, [x22, #0x18]!
+AppKit[0x18698ffbc] <+1268>: bl     0x1880f9040
+AppKit[0x18698ffc0] <+1272>: mov    x26, x0
+AppKit[0x18698ffc4] <+1276>: add    x8, sp, #0x90
+AppKit[0x18698ffc8] <+1280>: ldp    d0, d1, [x8, #0x10]
+AppKit[0x18698ffcc] <+1284>: ldr    d2, [x21]
+AppKit[0x18698ffd0] <+1288>: ldr    d3, [x22]
+AppKit[0x18698ffd4] <+1292>: bl     0x1880ec000
+AppKit[0x18698ffd8] <+1296>: str    w0, [sp, #0x28]
+AppKit[0x18698ffdc] <+1300>: eor    w22, w26, #0x1
+AppKit[0x18698ffe0] <+1304>: tbnz   w25, #0x0, 0x186990058    ; <+1424>
+AppKit[0x18698ffe4] <+1308>: tbnz   w22, #0x0, 0x186990058    ; <+1424>
+AppKit[0x18698ffe8] <+1312>: ldr    w8, [sp, #0x2c]
+AppKit[0x18698ffec] <+1316>: tbnz   w8, #0x0, 0x186990010     ; <+1352>
+AppKit[0x18698fff0] <+1320>: ldp    d0, d1, [x24]
+AppKit[0x18698fff4] <+1324>: ldp    d2, d3, [x24, #0x10]
+AppKit[0x18698fff8] <+1328>: mov.16b v4, v8
+AppKit[0x18698fffc] <+1332>: mov.16b v5, v9
+AppKit[0x186990000] <+1336>: mov.16b v6, v11
+AppKit[0x186990004] <+1340>: mov.16b v7, v10
+AppKit[0x186990008] <+1344>: bl     0x1880f9040
+AppKit[0x18699000c] <+1348>: cbz    w0, 0x186990058           ; <+1424>
+AppKit[0x186990010] <+1352>: ldr    x0, [sp, #0x48]
+AppKit[0x186990014] <+1356>: bl     0x186a503b0               ; _NXVisibleRectForScreen
+AppKit[0x186990018] <+1360>: mov.16b v12, v0
+AppKit[0x18699001c] <+1364>: mov.16b v13, v1
+AppKit[0x186990020] <+1368>: mov.16b v14, v2
+AppKit[0x186990024] <+1372>: mov.16b v15, v3
+AppKit[0x186990028] <+1376>: ldr    x0, [sp, #0x40]
+AppKit[0x18699002c] <+1380>: bl     0x186a503b0               ; _NXVisibleRectForScreen
+AppKit[0x186990030] <+1384>: mov.16b v4, v0
+AppKit[0x186990034] <+1388>: mov.16b v5, v1
+AppKit[0x186990038] <+1392>: mov.16b v6, v2
+AppKit[0x18699003c] <+1396>: mov.16b v7, v3
+AppKit[0x186990040] <+1400>: mov.16b v0, v12
+AppKit[0x186990044] <+1404>: mov.16b v1, v13
+AppKit[0x186990048] <+1408>: mov.16b v2, v14
+AppKit[0x18699004c] <+1412>: mov.16b v3, v15
+AppKit[0x186990050] <+1416>: bl     0x1880f9040
+AppKit[0x186990054] <+1420>: tbnz   w0, #0x0, 0x186990704     ; <+3132>
+AppKit[0x186990058] <+1424>: ldp    d2, d3, [sp, #0xa0]
+AppKit[0x18699005c] <+1428>: mov.16b v0, v11
+AppKit[0x186990060] <+1432>: mov.16b v1, v10
+AppKit[0x186990064] <+1436>: bl     0x1880ec000
+AppKit[0x186990068] <+1440>: tbnz   w25, #0x0, 0x1869900dc    ; <+1556>
+AppKit[0x18699006c] <+1444>: eor    w8, w0, #0x1
+AppKit[0x186990070] <+1448>: tbnz   w8, #0x0, 0x1869900dc     ; <+1556>
+AppKit[0x186990074] <+1452>: adrp   x8, 366589
+AppKit[0x186990078] <+1456>: ldr    x0, [x8, #0xb60]
+AppKit[0x18699007c] <+1460>: bl     0x18800ec70
+AppKit[0x186990080] <+1464>: cbz    w0, 0x1869900dc           ; <+1556>
+AppKit[0x186990084] <+1468>: adrp   x8, 368010
+AppKit[0x186990088] <+1472>: ldr    x0, [x8, #0x8d8]
+AppKit[0x18699008c] <+1476>: bl     0x18809f4b0
+AppKit[0x186990090] <+1480>: tbz    w0, #0x0, 0x1869900dc     ; <+1556>
+AppKit[0x186990094] <+1484>: mov    x0, x20
+AppKit[0x186990098] <+1488>: bl     0x188057550
+AppKit[0x18699009c] <+1492>: cbz    w0, 0x1869900dc           ; <+1556>
+AppKit[0x1869900a0] <+1496>: mov    x0, x20
+AppKit[0x1869900a4] <+1500>: bl     0x1880950a0
+AppKit[0x1869900a8] <+1504>: eor    w8, w0, #0x1
+AppKit[0x1869900ac] <+1508>: and    w8, w8, w23
+AppKit[0x1869900b0] <+1512>: cmp    w8, #0x1
+AppKit[0x1869900b4] <+1516>: b.ne   0x1869900dc               ; <+1556>
+AppKit[0x1869900b8] <+1520>: ldr    x8, [x20, x19]
+AppKit[0x1869900bc] <+1524>: ldrb   w8, [x8, #0xea]
+AppKit[0x1869900c0] <+1528>: tbnz   w8, #0x6, 0x1869900dc     ; <+1556>
+AppKit[0x1869900c4] <+1532>: adrp   x8, 368011
+AppKit[0x1869900c8] <+1536>: ldr    x0, [x8, #0xb60]
+AppKit[0x1869900cc] <+1540>: bl     0x1880944e0
+AppKit[0x1869900d0] <+1544>: tbnz   w0, #0x0, 0x1869900dc     ; <+1556>
+AppKit[0x1869900d4] <+1548>: mov    x0, x20
+AppKit[0x1869900d8] <+1552>: bl     0x18806ca90
+AppKit[0x1869900dc] <+1556>: adrp   x8, 411453
+AppKit[0x1869900e0] <+1560>: ldrsw  x21, [x8, #0x6c0]
+AppKit[0x1869900e4] <+1564>: add    x8, x20, x21
+AppKit[0x1869900e8] <+1568>: ldr    x0, [x8]
+AppKit[0x1869900ec] <+1572>: bl     0x18806fe90
+AppKit[0x1869900f0] <+1576>: orr    w8, w0, w26
+AppKit[0x1869900f4] <+1580>: tbnz   w8, #0x0, 0x186990118     ; <+1616>
+AppKit[0x1869900f8] <+1584>: mov    x0, x20
+AppKit[0x1869900fc] <+1588>: bl     0x1880bba30
+AppKit[0x186990100] <+1592>: cbz    x0, 0x186990110           ; <+1608>
+AppKit[0x186990104] <+1596>: ldr    x8, [x0, #0x88]
+AppKit[0x186990108] <+1600>: and    x8, x8, #0xfffffffffbffffff
+AppKit[0x18699010c] <+1604>: str    x8, [x0, #0x88]
+AppKit[0x186990110] <+1608>: movi.2d v0, #0000000000000000
+AppKit[0x186990114] <+1612>: bl     0x186a305dc               ; -[NSToolbar _setWindowOriginOffsetWhenHidingHint:]
+AppKit[0x186990118] <+1616>: ldp    d0, d1, [sp, #0x90]
+AppKit[0x18699011c] <+1620>: ldp    d2, d3, [sp, #0xa0]
+AppKit[0x186990120] <+1624>: mov    x0, x20
+AppKit[0x186990124] <+1628>: bl     0x18803d520
+AppKit[0x186990128] <+1632>: ldr    w8, [sp, #0x3c]
+AppKit[0x18699012c] <+1636>: cbz    w8, 0x186990140           ; <+1656>
+AppKit[0x186990130] <+1640>: ldr    x8, [x20, x19]
+AppKit[0x186990134] <+1644>: ldr    x9, [x8, #0x260]
+AppKit[0x186990138] <+1648>: add    x9, x9, #0x1
+AppKit[0x18699013c] <+1652>: str    x9, [x8, #0x260]
+AppKit[0x186990140] <+1656>: bl     0x186990ae0               ; _NSViewBeginCATransaction
+AppKit[0x186990144] <+1660>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990148] <+1664>: mov    x0, x20
+AppKit[0x18699014c] <+1668>: str    x21, [sp, #0x18]
+AppKit[0x186990150] <+1672>: bl     0x188057a70
+AppKit[0x186990154] <+1676>: ldr    x8, [sp, #0x30]
+AppKit[0x186990158] <+1680>: tst    x8, #0x10
+AppKit[0x18699015c] <+1684>: cset   w8, eq
+AppKit[0x186990160] <+1688>: ldr    w9, [sp, #0x38]
+AppKit[0x186990164] <+1692>: orr    w8, w8, w9
+AppKit[0x186990168] <+1696>: str    w8, [sp, #0x24]
+AppKit[0x18699016c] <+1700>: tbz    w8, #0x0, 0x186990194     ; <+1740>
+AppKit[0x186990170] <+1704>: orr    w8, w27, w9
+AppKit[0x186990174] <+1708>: tbnz   w8, #0x0, 0x1869901bc     ; <+1780>
+AppKit[0x186990178] <+1712>: adrp   x8, 421643
+AppKit[0x18699017c] <+1716>: ldr    x0, [x8, #0x20]
+AppKit[0x186990180] <+1720>: ldr    x8, [x20, x19]
+AppKit[0x186990184] <+1724>: ldr    x2, [x8, #0x2d8]
+AppKit[0x186990188] <+1728>: mov    w23, #0x0                 ; =0 
+AppKit[0x18699018c] <+1732>: bl     0x18807fe20
+AppKit[0x186990190] <+1736>: b      0x1869901bc               ; <+1780>
+AppKit[0x186990194] <+1740>: ldr    x8, [x20, x19]
+AppKit[0x186990198] <+1744>: ldr    x0, [x8, #0x2d0]
+AppKit[0x18699019c] <+1748>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869901a0] <+1752>: mov    w2, #0x1                  ; =1 
+AppKit[0x1869901a4] <+1756>: bl     0x1880af620
+AppKit[0x1869901a8] <+1760>: ldr    x8, [x20, x19]
+AppKit[0x1869901ac] <+1764>: ldr    x0, [x8, #0x2d8]
+AppKit[0x1869901b0] <+1768>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869901b4] <+1772>: mov    w2, #0x1                  ; =1 
+AppKit[0x1869901b8] <+1776>: bl     0x1880ac360
+AppKit[0x1869901bc] <+1780>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869901c0] <+1784>: adrp   x2, 375857
+AppKit[0x1869901c4] <+1788>: add    x2, x2, #0xed8            ; @0x0020000007d2a129
+AppKit[0x1869901c8] <+1792>: mov    x0, x20
+AppKit[0x1869901cc] <+1796>: bl     0x1880171c0
+AppKit[0x1869901d0] <+1800>: cbz    w28, 0x1869901f0          ; <+1832>
+AppKit[0x1869901d4] <+1804>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869901d8] <+1808>: ldr    x0, [sp, #0x48]
+AppKit[0x1869901dc] <+1812>: bl     0x188063370
+AppKit[0x1869901e0] <+1816>: mov    x2, x0
+AppKit[0x1869901e4] <+1820>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869901e8] <+1824>: mov    x0, x20
+AppKit[0x1869901ec] <+1828>: bl     0x188073970
+AppKit[0x1869901f0] <+1832>: ldp    x9, x8, [sp, #0x40]
+AppKit[0x1869901f4] <+1836>: cmp    x9, x8
+AppKit[0x1869901f8] <+1840>: b.eq   0x186990210               ; <+1864>
+AppKit[0x1869901fc] <+1844>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990200] <+1848>: adrp   x2, 375857
+AppKit[0x186990204] <+1852>: add    x2, x2, #0xe98            ; @0x0020000007d2a11a
+AppKit[0x186990208] <+1856>: mov    x0, x20
+AppKit[0x18699020c] <+1860>: bl     0x1880171c0
+AppKit[0x186990210] <+1864>: ldp    d0, d1, [sp, #0x90]
+AppKit[0x186990214] <+1868>: ldp    d2, d3, [sp, #0xa0]
+AppKit[0x186990218] <+1872>: mov    w23, #0x0                 ; =0 
+AppKit[0x18699021c] <+1876>: mov    x0, x20
+AppKit[0x186990220] <+1880>: mov    x2, x25
+AppKit[0x186990224] <+1884>: bl     0x18805b380
+AppKit[0x186990228] <+1888>: ldp    x9, x8, [sp, #0x40]
+AppKit[0x18699022c] <+1892>: cmp    x9, x8
+AppKit[0x186990230] <+1896>: b.eq   0x186990258               ; <+1936>
+AppKit[0x186990234] <+1900>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990238] <+1904>: mov    x0, x20
+AppKit[0x18699023c] <+1908>: ldr    x2, [sp, #0x40]
+AppKit[0x186990240] <+1912>: bl     0x1880736c0
+AppKit[0x186990244] <+1916>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990248] <+1920>: adrp   x2, 375857
+AppKit[0x18699024c] <+1924>: add    x2, x2, #0xe98            ; @0x0020000007d2a11a
+AppKit[0x186990250] <+1928>: mov    x0, x20
+AppKit[0x186990254] <+1932>: bl     0x18800a620
+AppKit[0x186990258] <+1936>: mov    w23, #0x0                 ; =0 
+AppKit[0x18699025c] <+1940>: mov    x0, x20
+AppKit[0x186990260] <+1944>: bl     0x1872b26bc               ; -[NSWindow _updateWMWindowPresentationMode]
+AppKit[0x186990264] <+1948>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990268] <+1952>: mov    x0, x20
+AppKit[0x18699026c] <+1956>: bl     0x18803d690
+AppKit[0x186990270] <+1960>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990274] <+1964>: mov    x0, x20
+AppKit[0x186990278] <+1968>: bl     0x18805cb50
+AppKit[0x18699027c] <+1972>: ldr    w8, [sp, #0x28]
+AppKit[0x186990280] <+1976>: eor    w8, w8, #0x1
+AppKit[0x186990284] <+1980>: and    w9, w25, w22
+AppKit[0x186990288] <+1984>: orr    w8, w9, w8
+AppKit[0x18699028c] <+1988>: tbz    w8, #0x0, 0x1869902b0     ; <+2024>
+AppKit[0x186990290] <+1992>: ldp    d0, d1, [x24]
+AppKit[0x186990294] <+1996>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990298] <+2000>: mov    x0, x20
+AppKit[0x18699029c] <+2004>: bl     0x18806d170
+AppKit[0x1869902a0] <+2008>: ldp    d0, d1, [x24]
+AppKit[0x1869902a4] <+2012>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869902a8] <+2016>: mov    x0, x20
+AppKit[0x1869902ac] <+2020>: bl     0x18806d160
+AppKit[0x1869902b0] <+2024>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869902b4] <+2028>: adrp   x2, 375857
+AppKit[0x1869902b8] <+2032>: add    x2, x2, #0xed8            ; @0x0020000007d2a129
+AppKit[0x1869902bc] <+2036>: mov    x0, x20
+AppKit[0x1869902c0] <+2040>: bl     0x18800a620
+AppKit[0x1869902c4] <+2044>: ldp    d2, d3, [x24, #0x10]
+AppKit[0x1869902c8] <+2048>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869902cc] <+2052>: mov.16b v0, v11
+AppKit[0x1869902d0] <+2056>: mov.16b v1, v10
+AppKit[0x1869902d4] <+2060>: bl     0x1880ec000
+AppKit[0x1869902d8] <+2064>: mov    x22, x0
+AppKit[0x1869902dc] <+2068>: cbz    w0, 0x186990564           ; <+2716>
+AppKit[0x1869902e0] <+2072>: ldr    w8, [sp, #0x2c]
+AppKit[0x1869902e4] <+2076>: and    w8, w8, w26
+AppKit[0x1869902e8] <+2080>: tbnz   w8, #0x0, 0x186990494     ; <+2508>
+AppKit[0x1869902ec] <+2084>: adrp   x8, 366589
+AppKit[0x1869902f0] <+2088>: ldr    x0, [x8, #0x980]
+AppKit[0x1869902f4] <+2092>: mov    w23, #0x1                 ; =1 
+AppKit[0x1869902f8] <+2096>: bl     0x18800a030
+AppKit[0x1869902fc] <+2100>: adrp   x8, 411460
+AppKit[0x186990300] <+2104>: add    x8, x8, #0x8a0            ; NSWindowDidMoveNotification
+AppKit[0x186990304] <+2108>: ldr    x2, [x8]
+AppKit[0x186990308] <+2112>: mov    x3, x20
+AppKit[0x18699030c] <+2116>: bl     0x188011620
+AppKit[0x186990310] <+2120>: adrp   x8, 367896
+AppKit[0x186990314] <+2124>: add    x8, x8, #0xd50            ; NSAccessibilityMovedNotification
+AppKit[0x186990318] <+2128>: ldr    x2, [x8]
+AppKit[0x18699031c] <+2132>: mov    x0, x20
+AppKit[0x186990320] <+2136>: bl     0x188078200
+AppKit[0x186990324] <+2140>: mov    x0, x20
+AppKit[0x186990328] <+2144>: bl     0x188094e70
+AppKit[0x18699032c] <+2148>: cbz    w0, 0x186990370           ; <+2216>
+AppKit[0x186990330] <+2152>: mov    x0, x20
+AppKit[0x186990334] <+2156>: bl     0x18808a820
+AppKit[0x186990338] <+2160>: mov    x25, x0
+AppKit[0x18699033c] <+2164>: adrp   x8, 450872
+AppKit[0x186990340] <+2168>: add    x1, x8, #0x648
+AppKit[0x186990344] <+2172>: bl     0x1880caaa0
+AppKit[0x186990348] <+2176>: tbz    w0, #0x0, 0x186990370     ; <+2216>
+AppKit[0x18699034c] <+2180>: mov    x0, x25
+AppKit[0x186990350] <+2184>: bl     0x1880929f0
+AppKit[0x186990354] <+2188>: mov    x25, x0
+AppKit[0x186990358] <+2192>: cbz    x0, 0x186990370           ; <+2216>
+AppKit[0x18699035c] <+2196>: mov    x0, x25
+AppKit[0x186990360] <+2200>: bl     0x188094330
+AppKit[0x186990364] <+2204>: cbz    w0, 0x186990370           ; <+2216>
+AppKit[0x186990368] <+2208>: mov    x0, x25
+AppKit[0x18699036c] <+2212>: bl     0x188093750
+AppKit[0x186990370] <+2216>: mov    x0, x20
+AppKit[0x186990374] <+2220>: mov    w1, #0x0                  ; =0 
+AppKit[0x186990378] <+2224>: mov    x2, #0x0                  ; =0 
+AppKit[0x18699037c] <+2228>: bl     0x186a306ac               ; _NSWindowGatherAllChildrenForOrdering
+AppKit[0x186990380] <+2232>: mov    x25, x0
+AppKit[0x186990384] <+2236>: movi.2d v0, #0000000000000000
+AppKit[0x186990388] <+2240>: stp    q0, q0, [sp, #0xd0]
+AppKit[0x18699038c] <+2244>: stp    q0, q0, [sp, #0xb0]
+AppKit[0x186990390] <+2248>: add    x2, sp, #0xb0
+AppKit[0x186990394] <+2252>: add    x3, sp, #0x170
+AppKit[0x186990398] <+2256>: mov    w4, #0x10                 ; =16 
+AppKit[0x18699039c] <+2260>: bl     0x188000fb0
+AppKit[0x1869903a0] <+2264>: mov    x26, x0
+AppKit[0x1869903a4] <+2268>: str    w22, [sp, #0x2c]
+AppKit[0x1869903a8] <+2272>: cbz    x0, 0x186990464           ; <+2460>
+AppKit[0x1869903ac] <+2276>: ldr    x8, [sp, #0xc0]
+AppKit[0x1869903b0] <+2280>: ldr    x23, [x8]
+AppKit[0x1869903b4] <+2284>: adrp   x21, 421643
+AppKit[0x1869903b8] <+2288>: add    x21, x21, #0x50           ; NSApp
+AppKit[0x1869903bc] <+2292>: mov    x22, #0x0                 ; =0 
+AppKit[0x1869903c0] <+2296>: ldr    x8, [sp, #0xc0]
+AppKit[0x1869903c4] <+2300>: ldr    x8, [x8]
+AppKit[0x1869903c8] <+2304>: cmp    x8, x23
+AppKit[0x1869903cc] <+2308>: b.eq   0x1869903d8               ; <+2320>
+AppKit[0x1869903d0] <+2312>: mov    x0, x25
+AppKit[0x1869903d4] <+2316>: bl     0x1880d2ef0
+AppKit[0x1869903d8] <+2320>: ldr    x8, [sp, #0xb8]
+AppKit[0x1869903dc] <+2324>: ldr    x27, [x8, x22, lsl #3]
+AppKit[0x1869903e0] <+2328>: ldr    x0, [x21]
+AppKit[0x1869903e4] <+2332>: ldr    x8, [x27, x19]
+AppKit[0x1869903e8] <+2336>: ldr    w2, [x8, #0x1ac]
+AppKit[0x1869903ec] <+2340>: bl     0x1880c0aa0
+AppKit[0x1869903f0] <+2344>: mov    x28, x0
+AppKit[0x1869903f4] <+2348>: cbz    x0, 0x18699043c           ; <+2420>
+AppKit[0x1869903f8] <+2352>: ldr    x8, [x27, x19]
+AppKit[0x1869903fc] <+2356>: ldp    d13, d14, [x8, #0x1b0]
+AppKit[0x186990400] <+2360>: mov    x0, x27
+AppKit[0x186990404] <+2364>: bl     0x188019050
+AppKit[0x186990408] <+2368>: mov.16b v10, v2
+AppKit[0x18699040c] <+2372>: mov.16b v11, v3
+AppKit[0x186990410] <+2376>: mov    x0, x28
+AppKit[0x186990414] <+2380>: bl     0x188019050
+AppKit[0x186990418] <+2384>: mov.16b v12, v0
+AppKit[0x18699041c] <+2388>: mov    x0, x28
+AppKit[0x186990420] <+2392>: bl     0x188019050
+AppKit[0x186990424] <+2396>: fadd   d0, d13, d12
+AppKit[0x186990428] <+2400>: fadd   d1, d14, d1
+AppKit[0x18699042c] <+2404>: mov    x0, x27
+AppKit[0x186990430] <+2408>: mov.16b v2, v10
+AppKit[0x186990434] <+2412>: mov.16b v3, v11
+AppKit[0x186990438] <+2416>: bl     0x188076a20
+AppKit[0x18699043c] <+2420>: add    x22, x22, #0x1
+AppKit[0x186990440] <+2424>: subs   x26, x26, #0x1
+AppKit[0x186990444] <+2428>: b.ne   0x1869903c0               ; <+2296>
+AppKit[0x186990448] <+2432>: add    x2, sp, #0xb0
+AppKit[0x18699044c] <+2436>: add    x3, sp, #0x170
+AppKit[0x186990450] <+2440>: mov    x0, x25
+AppKit[0x186990454] <+2444>: mov    w4, #0x10                 ; =16 
+AppKit[0x186990458] <+2448>: bl     0x188000fb0
+AppKit[0x18699045c] <+2452>: mov    x26, x0
+AppKit[0x186990460] <+2456>: cbnz   x0, 0x1869903bc           ; <+2292>
+AppKit[0x186990464] <+2460>: mov    w23, #0x1                 ; =1 
+AppKit[0x186990468] <+2464>: mov    x0, x20
+AppKit[0x18699046c] <+2468>: ldr    x21, [sp, #0x18]
+AppKit[0x186990470] <+2472>: bl     0x188052290
+AppKit[0x186990474] <+2476>: ldr    w22, [sp, #0x2c]
+AppKit[0x186990478] <+2480>: cbz    w0, 0x186990494           ; <+2508>
+AppKit[0x18699047c] <+2484>: mov    x0, x20
+AppKit[0x186990480] <+2488>: bl     0x18802e660
+AppKit[0x186990484] <+2492>: cbz    x0, 0x186990494           ; <+2508>
+AppKit[0x186990488] <+2496>: mov    x0, x20
+AppKit[0x18699048c] <+2500>: bl     0x18802e660
+AppKit[0x186990490] <+2504>: bl     0x186991ec0               ; _NSUpdateWindowEventShape
+AppKit[0x186990494] <+2508>: ldp    x9, x8, [sp, #0x40]
+AppKit[0x186990498] <+2512>: cmp    x9, x8
+AppKit[0x18699049c] <+2516>: b.ne   0x1869905f0               ; <+2856>
+AppKit[0x1869904a0] <+2520>: adrp   x8, 411453
+AppKit[0x1869904a4] <+2524>: ldrsw  x8, [x8, #0x6c8]
+AppKit[0x1869904a8] <+2528>: add    x8, x20, x8
+AppKit[0x1869904ac] <+2532>: ldr    x8, [x8]
+AppKit[0x1869904b0] <+2536>: tbz    x8, #0x3f, 0x18699055c    ; <+2708>
+AppKit[0x1869904b4] <+2540>: movi.2d v0, #0000000000000000
+AppKit[0x1869904b8] <+2544>: stp    q0, q0, [sp, #0x70]
+AppKit[0x1869904bc] <+2548>: stp    q0, q0, [sp, #0x50]
+AppKit[0x1869904c0] <+2552>: ldr    x8, [x20, x19]
+AppKit[0x1869904c4] <+2556>: ldr    x21, [x8, #0x158]
+AppKit[0x1869904c8] <+2560>: add    x2, sp, #0x50
+AppKit[0x1869904cc] <+2564>: add    x3, sp, #0xf0
+AppKit[0x1869904d0] <+2568>: mov    x0, x21
+AppKit[0x1869904d4] <+2572>: mov    w4, #0x10                 ; =16 
+AppKit[0x1869904d8] <+2576>: bl     0x188000fb0
+AppKit[0x1869904dc] <+2580>: mov    x22, x0
+AppKit[0x1869904e0] <+2584>: cbz    x0, 0x18699055c           ; <+2708>
+AppKit[0x1869904e4] <+2588>: ldr    x8, [sp, #0x60]
+AppKit[0x1869904e8] <+2592>: ldr    x25, [x8]
+AppKit[0x1869904ec] <+2596>: mov    x26, #0x0                 ; =0 
+AppKit[0x1869904f0] <+2600>: ldr    x8, [sp, #0x60]
+AppKit[0x1869904f4] <+2604>: ldr    x8, [x8]
+AppKit[0x1869904f8] <+2608>: cmp    x8, x25
+AppKit[0x1869904fc] <+2612>: b.eq   0x186990508               ; <+2624>
+AppKit[0x186990500] <+2616>: mov    x0, x21
+AppKit[0x186990504] <+2620>: bl     0x1880d2ef0
+AppKit[0x186990508] <+2624>: ldr    x8, [sp, #0x58]
+AppKit[0x18699050c] <+2628>: ldr    x23, [x8, x26, lsl #3]
+AppKit[0x186990510] <+2632>: ldp    d10, d11, [x24]
+AppKit[0x186990514] <+2636>: mov    x0, x23
+AppKit[0x186990518] <+2640>: bl     0x188019050
+AppKit[0x18699051c] <+2644>: fsub   d2, d11, d9
+AppKit[0x186990520] <+2648>: fsub   d3, d10, d8
+AppKit[0x186990524] <+2652>: fadd   d0, d3, d0
+AppKit[0x186990528] <+2656>: fadd   d1, d2, d1
+AppKit[0x18699052c] <+2660>: mov    x0, x23
+AppKit[0x186990530] <+2664>: bl     0x1880ab440
+AppKit[0x186990534] <+2668>: add    x26, x26, #0x1
+AppKit[0x186990538] <+2672>: subs   x22, x22, #0x1
+AppKit[0x18699053c] <+2676>: b.ne   0x1869904f0               ; <+2600>
+AppKit[0x186990540] <+2680>: add    x2, sp, #0x50
+AppKit[0x186990544] <+2684>: add    x3, sp, #0xf0
+AppKit[0x186990548] <+2688>: mov    x0, x21
+AppKit[0x18699054c] <+2692>: mov    w4, #0x10                 ; =16 
+AppKit[0x186990550] <+2696>: bl     0x188000fb0
+AppKit[0x186990554] <+2700>: mov    x22, x0
+AppKit[0x186990558] <+2704>: cbnz   x0, 0x1869904ec           ; <+2596>
+AppKit[0x18699055c] <+2708>: mov    w22, #0x1                 ; =1 
+AppKit[0x186990560] <+2712>: b      0x186990690               ; <+3016>
+AppKit[0x186990564] <+2716>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990568] <+2720>: mov    x0, x20
+AppKit[0x18699056c] <+2724>: bl     0x1880404a0
+AppKit[0x186990570] <+2728>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990574] <+2732>: mov    x2, x20
+AppKit[0x186990578] <+2736>: bl     0x1880c0650
+AppKit[0x18699057c] <+2740>: adrp   x8, 366589
+AppKit[0x186990580] <+2744>: ldr    x0, [x8, #0x980]
+AppKit[0x186990584] <+2748>: mov    w23, #0x0                 ; =0 
+AppKit[0x186990588] <+2752>: bl     0x18800a030
+AppKit[0x18699058c] <+2756>: adrp   x8, 411460
+AppKit[0x186990590] <+2760>: add    x8, x8, #0x8b8            ; NSWindowDidResizeNotification
+AppKit[0x186990594] <+2764>: ldr    x2, [x8]
+AppKit[0x186990598] <+2768>: mov    w23, #0x0                 ; =0 
+AppKit[0x18699059c] <+2772>: mov    x3, x20
+AppKit[0x1869905a0] <+2776>: bl     0x188011620
+AppKit[0x1869905a4] <+2780>: adrp   x8, 367896
+AppKit[0x1869905a8] <+2784>: add    x8, x8, #0xd48            ; NSAccessibilityResizedNotification
+AppKit[0x1869905ac] <+2788>: ldr    x2, [x8]
+AppKit[0x1869905b0] <+2792>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869905b4] <+2796>: mov    x0, x20
+AppKit[0x1869905b8] <+2800>: bl     0x188078200
+AppKit[0x1869905bc] <+2804>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869905c0] <+2808>: mov    x0, x20
+AppKit[0x1869905c4] <+2812>: bl     0x188052290
+AppKit[0x1869905c8] <+2816>: cbz    w0, 0x1869905f0           ; <+2856>
+AppKit[0x1869905cc] <+2820>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869905d0] <+2824>: mov    x0, x20
+AppKit[0x1869905d4] <+2828>: bl     0x18802e660
+AppKit[0x1869905d8] <+2832>: cbz    x0, 0x1869905f0           ; <+2856>
+AppKit[0x1869905dc] <+2836>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869905e0] <+2840>: mov    x0, x20
+AppKit[0x1869905e4] <+2844>: bl     0x18802e660
+AppKit[0x1869905e8] <+2848>: mov    w23, #0x0                 ; =0 
+AppKit[0x1869905ec] <+2852>: bl     0x186991ec0               ; _NSUpdateWindowEventShape
+AppKit[0x1869905f0] <+2856>: mov    x23, x22
+AppKit[0x1869905f4] <+2860>: mov    x0, x20
+AppKit[0x1869905f8] <+2864>: mov    w2, #0x0                  ; =0 
+AppKit[0x1869905fc] <+2868>: ldr    w3, [sp, #0x3c]
+AppKit[0x186990600] <+2872>: bl     0x18805d2d0
+AppKit[0x186990604] <+2876>: ldp    d0, d1, [x24]
+AppKit[0x186990608] <+2880>: ldp    d2, d3, [x24, #0x10]
+AppKit[0x18699060c] <+2884>: mov    x23, x22
+AppKit[0x186990610] <+2888>: mov    x0, x20
+AppKit[0x186990614] <+2892>: bl     0x18806bef0
+AppKit[0x186990618] <+2896>: ldr    w8, [sp, #0x3c]
+AppKit[0x18699061c] <+2900>: cbz    w8, 0x186990690           ; <+3016>
+AppKit[0x186990620] <+2904>: ldr    x0, [x20, x21]
+AppKit[0x186990624] <+2908>: adrp   x8, 454180
+AppKit[0x186990628] <+2912>: add    x1, x8, #0x48f
+AppKit[0x18699062c] <+2916>: mov    x23, x22
+AppKit[0x186990630] <+2920>: bl     0x1880caaa0
+AppKit[0x186990634] <+2924>: tbz    w0, #0x0, 0x186990648     ; <+2944>
+AppKit[0x186990638] <+2928>: ldr    x0, [x20, x21]
+AppKit[0x18699063c] <+2932>: mov    x23, x22
+AppKit[0x186990640] <+2936>: bl     0x18808ca90
+AppKit[0x186990644] <+2940>: b      0x186990690               ; <+3016>
+AppKit[0x186990648] <+2944>: adrp   x8, 421644
+AppKit[0x18699064c] <+2948>: add    x8, x8, #0x901            ; sNSAvoidDisplayInSetFrameComputedValue
+AppKit[0x186990650] <+2952>: ldarb  w8, [x8]
+AppKit[0x186990654] <+2956>: cmp    w8, #0x2
+AppKit[0x186990658] <+2960>: b.eq   0x186990684               ; <+3004>
+AppKit[0x18699065c] <+2964>: cbnz   w8, 0x186990690           ; <+3016>
+AppKit[0x186990660] <+2968>: adrp   x0, 375959
+AppKit[0x186990664] <+2972>: add    x0, x0, #0x158            ; @0x0020000007da19b1
+AppKit[0x186990668] <+2976>: adrp   x2, 421644
+AppKit[0x18699066c] <+2980>: add    x2, x2, #0x901            ; sNSAvoidDisplayInSetFrameComputedValue
+AppKit[0x186990670] <+2984>: mov    x23, x22
+AppKit[0x186990674] <+2988>: mov    w1, #0x0                  ; =0 
+AppKit[0x186990678] <+2992>: mov    x3, #0x0                  ; =0 
+AppKit[0x18699067c] <+2996>: bl     0x186919b38               ; _NSGetBoolAppConfig
+AppKit[0x186990680] <+3000>: tbnz   w0, #0x0, 0x186990690     ; <+3016>
+AppKit[0x186990684] <+3004>: ldr    x0, [x20, x21]
+AppKit[0x186990688] <+3008>: mov    x23, x22
+AppKit[0x18699068c] <+3012>: bl     0x1880866a0
+AppKit[0x186990690] <+3016>: mov    w21, #0x0                 ; =0 
+AppKit[0x186990694] <+3020>: mov    x23, x22
+AppKit[0x186990698] <+3024>: ldr    w8, [sp, #0x24]
+AppKit[0x18699069c] <+3028>: tbnz   w8, #0x0, 0x1869906c0     ; <+3064>
+AppKit[0x1869906a0] <+3032>: ldr    x8, [x20, x19]
+AppKit[0x1869906a4] <+3036>: ldr    x0, [x8, #0x2d0]
+AppKit[0x1869906a8] <+3040>: mov    w2, #0x0                  ; =0 
+AppKit[0x1869906ac] <+3044>: bl     0x1880af620
+AppKit[0x1869906b0] <+3048>: ldr    x8, [x20, x19]
+AppKit[0x1869906b4] <+3052>: ldr    x0, [x8, #0x2d8]
+AppKit[0x1869906b8] <+3056>: mov    w2, #0x0                  ; =0 
+AppKit[0x1869906bc] <+3060>: bl     0x1880ac360
+AppKit[0x1869906c0] <+3064>: mov    x0, x20
+AppKit[0x1869906c4] <+3068>: bl     0x188070f00
+AppKit[0x1869906c8] <+3072>: adrp   x8, 366597
+AppKit[0x1869906cc] <+3076>: ldr    x0, [x8, #0xb78]
+AppKit[0x1869906d0] <+3080>: bl     0x1880183d0
+AppKit[0x1869906d4] <+3084>: cbnz   w21, 0x186990750          ; <+3208>
+AppKit[0x1869906d8] <+3088>: tbnz   w23, #0x0, 0x1869906ec    ; <+3108>
+AppKit[0x1869906dc] <+3092>: ldr    x8, [sp, #0x18]
+AppKit[0x1869906e0] <+3096>: ldr    x2, [x20, x8]
+AppKit[0x1869906e4] <+3100>: mov    x0, x20
+AppKit[0x1869906e8] <+3104>: bl     0x1880937c0
+AppKit[0x1869906ec] <+3108>: ldr    w8, [sp, #0x3c]
+AppKit[0x1869906f0] <+3112>: cbz    w8, 0x186990704           ; <+3132>
+AppKit[0x1869906f4] <+3116>: ldr    x8, [x20, x19]
+AppKit[0x1869906f8] <+3120>: ldr    x9, [x8, #0x260]
+AppKit[0x1869906fc] <+3124>: sub    x9, x9, #0x1
+AppKit[0x186990700] <+3128>: str    x9, [x8, #0x260]
+AppKit[0x186990704] <+3132>: ldur   x8, [x29, #-0xa8]
+AppKit[0x186990708] <+3136>: adrp   x9, 366678
+AppKit[0x18699070c] <+3140>: ldr    x9, [x9, #0x340]
+AppKit[0x186990710] <+3144>: ldr    x9, [x9]
+AppKit[0x186990714] <+3148>: cmp    x9, x8
+AppKit[0x186990718] <+3152>: b.ne   0x18699074c               ; <+3204>
+AppKit[0x18699071c] <+3156>: add    sp, sp, #0x210
+AppKit[0x186990720] <+3160>: ldp    x29, x30, [sp, #0x90]
+AppKit[0x186990724] <+3164>: ldp    x20, x19, [sp, #0x80]
+AppKit[0x186990728] <+3168>: ldp    x22, x21, [sp, #0x70]
+AppKit[0x18699072c] <+3172>: ldp    x24, x23, [sp, #0x60]
+AppKit[0x186990730] <+3176>: ldp    x26, x25, [sp, #0x50]
+AppKit[0x186990734] <+3180>: ldp    x28, x27, [sp, #0x40]
+AppKit[0x186990738] <+3184>: ldp    d9, d8, [sp, #0x30]
+AppKit[0x18699073c] <+3188>: ldp    d11, d10, [sp, #0x20]
+AppKit[0x186990740] <+3192>: ldp    d13, d12, [sp, #0x10]
+AppKit[0x186990744] <+3196>: ldp    d15, d14, [sp], #0xa0
+AppKit[0x186990748] <+3200>: retab  
+AppKit[0x18699074c] <+3204>: bl     0x1880c8140
+AppKit[0x186990750] <+3208>: bl     0x1880d2f00
+AppKit[0x186990754] <+3212>: brk    #0x1
+AppKit[0x186990758] <+3216>: b      0x1869907cc               ; <+3332>
+AppKit[0x18699075c] <+3220>: mov    x22, x0
+AppKit[0x186990760] <+3224>: b      0x186990770               ; <+3240>
+AppKit[0x186990764] <+3228>: b      0x1869907cc               ; <+3332>
+AppKit[0x186990768] <+3232>: mov    x22, x0
+AppKit[0x18699076c] <+3236>: tbz    w21, #0x0, 0x1869907bc    ; <+3316>
+AppKit[0x186990770] <+3240>: bl     0x1880d2ed0
+AppKit[0x186990774] <+3244>: b      0x1869907bc               ; <+3316>
+AppKit[0x186990778] <+3248>: cbz    w1, 0x1869907b8           ; <+3312>
+AppKit[0x18699077c] <+3252>: bl     0x1880d2ff0
+AppKit[0x186990780] <+3256>: b      0x1869907cc               ; <+3332>
+AppKit[0x186990784] <+3260>: mov    x22, x0
+AppKit[0x186990788] <+3264>: cbz    w1, 0x1869907bc           ; <+3316>
+AppKit[0x18699078c] <+3268>: ldr    x8, [sp, #0x30]
+AppKit[0x186990790] <+3272>: tst    x8, #0x10
+AppKit[0x186990794] <+3276>: cset   w8, eq
+AppKit[0x186990798] <+3280>: ldr    w9, [sp, #0x38]
+AppKit[0x18699079c] <+3284>: orr    w24, w8, w9
+AppKit[0x1869907a0] <+3288>: mov    x0, x22
+AppKit[0x1869907a4] <+3292>: bl     0x1880d2e80
+AppKit[0x1869907a8] <+3296>: mov    w21, #0x1                 ; =1 
+AppKit[0x1869907ac] <+3300>: tbz    w24, #0x0, 0x1869906a0    ; <+3032>
+AppKit[0x1869907b0] <+3304>: b      0x1869906c0               ; <+3064>
+AppKit[0x1869907b4] <+3308>: b      0x1869907cc               ; <+3332>
+AppKit[0x1869907b8] <+3312>: mov    x22, x0
+AppKit[0x1869907bc] <+3316>: mov    x0, x22
+AppKit[0x1869907c0] <+3320>: bl     0x1880c8090
+AppKit[0x1869907c4] <+3324>: b      0x1869907cc               ; <+3332>
+AppKit[0x1869907c8] <+3328>: b      0x1869907cc               ; <+3332>
+AppKit[0x1869907cc] <+3332>: mov    x22, x0
+AppKit[0x1869907d0] <+3336>: cbz    w1, 0x1869907bc           ; <+3316>
+AppKit[0x1869907d4] <+3340>: mov    x0, x22
+AppKit[0x1869907d8] <+3344>: bl     0x1880d2e80
+AppKit[0x1869907dc] <+3348>: mov    w21, #0x1                 ; =1 
+AppKit[0x1869907e0] <+3352>: mov    w23, #0x1                 ; =1 
+AppKit[0x1869907e4] <+3356>: b      0x186990698               ; <+3024>
+(lldb) disassemble -n "-[NSWindow _oldPlaceWindow:fromServer:]"
+AppKit`-[NSWindow _oldPlaceWindow:fromServer:]:
+AppKit[0x186990b74] <+0>:   pacibsp 
+AppKit[0x186990b78] <+4>:   sub    sp, sp, #0xe0
+AppKit[0x186990b7c] <+8>:   stp    d15, d14, [sp, #0x50]
+AppKit[0x186990b80] <+12>:  stp    d13, d12, [sp, #0x60]
+AppKit[0x186990b84] <+16>:  stp    d11, d10, [sp, #0x70]
+AppKit[0x186990b88] <+20>:  stp    d9, d8, [sp, #0x80]
+AppKit[0x186990b8c] <+24>:  stp    x26, x25, [sp, #0x90]
+AppKit[0x186990b90] <+28>:  stp    x24, x23, [sp, #0xa0]
+AppKit[0x186990b94] <+32>:  stp    x22, x21, [sp, #0xb0]
+AppKit[0x186990b98] <+36>:  stp    x20, x19, [sp, #0xc0]
+AppKit[0x186990b9c] <+40>:  stp    x29, x30, [sp, #0xd0]
+AppKit[0x186990ba0] <+44>:  add    x29, sp, #0xd0
+AppKit[0x186990ba4] <+48>:  mov    x22, x2
+AppKit[0x186990ba8] <+52>:  mov.16b v8, v3
+AppKit[0x186990bac] <+56>:  mov.16b v9, v2
+AppKit[0x186990bb0] <+60>:  mov.16b v10, v1
+AppKit[0x186990bb4] <+64>:  mov.16b v11, v0
+AppKit[0x186990bb8] <+68>:  mov    x19, x0
+AppKit[0x186990bbc] <+72>:  adrp   x8, 411453
+AppKit[0x186990bc0] <+76>:  ldrsw  x8, [x8, #0x6b4]
+AppKit[0x186990bc4] <+80>:  add    x24, x0, x8
+AppKit[0x186990bc8] <+84>:  ldp    d13, d14, [x24]
+AppKit[0x186990bcc] <+88>:  ldr    d12, [x24, #0x18]
+AppKit[0x186990bd0] <+92>:  bl     0x1880b8600
+AppKit[0x186990bd4] <+96>:  mov    x20, x0
+AppKit[0x186990bd8] <+100>: ldp    d0, d1, [x24, #0x10]
+AppKit[0x186990bdc] <+104>: mov.16b v2, v9
+AppKit[0x186990be0] <+108>: mov.16b v3, v8
+AppKit[0x186990be4] <+112>: bl     0x1880ec000
+AppKit[0x186990be8] <+116>: mov    x21, x0
+AppKit[0x186990bec] <+120>: tbz    w22, #0x0, 0x186990bf8    ; <+132>
+AppKit[0x186990bf0] <+124>: mov    w22, #0x0                 ; =0 
+AppKit[0x186990bf4] <+128>: b      0x186990c10               ; <+156>
+AppKit[0x186990bf8] <+132>: adrp   x8, 411453
+AppKit[0x186990bfc] <+136>: ldrsw  x8, [x8, #0x6c8]
+AppKit[0x186990c00] <+140>: add    x8, x19, x8
+AppKit[0x186990c04] <+144>: ldr    x8, [x8]
+AppKit[0x186990c08] <+148>: cmp    x8, #0x0
+AppKit[0x186990c0c] <+152>: cset   w22, gt
+AppKit[0x186990c10] <+156>: fadd   d0, d10, d8
+AppKit[0x186990c14] <+160>: fadd   d1, d14, d12
+AppKit[0x186990c18] <+164>: fcmp   d0, d1
+AppKit[0x186990c1c] <+168>: cset   w8, eq
+AppKit[0x186990c20] <+172>: fcmp   d11, d13
+AppKit[0x186990c24] <+176>: csel   w25, wzr, w8, ne
+AppKit[0x186990c28] <+180>: adrp   x23, 411453
+AppKit[0x186990c2c] <+184>: tbnz   w21, #0x0, 0x186990c54    ; <+224>
+AppKit[0x186990c30] <+188>: mov    x0, x19
+AppKit[0x186990c34] <+192>: bl     0x188052170
+AppKit[0x186990c38] <+196>: cbz    w0, 0x186990c54           ; <+224>
+AppKit[0x186990c3c] <+200>: ldrsw  x8, [x23, #0x6b0]
+AppKit[0x186990c40] <+204>: add    x8, x19, x8
+AppKit[0x186990c44] <+208>: ldr    x8, [x8]
+AppKit[0x186990c48] <+212>: ldr    x9, [x8, #0xe8]
+AppKit[0x186990c4c] <+216>: orr    x9, x9, #0x80
+AppKit[0x186990c50] <+220>: str    x9, [x8, #0xe8]
+AppKit[0x186990c54] <+224>: mov    x0, x19
+AppKit[0x186990c58] <+228>: bl     0x18806f5a0
+AppKit[0x186990c5c] <+232>: bl     0x1880764c0
+AppKit[0x186990c60] <+236>: mov    x0, x19
+AppKit[0x186990c64] <+240>: mov.16b v0, v11
+AppKit[0x186990c68] <+244>: mov.16b v1, v10
+AppKit[0x186990c6c] <+248>: mov.16b v2, v9
+AppKit[0x186990c70] <+252>: mov.16b v3, v8
+AppKit[0x186990c74] <+256>: bl     0x18805f260
+AppKit[0x186990c78] <+260>: ldp    d2, d3, [x24, #0x10]
+AppKit[0x186990c7c] <+264>: mov.16b v0, v9
+AppKit[0x186990c80] <+268>: mov.16b v1, v8
+AppKit[0x186990c84] <+272>: bl     0x1880ec000
+AppKit[0x186990c88] <+276>: cbz    w0, 0x186990eb8           ; <+836>
+AppKit[0x186990c8c] <+280>: ldp    d11, d10, [x24]
+AppKit[0x186990c90] <+284>: ldp    d8, d9, [x24, #0x10]
+AppKit[0x186990c94] <+288>: ldrsw  x8, [x23, #0x6b0]
+AppKit[0x186990c98] <+292>: add    x8, x19, x8
+AppKit[0x186990c9c] <+296>: ldr    x8, [x8]
+AppKit[0x186990ca0] <+300>: ldr    x0, [x8, #0x2d8]
+AppKit[0x186990ca4] <+304>: mov    x8, sp
+AppKit[0x186990ca8] <+308>: adrp   x16, 366678
+AppKit[0x186990cac] <+312>: ldr    x16, [x16, #0x320]
+AppKit[0x186990cb0] <+316>: mov    x17, x8
+AppKit[0x186990cb4] <+320>: movk   x17, #0x6ae1, lsl #48
+AppKit[0x186990cb8] <+324>: pacda  x16, x17
+AppKit[0x186990cbc] <+328>: str    x16, [sp]
+AppKit[0x186990cc0] <+332>: adrp   x9, 4997
+AppKit[0x186990cc4] <+336>: ldr    d0, [x9, #0xbf0]
+AppKit[0x186990cc8] <+340>: str    d0, [sp, #0x8]
+AppKit[0x186990ccc] <+344>: add    x8, x8, #0x10
+AppKit[0x186990cd0] <+348>: adrp   x16, 2337
+AppKit[0x186990cd4] <+352>: add    x16, x16, #0xa90          ; __39-[NSWindow _oldPlaceWindow:fromServer:]_block_invoke
+AppKit[0x186990cd8] <+356>: pacia  x16, x8
+AppKit[0x186990cdc] <+360>: adrp   x8, 375795
+AppKit[0x186990ce0] <+364>: add    x8, x8, #0x140            ; __block_descriptor_73_e8_32o_e8_v16?08l
+AppKit[0x186990ce4] <+368>: stp    x16, x8, [sp, #0x10]
+AppKit[0x186990ce8] <+372>: str    x19, [sp, #0x20]
+AppKit[0x186990cec] <+376>: strb   w22, [sp, #0x48]
+AppKit[0x186990cf0] <+380>: stp    d11, d10, [sp, #0x28]
+AppKit[0x186990cf4] <+384>: stp    d8, d9, [sp, #0x38]
+AppKit[0x186990cf8] <+388>: mov    x2, sp
+AppKit[0x186990cfc] <+392>: bl     0x18809db50
+AppKit[0x186990d00] <+396>: cbz    w22, 0x186990d84          ; <+528>
+AppKit[0x186990d04] <+400>: mov    x0, x19
+AppKit[0x186990d08] <+404>: cbz    w21, 0x186990d28          ; <+436>
+AppKit[0x186990d0c] <+408>: mov.16b v0, v11
+AppKit[0x186990d10] <+412>: mov.16b v1, v10
+AppKit[0x186990d14] <+416>: mov.16b v2, v8
+AppKit[0x186990d18] <+420>: mov.16b v3, v9
+AppKit[0x186990d1c] <+424>: mov    w2, #0x1                  ; =1 
+AppKit[0x186990d20] <+428>: bl     0x1880423c0
+AppKit[0x186990d24] <+432>: b      0x186990d50               ; <+476>
+AppKit[0x186990d28] <+436>: cbz    w25, 0x186990d3c          ; <+456>
+AppKit[0x186990d2c] <+440>: mov.16b v0, v8
+AppKit[0x186990d30] <+444>: mov.16b v1, v9
+AppKit[0x186990d34] <+448>: bl     0x1880423f0
+AppKit[0x186990d38] <+452>: b      0x186990d50               ; <+476>
+AppKit[0x186990d3c] <+456>: mov.16b v0, v11
+AppKit[0x186990d40] <+460>: mov.16b v1, v10
+AppKit[0x186990d44] <+464>: mov.16b v2, v8
+AppKit[0x186990d48] <+468>: mov.16b v3, v9
+AppKit[0x186990d4c] <+472>: bl     0x1880423d0
+AppKit[0x186990d50] <+476>: mov    x0, x19
+AppKit[0x186990d54] <+480>: bl     0x1880582f0
+AppKit[0x186990d58] <+484>: cbz    w0, 0x186990d84           ; <+528>
+AppKit[0x186990d5c] <+488>: adrp   x8, 368010
+AppKit[0x186990d60] <+492>: ldr    x0, [x8, #0x508]
+AppKit[0x186990d64] <+496>: bl     0x1880b9060
+AppKit[0x186990d68] <+500>: mov    x0, x19
+AppKit[0x186990d6c] <+504>: bl     0x1880c0830
+AppKit[0x186990d70] <+508>: adrp   x8, 411453
+AppKit[0x186990d74] <+512>: ldrsw  x8, [x8, #0x6c8]
+AppKit[0x186990d78] <+516>: add    x8, x19, x8
+AppKit[0x186990d7c] <+520>: ldr    w1, [x8]
+AppKit[0x186990d80] <+524>: bl     0x1880fa950
+AppKit[0x186990d84] <+528>: tbnz   w21, #0x0, 0x186990eb8    ; <+836>
+AppKit[0x186990d88] <+532>: mov    x0, x19
+AppKit[0x186990d8c] <+536>: bl     0x188056d80
+AppKit[0x186990d90] <+540>: cbz    x0, 0x186990dd4           ; <+608>
+AppKit[0x186990d94] <+544>: mov    x0, x19
+AppKit[0x186990d98] <+548>: bl     0x1880bd540
+AppKit[0x186990d9c] <+552>: mov    x0, x19
+AppKit[0x186990da0] <+556>: mov.16b v0, v8
+AppKit[0x186990da4] <+560>: mov.16b v1, v9
+AppKit[0x186990da8] <+564>: bl     0x188069c80
+AppKit[0x186990dac] <+568>: adrp   x8, 411453
+AppKit[0x186990db0] <+572>: ldrsw  x25, [x8, #0x6c0]
+AppKit[0x186990db4] <+576>: add    x8, x19, x25
+AppKit[0x186990db8] <+580>: ldr    x0, [x8]
+AppKit[0x186990dbc] <+584>: bl     0x18809b1d0
+AppKit[0x186990dc0] <+588>: mov.16b v0, v8
+AppKit[0x186990dc4] <+592>: mov.16b v1, v9
+AppKit[0x186990dc8] <+596>: bl     0x1880ec000
+AppKit[0x186990dcc] <+600>: tbz    w0, #0x0, 0x186990ddc     ; <+616>
+AppKit[0x186990dd0] <+604>: b      0x186990dec               ; <+632>
+AppKit[0x186990dd4] <+608>: adrp   x8, 411453
+AppKit[0x186990dd8] <+612>: ldrsw  x25, [x8, #0x6c0]
+AppKit[0x186990ddc] <+616>: ldr    x0, [x19, x25]
+AppKit[0x186990de0] <+620>: mov.16b v0, v8
+AppKit[0x186990de4] <+624>: mov.16b v1, v9
+AppKit[0x186990de8] <+628>: bl     0x1880ab480
+AppKit[0x186990dec] <+632>: mov    x0, x19
+AppKit[0x186990df0] <+636>: bl     0x188057000
+AppKit[0x186990df4] <+640>: ldr    x0, [x19, x25]
+AppKit[0x186990df8] <+644>: mov    w2, #0x1                  ; =1 
+AppKit[0x186990dfc] <+648>: bl     0x1880ae4a0
+AppKit[0x186990e00] <+652>: ldp    d0, d1, [x24]
+AppKit[0x186990e04] <+656>: ldp    d2, d8, [x24, #0x10]
+AppKit[0x186990e08] <+660>: mov    x0, x19
+AppKit[0x186990e0c] <+664>: mov.16b v3, v8
+AppKit[0x186990e10] <+668>: mov    x2, x20
+AppKit[0x186990e14] <+672>: bl     0x1880822d0
+AppKit[0x186990e18] <+676>: fcmp   d3, #0.0
+AppKit[0x186990e1c] <+680>: movi.2d v0, #0000000000000000
+AppKit[0x186990e20] <+684>: fcsel  d1, d0, d3, mi
+AppKit[0x186990e24] <+688>: fcmp   d2, #0.0
+AppKit[0x186990e28] <+692>: fcsel  d0, d0, d2, mi
+AppKit[0x186990e2c] <+696>: adrp   x8, 411453
+AppKit[0x186990e30] <+700>: ldrsw  x8, [x8, #0x6c4]
+AppKit[0x186990e34] <+704>: add    x8, x19, x8
+AppKit[0x186990e38] <+708>: ldr    x0, [x8]
+AppKit[0x186990e3c] <+712>: bl     0x1880ab480
+AppKit[0x186990e40] <+716>: mov    x0, x19
+AppKit[0x186990e44] <+720>: mov    w2, #0x1                  ; =1 
+AppKit[0x186990e48] <+724>: bl     0x188067a60
+AppKit[0x186990e4c] <+728>: mov    x0, x19
+AppKit[0x186990e50] <+732>: mov    w2, #0x3                  ; =3 
+AppKit[0x186990e54] <+736>: bl     0x18807c960
+AppKit[0x186990e58] <+740>: mov    x21, x0
+AppKit[0x186990e5c] <+744>: mov    x0, x19
+AppKit[0x186990e60] <+748>: mov    w2, #0x1                  ; =1 
+AppKit[0x186990e64] <+752>: bl     0x18807c960
+AppKit[0x186990e68] <+756>: mov    x22, x0
+AppKit[0x186990e6c] <+760>: tbnz   w21, #0x0, 0x186990e74    ; <+768>
+AppKit[0x186990e70] <+764>: cbz    w22, 0x186990e98          ; <+804>
+AppKit[0x186990e74] <+768>: ldr    x0, [x19, x25]
+AppKit[0x186990e78] <+772>: adrp   x8, 454031
+AppKit[0x186990e7c] <+776>: add    x1, x8, #0x3ff
+AppKit[0x186990e80] <+780>: bl     0x1880caaa0
+AppKit[0x186990e84] <+784>: tbz    w0, #0x0, 0x186990e98     ; <+804>
+AppKit[0x186990e88] <+788>: ldr    x0, [x19, x25]
+AppKit[0x186990e8c] <+792>: mov    x2, x21
+AppKit[0x186990e90] <+796>: mov    x3, x22
+AppKit[0x186990e94] <+800>: bl     0x188044450
+AppKit[0x186990e98] <+804>: tbz    w20, #0x8, 0x186990eb8    ; <+836>
+AppKit[0x186990e9c] <+808>: mov    x0, x19
+AppKit[0x186990ea0] <+812>: bl     0x188050670
+AppKit[0x186990ea4] <+816>: tbnz   w0, #0x0, 0x186990eb8     ; <+836>
+AppKit[0x186990ea8] <+820>: fcmp   d12, d8
+AppKit[0x186990eac] <+824>: b.eq   0x186990eb8               ; <+836>
+AppKit[0x186990eb0] <+828>: mov    x0, x19
+AppKit[0x186990eb4] <+832>: bl     0x188053bc0
+AppKit[0x186990eb8] <+836>: mov    x0, x19
+AppKit[0x186990ebc] <+840>: bl     0x18806f5a0
+AppKit[0x186990ec0] <+844>: bl     0x1880488b0
+AppKit[0x186990ec4] <+848>: ldrsw  x8, [x23, #0x6b0]
+AppKit[0x186990ec8] <+852>: add    x8, x19, x8
+AppKit[0x186990ecc] <+856>: ldr    x8, [x8]
+AppKit[0x186990ed0] <+860>: ldr    x9, [x8, #0xe8]
+AppKit[0x186990ed4] <+864>: tbz    w9, #0x7, 0x186990ef4     ; <+896>
+AppKit[0x186990ed8] <+868>: and    x9, x9, #0xffffffffffffff7f
+AppKit[0x186990edc] <+872>: str    x9, [x8, #0xe8]
+AppKit[0x186990ee0] <+876>: adrp   x8, 411453
+AppKit[0x186990ee4] <+880>: ldrsw  x8, [x8, #0x6c0]
+AppKit[0x186990ee8] <+884>: add    x8, x19, x8
+AppKit[0x186990eec] <+888>: ldr    x0, [x8]
+AppKit[0x186990ef0] <+892>: bl     0x188053d80
+AppKit[0x186990ef4] <+896>: ldp    x29, x30, [sp, #0xd0]
+AppKit[0x186990ef8] <+900>: ldp    x20, x19, [sp, #0xc0]
+AppKit[0x186990efc] <+904>: ldp    x22, x21, [sp, #0xb0]
+AppKit[0x186990f00] <+908>: ldp    x24, x23, [sp, #0xa0]
+AppKit[0x186990f04] <+912>: ldp    x26, x25, [sp, #0x90]
+AppKit[0x186990f08] <+916>: ldp    d9, d8, [sp, #0x80]
+AppKit[0x186990f0c] <+920>: ldp    d11, d10, [sp, #0x70]
+AppKit[0x186990f10] <+924>: ldp    d13, d12, [sp, #0x60]
+AppKit[0x186990f14] <+928>: ldp    d15, d14, [sp, #0x50]
+AppKit[0x186990f18] <+932>: add    sp, sp, #0xe0
+AppKit[0x186990f1c] <+936>: retab  
+(lldb) quit

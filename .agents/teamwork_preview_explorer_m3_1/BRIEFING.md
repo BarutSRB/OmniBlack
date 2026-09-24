@@ -1,51 +1,54 @@
-# BRIEFING — 2026-09-18T11:51:00Z
+# BRIEFING — 2026-09-19T07:57:30Z
 
 ## Mission
-Investigate and formulate a comprehensive, production-ready drop-in implementation plan for Requirement R5 (Watchdog Exponential Backoff & Fault Resilience) in OmniBlack.
+Design complete specification for extending `OmniConfig.swift` (Feature 20) and tests (Feature 23) covering AnimationConfig, BorderConfig updates, TOML parsing/serialization, and test cases.
 
 ## 🔒 My Identity
-- Archetype: explorer
-- Roles: [investigator, synthesizer, architect]
+- Archetype: teamwork explorer
+- Roles: explorer, investigator, synthesizer
 - Working directory: /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1
-- Original parent: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Milestone: Milestone 3 (Requirement R5: Watchdog Exponential Backoff)
+- Original parent: 8653fecb-0ead-471b-a436-434589bc065e
+- Milestone: M3 (Feature 20 & Feature 23)
 
 ## 🔒 Key Constraints
-- Read-only investigation — do NOT implement directly in source files
-- Adhere strictly to Swift 6 strict concurrency (.swiftLanguageMode(.v6))
-- Do NOT write source code or tests into .agents/
-- Deliverables: backoff_plan.md and handoff.md in working directory
-- Communicate completion to parent via send_message
+- Read-only investigation — do NOT implement in production/test sources
+- Write ONLY to /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1
+- Swift 6 strict concurrency compliance (`Sendable`, immutable value types)
+- Zero stub policy in design specifications (exact code proposals, exact test definitions)
 
 ## Current Parent
-- Conversation ID: 42de128c-5478-4b64-beea-a1026b5d2e6e
-- Updated: 2026-09-18T11:51:00Z
+- Conversation ID: 8653fecb-0ead-471b-a436-434589bc065e
+- Updated: 2026-09-19T07:54:51Z
 
 ## Investigation State
 - **Explored paths**:
-  - `Sources/OmniCore/WatchdogSupervisor.swift`
-  - `Sources/omniblack-watchdog/main.swift`
-  - `Sources/omniblackd/main.swift`
-  - `Sources/OmniBridge/OmniBridge.c` & `OmniBridge.h`
-  - `Tests/OmniCoreTests/Phase5IntegrationTests.swift`
-  - `.agents/teamwork_preview_explorer_survey_3/survey_tiling_overview_watchdog.md`
-  - `.agents/ORIGINAL_REQUEST.md`
+  - `Sources/OmniCore/OmniConfig.swift` (lines 1-1870)
+  - `Tests/OmniCoreTests/OmniConfigTests.swift` (lines 1-652)
+  - `Sources/OmniCore/AnimationCurve.swift` (lines 1-334)
+  - `Sources/OmniCore/Models.swift` (WindowOrderMode)
+  - `Sources/OmniCore/MotionPolicy.swift` (Settings, disabledReasons)
+  - `Sources/OmniUI/HardwareBorderWindow.swift` (reorder, windowOrderMode)
+  - `Sources/OmniUI/HardwareBorderManager.swift` (orderMode, rimWidth, cornerRadius)
+  - `Sources/omniblackd/main.swift` (configWatcher, onConfigReloaded)
+  - `Tests/OmniCoreTests/OmniConfigAdversarialTests.swift`
 - **Key findings**:
-  - `WatchdogSupervisor.handleTermination` lacked any backoff delay (instant restart loop).
-  - `WatchdogConfig` lacked fields for `initialBackoffSeconds`, `backoffMultiplier`, and `maxBackoffSeconds`.
-  - Added interruptible asynchronous `Task.sleep` with active task cancellation in `requestCleanShutdown()`.
-  - Proved mathematical synergy with sliding restart window (`restartWindowSeconds = 30.0s`).
-  - Formulated 4 dedicated tests to verify backoff timing and zero-delay compatibility for fast testing.
-- **Unexplored areas**: None. Exploration complete.
+  - `AnimationCurve.swift` already provides `CubicBezierConfig`, `SpringConfiguration`, and `AnimationCurve` presets (`hyprlandSnappy`, `hyprlandEasy`, `criticallyDamped`, `missionControl`, etc.).
+  - `WindowOrderMode` in `Models.swift` has `.above` (1), `.below` (-1), and `.out` (0).
+  - Existing `TOMLParser` seamlessly supports sub-tables (`[animations.beziers]`, `[animations.springs.<name>]`) and arrays (`[x1, y1, x2, y2]`).
+  - Round-trip serialization idempotency requires preserving exact physical parameters `(stiffness, damping, mass)` alongside modal parameters.
+  - Adding `animations: AnimationConfig` with default value preserves 100% source-compatibility.
+- **Unexplored areas**: None for Feature 20 / 23 scope.
 
 ## Key Decisions Made
-- `initialBackoffSeconds: Double = 1.0`, `backoffMultiplier: Double = 2.0`, `maxBackoffSeconds: Double = 8.0` set as defaults.
-- Interruptible sleep implemented via actor-isolated `activeSleepTask: Task<Void, Error>?`.
-- Added `.backedOff(delaySeconds: Double, attempt: Int)` to `WatchdogRecoveryAction` for testability.
-- Provided CLI flags in `omniblack-watchdog/main.swift`.
-- Drop-in plan written to `backoff_plan.md` and complete handoff in `handoff.md`.
+- Designed `BorderOrder` enum with cases `.belowWindow` and `.aboveWindow`, with mapping to `WindowOrderMode`.
+- Extended `BorderConfig` with `order: BorderOrder`, `followWindowRadius: Bool`, and `fadeDuration: Double`.
+- Created `AnimationConfig` with `enabled`, `beziers`, `springs`, `windowOpen`, `windowClose`, `windowMove`, `workspaces`, `overview`, and curve resolver methods.
+- Designed 15 exhaustive test cases for `OmniConfigTests.swift`.
+- Completed `spec.md`.
 
 ## Artifact Index
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1/backoff_plan.md` — Detailed technical specification and drop-in Swift code
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1/handoff.md` — 5-component hard handoff report
-- `/Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1/progress.md` — Liveness heartbeat
+- /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1/DISPATCH.md — Dispatch log
+- /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1/BRIEFING.md — Situational awareness
+- /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1/progress.md — Progress and heartbeat
+- /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1/spec.md — Complete technical specification
+- /Users/barut/OmniBlack/.agents/teamwork_preview_explorer_m3_1/handoff.md — 5-component handoff report

@@ -1,0 +1,1258 @@
+target: POLICY_OWN_PROCESS_WRITE 0
+target: POLICY_OWN_PROCESS_EXEC 0
+target: POLICY_EXPERIMENT enabled
+target: STATE 8350 100 180 720 552 720 520 640 480 0
+target: STATE 8351 180 260 720 552 720 520 640 480 0
+target: READY
+observer: READY
+SEND target: ax
+target: DRAW 8350 720 520 1
+target: DRAW 8351 720 520 1
+target: RESIZE_EVENT 8350
+target: DRAW 8350 640 448 2
+target: STATE 8350 100 252 640 480 640 448 640 480 2
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND target: native
+target: RESIZE_EVENT 8350
+target: DRAW 8350 300 168 3
+target: STATE 8350 100 180 300 200 300 168 640 480 3
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND target: reset
+target: RESIZE_EVENT 8350
+target: DRAW 8350 720 520 4
+target: STATE 8350 100 180 720 552 720 520 640 480 4
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND target: wmframe
+target: RESIZE_EVENT 8350
+target: WM_COMPLETION 1
+target: DRAW 8350 300 168 5
+target: STATE 8350 100 1060 300 200 300 168 640 480 5
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND target: reset
+target: RESIZE_EVENT 8350
+target: DRAW 8350 720 520 6
+target: STATE 8350 100 180 720 552 720 520 640 480 6
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND target: wmframefree
+target: RESIZE_EVENT 8350
+target: WM_COMPLETION 1
+target: DRAW 8350 300 168 7
+target: STATE 8350 100 1060 300 200 300 168 640 480 7
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND target: reset
+target: RESIZE_EVENT 8350
+target: DRAW 8350 720 520 8
+target: STATE 8350 100 180 720 552 720 520 640 480 8
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND target: wmsize
+target: RESIZE_EVENT 8350
+target: WM_COMPLETION 1
+target: DRAW 8350 300 168 9
+target: STATE 8350 100 180 300 200 300 168 640 480 9
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND target: reset
+target: RESIZE_EVENT 8350
+target: DRAW 8350 720 520 10
+target: STATE 8350 100 180 720 552 720 520 640 480 10
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND target: wmsize
+target: RESIZE_EVENT 8350
+target: WM_COMPLETION 1
+target: DRAW 8350 300 168 11
+target: STATE 8350 100 180 300 200 300 168 640 480 11
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND target: reset
+target: RESIZE_EVENT 8350
+target: DRAW 8350 720 520 12
+target: STATE 8350 100 180 720 552 720 520 640 480 12
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,1060,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND target: wmframe
+target: RESIZE_EVENT 8350
+target: WM_COMPLETION 1
+target: DRAW 8350 300 168 13
+target: STATE 8350 100 1060 300 200 300 168 640 480 13
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND target: reset
+target: RESIZE_EVENT 8350
+target: DRAW 8350 720 520 14
+target: STATE 8350 100 180 720 552 720 520 640 480 14
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,180,300,200
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND target: ax
+target: RESIZE_EVENT 8350
+target: DRAW 8350 640 448 15
+target: STATE 8350 100 252 640 480 640 448 640 480 15
+target: STATE 8351 180 260 720 552 720 520 640 480 1
+target: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,720,552
+observer: DONE
+SEND observer: status 8350
+observer: QUERY wid=8350 frame=100,708,640,480
+observer: DONE
+target: POLICY_OWN_PROCESS_WRITE 0
+target: POLICY_OWN_PROCESS_EXEC 0
+target: POLICY_EXPERIMENT restored

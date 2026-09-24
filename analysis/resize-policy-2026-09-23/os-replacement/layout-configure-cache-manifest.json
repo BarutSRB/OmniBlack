@@ -1,0 +1,36 @@
+{
+  "purpose": "Offline OS receiver-policy experiment; not a system installation",
+  "source": "/System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e.01",
+  "destination": "/tmp/omniblack-os-replacement/layout-configure-cache/dyld_shared_cache_arm64e.01",
+  "appkit_uuid": "96b08568-0412-377c-8da9-42921276cc5d",
+  "source_sha256": "c164dffac0dd035101dd3509d8ba0c153789d7af054c493f3de2a063da8bc579",
+  "modified_sha256": "a390178d5f9426936e233ca52202b433f50b514c6cafe06773845d04f4db2ba3",
+  "sites": [
+    {
+      "address": "0x1872c56e8",
+      "file_offset": "0x6ec56e8",
+      "original": "3efd3594",
+      "replacement": "1f2003d5"
+    },
+    {
+      "address": "0x1872c57e0",
+      "file_offset": "0x6ec57e0",
+      "original": "00fd3594",
+      "replacement": "1f2003d5"
+    },
+    {
+      "address": "0x1875aa49c",
+      "file_offset": "0x71aa49c",
+      "original": "bd922a94",
+      "replacement": "1f2003d5"
+    }
+  ],
+  "rehashed_code_pages": [
+    7089,
+    7274
+  ],
+  "all_code_page_hashes_verified": true,
+  "cache_uuids_retained_for_diagnostic_subcache_compatibility": true,
+  "system_installed": false,
+  "runtime_load_verified": false
+}
