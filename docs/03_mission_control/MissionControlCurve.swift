@@ -52,9 +52,22 @@ public enum MissionControlConstants {
     /// Primary gate displacement hysteresis before gesture activates from idle (points).
     /// Disassembly: `-[WSSystemGestureDefaults primaryGateHysteresis]` (`fmov d0, #10.0`).
     public static let gatingHysteresis: Double = 10.0
+    public static let primaryGateHysteresis: Double = 10.0
     
-    /// Inertia projection velocity time window for commit decision (seconds).
-    /// Disassembly: `-[WSSystemGestureDefaults secondaryGateTimeoutMilliseconds]` (`150.0 ms`).
+    /// Primary gate timeout before displacement threshold must be reached (milliseconds).
+    /// Disassembly: `-[WSSystemGestureDefaults primaryGateTimeoutMilliseconds]` (500.0 ms).
+    public static let primaryGateTimeoutMilliseconds: Double = 500.0
+    
+    /// Secondary gate displacement hysteresis before gesture engages secondary phase (points).
+    /// Disassembly: `-[WSSystemGestureDefaults secondaryGateHysteresis]` at `0x1883b5f14` (`fmov d0, #15.0`).
+    public static let secondaryGateHysteresis: Double = 15.0
+    
+    /// Secondary gate timeout fallback (milliseconds).
+    /// Disassembly: `-[WSSystemGestureDefaults secondaryGateTimeoutMilliseconds]` at `0x1883b5f28` (500.0 ms).
+    public static let secondaryGateTimeoutMilliseconds: Double = 500.0
+    
+    /// Rolling velocity sample window in Gestures.framework for momentum calculation (seconds).
+    public static let velocitySampleRollingWindow: Double = 0.150
     public static let momentumTimeWindow: Double = 0.150
     
     /// Neutral displacement commit threshold (50% progress).
@@ -928,6 +941,13 @@ public struct MissionControlTestSuite {
         assertApprox(MissionControlConstants.rubberBandHyperbolicCoefficient, 0.55, "Hyperbolic coefficient must be 0.55")
         assertApprox(MissionControlConstants.rubberBandMaxDimension, 0.30, "Max overscroll dimension must be 0.30")
         assertApprox(MissionControlConstants.travelDistance, 300.0, "Travel distance must be 300.0 pt")
+        
+        assertApprox(MissionControlConstants.primaryGateHysteresis, 10.0, "Primary gate hysteresis must be 10.0 pt")
+        assertApprox(MissionControlConstants.primaryGateTimeoutMilliseconds, 500.0, "Primary gate timeout must be 500.0 ms")
+        assertApprox(MissionControlConstants.secondaryGateHysteresis, 15.0, "Secondary gate hysteresis must be 15.0 pt")
+        assertApprox(MissionControlConstants.secondaryGateTimeoutMilliseconds, 500.0, "Secondary gate timeout must be 500.0 ms")
+        assertApprox(MissionControlConstants.velocitySampleRollingWindow, 0.150, "Rolling velocity window must be 150 ms")
+        assertApprox(MissionControlConstants.momentumTimeWindow, 0.150, "Momentum time window must be 150 ms")
         print("  ✓ All ground truth constants binary-accurate.")
     }
     

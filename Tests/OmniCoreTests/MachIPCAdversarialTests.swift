@@ -634,6 +634,10 @@ extension Phase5IntegrationTests {
             Self.registerTestCallbacks()
             defer { Self.cleanupTestCallbacks() }
 
+            let deprecatedSet: Set<mach_msg_id_t> = [
+                96502, 96503, 96510, 96513, 96514, 96532, 96534, 96535, 96536, 96537, 96551
+            ]
+
             for msgId in 96500...96551 {
                 var req = mach_msg_header_t()
                 req.msgh_bits = OmniBridge_MachMsghBits(mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND), mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND_ONCE))
@@ -658,8 +662,27 @@ extension Phase5IntegrationTests {
                     #expect(repHead.pointee.msgh_id == mach_msg_id_t(msgId + 100))
                     #expect(repHead.pointee.msgh_remote_port == req.msgh_remote_port)
 
-                    let simpleRep = repBytes.baseAddress!.assumingMemoryBound(to: OmniMIGSimpleReply.self)
-                    #expect(simpleRep.pointee.retCode == KERN_SUCCESS, "Routine \(msgId) returned \(simpleRep.pointee.retCode)")
+                    let isComplex = (repHead.pointee.msgh_bits & mach_msg_bits_t(MACH_MSGH_BITS_COMPLEX)) != 0
+                    let retCode: kern_return_t
+                    if isComplex && msgId == 96505 {
+                        let cRep = repBytes.baseAddress!.assumingMemoryBound(to: OmniMIGCopyPreferencesReply.self)
+                        retCode = KERN_SUCCESS
+                        if let addr = cRep.pointee.prefs_desc.address {
+                            vm_deallocate(mach_task_self_, vm_address_t(UInt(bitPattern: addr)), vm_size_t(cRep.pointee.prefs_desc.size))
+                        }
+                    } else if isComplex && msgId == 96547 {
+                        let dRep = repBytes.baseAddress!.assumingMemoryBound(to: OmniMIGGetDesktopReply.self)
+                        retCode = KERN_SUCCESS
+                        if let addr = dRep.pointee.path_desc.address {
+                            vm_deallocate(mach_task_self_, vm_address_t(UInt(bitPattern: addr)), vm_size_t(dRep.pointee.path_desc.size))
+                        }
+                    } else {
+                        let simpleRep = repBytes.baseAddress!.assumingMemoryBound(to: OmniMIGSimpleReply.self)
+                        retCode = simpleRep.pointee.retCode
+                    }
+
+                    let expectedCode: kern_return_t = deprecatedSet.contains(mach_msg_id_t(msgId)) ? MIG_BAD_ID : KERN_SUCCESS
+                    #expect(retCode == expectedCode, "Routine \(msgId) returned \(retCode)")
                 }
             }
         }

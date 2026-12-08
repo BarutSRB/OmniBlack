@@ -165,7 +165,7 @@ public struct WindowFilterMatrix: Sendable {
 
     public static let defaultBlacklistedOwnerNames: Set<String> = [
         "Window Server", "Dock", "SystemUIServer", "ControlCenter",
-        "NotificationCenter", "Spotlight", "Wallpaper", "TextInputMenuAgent",
+        "NotificationCenter", "Spotlight", "Siri", "Wallpaper", "TextInputMenuAgent",
         "loginwindow", "AirPlay", "talagent", "ShortcutsEvents"
     ]
 
@@ -473,6 +473,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     public let engine: DwindleLayoutEngine
     public let niriEngine: NiriLayoutEngine
     public private(set) var activeLayoutType: LayoutEngineType
+    public let preserveNativeWindowSizeInRibbon: Bool
     public let physicsEngine: HyprlandPhysicsEngine?
     public let spaceManager: SpaceManager
     public let connection: WindowServerConnection
@@ -691,6 +692,7 @@ public final class LiveWindowManager: @unchecked Sendable {
         engine: DwindleLayoutEngine = DwindleLayoutEngine(settings: .default),
         niriEngine: NiriLayoutEngine = NiriLayoutEngine(settings: .default),
         activeLayoutType: LayoutEngineType = .dwindle,
+        preserveNativeWindowSizeInRibbon: Bool = false,
         physicsEngine: HyprlandPhysicsEngine? = nil,
         spaceManager: SpaceManager = SpaceManager(),
         connection: WindowServerConnection = WindowServerConnection.current,
@@ -712,6 +714,7 @@ public final class LiveWindowManager: @unchecked Sendable {
         self.engine = engine
         self.niriEngine = niriEngine
         self.activeLayoutType = activeLayoutType
+        self.preserveNativeWindowSizeInRibbon = preserveNativeWindowSizeInRibbon
         self.physicsEngine = physicsEngine
         self.spaceManager = spaceManager
         self.connection = connection
@@ -729,14 +732,81 @@ public final class LiveWindowManager: @unchecked Sendable {
         self.antiPingPongThreshold = antiPingPongThreshold
         self.layerShellManager = layerShellManager
         self.displayConfigurationManager = displayConfigurationManager
+        if preserveNativeWindowSizeInRibbon && niriEngine.settings.windowInset > 0 {
+            self.niriEngine.settings.windowInset = 0
+        }
     }
 
     /// Switches the active layout engine and re-lays out all displays.
     public func setLayoutType(_ type: LayoutEngineType) {
         lock.lock()
         self.activeLayoutType = type
+        if type == .ribbon && preserveNativeWindowSizeInRibbon {
+            refreshNativeRibbonSizes()
+        }
         lock.unlock()
         applyLayoutToAllDisplays(animated: true)
+    }
+
+    /// Refreshes native client dimensions before solving a ribbon entered at runtime.
+    /// The WindowServer presentation transform does not resize the client backing store.
+    private func refreshNativeRibbonSizes() {
+        guard preserveNativeWindowSizeInRibbon else { return }
+        for wid in Array(trackedWindows.keys) {
+            guard var managed = trackedWindows[wid], managed.decision.isTiled else { continue }
+            let size = ribbonSizing(for: managed.info, preferredWidth: nil, preferredHeight: nil)
+            guard let ribbon = niriEngine.ribbons[managed.workspaceID],
+                let colIdx = ribbon.columns.firstIndex(where: { $0.windows.contains(where: { $0.id == managed.id }) }),
+                let tileIdx = ribbon.columns[colIdx].windows.firstIndex(where: { $0.id == managed.id }) else {
+                continue
+            }
+            if let width = size.width { ribbon.columns[colIdx].width = width }
+            ribbon.columns[colIdx].windows[tileIdx].fixedHeight = size.height
+            if case .fixed(let width) = size.width, let height = size.height {
+                managed.physicalSize = CGSize(width: width, height: height)
+                trackedWindows[wid] = managed
+            }
+        }
+        publishGeometrySnapshot()
+    }
+
+    private func ribbonSizing(
+        for window: WindowInfo,
+        preferredWidth: ColumnWidth?,
+        preferredHeight: CGFloat?
+    ) -> (width: ColumnWidth?, height: CGFloat?) {
+        guard preserveNativeWindowSizeInRibbon else {
+            return (preferredWidth, preferredHeight)
+        }
+
+        var nativeBounds = CGRect.zero
+        let nativeSize: CGSize
+        if connection.connectionID > 0,
+           OmniBridge_GetWindowBounds(connection.connectionID, window.id, &nativeBounds) == .success,
+           nativeBounds.width > 0, nativeBounds.height > 0 {
+            nativeSize = nativeBounds.size
+        } else {
+            nativeSize = window.bounds.size
+        }
+        guard nativeSize.width > 0, nativeSize.height > 0 else {
+            return (preferredWidth, preferredHeight)
+        }
+        return (.fixed(nativeSize.width), nativeSize.height)
+    }
+
+    private func ribbonAnimationStyle(_ style: AnimationStyle) -> AnimationStyle {
+        guard activeLayoutType == .ribbon && preserveNativeWindowSizeInRibbon else { return style }
+        switch style {
+        case .popin(_), .gnomed:
+            return .slide(direction: .right)
+        case .slide(_), .slideFade(_), .fade:
+            return style
+        }
+    }
+
+    private func runningApplication(processIdentifier pid: pid_t) -> NSRunningApplication? {
+        guard !preserveNativeWindowSizeInRibbon else { return nil }
+        return NSRunningApplication(processIdentifier: pid)
     }
 
     // MARK: - Screen Geometry & Workspace Mapping (Quartz Coordinates)
@@ -774,12 +844,23 @@ public final class LiveWindowManager: @unchecked Sendable {
 
         var displayIDs = [CGDirectDisplayID](repeating: 0, count: 16)
         var count: UInt32 = 0
-        if CGGetActiveDisplayList(16, &displayIDs, &count) == .success && count > 0 {
+        let displayStatus = preserveNativeWindowSizeInRibbon
+            ? OmniBridge_GetPrivateDisplayList(16, &displayIDs, &count)
+            : CGGetActiveDisplayList(16, &displayIDs, &count)
+        if displayStatus == .success && count > 0 {
             var activeDisplays = Set<CGDirectDisplayID>()
             for i in 0..<Int(count) {
                 let did = displayIDs[i]
+                let bounds: CGRect
+                if preserveNativeWindowSizeInRibbon {
+                    var privateBounds = CGRect.zero
+                    guard OmniBridge_GetPrivateDisplayBounds(did, &privateBounds) == .success else { continue }
+                    bounds = privateBounds
+                } else {
+                    bounds = CGDisplayBounds(did)
+                }
+                guard bounds.width > 1, bounds.height > 1 else { continue }
                 activeDisplays.insert(did)
-                let bounds = CGDisplayBounds(did)
 
                 let dynamicMB = OmniBridge_GetDisplayMenubarHeight(did)
                 let effectiveMB = dynamicMB > 0 ? dynamicMB : menuBarHeight
@@ -871,7 +952,7 @@ public final class LiveWindowManager: @unchecked Sendable {
                 return did
             }
         }
-        return displayTilingAreas.keys.sorted().first ?? CGMainDisplayID()
+        return displayTilingAreas.keys.sorted().first ?? (preserveNativeWindowSizeInRibbon ? 0 : CGMainDisplayID())
     }
 
     /// Returns the active workspace ID for a given display.
@@ -908,11 +989,16 @@ public final class LiveWindowManager: @unchecked Sendable {
         let list: [[String: Any]]
         if let passed = rawList {
             list = passed
-        } else if let unmanaged = OmniBridge_CopyCleansedOnScreenWindowDescriptions() {
+        } else if let unmanaged = preserveNativeWindowSizeInRibbon
+            ? OmniBridge_CopyPrivateOnScreenWindowDescriptions()
+            : OmniBridge_CopyCleansedOnScreenWindowDescriptions() {
             let cfArray = unmanaged.takeRetainedValue()
             list = (cfArray as? [[String: Any]]) ?? []
         } else {
-            list = []
+            lock.lock()
+            let previous = Array(trackedWindows.values)
+            lock.unlock()
+            return preserveNativeWindowSizeInRibbon ? previous : []
         }
 
         var results: [ManagedWindow] = []
@@ -922,8 +1008,11 @@ public final class LiveWindowManager: @unchecked Sendable {
             guard let meta = RawWindowMetadata.from(dictionary: dict) else { continue }
 
             // Extract bundle ID if process is running
-            let app = NSRunningApplication(processIdentifier: meta.pid)
-            let bundleID = app?.bundleIdentifier ?? (dict["kCFBundleIdentifier"] as? String)
+            let app = runningApplication(processIdentifier: meta.pid)
+            lock.lock()
+            let previous = trackedWindows[meta.wid]
+            lock.unlock()
+            let bundleID = app?.bundleIdentifier ?? (dict["kCFBundleIdentifier"] as? String) ?? previous?.bundleID
 
             // Check cached classification decision or evaluate
             var decision: WindowFilterDecision
@@ -949,21 +1038,21 @@ public final class LiveWindowManager: @unchecked Sendable {
             guard decision.isManageable else { continue }
 
             let center = CGPoint(x: meta.bounds.midX, y: meta.bounds.midY)
-            let did = displayID(for: center)
-            let ws = activeWorkspace(for: did)
+            let did = preserveNativeWindowSizeInRibbon ? (previous?.displayID ?? displayID(for: center)) : displayID(for: center)
+            let ws = preserveNativeWindowSizeInRibbon ? (previous?.workspaceID ?? activeWorkspace(for: did)) : activeWorkspace(for: did)
 
             let windowInfo = WindowInfo(
                 id: meta.wid,
                 owningPID: meta.pid,
                 level: meta.layer,
                 bounds: meta.bounds,
-                title: meta.title
+                title: meta.title ?? previous?.info.title
             )
 
             let managed = ManagedWindow(
                 info: windowInfo,
                 bundleID: bundleID,
-                ownerName: meta.ownerName,
+                ownerName: meta.ownerName.isEmpty ? (previous?.ownerName ?? "") : meta.ownerName,
                 displayID: did,
                 workspaceID: ws,
                 decision: decision,
@@ -1052,7 +1141,7 @@ public final class LiveWindowManager: @unchecked Sendable {
 
         for w in windows {
             if w.decision.isTiled {
-                let app = NSRunningApplication(processIdentifier: w.info.owningPID)
+                let app = runningApplication(processIdentifier: w.info.owningPID)
                 let ruleEffects = ruleV2Engine.evaluate(
                     appID: w.bundleID,
                     appName: app?.localizedName ?? w.ownerName,
@@ -1074,8 +1163,9 @@ public final class LiveWindowManager: @unchecked Sendable {
                     colWidth = nil
                 }
                 engine.insert(window: w.info, target: nil, workspaceID: w.workspaceID)
-                niriEngine.addWindow(windowID: w.id, to: w.workspaceID, columnWidth: colWidth, fixedHeight: fixedHeight)
-                if let cw = colWidth {
+                let ribbonSize = ribbonSizing(for: w.info, preferredWidth: colWidth, preferredHeight: fixedHeight)
+                niriEngine.addWindow(windowID: w.id, to: w.workspaceID, startNewColumn: preserveNativeWindowSizeInRibbon, columnWidth: ribbonSize.width, fixedHeight: ribbonSize.height)
+                if let cw = ribbonSize.width {
                     if let ribbon = niriEngine.ribbons[w.workspaceID] {
                         if let colIdx = ribbon.columns.firstIndex(where: { $0.windows.contains(where: { $0.id == w.id }) }) {
                             ribbon.columns[colIdx].width = cw
@@ -1124,7 +1214,7 @@ public final class LiveWindowManager: @unchecked Sendable {
         // 2. Insert or update live windows
         for window in liveWindows {
             if window.decision.isTiled {
-                let app = NSRunningApplication(processIdentifier: window.info.owningPID)
+                let app = runningApplication(processIdentifier: window.info.owningPID)
                 let ruleEffects = ruleV2Engine.evaluate(
                     appID: window.bundleID,
                     appName: app?.localizedName ?? window.ownerName,
@@ -1146,11 +1236,18 @@ public final class LiveWindowManager: @unchecked Sendable {
                     colWidth = nil
                 }
                 engine.insert(window: window.info, target: nil, workspaceID: window.workspaceID)
-                niriEngine.addWindow(windowID: window.id, to: window.workspaceID, columnWidth: colWidth, fixedHeight: fixedHeight)
-                if let cw = colWidth {
+                let ribbonSize = ribbonSizing(for: window.info, preferredWidth: colWidth, preferredHeight: fixedHeight)
+                if previousTracked[window.id] == nil {
+                    niriEngine.addWindow(windowID: window.id, to: window.workspaceID, startNewColumn: preserveNativeWindowSizeInRibbon, columnWidth: ribbonSize.width, fixedHeight: ribbonSize.height)
+                }
+                if let cw = ribbonSize.width {
                     if let ribbon = niriEngine.ribbons[window.workspaceID] {
                         if let colIdx = ribbon.columns.firstIndex(where: { $0.windows.contains(where: { $0.id == window.id }) }) {
                             ribbon.columns[colIdx].width = cw
+                            if preserveNativeWindowSizeInRibbon,
+                               let tileIdx = ribbon.columns[colIdx].windows.firstIndex(where: { $0.id == window.id }) {
+                                ribbon.columns[colIdx].windows[tileIdx].fixedHeight = ribbonSize.height
+                            }
                         }
                     }
                 }
@@ -1203,7 +1300,7 @@ public final class LiveWindowManager: @unchecked Sendable {
             isOnscreen: true
         )
 
-        let app = NSRunningApplication(processIdentifier: window.owningPID)
+        let app = runningApplication(processIdentifier: window.owningPID)
         let resolvedBundleID = bundleID ?? app?.bundleIdentifier
         var decision = filterMatrix.evaluate(metadata: raw, bundleID: resolvedBundleID)
         if decision == .tile {
@@ -1269,7 +1366,8 @@ public final class LiveWindowManager: @unchecked Sendable {
             } else {
                 colWidth = nil
             }
-            niriEngine.addWindow(windowID: window.id, to: ws, columnWidth: colWidth, fixedHeight: fixedHeight)
+            let ribbonSize = ribbonSizing(for: window, preferredWidth: colWidth, preferredHeight: fixedHeight)
+            niriEngine.addWindow(windowID: window.id, to: ws, startNewColumn: preserveNativeWindowSizeInRibbon, columnWidth: ribbonSize.width, fixedHeight: ribbonSize.height)
 
             if let sr = ruleEffects.splitRatio {
                 let tree = engine.tree(for: ws)
@@ -1277,7 +1375,7 @@ public final class LiveWindowManager: @unchecked Sendable {
                     parent.splitRatio = min(max(CGFloat(sr), 0.1), 1.9)
                 }
             }
-            if let cw = colWidth {
+            if let cw = ribbonSize.width {
                 if let ribbon = niriEngine.ribbons[ws] {
                     if let colIdx = ribbon.columns.firstIndex(where: { $0.windows.contains(where: { $0.id == window.id }) }) {
                         ribbon.columns[colIdx].width = cw
@@ -1297,7 +1395,7 @@ public final class LiveWindowManager: @unchecked Sendable {
                     }
                 }()
                 if let targetRect = solved[window.id] {
-                    let style = ruleEffects.animationStyle ?? defaultAnimationStyle
+                    let style = ribbonAnimationStyle(ruleEffects.animationStyle ?? defaultAnimationStyle)
                     let geom = WindowAnimationGeometry.makeEntrance(
                         goalRect: targetRect,
                         displayBounds: area,
@@ -1369,12 +1467,19 @@ public final class LiveWindowManager: @unchecked Sendable {
         workspaceID: UInt64? = nil,
         animated: Bool = true
     ) {
+        var replacementFocus: WindowID?
         lock.lock()
-        defer { lock.unlock() }
+        defer {
+            lock.unlock()
+            if let replacementFocus {
+                activateSelectedWindow(wid: replacementFocus)
+            }
+        }
 
         let managed = trackedWindows.removeValue(forKey: wid)
         windowClassificationCache.removeValue(forKey: wid)
-        if focusedWindowID == wid {
+        let wasFocused = focusedWindowID == wid
+        if wasFocused {
             focusedWindowID = nil
         }
         notifyPushEvent(.windowDestroyed(windowID: wid))
@@ -1404,13 +1509,18 @@ public final class LiveWindowManager: @unchecked Sendable {
         // Remove from layout engines immediately so remaining windows retile smoothly
         engine.remove(windowID: wid, workspaceID: ws)
         niriEngine.removeWindow(windowID: wid, from: ws)
+        if wasFocused && activeLayoutType == .ribbon,
+           let nextID = niriEngine.ribbon(for: ws).activeWindowID,
+           trackedWindows[nextID]?.decision.isTiled == true {
+            replacementFocus = nextID
+        }
 
         let shouldAnimate = animated && effectiveAnimationsEnabled && (physicsEngine != nil) && connection.isActive
         if shouldAnimate, let physics = physicsEngine, let managed = managed {
             let currentRect = currentVisualRect(for: wid) ?? managed.physicalBounds ?? managed.info.bounds
             let currentAlpha = physics.presentedAlpha(for: wid) ?? 1.0
             let area = displayTilingAreas[did] ?? CGRect(x: 0, y: 32, width: 1920, height: 1048)
-            let style = defaultAnimationStyle
+            let style = ribbonAnimationStyle(defaultAnimationStyle)
 
             let geom = WindowAnimationGeometry.makeExit(
                 currentRect: currentRect,
@@ -1489,7 +1599,7 @@ public final class LiveWindowManager: @unchecked Sendable {
         var targetAlphas: [WindowID: Float] = [:]
         for (id, managed) in trackedWindows where managed.workspaceID == ws {
             if id == wid {
-                let app = NSRunningApplication(processIdentifier: managed.info.owningPID)
+                let app = runningApplication(processIdentifier: managed.info.owningPID)
                 let effects = ruleV2Engine.evaluate(
                     appID: managed.bundleID,
                     appName: app?.localizedName ?? managed.ownerName,
@@ -1505,7 +1615,7 @@ public final class LiveWindowManager: @unchecked Sendable {
                 trackedWindows[id]?.isFocused = true
                 windowAlphas[id] = focusedAlpha
             } else if managed.decision.isTiled {
-                let app = NSRunningApplication(processIdentifier: managed.info.owningPID)
+                let app = runningApplication(processIdentifier: managed.info.owningPID)
                 let effects = ruleV2Engine.evaluate(
                     appID: managed.bundleID,
                     appName: app?.localizedName ?? managed.ownerName,
@@ -1535,6 +1645,22 @@ public final class LiveWindowManager: @unchecked Sendable {
         }
 
         onFocusChanged?(wid, ownerName, title)
+    }
+
+    /// Applies a focus change reported by WindowServer to the ribbon camera.
+    /// Programmatic focus already performs its own layout pass.
+    public func handleExternalWindowFocused(wid: UInt32) {
+        let target: (CGDirectDisplayID, UInt64)? = {
+            lock.lock()
+            defer { lock.unlock() }
+            guard focusedWindowID != wid, let managed = trackedWindows[wid] else { return nil }
+            return (managed.displayID, managed.workspaceID)
+        }()
+        guard let (did, ws) = target else { return }
+        handleWindowFocused(wid: wid, workspaceID: ws)
+        if activeLayoutType == .ribbon {
+            applyLayoutToDisplay(displayID: did, workspaceID: ws, animated: true)
+        }
     }
 
     public func handleScreenParametersChanged(
@@ -1581,12 +1707,12 @@ public final class LiveWindowManager: @unchecked Sendable {
                     switch direction {
                     case .left:
                         if colIdx > 0 {
-                            rib.focusColumn(index: colIdx - 1)
+                            niriEngine.focusColumn(index: colIdx - 1, in: ws)
                             return rib.activeWindowID
                         }
                     case .right:
                         if colIdx < rib.columns.count - 1 {
-                            rib.focusColumn(index: colIdx + 1)
+                            niriEngine.focusColumn(index: colIdx + 1, in: ws)
                             return rib.activeWindowID
                         }
                     case .up:
@@ -1662,6 +1788,10 @@ public final class LiveWindowManager: @unchecked Sendable {
             lock.lock()
             defer { lock.unlock() }
 
+            // Explicit-ID swapping currently belongs to Dwindle's tree model.
+            // Returning success in ribbon mode would leave the ribbon unchanged.
+            guard activeLayoutType != .ribbon else { return nil }
+
             guard let focused = focusedWindowID, targetID != focused else { return nil }
             guard let managedFocused = trackedWindows[focused], let managedTarget = trackedWindows[targetID] else { return nil }
             guard managedFocused.workspaceID == managedTarget.workspaceID else { return nil }
@@ -1694,7 +1824,14 @@ public final class LiveWindowManager: @unchecked Sendable {
             let did = managed?.displayID ?? 0
 
             if activeLayoutType == .ribbon {
-                if niriEngine.moveWindow(windowID: focused, direction: direction, in: ws) {
+                let moved: Bool
+                if direction == .left || direction == .right {
+                    _ = niriEngine.focusWindow(windowID: focused, in: ws)
+                    moved = niriEngine.moveColumn(direction: direction, workspaceID: ws)
+                } else {
+                    moved = niriEngine.moveWindow(windowID: focused, direction: direction, in: ws)
+                }
+                if moved {
                     return (did, ws)
                 }
             } else {
@@ -1993,13 +2130,27 @@ public final class LiveWindowManager: @unchecked Sendable {
             lock.unlock()
         }
 
+        let targetPID: pid_t
+        let currentSize: CGSize
         lock.lock()
         if var managed = trackedWindows[wid] {
             managed.physicalSize = physSize
             trackedWindows[wid] = managed
         }
+        targetPID = trackedWindows[wid]?.info.pid ?? 0
+        currentSize = trackedWindows[wid]?.physicalSize ?? trackedWindows[wid]?.info.bounds.size ?? physSize
         lock.unlock()
         engine.setPhysicalSize(windowID: wid, size: physSize)
+
+        // 3. Trigger native client view layout negotiation when target size differs from current size
+        // Satisfies 01_NATIVE_COMPATIBILITY_CONTRACT.md §7
+        if targetPID > 0 && (abs(targetBounds.width - currentSize.width) > 0.5 || abs(targetBounds.height - currentSize.height) > 0.5) {
+            ClientResizePipeline.shared.resizeAsyncFireAndForget(
+                pid: targetPID,
+                windowID: wid,
+                targetSize: targetBounds.size
+            )
+        }
     }
 
     /// Physically positions and resizes an on-screen application window via WindowServer SPIs.
@@ -2613,6 +2764,7 @@ public final class LiveWindowManager: @unchecked Sendable {
         if isCrossSpace {
             activeWorkspaces[did] = targetSpace
             engine.setActiveWorkspace(targetSpace, for: did)
+            niriEngine.setActiveWorkspace(targetSpace, for: did)
         }
         lock.unlock()
 
@@ -2731,6 +2883,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Consumes an adjacent window into the active column in ribbon layout mode.
     @discardableResult
     public func consumeWindow(direction: Direction, animated: Bool = true) -> Bool {
+        guard !preserveNativeWindowSizeInRibbon else { return false }
         let target: (CGDirectDisplayID, UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
@@ -2753,6 +2906,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Expels the active window into a newly created adjacent column in ribbon layout mode.
     @discardableResult
     public func expelWindow(direction: Direction, animated: Bool = true) -> Bool {
+        guard !preserveNativeWindowSizeInRibbon else { return false }
         let target: (CGDirectDisplayID, UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
@@ -2775,6 +2929,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Toggles the active column between normal vertical tiling and tabbed mode.
     @discardableResult
     public func toggleTabMode(animated: Bool = true) -> Bool {
+        guard !preserveNativeWindowSizeInRibbon else { return false }
         let target: (CGDirectDisplayID, UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
@@ -2797,6 +2952,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Cycles the active column width through presets (1/3, 1/2, 2/3, 1/1).
     @discardableResult
     public func cyclePresetWidth(forward: Bool = true, animated: Bool = true) -> Bool {
+        guard !preserveNativeWindowSizeInRibbon else { return false }
         let target: (CGDirectDisplayID, UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
@@ -2819,7 +2975,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Focuses the adjacent column in the given horizontal direction.
     @discardableResult
     public func focusColumn(direction: Direction, animated: Bool = true) -> WindowID? {
-        let result: (WindowID, CGDirectDisplayID, UInt64)? = {
+        let result: WindowID? = {
             lock.lock()
             defer { lock.unlock() }
 
@@ -2844,14 +3000,12 @@ public final class LiveWindowManager: @unchecked Sendable {
             default: return nil
             }
 
-            rib.focusColumn(index: targetIdx)
-            guard let nextID = rib.activeWindowID else { return nil }
-            return (nextID, did, ws)
+            niriEngine.focusColumn(index: targetIdx, in: ws)
+            return rib.activeWindowID
         }()
 
-        if let (wid, did, ws) = result {
+        if let wid = result {
             activateSelectedWindow(wid: wid)
-            applyLayoutToDisplay(displayID: did, workspaceID: ws, animated: animated)
             return wid
         }
         return nil
@@ -2890,6 +3044,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Sets the width of the active column in ribbon mode.
     @discardableResult
     public func setColumnWidth(_ width: ColumnWidth, animated: Bool = true) -> Bool {
+        guard !preserveNativeWindowSizeInRibbon else { return false }
         let target: (CGDirectDisplayID, UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
@@ -3075,6 +3230,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Toggles the active column width between its saved width and full viewport width (.proportion(1.0)).
     @discardableResult
     public func maximizeColumn(animated: Bool = true) -> Bool {
+        guard !preserveNativeWindowSizeInRibbon else { return false }
         let target: (CGDirectDisplayID, UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
@@ -3104,6 +3260,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Measures visible neighbor columns sharing the viewport, calculates remaining available width, and expands active column to fill it.
     @discardableResult
     public func expandColumnToAvailableWidth(animated: Bool = true) -> Bool {
+        guard !preserveNativeWindowSizeInRibbon else { return false }
         let target: (CGDirectDisplayID, UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
@@ -3191,6 +3348,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Dynamically adjusts fixedHeight on NiriWindowNode by delta and re-solves.
     @discardableResult
     public func setWindowHeight(windowID: WindowID? = nil, delta: CGFloat, animated: Bool = true) -> Bool {
+        guard !preserveNativeWindowSizeInRibbon else { return false }
         let target: (CGDirectDisplayID, UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
@@ -3214,6 +3372,7 @@ public final class LiveWindowManager: @unchecked Sendable {
     /// Resets fixedHeight on NiriWindowNode to nil and re-solves.
     @discardableResult
     public func resetWindowHeight(windowID: WindowID? = nil, animated: Bool = true) -> Bool {
+        guard !preserveNativeWindowSizeInRibbon else { return false }
         let target: (CGDirectDisplayID, UInt64)? = {
             lock.lock()
             defer { lock.unlock() }
@@ -3278,7 +3437,7 @@ public final class LiveWindowManager: @unchecked Sendable {
         niriEngine.removeWindow(windowID: targetWID, from: sourceWS)
         engine.insert(window: info, target: nil, workspaceID: targetWS)
 
-        let app = NSRunningApplication(processIdentifier: info.owningPID)
+        let app = runningApplication(processIdentifier: info.owningPID)
         let ruleEffects = ruleV2Engine.evaluate(
             appID: trackedWindows[targetWID]?.bundleID,
             appName: app?.localizedName ?? trackedWindows[targetWID]?.ownerName ?? "",
@@ -3298,8 +3457,9 @@ public final class LiveWindowManager: @unchecked Sendable {
         } else {
             colWidth = nil
         }
-        niriEngine.addWindow(windowID: targetWID, to: targetWS, columnWidth: colWidth, fixedHeight: fixedHeight)
-        if let cw = colWidth {
+        let ribbonSize = ribbonSizing(for: info, preferredWidth: colWidth, preferredHeight: fixedHeight)
+        niriEngine.addWindow(windowID: targetWID, to: targetWS, startNewColumn: preserveNativeWindowSizeInRibbon, columnWidth: ribbonSize.width, fixedHeight: ribbonSize.height)
+        if let cw = ribbonSize.width {
             if let ribbon = niriEngine.ribbons[targetWS] {
                 if let colIdx = ribbon.columns.firstIndex(where: { $0.windows.contains(where: { $0.id == targetWID }) }) {
                     ribbon.columns[colIdx].width = cw
@@ -3625,11 +3785,13 @@ public final class LiveWindowManager: @unchecked Sendable {
         }
 
         // Sync Niri settings
-        niriEngine.settings = config.niri.toNiriSettings()
+        var niriSettings = config.niri.toNiriSettings()
+        if preserveNativeWindowSizeInRibbon { niriSettings.windowInset = 0 }
+        niriEngine.settings = niriSettings
 
         // Sync filter matrix
         filterMatrix.floatingBundleIDs = config.rules.allFloatingBundleIDs
-        filterMatrix.blacklistedOwnerNames = config.rules.allIgnoredNames
+        filterMatrix.blacklistedOwnerNames = config.rules.allIgnoredNames.union(WindowFilterMatrix.defaultBlacklistedOwnerNames)
     }
 
     private func currentTargetDisplayID() -> CGDirectDisplayID {
@@ -3638,7 +3800,7 @@ public final class LiveWindowManager: @unchecked Sendable {
         if let focused = focusedWindowID, let managed = trackedWindows[focused] {
             return managed.displayID
         }
-        return displayTilingAreas.keys.sorted().first ?? CGMainDisplayID()
+        return displayTilingAreas.keys.sorted().first ?? (preserveNativeWindowSizeInRibbon ? 0 : CGMainDisplayID())
     }
 }
 

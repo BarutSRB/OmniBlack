@@ -1,0 +1,44 @@
+===========================================================================
+  OmniBlack Empirical Probe: Input Scoreboard, Cursor & Symbolic Hotkeys
+  Host: macOS 27.2 ARM64e | CGSScoreboard Offset 0x3E & Hotkey Arbitration
+===========================================================================
+
+===========================================================================
+  1. CGSScoreboard Offset 0x3E & SecureEventInput Validation
+===========================================================================
+[+] Function Address for SLSIsSecureEventInputSet: 0x1883d6ac0
+[+] Disassembly Byte Stream: 7f 23 03 d5 fd 7b bf a9 fd 03 00 91 d0 94 fe 97 80 00 00 b4 08 00 40 f9 08 f9 40 39 02 00 00 14
+[+] Searching for 'ldrb w8, [x8, #0x3e]' (0x3940f908)...
+[+] FOUND instruction at byte offset +0x18 within SLSIsSecureEventInputSet!
+[+] Confirmed: SkyLight directly dereferences scoreboard pointer at offset +0x3E.
+[+] Live SLSIsSecureEventInputSet(): True
+[+] Live HIToolbox IsSecureEventInputEnabled(): True
+[PASS] Scoreboard offset 0x3E and SecureEventInput state verified.
+
+===========================================================================
+  2. Hardware Cursor Location & Visibility Queries
+===========================================================================
+[+] SLSGetCurrentCursorLocation: kr=0, coordinates=(1823.19, 921.62)
+[+] SLSCursorIsVisible(): True
+[+] SLSCurrentCursorSeed(): 27442 (generation counter)
+[PASS] Hardware cursor location, visibility, and generation seed verified.
+
+===========================================================================
+  3. Symbolic Hotkey Inspection & Disarming Validation
+===========================================================================
+ID   | Name                             | Enabled  | Keycode  | Modifiers  | Status
+---------------------------------------------------------------------------
+32   | Mission Control                  | True     | 65535    | 0x7e       | OK
+33   | Application Windows / Exposé     | True     | 65535    | 0x7d       | OK
+34   | Show Desktop                     | True     | 65535    | 0x7e       | OK
+60   | Spotlight Search Field           | False    | 32       | 0x31       | OK
+79   | Move Left a Space                | True     | 65535    | 0x7b       | OK
+80   | Move Right a Space               | True     | 65535    | 0x7b       | OK
+---------------------------------------------------------------------------
+[+] Testing upper bound rejection on hotkey ID 265 (> 0x108)...
+[+] SLSSetSymbolicHotKeyEnabled(265, False) return code: 1007
+[PASS] Server bounds check enforced: hotkey ID 265 rejected with kCGErrorIllegalArgument (1007).
+
+===========================================================================
+  INPUT SCOREBOARD PROBE SUMMARY: ALL CHECKS PASSED (CODE 0)
+===========================================================================

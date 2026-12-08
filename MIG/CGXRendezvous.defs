@@ -1,0 +1,290 @@
+/*
+ * Clean-Room Mach Interface Generator (MIG) Specification: CGXRendezvous
+ * Subsystem: 29000 (CGXRendezvous)
+ * Target: macOS 27.2 (ARM64e LP64)
+ * Reverse-engineered from SkyLight.framework / WindowServer
+ */
+
+subsystem CGXRendezvous 29000;
+
+#include <mach/std_types.defs>
+#include <mach/mach_types.defs>
+import "OmniBridge_MachMIG.h";
+
+type string_t = c_string[*:512];
+
+/* 29000: Get CoreGraphics Server Version */
+routine _XGetCoreGraphicsServerVersion(
+        server_port : mach_port_t;
+    out version     : uint32_t;
+    out build_str   : string_t
+);
+
+/* 29001: Create Session */
+routine _XCreateSession(
+        server_port : mach_port_t;
+        flags       : uint32_t;
+        options     : uint32_t;
+    out session_id  : uint32_t
+);
+
+/* 29002: Create Session With Audit Session ID */
+routine _XCreateSessionWithAuditSessionID(
+        server_port : mach_port_t;
+        asid        : uint32_t;
+    out session_id  : uint32_t;
+    out flags       : uint32_t
+);
+
+/* 29003: Copy Session List */
+routine _XCopySessionList(
+        server_port  : mach_port_t;
+    out session_list : pointer_t, dealloc
+);
+
+/* 29004: Session Death Watch Port */
+routine _XSessionDeathWatchPort(
+        server_port : mach_port_t;
+        watch_port  : mach_port_make_send_t
+);
+
+/* 29005: Spin Control Set Notification Port */
+routine _XSpinControlSetNotificationPort(
+        server_port : mach_port_t;
+        notify_port : mach_port_make_send_t
+);
+
+/* 29006: Release Session */
+routine _XReleaseSession(
+        server_port : mach_port_t;
+        session_id  : uint32_t
+);
+
+/* 29007: Switch Console To Session */
+routine _XSwitchConsoleToSession(
+        server_port : mach_port_t;
+        session_id  : uint32_t
+);
+
+/* 29008: Switch Console To Audit Session */
+routine _XSwitchConsoleToAuditSession(
+        server_port : mach_port_t;
+        asid        : uint32_t
+);
+
+/* 29009: Session Full Screen App PID */
+routine _XSessionFullScreenAppPID(
+        server_port : mach_port_t;
+        session_id  : uint32_t;
+    out pid         : int32_t
+);
+
+/* 29010: Get Session Port */
+routine _XGetSessionPort(
+        server_port  : mach_port_t;
+        session_id   : uint32_t;
+    out session_port : mach_port_make_send_t
+);
+
+/* 29011: Set Session Screen Lock Window (One-way notification) */
+simpleroutine _XSetSessionScreenLockWindow(
+        server_port          : mach_port_t;
+        session_id           : int32_t;
+        screen_lock_window_id: uint32_t
+);
+
+/* 29012: Set Session Sleep Windows */
+routine _XSetSessionSleepWindows(
+        server_port : mach_port_t;
+        session_id  : int32_t;
+        windows     : pointer_t
+);
+
+/* 29013: Set Session Switch Cube Animation */
+routine _XSetSessionSwitchCubeAnimation(
+        server_port : mach_port_t;
+        enable      : boolean_t
+);
+
+/* 29014: Get Console Devices */
+routine _XGetConsoleDevices(
+        server_port : mach_port_t;
+    out devices     : pointer_t, dealloc
+);
+
+/* 29015: Set Session Client Dictionary */
+routine _XSetSessionClientDictionary(
+        server_port : mach_port_t;
+        session_id  : uint32_t;
+        data        : pointer_t
+);
+
+/* 29016: Copy Session Client Dictionary */
+routine _XCopySessionClientDictionary(
+        server_port : mach_port_t;
+        session_id  : uint32_t;
+    out data        : pointer_t, dealloc
+);
+
+/* 29017: Find Session Audit Session ID */
+routine _XFindSessionAuditSessionID(
+        server_port : mach_port_t;
+        session_id  : uint32_t;
+    out asid        : uint32_t
+);
+
+/* 29018: Establish Timeline Connection */
+routine _XEstablishTimelineConnection(
+        server_port   : mach_port_t;
+        timeline_port : mach_port_make_send_t
+);
+
+/* 29019: Establish XPC Client Connection */
+routine _XEstablishXPCClientConnection(
+        server_port : mach_port_t;
+        xpc_port    : mach_port_make_send_t
+);
+
+/* 29020: Establish Screen Telemetry */
+routine _XEstablishScreenTelemetry(
+        server_port    : mach_port_t;
+        telemetry_port : mach_port_make_send_t
+);
+
+/* 29021: Framebuffer Token Acquire */
+routine _XTBAcquire(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out token       : uint32_t
+);
+
+/* 29022: Framebuffer Token Release */
+routine _XTBRelease(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        token       : uint32_t
+);
+
+/* 29023: Framebuffer Token Set Notification Port */
+routine _XTBSetNotificationPort(
+        server_port : mach_port_t;
+        notify_port : mach_port_make_send_t
+);
+
+/* 29024: Framebuffer Token Copy By ID */
+routine _XTBCopyByID(
+        server_port : mach_port_t;
+        token_id    : uint32_t;
+    out data        : pointer_t, dealloc
+);
+
+/* 29025: Framebuffer Token Copy List */
+routine _XTBCopyList(
+        server_port : mach_port_t;
+    out token_list  : pointer_t, dealloc
+);
+
+/* 29026: Framebuffer Token Get Surface For Index */
+routine _XTBGetSurfaceForIndex(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        index       : uint32_t;
+    out surface_id  : uint32_t
+);
+
+/* 29027: Framebuffer Token Configure Queue */
+routine _XTBConfigureQueue(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        queue_size  : uint32_t
+);
+
+/* 29028: Framebuffer Token Query Status */
+routine _XTBQueryStatus(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out status      : uint32_t
+);
+
+/* 29029: Framebuffer Token Get Total Update Count */
+routine _XTBGetTotalUpdateCount(
+        server_port  : mach_port_t;
+        display_id   : uint32_t;
+    out update_count : uint64_t
+);
+
+/* 29030: Framebuffer Token Copy Display Info Dictionary */
+routine _XTBCopyDisplayInfoDictionary(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out dict_data   : pointer_t, dealloc
+);
+
+/* 29031: Initial Configuration Was Deferred */
+routine _XInitialConfigurationWasDeferred(
+        server_port  : mach_port_t;
+    out was_deferred : boolean_t
+);
+
+/* 29032: Perform Deferred Configuration */
+routine _XPerformDeferredConfiguration(
+        server_port : mach_port_t
+);
+
+/* 29033: Display Copy Preset */
+routine _XDisplayCopyPreset(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out preset_data : pointer_t, dealloc
+);
+
+/* 29034: Display Get Active Preset Index */
+routine _XDisplayGetActivePresetIndex(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out index       : uint32_t
+);
+
+/* 29035: Get Realtime Console Display Data Shmem Port */
+routine _XGetRealtimeConsoleDisplayDataShmemPort(
+        server_port : mach_port_t;
+    out shmem_port  : mach_port_make_send_t
+);
+
+/* 29036: HMD Copy Display Info Dictionary */
+routine _XHMDCopyDisplayInfoDictionary(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out dict_data   : pointer_t, dealloc
+);
+
+/* 29037: Establish Bootstrap XPC Service */
+routine _XEstablishBootstrapXPCService(
+        server_port : mach_port_t;
+        service_port: mach_port_make_send_t
+);
+
+/* 29038: Verify Event Authentication Message Signature */
+routine _XVerifyEventAuthenticationMessageSignature(
+        server_port : mach_port_t;
+        token       : pointer_t
+);
+
+/* 29039: Fetch Signing Key */
+routine _XFetchSigningKey(
+        server_port : mach_port_t;
+    out key_data    : pointer_t, dealloc
+);
+
+/* 29040: Display Copy Active Preset */
+routine _XDisplayCopyActivePreset(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out preset_data : pointer_t, dealloc
+);
+
+/* 29041: Get Server PID */
+routine _XGetServerPID(
+        server_port : mach_port_t;
+    out pid         : int32_t
+);

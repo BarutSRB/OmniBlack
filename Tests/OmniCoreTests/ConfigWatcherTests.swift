@@ -344,16 +344,24 @@ struct ConfigWatcherTests {
         try cfg1.serialize().write(to: tmpURL, atomically: false, encoding: .utf8)
         _ = rename(tmpURL.path, configURL.path)
 
-        try await Task.sleep(nanoseconds: 200_000_000)
-        #expect(box.snapshot.contains(6.5), "Stage 1 atomic rename reload was not captured")
+        var stage1Captured = false
+        for _ in 0..<10 {
+            if box.snapshot.contains(6.5) { stage1Captured = true; break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        #expect(stage1Captured, "Stage 1 atomic rename reload was not captured")
 
         // Stage 2: In-place standard write on the new inode
         var cfg2 = OmniConfig.default
         cfg2.borders.width = 9.25
         try cfg2.serialize().write(to: configURL, atomically: false, encoding: .utf8)
 
-        try await Task.sleep(nanoseconds: 200_000_000)
-        #expect(box.snapshot.contains(9.25), "Watcher failed to detect subsequent write on new inode after atomic replace!")
+        var stage2Captured = false
+        for _ in 0..<10 {
+            if box.snapshot.contains(9.25) { stage2Captured = true; break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        #expect(stage2Captured, "Watcher failed to detect subsequent write on new inode after atomic replace!")
         #expect(watcher.currentConfig.borders.width == 9.25)
     }
 }

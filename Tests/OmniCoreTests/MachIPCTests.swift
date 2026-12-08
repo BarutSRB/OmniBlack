@@ -425,25 +425,29 @@ extension Phase5IntegrationTests {
             }
         }
 
-        pathUtf8.withUnsafeBufferPointer { buf in
-            req.path_desc.address = UnsafeMutableRawPointer(mutating: buf.baseAddress)
-            req.path_desc.size = mach_msg_size_t(buf.count)
-            req.path_desc.type = mach_msg_descriptor_type_t(MACH_MSG_OOL_DESCRIPTOR)
+        var oolAddr: vm_address_t = 0
+        let oolSize = vm_size_t(pathUtf8.count)
+        let krAlloc = vm_allocate(mach_task_self_, &oolAddr, oolSize, VM_FLAGS_ANYWHERE)
+        #expect(krAlloc == KERN_SUCCESS)
+        memcpy(UnsafeMutableRawPointer(bitPattern: UInt(oolAddr))!, pathUtf8, pathUtf8.count)
 
-            var rep = OmniMIGSimpleReply()
-            let handled = withUnsafeMutablePointer(to: &req) { reqPtr in
-                withUnsafeMutablePointer(to: &rep) { repPtr in
-                    OmniBridge_DockMachDemux(
-                        reqPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 },
-                        repPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 }
-                    )
-                }
+        req.path_desc.address = UnsafeMutableRawPointer(bitPattern: UInt(oolAddr))
+        req.path_desc.size = mach_msg_size_t(oolSize)
+        req.path_desc.type = mach_msg_descriptor_type_t(MACH_MSG_OOL_DESCRIPTOR)
+
+        var rep = OmniMIGSimpleReply()
+        let handled = withUnsafeMutablePointer(to: &req) { reqPtr in
+            withUnsafeMutablePointer(to: &rep) { repPtr in
+                OmniBridge_DockMachDemux(
+                    reqPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 },
+                    repPtr.withMemoryRebound(to: mach_msg_header_t.self, capacity: 1) { $0 }
+                )
             }
-
-            #expect(handled == 1)
-            #expect(rep.head.msgh_id == 96648)
-            #expect(rep.retCode == KERN_SUCCESS)
         }
+
+        #expect(handled == 1)
+        #expect(rep.head.msgh_id == 96648)
+        #expect(rep.retCode == KERN_SUCCESS)
 
         #expect(Self.recorder.setDesktops.count == 1)
         #expect(Self.recorder.setDesktops[0].displayId == 2)

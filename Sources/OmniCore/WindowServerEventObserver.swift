@@ -53,7 +53,8 @@ public enum WindowServerEvent: Sendable, Equatable, Hashable {
 // MARK: - WindowServerEventMailbox
 
 /// Thread-safe coalescing mailbox that stores incoming WindowServer events,
-/// deduplicating redundant updates per window ID while preserving ordering across distinct windows.
+/// deduplicating redundant updates by window and event kind while preserving
+/// focus notifications alongside geometry changes for the same window.
 public final class WindowServerEventMailbox: @unchecked Sendable {
     private let lock = NSLock()
     private var events: [UInt32: WindowServerEvent] = [:]
@@ -129,6 +130,14 @@ public final class WindowServerEventObserver: @unchecked Sendable {
     private var coalescingTimer: DispatchSourceTimer?
     private var isRunning: Bool = false
     private var trackedWindows: Set<UInt32> = []
+    private var registeredEvents: [UInt32] = []
+
+    private static let eventsToWatch: [UInt32] = [
+        UInt32(kOmniSLSNotifyWindowMoved),
+        UInt32(kOmniSLSNotifyWindowResized),
+        UInt32(kOmniSLSNotifyWindowOrdered),
+        UInt32(kOmniSLSNotifyWindowFocusChanged)
+    ]
 
     /// Coalescing interval in milliseconds (defaults to 8.0ms / ~120Hz display refresh).
     public let coalescingIntervalMs: Double
@@ -149,23 +158,35 @@ public final class WindowServerEventObserver: @unchecked Sendable {
     }
 
     /// Starts observing WindowServer notifications and arms the coalescing pipeline.
-    public func start() {
+    @discardableResult
+    public func start() -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard !isRunning, connectionID > 0 else { return }
+        if isRunning { return true }
+        guard connectionID > 0 else { return false }
 
         let selfPtr = Unmanaged.passUnretained(self).toOpaque()
 
-        // Register connection notification procs
-        let eventsToWatch: [UInt32] = [
-            UInt32(kOmniSLSNotifyWindowMoved),
-            UInt32(kOmniSLSNotifyWindowResized),
-            UInt32(kOmniSLSNotifyWindowOrdered),
-            UInt32(kOmniSLSNotifyWindowFocusChanged)
-        ]
-
-        for ev in eventsToWatch {
-            _ = OmniBridge_RegisterConnectionNotifyProc(connectionID, omniWindowNotifyProcCallback, ev, selfPtr)
+        for eventType in Self.eventsToWatch {
+            let status = OmniBridge_RegisterConnectionNotifyProc(
+                connectionID,
+                omniWindowNotifyProcCallback,
+                eventType,
+                selfPtr
+            )
+            guard status == .success else {
+                for registeredEvent in registeredEvents {
+                    _ = OmniBridge_RemoveConnectionNotifyProc(
+                        connectionID,
+                        omniWindowNotifyProcCallback,
+                        registeredEvent,
+                        selfPtr
+                    )
+                }
+                registeredEvents.removeAll()
+                return false
+            }
+            registeredEvents.append(eventType)
         }
 
         // Setup coalescing timer
@@ -178,6 +199,7 @@ public final class WindowServerEventObserver: @unchecked Sendable {
         timer.resume()
         self.coalescingTimer = timer
         self.isRunning = true
+        return true
     }
 
     /// Stops observing notifications and cancels the coalescing timer.
@@ -193,30 +215,34 @@ public final class WindowServerEventObserver: @unchecked Sendable {
         }
 
         let selfPtr = Unmanaged.passUnretained(self).toOpaque()
-        let eventsToWatch: [UInt32] = [
-            UInt32(kOmniSLSNotifyWindowMoved),
-            UInt32(kOmniSLSNotifyWindowResized),
-            UInt32(kOmniSLSNotifyWindowOrdered),
-            UInt32(kOmniSLSNotifyWindowFocusChanged)
-        ]
-
-        for ev in eventsToWatch {
-            _ = OmniBridge_RemoveConnectionNotifyProc(connectionID, omniWindowNotifyProcCallback, ev, selfPtr)
+        for eventType in registeredEvents {
+            _ = OmniBridge_RemoveConnectionNotifyProc(
+                connectionID,
+                omniWindowNotifyProcCallback,
+                eventType,
+                selfPtr
+            )
         }
+        registeredEvents.removeAll()
+        trackedWindows.removeAll()
     }
 
     /// Updates the list of application window IDs for which WindowServer should deliver notifications.
-    public func updateTrackedWindows(_ windowIDs: [UInt32]) {
+    @discardableResult
+    public func updateTrackedWindows(_ windowIDs: [UInt32]) -> Bool {
         lock.lock()
         defer { lock.unlock() }
         let newSet = Set(windowIDs.filter { $0 > 0 })
-        guard newSet != trackedWindows, connectionID > 0 else { return }
-        trackedWindows = newSet
+        if newSet == trackedWindows { return true }
+        guard connectionID > 0 else { return false }
 
         let array = Array(newSet)
         if !array.isEmpty {
-            _ = OmniBridge_RequestNotificationsForWindows(connectionID, array, Int32(array.count))
+            let status = OmniBridge_RequestNotificationsForWindows(connectionID, array, Int32(array.count))
+            guard status == .success else { return false }
         }
+        trackedWindows = newSet
+        return true
     }
 
     /// Synchronously flushes and drains the mailbox, dispatching to delegate and handler.

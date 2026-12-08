@@ -1,0 +1,349 @@
+Total loaded protocols: 1349
+
+@protocol PKApplicationWorkspaceObserverProtocol
+  @optional - pluginsDidInstall: (types: v24@0:8@16)
+  @optional - pluginsWillUninstall: (types: v24@0:8@16)
+  @optional - pluginsDidUninstall: (types: v24@0:8@16)
+@end
+
+@protocol GFGestureNodeContainer
+  - indexOfGestureNode: (types: q24@0:8@16)
+  - isDeeperThanContainer:referenceNode: (types: B32@0:8@16@24)
+  - isDescendantOfContainer:referenceNode: (types: B32@0:8@16@24)
+@end
+
+@protocol WSSystemGestureWindowTerminationNotifying
+  - subscribeForWindowTermination: (types: @24@0:8@?16)
+@end
+
+@protocol LSInternalWorkspaceObserverProtocol
+  - pluginsDidInstall: (types: v24@0:8@16)
+  - applicationInstallsArePrioritized:arePaused: (types: v32@0:8@16@24)
+  - applicationInstallsDidUpdateIcon: (types: v24@0:8@16)
+  - applicationsDidFailToInstall: (types: v24@0:8@16)
+  - deviceManagementPolicyDidChange: (types: v24@0:8@16)
+  - applicationsDidUninstall: (types: v24@0:8@16)
+  - pluginsWillUninstall: (types: v24@0:8@16)
+  - applicationsDidFailToUninstall: (types: v24@0:8@16)
+  - applicationsDidChangePersonas: (types: v24@0:8@16)
+  - applicationInstallsDidResume: (types: v24@0:8@16)
+  - databaseWasRebuilt (types: v16@0:8)
+  - applicationInstallsDidPause: (types: v24@0:8@16)
+  - applicationInstallsDidPrioritize: (types: v24@0:8@16)
+  - networkUsageChanged: (types: v20@0:8B16)
+  - applicationInstallsDidChange: (types: v24@0:8@16)
+  - applicationsWillInstall: (types: v24@0:8@16)
+  - pluginsDidUninstall: (types: v24@0:8@16)
+  - applicationInstallsDidStart: (types: v24@0:8@16)
+  - applicationsWillUninstall: (types: v24@0:8@16)
+  - applicationsDidInstall: (types: v24@0:8@16)
+  - applicationIconDidChange: (types: v24@0:8@16)
+  - applicationsDidUpdateMetadata: (types: v24@0:8@16)
+  - applicationStateDidChange: (types: v24@0:8@16)
+  - applicationInstallsDidCancel: (types: v24@0:8@16)
+@end
+
+@protocol NSCompositeLayoutAnchor
+  - _childAnchors (types: @16@0:8)
+@end
+
+@protocol BKGestureProcessingWrapping
+  - handleProcessGestures:touches:senderInfo: (types: @40@0:8^{__IOHIDEvent=}16@24@32)
+@end
+
+@protocol GFGestureNode
+  - setContainer: (types: v24@0:8@16)
+  - abort: (types: B24@0:8^@16)
+  - phase (types: q16@0:8)
+  - setTag: (types: v24@0:8@16)
+  - isDisabled (types: B16@0:8)
+  - tag (types: @16@0:8)
+  - failureReason (types: @16@0:8)
+  - setCoordinator: (types: v24@0:8@16)
+  - setDisallowExclusionWithUnresolvedFailureRequirements: (types: v20@0:8B16)
+  - ensureUpdated: (types: B24@0:8^@16)
+  - setDisabled: (types: v20@0:8B16)
+  - removeRelationWithType:role:relatedNode: (types: v40@0:8q16q24@32)
+  - setTracking:eventsWithIdentifiers: (types: v28@0:8B16@20)
+  - container (types: @16@0:8)
+  - setDelegate: (types: v24@0:8@16)
+  - coordinator (types: @16@0:8)
+  - disallowExclusionWithUnresolvedFailureRequirements (types: B16@0:8)
+  - platformKey (types: q16@0:8)
+  - delegate (types: @16@0:8)
+  - addRelationWithType:role:relatedNode: (types: v40@0:8q16q24@32)
+  - failWithReason:error: (types: B32@0:8@16^@24)
+  - identifier (types: @16@0:8)
+  - isBlocked (types: B16@0:8)
+  - updateWithValue:isFinal:error: (types: B36@0:8@16B24^@28)
+@end
+
+@protocol GFGestureNodeDelegate
+  - gestureNode:didUpdatePhase: (types: v32@0:8@16q24)
+  - gestureNode:roleForRelationType:relatedNode: (types: @40@0:8@16q24@32)
+  - gestureNodeShouldActivate: (types: B24@0:8@16)
+  - gestureNodeWillUnblock: (types: v24@0:8@16)
+  @optional - gestureNode:didEnqueuePhase: (types: v32@0:8@16q24)
+  @optional - gestureNodeWillAbort: (types: v24@0:8@16)
+@end
+
+@protocol BKHIDEventAuthenticationMessageNamespaceResolving
+  - senderDisplayUUIDForAuthenticationMessage: (types: @24@0:8@16)
+@end
+
+@protocol WMWindowDelegate
+  - window:didUpdateWithChangedProperties: (types: v32@0:8@16Q24)
+  @optional - window:didUpdateWithChangedServerProperties: (types: v32@0:8@16Q24)
+@end
+
+@protocol MTLTextureLayout
+  - alignment (types: Q16@0:8)
+  - size (types: Q16@0:8)
+  - copyFromLinearBytes:linearOffset:linearBytesPerRow:linearBytesPerImage:toTextureMemory:textureSlice:textureLevel:textureRegion: (types: v120@0:8r^v16Q24Q32Q40^v48Q56Q64{?={?=QQQ}{?=QQQ}}72)
+  - copyGranularity (types: {?=QQQ}16@0:8)
+  - copyFromTextureMemory:textureSlice:textureLevel:textureRegion:toLinearBytes:linearOffset:linearBytesPerRow:linearBytesPerImage: (types: v120@0:8r^v16Q24Q32{?={?=QQQ}{?=QQQ}}40^v88Q96Q104Q112)
+  - finalizeTextureMemory: (types: v24@0:8^v16)
+  - watermark (types: {?=[2Q]}16@0:8)
+  @optional - initializeTextureMemory: (types: v24@0:8^v16)
+@end
+
+@protocol BPSWindowAssigner
+  - assignWindow:input: (types: @32@0:8@16@24)
+  - updateAndReturnNewWindowStates:input: (types: @32@0:8@16@24)
+@end
+
+@protocol WSDesktopCoordinateSpaceConverting
+  - convertDesktopLocationToTargetLocation:targetID: (types: {CGPoint=dd}40@0:8{CGPoint=dd}16{?=II}32)
+  - convertDesktopRectToTargetRect:targetID: (types: {CGRect={CGPoint=dd}{CGSize=dd}}56@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16{?=II}48)
+  - convertReferenceLocation:toScreenLocationForDisplayUUID: (types: {CGPoint=dd}40@0:8{CGPoint=dd}16@32)
+  - convertScreenLocationToDesktopLocation:displayUUID: (types: {CGPoint=dd}40@0:8{CGPoint=dd}16@32)
+  - convertTargetLocationToDesktopLocation:targetID: (types: {CGPoint=dd}40@0:8{CGPoint=dd}16{?=II}32)
+  - convertTargetRectToDesktopRect:targetID: (types: {CGRect={CGPoint=dd}{CGSize=dd}}56@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16{?=II}48)
+  - fromDesktopTransformValueForTargetID: (types: @24@0:8{?=II}16)
+  - toDesktopTransformValueForTargetID: (types: @24@0:8{?=II}16)
+@end
+
+@protocol BPSWindowMetadata
+@end
+
+@protocol ECSLGestureEventAuthenticationMessage
+  - gestureHidType (types: I16@0:8)
+  - gesturePhase (types: C16@0:8)
+@end
+
+@protocol SLDataTimelineProcessWindows
+  - onScreenVisible (types: Q16@0:8)
+  - offScreen (types: Q16@0:8)
+  - onScreenOccluded (types: Q16@0:8)
+  - orderedOut (types: Q16@0:8)
+@end
+
+@protocol LSApplicationWorkspaceObserverProtocol
+  @optional - pluginsDidInstall: (types: v24@0:8@16)
+  @optional - applicationInstallsArePrioritized:arePaused: (types: v32@0:8@16@24)
+  @optional - applicationInstallsDidUpdateIcon: (types: v24@0:8@16)
+  @optional - applicationsDidFailToInstall: (types: v24@0:8@16)
+  @optional - deviceManagementPolicyDidChange: (types: v24@0:8@16)
+  @optional - applicationsDidUninstall: (types: v24@0:8@16)
+  @optional - pluginsWillUninstall: (types: v24@0:8@16)
+  @optional - applicationsDidFailToUninstall: (types: v24@0:8@16)
+  @optional - applicationsDidChangePersonas: (types: v24@0:8@16)
+  @optional - applicationInstallsDidResume: (types: v24@0:8@16)
+  @optional - databaseWasRebuilt (types: v16@0:8)
+  @optional - applicationInstallsDidPause: (types: v24@0:8@16)
+  @optional - applicationInstallsDidPrioritize: (types: v24@0:8@16)
+  @optional - networkUsageChanged: (types: v20@0:8B16)
+  @optional - applicationInstallsDidChange: (types: v24@0:8@16)
+  @optional - applicationsWillInstall: (types: v24@0:8@16)
+  @optional - pluginsDidUninstall: (types: v24@0:8@16)
+  @optional - applicationInstallsDidStart: (types: v24@0:8@16)
+  @optional - applicationsWillUninstall: (types: v24@0:8@16)
+  @optional - applicationsDidInstall: (types: v24@0:8@16)
+  @optional - applicationIconDidChange: (types: v24@0:8@16)
+  @optional - applicationsDidUpdateMetadata: (types: v24@0:8@16)
+  @optional - applicationStateDidChange: (types: v24@0:8@16)
+  @optional - applicationInstallsDidCancel: (types: v24@0:8@16)
+  @optional - helperPlaceholdersInstalled: (types: v24@0:8@16)
+  @optional - helperPlaceholdersUninstalled: (types: v24@0:8@16)
+  @optional - observeLaunchProhibitedApps (types: B16@0:8)
+@end
+
+@protocol WSEventCapturePhantomWindowProviding
+  - createPhantomWindowForConnection: (types: I24@0:8^{CGXConnection=^{CGXConnection}^{CGXConnection}I{WSConnectionDatagramInfo=Idd^{WSDatagramWriteStream}^{WSNotifyInterestSet}^{WSNotifyInterestSet}iBBBB}I^{CGXSession}i{CGXConnectionNotificationContext=II^{CGXConnectionNotice}}{CGXConnectionNotificationContext=II^{CGXConnectionNotice}}b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1^vI^{__CFDictionary}^{CGSRegionObject}IIIdd^QQQII^{CGSRegionObject}^{CGXCursor}^{__CFDictionary}^vIIIiI{CPSProcessSerNum=II}IIIb1b1b1b1b1b1b1b1b1b1b1b1b1^{CGXEventTap}^{CGXCaptureState}I^v^?dddddI^{CGXDirtyScreenState}IB^{PKGSpace}{WSSymbolicHotKeyBitMask=[9I]}iQ^{x_list_struct}b1b1b1IdId^{SLSStructuralRegionIDRange}{?=III{?=[2I]}{?=[8I]}}^{x_list_struct}^{CGSRegionObject}b1b1IBBQ@^{CGSRegionObject}B^{CGSRegionObject}b1b1b1Qb1b1ii^{CGXConnectionCAContextTrackingState}^{__CGXConnectionBox}IIBd^{__CFString}b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1^{SLSeedResolver}Q^{x_list_struct}Ib1ib1}16)
+  - releasePhantomWindowID: (types: v20@0:8I16)
+  - startGestureLifetimeTrackingForPhantomWindowID:connection:manager: (types: v36@0:8I16^{CGXConnection=^{CGXConnection}^{CGXConnection}I{WSConnectionDatagramInfo=Idd^{WSDatagramWriteStream}^{WSNotifyInterestSet}^{WSNotifyInterestSet}iBBBB}I^{CGXSession}i{CGXConnectionNotificationContext=II^{CGXConnectionNotice}}{CGXConnectionNotificationContext=II^{CGXConnectionNotice}}b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1^vI^{__CFDictionary}^{CGSRegionObject}IIIdd^QQQII^{CGSRegionObject}^{CGXCursor}^{__CFDictionary}^vIIIiI{CPSProcessSerNum=II}IIIb1b1b1b1b1b1b1b1b1b1b1b1b1^{CGXEventTap}^{CGXCaptureState}I^v^?dddddI^{CGXDirtyScreenState}IB^{PKGSpace}{WSSymbolicHotKeyBitMask=[9I]}iQ^{x_list_struct}b1b1b1IdId^{SLSStructuralRegionIDRange}{?=III{?=[2I]}{?=[8I]}}^{x_list_struct}^{CGSRegionObject}b1b1IBBQ@^{CGSRegionObject}B^{CGSRegionObject}b1b1b1Qb1b1ii^{CGXConnectionCAContextTrackingState}^{__CGXConnectionBox}IIBd^{__CFString}b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1^{SLSeedResolver}Q^{x_list_struct}Ib1ib1}20@28)
+@end
+
+@protocol SLSWindowManagementBridgeDelegate
+  - performWindowManagementBridgeTransactionUsingBlock: (types: v24@0:8@?16)
+  @optional - performAsynchronousBridgedWindowManagementOperation: (types: v24@0:8@16)
+  @optional - performSynchronousBridgedWindowManagementOperation: (types: @24@0:8@16)
+  @optional - setWindowTags:onWindow:clear: (types: v32@0:8@16I24B28)
+@end
+
+@protocol _NSLayoutRuleNodeParent
+  - _childRuleNodes (types: @16@0:8)
+  - _addChildRuleNode: (types: v24@0:8@16)
+  - _removeChildRuleNode: (types: v24@0:8@16)
+@end
+
+@protocol BKDisplayRenderSpace
+  - displayForUUID: (types: @24@0:8@16)
+  - addDisplayBlankingObserver: (types: @24@0:8@16)
+  - convertContextLocation:inTargetID:toScreenLocationForDisplayUUID: (types: {CGPoint=dd}48@0:8{CGPoint=dd}16{?=II}32@40)
+  - convertReferenceLocation:toScreenLocationForDisplayUUID: (types: {CGPoint=dd}40@0:8{CGPoint=dd}16@32)
+  - convertScreenLocation:toReferenceLocationForDisplayUUID: (types: {CGPoint=dd}40@0:8{CGPoint=dd}16@32)
+  - convertScreenLocation:toTargetID:displayUUID: (types: {CGPoint=dd}48@0:8{CGPoint=dd}16{?=II}32@40)
+  - displayIsBlanked: (types: B24@0:8@16)
+  - geometryForDisplayUUID: (types: {?={CGSize=dd}dC{CGRect={CGPoint=dd}{CGSize=dd}}}24@0:8@16)
+  - hitTestLayerInformationFromHitTestResults: (types: @24@0:8r^{?={?=II}IIQf{CATransform3D=dddddddddddddddd}{CATransform3D=dddddddddddddddd}BBfff}16)
+  - hostTargetIDForEmbeddedTargetID:displayUUID: (types: {?=II}32@0:8{?=II}16@24)
+  - scaleForDisplay: (types: d24@0:8@16)
+  - targetIDAtScreenLocation:displayUUID:options:securityAnalysis:results: (types: B64@0:8{CGPoint=dd}16@32@40o^@48o^{?={?=II}IIQf{CATransform3D=dddddddddddddddd}{CATransform3D=dddddddddddddddd}BBfff}56)
+  - transformFromLayerId:contextID:displayUUID: (types: {CATransform3D=dddddddddddddddd}40@0:8@16@24@32)
+  @optional - clientTaskNameForTargetID:displayUUID: (types: I32@0:8{?=II}16@24)
+  @optional - getClientTaskNamePort:clientConnectionIdentifier:forTargetID:displayUUID: (types: v48@0:8o^I16o^Q24{?=II}32@40)
+  @optional - pidForTargetIdentifier: (types: i24@0:8{?=II}16)
+  @optional - targetIDAtScreenLocation:displayUUID:options:securityAnalysis:results:hitTestPassthroughTargetsResult: (types: B72@0:8{CGPoint=dd}16@32@40o^@48o^{?={?=II}IIQf{CATransform3D=dddddddddddddddd}{CATransform3D=dddddddddddddddd}BBfff}56o^@64)
+@end
+
+@protocol CALayoutManager
+  @optional - layoutSublayersOfLayer: (types: v24@0:8@16)
+  @optional - invalidateLayoutOfLayer: (types: v24@0:8@16)
+  @optional - preferredSizeOfLayer: (types: {CGSize=dd}24@0:8@16)
+@end
+
+@protocol PKApplicationWorkspaceProxy
+  - installedPlugins (types: @16@0:8)
+  - pluginsMatchingQuery:applyFilter: (types: @32@0:8@16@?24)
+  - registerPlugin: (types: B24@0:8@16)
+  - removeObserver: (types: v24@0:8@16)
+  - addObserver: (types: v24@0:8@16)
+  - unregisterPlugin: (types: B24@0:8@16)
+@end
+
+@protocol OS_nw_authentication_protection_space
+@end
+
+@protocol GFGestureNodeCoordinator
+  - nodes (types: @16@0:8)
+  - enqueueUpdatesForNodes:inBlock:reason: (types: v40@0:8@16@?24@32)
+  - setWillProcessUpdateQueueHandler: (types: v24@0:8@?16)
+  - setWillUpdateHandler: (types: v24@0:8@?16)
+  - willUpdateHandler (types: @?16@0:8)
+  - willProcessUpdateQueueHandler (types: @?16@0:8)
+  - hasUnresolvedFailureDependenciesForNode: (types: B24@0:8@16)
+  - setDidUpdateHandler: (types: v24@0:8@?16)
+  - failureDependentsForNode: (types: @24@0:8@16)
+  - processUpdatesWithReason: (types: v24@0:8@16)
+  - updateWithNodes:reason:updateHandler: (types: v40@0:8@16@24@?32)
+  - didUpdateHandler (types: @?16@0:8)
+@end
+
+@protocol WMXPCClientInterface
+  - updateStages:displayChangeSeed: (types: Vv32@0:8@16@24)
+  - applyAgentPropertySnapshots: (types: Vv24@0:8@16)
+  - handleRestoreTilingStateActionResponse: (types: Vv24@0:8@16)
+  - hideApplicationResponse: (types: Vv24@0:8@16)
+  - makeKeyWindowWithWindowIdentifier: (types: Vv24@0:8@16)
+  - performFullscreenExitRequest:reply: (types: Vv32@0:8@16@?24)
+  - performFullscreenTileRequest:reply: (types: Vv32@0:8@16@?24)
+  - performResizeWindowRequest: (types: Vv24@0:8@16)
+  - proposeKeyAndMainApplicationResponse:mainWindow: (types: Vv32@0:8@16@24)
+  - resignKeyWindowWithWindowIdentifier: (types: Vv24@0:8@16)
+  - unhideApplicationResponse: (types: Vv24@0:8@16)
+  - windowDeminiaturizationResponse: (types: Vv24@0:8@16)
+  - windowMiniaturizationResponse: (types: Vv24@0:8@16)
+@end
+
+@protocol WMXPCServerInterface
+  - performAsynchronousBridgedWindowManagementOperation: (types: Vv24@0:8@16)
+  - notifyClickDidEndOnDesktopBackgroundWindow: (types: Vv24@0:8@16)
+  - proposeKeyWindowWithInfo:reply: (types: v32@0:8@16@?24)
+  - handleXPCWindowTransaction:completionHandler: (types: Vv32@0:8@16@?24)
+  - performSynchronousBridgedWindowManagementOperation:replyHandler: (types: v32@0:8@16@?24)
+  - proposeMainWindowWithInfo:reply: (types: v32@0:8@16@?24)
+  - retrieveStagesWithReply: (types: v24@0:8@?16)
+@end
+
+@protocol NSLayoutRule
+  - identifier (types: @16@0:8)
+  - ruleDescription (types: @16@0:8)
+  - makeChildRules (types: @16@0:8)
+@end
+
+@protocol BMDSLWindowAssigner
+@end
+
+@protocol WindowManager.AgentXPCProxyClientInterface
+  - assertionsDidCancelWithIDs: (types: v24@0:8@16)
+  - currentDockWindowIDs: (types: v24@0:8@?16)
+  - desktopPeekMonitorStateDidChange: (types: v24@0:8@16)
+  - didCancelWindowPickingMode (types: v16@0:8)
+  - didEndWindowPickingModeWithSelectedWindow: (types: v20@0:8I16)
+  - draggableOverlaySessionTargetDidClose: (types: v24@0:8@16)
+  - exposeModeDidChange: (types: v24@0:8@16)
+  - minimumDockRevealAmountDidChange: (types: v24@0:8d16)
+  - spacesDidChange: (types: v24@0:8@16)
+  - spacesDidChangeOrder (types: v16@0:8)
+  - windowPickingSessionDidUpdateWithOrderedWindows: (types: v24@0:8@16)
+  - windowingModeStateDidChange: (types: v24@0:8@16)
+@end
+
+@protocol WindowManager.AgentXPCProxyServerInterface
+  - xpcGetCurrentWindowPickingOrderedWindowsPerSpaceWithCompletion: (types: v24@0:8@?16)
+  - xpcTakeModalRevealAssertion:withInclusions:animated:completion: (types: v44@0:8@16@24B32@?36)
+  - xpcActivateWindowWithWindow:completion: (types: v28@0:8I16@?20)
+  - xpcAddWindowsToSpaceWithWindowIDs:spaceID:completion: (types: v40@0:8@16Q24@?32)
+  - xpcAssignWindows:toSpaces:removingFrom:fence:completion: (types: v52@0:8@16@24I32@36@?44)
+  - xpcBeginDesktopPeekMonitor:completion: (types: v32@0:8@16@?24)
+  - xpcBeginDraggableOverlaySession:target:overlayWindowID:contentInsets:completion: (types: v76@0:8@16@24I32{NSEdgeInsets=dddd}36@?68)
+  - xpcBeginExposeCoordinator:completion: (types: v32@0:8@16@?24)
+  - xpcBeginWindowPickingModeWithSelectedWindow:completion: (types: v28@0:8I16@?20)
+  - xpcBeginWindowPickingSessionWithConfiguration:completion: (types: v32@0:8@16@?24)
+  - xpcBeginWindowingModeMonitor:completion: (types: v32@0:8@16@?24)
+  - xpcCancelRemoteTransitionInCompletion: (types: v24@0:8@?16)
+  - xpcCancelRemoteTransitionOutWithCompletion: (types: v24@0:8@?16)
+  - xpcCommitPendingUpdatesWithCompletion: (types: v24@0:8@?16)
+  - xpcCreateManagedSpaceWithDisplayUUID:completion: (types: v32@0:8@16@?24)
+  - xpcDestroySpaceWithSpace:completion: (types: v32@0:8Q16@?24)
+  - xpcDiagnose: (types: v24@0:8@?16)
+  - xpcEndDesktopPeekMonitor:completion: (types: v32@0:8@16@?24)
+  - xpcEndDraggableOverlaySession:completion: (types: v32@0:8@16@?24)
+  - xpcEndExposeCoordinator:completion: (types: v32@0:8@16@?24)
+  - xpcEndWindowPickingModeWithCompletion: (types: v24@0:8@?16)
+  - xpcEndWindowPickingSessionWithCompletion: (types: v24@0:8@?16)
+  - xpcEndWindowingModeMonitor:completion: (types: v32@0:8@16@?24)
+  - xpcExposeCoordinator:toggleExposeMode:transition:completion: (types: v48@0:8@16@24@32@?40)
+  - xpcExposeCoordinator:toggleExposeMode:transition:shownBy:completion: (types: v56@0:8@16@24@32@40@?48)
+  - xpcFinalizeRemoteTransitionInCompletion: (types: v24@0:8@?16)
+  - xpcFinalizeRemoteTransitionOutWithCompletion: (types: v24@0:8@?16)
+  - xpcGetExpectedFrameWithTarget:overlaySize:contentInsets:completion: (types: v80@0:8@16{CGSize=dd}24{NSEdgeInsets=dddd}40@?72)
+  - xpcHighlightWindowForPicking:completion: (types: v28@0:8I16@?20)
+  - xpcInitializeRemoteTransitionCoordinationOutWithInitialLayoutState:windowAnimations:displayAnimations:options:startingAt:completion: (types: v60@0:8@16@24@32C40d44@?52)
+  - xpcInitializeRemoteTransitionInWithFinalLayoutState:windowAnimations:displayAnimations:options:startingAt:completion: (types: v60@0:8@16@24@32C40d44@?52)
+  - xpcPerformWindowSwapFadeFromWindow:toWindow:frameSpring:alphaSpring:completion: (types: v48@0:8I16I20@24@32@?40)
+  - xpcProvideVisibilityHintForSpace:completion: (types: v32@0:8Q16@?24)
+  - xpcReleaseExposeDisableAssertion:completion: (types: v32@0:8@16@?24)
+  - xpcReleaseLayoutControlWithCompletion: (types: v24@0:8@?16)
+  - xpcReleaseModalRevealAssertion:completion: (types: v32@0:8@16@?24)
+  - xpcReleaseRemoteTransitionCoordinationWithCompletion: (types: v24@0:8@?16)
+  - xpcReleaseSystemGestureDisableAssertion:completion: (types: v32@0:8@16@?24)
+  - xpcRequestLayoutControlWithCompletion: (types: v24@0:8@?16)
+  - xpcRequestLayoutStateWithCompletion: (types: v24@0:8@?16)
+  - xpcRequestRemoteTransitionCoordinationWithTransitionType:completion: (types: v32@0:8@16@?24)
+  - xpcRevealWindowFromShowDesktop:windowID:completion: (types: v36@0:8@16I24@?28)
+  - xpcSetDockInfo:currentInset:maximumInset:orientation:completion: (types: v48@0:8I16d20d28I36@?40)
+  - xpcSetSpaceChangeDeltasEnabledWithExposeCoordinator:enabled:completion: (types: v36@0:8@16B24@?28)
+  - xpcSetStageManagerEnabled:completion: (types: v28@0:8B16@?20)
+  - xpcTakeExposeDisableAssertion:completion: (types: v32@0:8@16@?24)
+  - xpcTakeSystemGestureDisableAssertion:completion: (types: v32@0:8@16@?24)
+  - xpcTileWindow:completion: (types: v32@0:8@16@?24)
+  - xpcUpdateFullscreenSpaceNames:completion: (types: v32@0:8@16@?24)
+  - xpcUpdateRemoteTransitionInTo:completion: (types: v32@0:8d16@?24)
+  - xpcUpdateRemoteTransitionOutTo:completion: (types: v32@0:8d16@?24)
+  - xpcUpdateWindowPickingSessionClientInfo:completion: (types: v32@0:8@16@?24)
+@end
+
+@protocol WMWindowTransactionSnapshot
+@end

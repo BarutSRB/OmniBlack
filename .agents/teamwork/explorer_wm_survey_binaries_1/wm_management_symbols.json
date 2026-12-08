@@ -1,0 +1,322 @@
+[
+  {
+    "offset": "0x00007AC8",
+    "symbol": "_NSStringFromWMContentsGravity"
+  },
+  {
+    "offset": "0x0000EEF8",
+    "symbol": "_NSStringFromWMWindowTilingPosition"
+  },
+  {
+    "offset": "0x5EB8EE08",
+    "symbol": "_OBJC_CLASS_$_WMClientWindowManager"
+  },
+  {
+    "offset": "0x5EB8ED18",
+    "symbol": "_OBJC_CLASS_$_WMStage"
+  },
+  {
+    "offset": "0x5EB8ECF0",
+    "symbol": "_OBJC_CLASS_$_WMWindowAgentPropertySnapshot"
+  },
+  {
+    "offset": "0x5FDF1718",
+    "symbol": "_OBJC_CLASS_$_WMWindowOrderingInfo"
+  },
+  {
+    "offset": "0x5EB8EA98",
+    "symbol": "_OBJC_CLASS_$_WMWindowPropertySnapshot"
+  },
+  {
+    "offset": "0x5EB8E890",
+    "symbol": "_OBJC_CLASS_$_WMWindowPropertySnapshotChildWindowInfo"
+  },
+  {
+    "offset": "0x5FDF1218",
+    "symbol": "_OBJC_CLASS_$_WMWindowPropertySnapshotDesktopIconRectInfo"
+  },
+  {
+    "offset": "0x5EB8EDB8",
+    "symbol": "_OBJC_CLASS_$_WMWindowTransaction"
+  },
+  {
+    "offset": "0x5EB8ECC8",
+    "symbol": "_OBJC_CLASS_$_WMWindowTransactionAction"
+  },
+  {
+    "offset": "0x5EB8ECA0",
+    "symbol": "_OBJC_CLASS_$_WMXPCInterface"
+  },
+  {
+    "offset": "0x5EB8EC78",
+    "symbol": "_OBJC_CLASS_$_WMXPCWindowTransaction"
+  },
+  {
+    "offset": "0x5EB8EC50",
+    "symbol": "_OBJC_CLASS_$_WMXPCWindowTransactionAction"
+  },
+  {
+    "offset": "0x5EB8E930",
+    "symbol": "_OBJC_CLASS_$__WMAssignToSpacesActionInfo"
+  },
+  {
+    "offset": "0x5FDF1290",
+    "symbol": "_OBJC_CLASS_$__WMClientFullscreenExitRequest"
+  },
+  {
+    "offset": "0x5FDF1330",
+    "symbol": "_OBJC_CLASS_$__WMClientFullscreenExitResponse"
+  },
+  {
+    "offset": "0x5FDF1240",
+    "symbol": "_OBJC_CLASS_$__WMClientFullscreenExitTileOperation"
+  },
+  {
+    "offset": "0x5FDF12E0",
+    "symbol": "_OBJC_CLASS_$__WMClientFullscreenExitTileResponseInfo"
+  },
+  {
+    "offset": "0x5FDF1380",
+    "symbol": "_OBJC_CLASS_$__WMClientFullscreenTileRequest"
+  },
+  {
+    "offset": "0x5FDF13D0",
+    "symbol": "_OBJC_CLASS_$__WMClientFullscreenTileResponse"
+  },
+  {
+    "offset": "0x5EB8EB38",
+    "symbol": "_OBJC_CLASS_$__WMClientResizeWindowRequest"
+  },
+  {
+    "offset": "0x5FDF1420",
+    "symbol": "_OBJC_CLASS_$__WMClientResizeWindowResponseActionInfo"
+  },
+  {
+    "offset": "0x5FDF1628",
+    "symbol": "_OBJC_CLASS_$__WMMutableSpringAnimationSettings"
+  },
+  {
+    "offset": "0x5EB8E908",
+    "symbol": "_OBJC_CLASS_$__WMOrderAllWindowsFrontActionInfo"
+  },
+  {
+    "offset": "0x5EB8EC28",
+    "symbol": "_OBJC_CLASS_$__WMProposeKeyWindowActionInfo"
+  },
+  {
+    "offset": "0x5FDF1470",
+    "symbol": "_OBJC_CLASS_$__WMRemoveWindowFromUserSetActionInfo"
+  },
+  {
+    "offset": "0x5FDF14C0",
+    "symbol": "_OBJC_CLASS_$__WMReplaceWindowSetWindowActionInfo"
+  },
+  {
+    "offset": "0x5FDF1510",
+    "symbol": "_OBJC_CLASS_$__WMRequestTilingPositionActionInfo"
+  },
+  {
+    "offset": "0x5FDF1560",
+    "symbol": "_OBJC_CLASS_$__WMResizeTargetGeometry"
+  },
+  {
+    "offset": "0x5FDF15B0",
+    "symbol": "_OBJC_CLASS_$__WMRestoreTilingStateActionInfo"
+  },
+  {
+    "offset": "0x5EB8EDE0",
+    "symbol": "_OBJC_CLASS_$__WMRestoreTilingStateActionResponse"
+  },
+  {
+    "offset": "0x5FDF1600",
+    "symbol": "_OBJC_CLASS_$__WMSpringAnimationSettings"
+  },
+  {
+    "offset": "0x5EB8EAC0",
+    "symbol": "_OBJC_CLASS_$__WMWindow"
+  },
+  {
+    "offset": "0x5EB8E840",
+    "symbol": "_OBJC_CLASS_$__WMWindowChildInfo"
+  },
+  {
+    "offset": "0x5FDF16A0",
+    "symbol": "_OBJC_CLASS_$__WMWindowDesktopIconRectInfo"
+  },
+  {
+    "offset": "0x5EB8E980",
+    "symbol": "_OBJC_CLASS_$__WMWindowOrderingInfo"
+  },
+  {
+    "offset": "0x5FDF1740",
+    "symbol": "_OBJC_CLASS_$__WMWindowProcessedDisplayReconfigActionInfo"
+  },
+  {
+    "offset": "0x5EB8E9D0",
+    "symbol": "_OBJC_CLASS_$__WMWindowShadowProperties"
+  },
+  {
+    "offset": "0x5EB8EA20",
+    "symbol": "_OBJC_CLASS_$__WMWindowTilingState"
+  },
+  {
+    "offset": "0x5EB8EE30",
+    "symbol": "_OBJC_METACLASS_$_WMClientWindowManager"
+  },
+  {
+    "offset": "0x5EB8ED90",
+    "symbol": "_OBJC_METACLASS_$_WMStage"
+  },
+  {
+    "offset": "0x5EB8EC00",
+    "symbol": "_OBJC_METACLASS_$_WMWindowAgentPropertySnapshot"
+  },
+  {
+    "offset": "0x5FDF16F0",
+    "symbol": "_OBJC_METACLASS_$_WMWindowOrderingInfo"
+  },
+  {
+    "offset": "0x5EB8EA70",
+    "symbol": "_OBJC_METACLASS_$_WMWindowPropertySnapshot"
+  },
+  {
+    "offset": "0x5EB8E868",
+    "symbol": "_OBJC_METACLASS_$_WMWindowPropertySnapshotChildWindowInfo"
+  },
+  {
+    "offset": "0x5FDF11F0",
+    "symbol": "_OBJC_METACLASS_$_WMWindowPropertySnapshotDesktopIconRectInfo"
+  },
+  {
+    "offset": "0x5EB8ED68",
+    "symbol": "_OBJC_METACLASS_$_WMWindowTransaction"
+  },
+  {
+    "offset": "0x5EB8ED40",
+    "symbol": "_OBJC_METACLASS_$_WMWindowTransactionAction"
+  },
+  {
+    "offset": "0x5EB8EBD8",
+    "symbol": "_OBJC_METACLASS_$_WMXPCInterface"
+  },
+  {
+    "offset": "0x5EB8EBB0",
+    "symbol": "_OBJC_METACLASS_$_WMXPCWindowTransaction"
+  },
+  {
+    "offset": "0x5EB8EB88",
+    "symbol": "_OBJC_METACLASS_$_WMXPCWindowTransactionAction"
+  },
+  {
+    "offset": "0x5EB8E8E0",
+    "symbol": "_OBJC_METACLASS_$__WMAssignToSpacesActionInfo"
+  },
+  {
+    "offset": "0x5FDF12B8",
+    "symbol": "_OBJC_METACLASS_$__WMClientFullscreenExitRequest"
+  },
+  {
+    "offset": "0x5FDF1358",
+    "symbol": "_OBJC_METACLASS_$__WMClientFullscreenExitResponse"
+  },
+  {
+    "offset": "0x5FDF1268",
+    "symbol": "_OBJC_METACLASS_$__WMClientFullscreenExitTileOperation"
+  },
+  {
+    "offset": "0x5FDF1308",
+    "symbol": "_OBJC_METACLASS_$__WMClientFullscreenExitTileResponseInfo"
+  },
+  {
+    "offset": "0x5FDF13A8",
+    "symbol": "_OBJC_METACLASS_$__WMClientFullscreenTileRequest"
+  },
+  {
+    "offset": "0x5FDF13F8",
+    "symbol": "_OBJC_METACLASS_$__WMClientFullscreenTileResponse"
+  },
+  {
+    "offset": "0x5EB8EB60",
+    "symbol": "_OBJC_METACLASS_$__WMClientResizeWindowRequest"
+  },
+  {
+    "offset": "0x5FDF1448",
+    "symbol": "_OBJC_METACLASS_$__WMClientResizeWindowResponseActionInfo"
+  },
+  {
+    "offset": "0x5FDF1678",
+    "symbol": "_OBJC_METACLASS_$__WMMutableSpringAnimationSettings"
+  },
+  {
+    "offset": "0x5EB8E8B8",
+    "symbol": "_OBJC_METACLASS_$__WMOrderAllWindowsFrontActionInfo"
+  },
+  {
+    "offset": "0x5EB8EB10",
+    "symbol": "_OBJC_METACLASS_$__WMProposeKeyWindowActionInfo"
+  },
+  {
+    "offset": "0x5FDF1498",
+    "symbol": "_OBJC_METACLASS_$__WMRemoveWindowFromUserSetActionInfo"
+  },
+  {
+    "offset": "0x5FDF14E8",
+    "symbol": "_OBJC_METACLASS_$__WMReplaceWindowSetWindowActionInfo"
+  },
+  {
+    "offset": "0x5FDF1538",
+    "symbol": "_OBJC_METACLASS_$__WMRequestTilingPositionActionInfo"
+  },
+  {
+    "offset": "0x5FDF1588",
+    "symbol": "_OBJC_METACLASS_$__WMResizeTargetGeometry"
+  },
+  {
+    "offset": "0x5FDF15D8",
+    "symbol": "_OBJC_METACLASS_$__WMRestoreTilingStateActionInfo"
+  },
+  {
+    "offset": "0x5EB8EAE8",
+    "symbol": "_OBJC_METACLASS_$__WMRestoreTilingStateActionResponse"
+  },
+  {
+    "offset": "0x5FDF1650",
+    "symbol": "_OBJC_METACLASS_$__WMSpringAnimationSettings"
+  },
+  {
+    "offset": "0x5EB8EA48",
+    "symbol": "_OBJC_METACLASS_$__WMWindow"
+  },
+  {
+    "offset": "0x5EB8E818",
+    "symbol": "_OBJC_METACLASS_$__WMWindowChildInfo"
+  },
+  {
+    "offset": "0x5FDF16C8",
+    "symbol": "_OBJC_METACLASS_$__WMWindowDesktopIconRectInfo"
+  },
+  {
+    "offset": "0x5EB8E958",
+    "symbol": "_OBJC_METACLASS_$__WMWindowOrderingInfo"
+  },
+  {
+    "offset": "0x5FDF1768",
+    "symbol": "_OBJC_METACLASS_$__WMWindowProcessedDisplayReconfigActionInfo"
+  },
+  {
+    "offset": "0x5EB8E9A8",
+    "symbol": "_OBJC_METACLASS_$__WMWindowShadowProperties"
+  },
+  {
+    "offset": "0x5EB8E9F8",
+    "symbol": "_OBJC_METACLASS_$__WMWindowTilingState"
+  },
+  {
+    "offset": "0x000178C0",
+    "symbol": "_WindowManagementVersionNumber"
+  },
+  {
+    "offset": "0x00017880",
+    "symbol": "_WindowManagementVersionString"
+  }
+]

@@ -54,23 +54,10 @@ public final class WindowServerAuthenticator: Sendable {
     }
 
     /// Checks the Universal Owner status for this connection.
-    public func getAuthStatus(simulateEntitlement: Bool = false) -> WindowServerAuthStatus {
+    public func getAuthStatus() -> WindowServerAuthStatus {
         let cid = connection.connectionID
         let active = connection.isActive
         let pid = Int32(ProcessInfo.processInfo.processIdentifier)
-
-        if simulateEntitlement {
-            return WindowServerAuthStatus(
-                connectionID: cid,
-                clientPID: pid,
-                serverPID: nil,
-                isConnectionActive: active,
-                universalOwnerStatus: .claimed,
-                securityNotes: "Simulated Universal Owner authorization",
-                hasUniversalOwnerCapability: true,
-                auxiliaryDelegationActivated: true
-            )
-        }
 
         let isOwner = OmniBridge_IsUniversalOwner(cid)
         let status: UniversalOwnerStatus = isOwner ? .claimed : .unentitled

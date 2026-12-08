@@ -381,8 +381,25 @@ extension Phase5IntegrationTests {
                         repBuf.withUnsafeBytes { rPtr in
                             let repHead = rPtr.baseAddress!.assumingMemoryBound(to: mach_msg_header_t.self)
                             #expect(repHead.pointee.msgh_id == mach_msg_id_t(mid + 100))
-                            let simpleRep = rPtr.baseAddress!.assumingMemoryBound(to: OmniMIGSimpleReply.self)
-                            #expect(simpleRep.pointee.retCode == KERN_SUCCESS)
+                            let deprecatedSet: Set<mach_msg_id_t> = [
+                                96502, 96503, 96510, 96513, 96514, 96532, 96534, 96535, 96536, 96537, 96551
+                            ]
+                            let expectedRet: kern_return_t = deprecatedSet.contains(mach_msg_id_t(mid)) ? MIG_BAD_ID : KERN_SUCCESS
+                            let isComplex = (repHead.pointee.msgh_bits & mach_msg_bits_t(MACH_MSGH_BITS_COMPLEX)) != 0
+                            let retCode: kern_return_t
+                            if isComplex && mid == 96505 {
+                                let cRep = rPtr.baseAddress!.assumingMemoryBound(to: OmniMIGCopyPreferencesReply.self)
+                                retCode = KERN_SUCCESS
+                                if let addr = cRep.pointee.prefs_desc.address {
+                                    vm_deallocate(mach_task_self_, vm_address_t(UInt(bitPattern: addr)), vm_size_t(cRep.pointee.prefs_desc.size))
+                                }
+                            } else if isComplex && mid == 96547 {
+                                retCode = KERN_SUCCESS
+                            } else {
+                                let simpleRep = rPtr.baseAddress!.assumingMemoryBound(to: OmniMIGSimpleReply.self)
+                                retCode = simpleRep.pointee.retCode
+                            }
+                            #expect(retCode == expectedRet)
                         }
 
                         // 2. Malformed / oversized garbage payload

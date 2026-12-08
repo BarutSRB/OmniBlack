@@ -370,8 +370,9 @@ public final class MultiTouchGestureEngine: @unchecked Sendable {
         activeMode = .none
     }
 
-    // MARK: - Simulation API (for Tests and CLI)
+    // MARK: - Simulation API (for Tests)
 
+    #if DEBUG
     /// Simulates a full swipe gesture over a specified distance and velocity.
     public func simulateGesture(
         direction: GestureDirection,
@@ -410,4 +411,5 @@ public final class MultiTouchGestureEngine: @unchecked Sendable {
 
         touchEnded(vx: stepVx, vy: stepVy, timestamp: t + 0.016)
     }
+    #endif
 }

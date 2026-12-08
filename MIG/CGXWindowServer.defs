@@ -1,0 +1,494 @@
+/*
+ * Clean-Room Mach Interface Generator (MIG) Specification: CGXWindowServer
+ * Subsystem: 32000 (CGXWindowServer)
+ * Target: macOS 27.2 (ARM64e LP64)
+ * Reverse-engineered from SkyLight.framework / WindowServer
+ */
+
+subsystem CGXWindowServer 32000;
+
+#include <mach/std_types.defs>
+#include <mach/mach_types.defs>
+import "OmniBridge_MachMIG.h";
+
+type string_t = c_string[*:512];
+
+/* 32000 */
+routine _XNewConnectionPort(
+        server_port : mach_port_t;
+        event_port  : mach_port_make_send_t;
+        death_port  : mach_port_make_send_t;
+        client_pid  : uint32_t;
+        name        : string_t;
+    out conn_port   : mach_port_make_send_t;
+    out cid         : uint32_t
+);
+
+/* 32001 */
+routine _XConnectionGetPIDAndVersion(
+        server_port : mach_port_t;
+    out pid         : int32_t;
+    out version     : uint32_t
+);
+
+/* 32002 */
+routine _XGetLoginName(
+        server_port : mach_port_t;
+    out login_name  : string_t
+);
+
+/* 32003 */
+routine _XGetDebugOptions(
+        server_port : mach_port_t;
+    out options     : uint32_t
+);
+
+/* 32004 */
+routine _XSaveConfiguration(
+        server_port : mach_port_t;
+        config_data : pointer_t
+);
+
+/* 32005 */
+routine _XGLCompositorSettings(
+        server_port : mach_port_t;
+        flags       : uint32_t
+);
+
+/* 32006 */
+routine _XGetEventShmem(
+        server_port : mach_port_t;
+    out shmem_port  : mach_port_make_send_t
+);
+
+/* 32007 */
+routine _XGetRealtimeDisplayInfoShmem(
+        server_port : mach_port_t;
+    out shmem_port  : mach_port_make_send_t
+);
+
+/* 32008 */
+routine _XSavePerUserConfigurationData(
+        server_port : mach_port_t;
+        config_data : pointer_t
+);
+
+/* 32009 */
+routine _XSetPerUserConfigurationData(
+        server_port : mach_port_t;
+        config_data : pointer_t
+);
+
+/* 32010 */
+routine _XInitialEnableOfDisplayUpdates(
+        server_port : mach_port_t;
+        flags       : uint32_t
+);
+
+/* 32011 */
+routine _XGetSymbolicHotKeyValue(
+        server_port : mach_port_t;
+        hotkey_id   : uint32_t;
+    out keycode     : uint32_t;
+    out modifiers   : uint32_t
+);
+
+/* 32012 */
+routine _XSetSymbolicHotKeyValue(
+        server_port : mach_port_t;
+        hotkey_id   : uint32_t;
+        keycode     : uint32_t;
+        modifiers   : uint32_t
+);
+
+/* 32013 */
+routine _XIsSymbolicHotKeyEnabled(
+        server_port : mach_port_t;
+        hotkey_id   : uint32_t;
+    out enabled     : boolean_t
+);
+
+/* 32014 */
+routine _XSetSymbolicHotKeyEnabled(
+        server_port : mach_port_t;
+        hotkey_id   : uint32_t;
+        enabled     : boolean_t
+);
+
+/* 32015 */
+routine _XGetSymbolicHotKeyValuesAndStates(
+        server_port     : mach_port_t;
+        hotkey_ids      : pointer_t;
+    out keycodes_data   : pointer_t, dealloc;
+    out modifiers_data  : pointer_t, dealloc;
+    out states_data     : pointer_t, dealloc
+);
+
+/* 32016 */
+routine _XHideCursor(
+        server_port : mach_port_t
+);
+
+/* 32017 */
+routine _XShowCursor(
+        server_port : mach_port_t
+);
+
+/* 32018 */
+routine _XObscureCursor(
+        server_port : mach_port_t
+);
+
+/* 32019 */
+routine _XRevealCursor(
+        server_port : mach_port_t
+);
+
+skip; /* 32020 */
+skip; /* 32021 */
+/* 32022 */
+routine _XGetSymbolicHotKeyRepresentation(
+        server_port : mach_port_t;
+        hotkey_id   : uint32_t;
+    out rep_data    : pointer_t, dealloc
+);
+
+/* 32023 */
+routine _XSetSymbolicHotKeyRepresentation(
+        server_port : mach_port_t;
+        hotkey_id   : uint32_t;
+        rep_data    : pointer_t
+);
+
+/* 32024 */
+routine _XGetSessionReadOnceData(
+        server_port : mach_port_t;
+    out data        : pointer_t, dealloc
+);
+
+/* 32025 */
+routine _XPostFilteredEventTapData(
+        server_port : mach_port_t;
+        tap_id      : uint32_t;
+        event_data  : pointer_t
+);
+
+/* 32026 */
+routine _XPostFilteredEventTapDataSync(
+        server_port : mach_port_t;
+        tap_id      : uint32_t;
+        event_data  : pointer_t
+);
+
+/* 32027 */
+routine _XPostFilteredEventTapDataOOL(
+        server_port : mach_port_t;
+        tap_id      : uint32_t;
+        event_data  : pointer_t
+);
+
+/* 32028 */
+routine _XPlaceTap(
+        server_port : mach_port_t;
+        location    : uint32_t;
+        placement   : uint32_t;
+        options     : uint32_t;
+        events_mask : uint64_t;
+    out tap_port    : mach_port_make_send_t
+);
+
+/* 32029 */
+routine _XPlaceTapOnConnection(
+        server_port : mach_port_t;
+        target_cid  : uint32_t;
+        location    : uint32_t;
+        placement   : uint32_t;
+        options     : uint32_t;
+        events_mask : uint64_t;
+    out tap_port    : mach_port_make_send_t
+);
+
+/* 32030 */
+routine _XReleaseEventTap(
+        server_port : mach_port_t;
+        tap_port    : mach_port_make_send_t
+);
+
+/* 32031 */
+routine _XEnableEventTap(
+        server_port : mach_port_t;
+        tap_port    : mach_port_make_send_t;
+        enable      : boolean_t
+);
+
+/* 32032 */
+routine _XEventTapIsEnabled(
+        server_port : mach_port_t;
+        tap_port    : mach_port_make_send_t;
+    out enabled     : boolean_t
+);
+
+/* 32033 */
+routine _XEventTapSendProcessedAck(
+        server_port : mach_port_t;
+        tap_port    : mach_port_make_send_t;
+        seq_num     : uint32_t
+);
+
+/* 32034 */
+routine _XConnectionsForPSN(
+        server_port : mach_port_t;
+        psn_high    : uint32_t;
+        psn_low     : uint32_t;
+    out cids        : pointer_t, dealloc
+);
+
+/* 32035 */
+routine _XGetEventTapList(
+        server_port : mach_port_t;
+    out tap_list    : pointer_t, dealloc
+);
+
+/* 32036 */
+routine _XSetEventTapTimeout(
+        server_port : mach_port_t;
+        tap_port    : mach_port_make_send_t;
+        timeout     : uint32_t
+);
+
+/* 32037 */
+routine _XGetEventTapTimeout(
+        server_port : mach_port_t;
+        tap_port    : mach_port_make_send_t;
+    out timeout     : uint32_t
+);
+
+/* 32038 */
+routine _XCreateEventSourceState(
+        server_port : mach_port_t;
+        source_type : uint32_t;
+    out state_id    : uint32_t
+);
+
+/* 32039 */
+routine _XGetEventSourceState(
+        server_port : mach_port_t;
+        state_id    : uint32_t;
+    out state_data  : pointer_t, dealloc
+);
+
+/* 32040 */
+routine _XSetEventTapOption(
+        server_port : mach_port_t;
+        tap_port    : mach_port_make_send_t;
+        option      : uint32_t;
+        value       : uint32_t
+);
+
+/* 32041 */
+routine _XCopyWindowDescriptionList(
+        server_port : mach_port_t;
+        wids        : pointer_t;
+        options     : uint32_t;
+    out desc_list   : pointer_t, dealloc
+);
+
+/* 32042 */
+routine _XWindowListCreateDescFromArray(
+        server_port : mach_port_t;
+        wids        : pointer_t;
+        options     : uint32_t;
+    out desc_list   : pointer_t, dealloc
+);
+
+/* 32043 */
+routine _XWindowListCreate(
+        server_port : mach_port_t;
+        options     : uint32_t;
+    out wids        : pointer_t, dealloc
+);
+
+/* 32044 */
+routine _XWindowListCreateImageFromArray(
+        server_port : mach_port_t;
+        wids        : pointer_t;
+        bounds_rect : pointer_t;
+        options     : uint32_t;
+    out image_data  : pointer_t, dealloc
+);
+
+/* 32045 */
+routine _XWindowListCreateImage(
+        server_port : mach_port_t;
+        bounds_rect : pointer_t;
+        options     : uint32_t;
+    out image_data  : pointer_t, dealloc
+);
+
+/* 32046 */
+routine _XGetSymbolicHotKeyRepList(
+        server_port : mach_port_t;
+    out rep_list    : pointer_t, dealloc
+);
+
+/* 32047 */
+routine _XSetDebugOptionsPSN(
+        server_port : mach_port_t;
+        psn_high    : uint32_t;
+        psn_low     : uint32_t;
+        options     : uint32_t
+);
+
+skip; /* 32048 */
+skip; /* 32049 */
+/* 32050 */
+routine _XGetDisplayMaxOpenGLSurfaceSize(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out max_width   : uint32_t;
+    out max_height  : uint32_t
+);
+
+/* 32051 */
+routine _XCreateWindowDebugInfo(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+    out debug_info  : pointer_t, dealloc
+);
+
+/* 32052 */
+routine _XCreateShadowCacheDebugInfo(
+        server_port : mach_port_t;
+    out debug_info  : pointer_t, dealloc
+);
+
+/* 32053 */
+routine _XRegisterColorSpace(
+        server_port : mach_port_t;
+        cs_data     : pointer_t;
+    out cs_id       : uint32_t
+);
+
+/* 32054 */
+routine _XCopyColorSpace(
+        server_port : mach_port_t;
+        cs_id       : uint32_t;
+    out cs_data     : pointer_t, dealloc
+);
+
+/* 32055 */
+routine _XSetUpdateClientPipe(
+        server_port : mach_port_t;
+        pipe_port   : mach_port_make_send_t
+);
+
+/* 32056 */
+routine _XConnectionsForPID(
+        server_port : mach_port_t;
+        pid         : int32_t;
+    out cids        : pointer_t, dealloc
+);
+
+/* 32057 */
+routine _XGetHIDEventRecord(
+        server_port : mach_port_t;
+    out event_record: pointer_t, dealloc
+);
+
+/* 32058 */
+routine _XHIDEventRecordReplay(
+        server_port : mach_port_t;
+        event_record: pointer_t
+);
+
+/* 32059 */
+routine _XSessionQueueBarrier(
+        server_port : mach_port_t
+);
+
+/* 32060 */
+routine _XWindowIDArrayDefaultCapturable(
+        server_port : mach_port_t;
+        wids        : pointer_t;
+    out capturable  : pointer_t, dealloc
+);
+
+/* 32061 */
+routine _XWindowListDefaultCapturable(
+        server_port : mach_port_t;
+        options     : uint32_t;
+    out capturable  : pointer_t, dealloc
+);
+
+/* 32062 */
+routine _XConsoleSetUpdatesAllowed(
+        server_port : mach_port_t;
+        allowed     : boolean_t
+);
+
+/* 32063 */
+routine _XGetWindowServerTimebase(
+        server_port : mach_port_t;
+    out numer       : uint32_t;
+    out denom       : uint32_t
+);
+
+/* 32064 */
+routine _XGetDebugInfo(
+        server_port : mach_port_t;
+        options     : uint32_t;
+    out debug_data  : pointer_t, dealloc
+);
+
+/* 32065 */
+routine _XSetWindowBackingStoreOverrideResolution(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        scale       : uint32_t
+);
+
+/* 32066 */
+routine _XSetZoomAllowCursorCrossDisplay(
+        server_port : mach_port_t;
+        allow       : boolean_t
+);
+
+/* 32067 */
+routine _XSetZoomForceLockCursor(
+        server_port : mach_port_t;
+        lock        : boolean_t
+);
+
+/* 32068 */
+routine _XSetWindowPixelDimensionsHint(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        pixel_width : uint32_t;
+        pixel_height: uint32_t
+);
+
+skip; /* 32069 */
+/* 32070 */
+routine _XSetWindowWantsCaptureNotification(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        wants_notif : boolean_t
+);
+
+/* 32071 */
+routine _XSetGlobalLightOptions(
+        server_port : mach_port_t;
+        options     : pointer_t
+);
+
+/* 32072 */
+routine _XCopyGlobalLightOptions(
+        server_port : mach_port_t;
+    out options     : pointer_t, dealloc
+);
+
+/* 32073 */
+routine _XCreateUserAccessibilityReport(
+        server_port : mach_port_t;
+    out report_data : pointer_t, dealloc
+);

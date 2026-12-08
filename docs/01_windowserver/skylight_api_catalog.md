@@ -2516,14 +2516,18 @@ func CGSSetWindowShape(_ cid: int32_t) -> CGError
   - Sample callers: `0x1003c0870`
 - **C Signature**:
   ```c
-  CGError CGSSetWindowTags(int32_t cid);
+  CGError CGSSetWindowTags(int32_t cid, uint32_t wid, const uint64_t *tags, int32_t tagSize);
   ```
 - **Swift Signature**:
   ```swift
   @_silgen_name("CGSSetWindowTags")
-func CGSSetWindowTags(_ cid: int32_t) -> CGError
+  func CGSSetWindowTags(_ cid: int32_t, _ wid: UInt32, _ tags: UnsafePointer<UInt64>, _ tagSize: int32_t) -> CGError
   ```
 - **Error Behavior**: Returns kCGErrorSuccess (0) on success, or non-zero CGError status code on failure.
+- **Related Window Tags**:
+  - `kCGSWindowTagStageManagerExclude` (`1ULL << 41`): Exclude from Stage Manager sets and strip.
+  - `kCGSWindowTagTilingSnapPreview` (`1ULL << 42`): Native snap preview indicator.
+  - `kCGSWindowTagSystemManagedTiling` (`1ULL << 43`): Window tiling participant.
 
 ### 130. `CGSSetWindowTransformAtPlacement`
 
@@ -4694,16 +4698,26 @@ func SLSTransactionSetWindowSystemLevel(_ cid: int32_t) -> CGError
 - **Linker Symbol**: `_SLSTransactionSetWindowTags`
 - **Call Sites in Dock.app**: 1 callers
   - Sample callers: `0x1003be2f8`
+- **Transaction Opcode**: `0x14` (SetWindowTags); paired with `0x15` (ClearWindowTags)
 - **C Signature**:
   ```c
-  CGError SLSTransactionSetWindowTags(int32_t cid);
+  CGError SLSTransactionSetWindowTags(CFTypeRef transaction, uint32_t wid, uint64_t tags, uint64_t tagMask);
   ```
 - **Swift Signature**:
   ```swift
   @_silgen_name("SLSTransactionSetWindowTags")
-func SLSTransactionSetWindowTags(_ cid: int32_t) -> CGError
+  func SLSTransactionSetWindowTags(_ transaction: CFTypeRef, _ wid: UInt32, _ tags: UInt64, _ tagMask: UInt64) -> CGError
   ```
 - **Error Behavior**: Returns kCGErrorSuccess (0) on success, or non-zero CGError status code on failure.
+- **Window Tags Reference**:
+  - `kCGSWindowTagSticky` (`1ULL << 0` / `0x0000000000000001ULL`): Window visible on all spaces.
+  - `kCGSWindowTagDock` (`1ULL << 1` / `0x0000000000000002ULL`): Dock surface.
+  - `kCGSWindowTagMenuBar` (`1ULL << 2` / `0x0000000000000004ULL`): System menu bar.
+  - `kCGSWindowTagNoShadow` (`1ULL << 8` / `0x0000000000000100ULL`): Disables drop shadows.
+  - `kCGSWindowTagExposeExempt` (`1ULL << 16` / `0x0000000000010000ULL`): Excludes window from Mission Control.
+  - `kCGSWindowTagStageManagerExclude` (`1ULL << 41` / `0x0000020000000000ULL`): **macOS 14+ Stage Manager Exclusion**. Excludes window from Stage Manager stage grouping and thumbnail strips.
+  - `kCGSWindowTagTilingSnapPreview` (`1ULL << 42` / `0x0000040000000000ULL`): **macOS 15+ Native Tiling Snap Preview**. Marks translucent snap preview indicator during drag-to-tile operations.
+  - `kCGSWindowTagSystemManagedTiling` (`1ULL << 43` / `0x0000080000000000ULL`): **macOS 15+ System-Managed Tiling**. Flags window as actively participating in system snap tiling.
 
 ### 258. `SLSTransactionSetWindowTransform`
 

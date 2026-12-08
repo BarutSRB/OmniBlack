@@ -240,9 +240,10 @@ struct OmniCoreTests {
         #expect(status.mode == "universal-owner" || status.mode == "accessibility-hybrid")
 
         let auth = WindowServerAuthenticator(connection: conn)
-        let simStatus = auth.getAuthStatus(simulateEntitlement: true)
-        #expect(simStatus.universalOwnerStatus == .claimed)
-        #expect(simStatus.hasUniversalOwnerCapability == true)
+        let liveStatus = auth.getAuthStatus()
+        #expect(liveStatus.connectionID > 0)
+        #expect(liveStatus.isConnectionActive == true)
+        #expect(liveStatus.universalOwnerStatus == .claimed || liveStatus.universalOwnerStatus == .unentitled)
     }
 
     @Test("WindowTransaction withTransaction Context Batching")

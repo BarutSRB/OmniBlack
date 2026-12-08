@@ -1,13 +1,14 @@
-# Project: OmniBlack WindowServer & SkyLight Reverse Engineering & Runtime Probing (Gen 12)
+# Project: OmniBlack WindowServer & SkyLight Reverse Engineering & Runtime Probing (Gen 16)
 
 ## Architecture
-OmniBlack combines deep reverse engineering of macOS WindowServer, SkyLight framework, and Dock Mach MIG subsystems in a SIP-disabled arm64e research environment with a modern Swift 6 strict concurrency window manager architecture:
+OmniBlack combines deep reverse engineering of macOS WindowServer, SkyLight framework, CARenderServer, and Dock Mach MIG subsystems in a SIP-disabled arm64e research environment with a modern Swift 6 strict concurrency window manager architecture:
 - **Mach MIG IPC Subsystems**: Complete mapping of 6 SkyLight MIG subsystems (29000 Rendezvous, 30000 Services, 32000 WindowServer, 33000 ServicesRelocated, 34000 ServerRelocated, 35000 DDXCGXHMD; 808 routines), 1 Dock MIG subsystem (96500; 52 routines), 10 launchd bootstrap registration points (`com.apple.windowserver`, `com.apple.windowserver.active`, `com.apple.CARenderServer`), connection elevation (`_XNewConnectionPort`), and transaction dispatch (`_XTransactionCommitAsync`).
 - **SkyLight Transactions & Universal Owner**: Wire protocol serialization (linear byte stream, LEB128 packed integers, 48B affine matrix structs, UUIDs), absolute transform geometry ($Screen \to Surface$, $T(-fx, -fy) \neq \mathbf{I}$), layer ordering (18 window levels), and dual-barrier security (`com.apple.private.skylight.universal-owner` and bit 25 `0x02000000` delegation via MIG 30002).
-- **Catalogs & Clean Interface Bindings**: Machine-readable JSON and Markdown catalogs, clean compilable C headers (`OmniBridge_MachMIG.h`, `OmniBridge_SkyLightTransactions.h`, `OmniBridge.h`), and Swift 6 strictly concurrent bindings in `OmniBridge` / `OmniCore`.
-- **Dynamic Introspection & Runtime Probing Toolchain**: Verified non-blocking DTrace scripts (`trace_mach_ipc.d`, `trace_transactions.d`), non-stopping LLDB automation scripts (`ws_probe.py`, `lldb_dump_mig.py`), and dynamic Mach interposers (`libmach_interposer.dylib`) executing live against WindowServer (PID 621) with zero watchdog stalls and zero panics.
-- **OmniBridge**: C/ObjC interop module binding SkyLight CGS/SLS private symbols (`_SLSMoveWindow`, `_SLSMoveWindowWithGroup`, `_SLSSetWindowShape`, `_CGSNewRegionWithRect`, `_SLPSSetFrontProcessWithOptions`, `SLSTransaction*`), `MultitouchSupport.framework`, and `com.apple.dock.server` Mach MIG routines.
-- **OmniCore**: Core window management logic, dual-mode layout engines (Hyprland Dwindle BSP and Niri horizontal scrolling column ribbon), constraint solvers, spring physics & animation curves, special workspace / scratchpad manager, window rules v2 matching engine, UNIX domain socket IPC server, and configuration engine.
+- **Standalone Compositor & Clean-Room Architecture**: Full architectural specification covering all 11 core compositor responsibilities enabling a 100% standalone compositor and display server replacement in OmniBlack (`docs/08_standalone_compositor_spec.md` and `docs/MASTER_REVERSE_ENGINEERING_INDEX.md`).
+- **Catalogs & Clean Interface Bindings**: Machine-readable JSON and Markdown catalogs, clean compilable C headers (`OmniBridge_MachMIG.h`, `OmniBridge_SkyLightTransactions.h`, `OmniBridge.h`, `OmniBridge_ClientResize.h`), and Swift 6 strictly concurrent bindings in `OmniBridge` / `OmniCore`.
+- **Dynamic Introspection & Runtime Probing Toolchain**: Verified non-blocking DTrace scripts (`trace_mach_ipc.d`, `trace_transactions.d`), non-stopping LLDB automation scripts (`ws_probe.py`, `lldb_dump_mig.py`), Python empirical probes (`probe_mig_subsystems.py`, `probe_compositor_surfaces.py`), and dynamic Mach interposers (`libmach_interposer.dylib`) executing live against WindowServer (PID 621) with zero watchdog stalls and zero panics.
+- **OmniBridge**: C/ObjC interop module binding SkyLight CGS/SLS private symbols (`_SLSMoveWindow`, `_SLSMoveWindowWithGroup`, `_SLSSetWindowShape`, `_CGSNewRegionWithRect`, `_SLPSSetFrontProcessWithOptions`, `SLSTransaction*`), `MultitouchSupport.framework`, client resize IPC, and `com.apple.dock.server` Mach MIG routines.
+- **OmniCore**: Core window management logic, dual-mode layout engines (Hyprland Dwindle BSP and Niri horizontal scrolling column ribbon), constraint solvers, spring physics & animation curves, special workspace / scratchpad manager, window rules v2 matching engine, client resize pipeline, UNIX domain socket IPC server, and configuration engine.
 - **OmniUI**: Layer-backed hardware border window (`NSPanel`), continuous corner radius rim presentation, and color animations.
 - **omniblackd**: Daemon entrypoint, 120Hz display link compositor loop, live window tracking, diagnostic probes, and CLI subcommands (`omniblackd msg ...`).
 
@@ -57,6 +58,22 @@ OmniBlack combines deep reverse engineering of macOS WindowServer, SkyLight fram
 | 42 | Server_Side_FFM_Pointer_Warp | Server-side mouse focus (`SLSSetMouseFocusWindow`, `SLSTakeMouseFocusTracking`) and `SLSWarpCursorPosition` | Gen 15 M3 | ORIGINAL_REQUEST §R8 |
 | 43 | Power_Idle_Session_Management | Session lock delegation (`SACLockScreenImmediate:`), idle tracking (`SLSSecondsSinceLastInputEvent`), DPMS, sleep | Gen 15 M6 | ORIGINAL_REQUEST §R9 |
 | 44 | Effect_Parity_Server_Shading | Atomic corner radius (`0x69`), content blur (`0x86`), brightness (`0x04`), overlay rim fallback | Gen 15 M5 | ORIGINAL_REQUEST §R10 |
+| 45 | Standalone_Compositor_Architecture | Exhaustive clean-room architectural specification for 100% standalone display server and compositor replacement | Gen 16 M1 | ORIGINAL_REQUEST §R1-R5 |
+| 46 | Window_Authority_Security_Model | Privilege dropping (UID/GID 88), sandbox `com.apple.WindowServer`, audit token validation, `_XSetUniversalOwner`, capability bits | Gen 16 M1 | ORIGINAL_REQUEST §R1 |
+| 47 | Scene_Graph_Remote_Layer_Tree | `CAContext`, `CALayerHost`, foreign surface clipping (0x06, 0x69, 0x0D), 18 window level priority tiers, group restacking | Gen 16 M1 | ORIGINAL_REQUEST §R2 |
+| 48 | Server_Side_Spatial_Hit_Occlusion | Top-down spatial hit testing `_XFindWindow`, occlusion culling, click-through tags, obscuration trust bit (0x8C) | Gen 16 M1 | ORIGINAL_REQUEST §R3 |
+| 49 | Hardware_Input_Routing_Auth | Low-level intake from `iohideventsystem`/BackBoard, cryptographic authentication MIG 29038, cursor planes, pointer warp, server FFM | Gen 16 M1 | ORIGINAL_REQUEST §R3 |
+| 50 | Native_Compatibility_Contract | Native client lifecycle without injection, `_WMClientResizeWindowRequest`, clamping analysis `_confirmSize:force:` at `0x1872C56E8`, cache bypass | Gen 16 M1 | ORIGINAL_REQUEST §R4 |
+| 51 | Surface_Rendering_CARenderServer | `CARenderServer` protocol, surface registration, 5-stage buffer lifecycle, zero-copy UMA `IOSurface` Metal texture binding | Gen 16 M1 | ORIGINAL_REQUEST §R2 |
+| 52 | Frame_Scheduling_Transaction_Loop | `_XTransactionCommitAsync` (MIG 30429) opcode stream handler, `CAFenceHandle` cross-process fencing, 120Hz ProMotion VBlank timebase | Gen 16 M1 | ORIGINAL_REQUEST §R2 |
+| 53 | Display_Management_Engine | Display mode enumeration, HiDPI scaling, refresh rates, atomic configuration transactions, composite identity `UUID+EDID` | Gen 16 M1 | ORIGINAL_REQUEST §R5 |
+| 54 | Desktop_Shell_Layer_Struts | Dynamic menu bar reservation, dock struts `SLSSetDockRectWithReason`, 4-edge layer shell usable tiling frame model | Gen 16 M1 | ORIGINAL_REQUEST §R5 |
+| 55 | Session_Lifecycle_Shield_Watchdog | `loginwindow` coordination, lock screen shield `SLSSessionIDSetScreenLockWindowID` (MIG 29011), fast user switching, watchdog recovery | Gen 16 M1 | ORIGINAL_REQUEST §R5 |
+| 56 | Master_Reverse_Engineering_Index | Publication-grade cross-reference index linking all 11 responsibilities, 7 MIG subsystems, Ghidra disassembly VAs, C headers, probes | Gen 16 M1 | ORIGINAL_REQUEST §R6 |
+| 57 | Stage_Manager_ECS_Architecture | Entity-Component-System spatial layout engine in `WindowManagerAgent` (16 ValueComponents, 12 TransitionModifiers), tripartite daemon topology (`WindowManager.app`, `Dock.app`, `WindowServer`) | Gen 17 M1 | ORIGINAL_REQUEST §R1 |
+| 58 | Stage_Manager_Fluid_Spring_Physics | SwiftUI/Fluid spring dynamics in `WindowManagerSpringBehavior` ($T_{\text{pos}} = 0.380\,\text{s}$, $T_{\text{alpha}} = 0.300\,\text{s}$, $\zeta = 1.000$, $\epsilon_{\text{geom}} = 1.0\,\text{pt}$, $\epsilon_{\text{scalar}} = 0.001$), velocity preservation ($\Delta v = 0$) | Gen 17 M3 | ORIGINAL_REQUEST §R1 |
+| 59 | Stage_Manager_3D_Pile_Geometry_Shading | 3D perspective thumbnail piles ($d = 1200\,\text{pt}$, $\theta = -18.5^{\circ}$, $0.16 \le S \le 0.24$, $\Delta x = 12\,\text{pt}$, $\Delta y = -8\,\text{pt}$), `SLSTransactionSetWindowTransform3D` (Opcode 0x88), 20-property rim and drop shadow model (`_WMWindowShadowProperties`) | Gen 17 M2 | ORIGINAL_REQUEST §R1 |
+| 60 | Stage_Manager_Gesture_Strut_Negotiation | Trackpad pressure and progress decoding (`_SLSEventRecordGetStagePressure`, `_SLSEventRecordGetTransitionProgress` on Event 29 Subtype 32 at `+0x08`, `+0x88`, `+0xa4`, `+0xa8`), auto-hide $<48\,\text{pt}$ proximity hysteresis, safe area strut negotiation matrix | Gen 17 M3 | ORIGINAL_REQUEST §R1 |
 
 ## Milestones
 | # | Name | Scope | Dependencies | Status |
@@ -70,7 +87,12 @@ OmniBlack combines deep reverse engineering of macOS WindowServer, SkyLight fram
 | Gen 15 M2 | Event Tap, Chords, FFM & Pointer Warp | Features 38, 42 (R4, R8): tap mask 0x1C00, symmetric keyUp, chords, warp cursor, server FFM | Gen 15 M1 | DONE |
 | Gen 15 M3 | Multi-Monitor, Struts & Layer Shell | Features 39, 41 (R5, R7): composite identity, display config, dynamic menubar, dock rect | Gen 15 M2 | DONE |
 | Gen 15 M4 | HW Snapshot, Ghosting, Shading & Session | Features 40, 43, 44 (R6, R9, R10): IOSurface capture, ghosting, blur/radius, lock/idle/power | Gen 15 M3 | DONE |
-| Gen 15 M5 | System Integration, Adversarial Verification & Forensic Audit | Verification across all 11 requirements, Swift 6 0 warnings, 100% tests pass, Forensic Audit | Gen 15 M4 | IN_PROGRESS |
+| Gen 15 M5 | System Integration, Verification & Audit | Verification across all 11 requirements, Swift 6 0 warnings, 100% tests pass, Forensic Audit | Gen 15 M4 | DONE |
+| Gen 16 M1 | Standalone Compositor & Clean-Room Architecture Specification | Features 45–56: Exhaustive specification across all 11 responsibilities, standalone compositor spec, master reverse-engineering index | Gen 15 M5 | DONE |
+| Gen 17 M1 | Stage Manager ECS & Tripartite Daemon Architecture | Feature 57: Complete ECS decomposition (`WindowManagerAgent`), `com.apple.windowmanager.server` BoardServices endpoints, window grouping state machine | Gen 16 M1 | DONE |
+| Gen 17 M2 | 3D Perspective Pile Geometry & Multi-Tier Rim Shading | Feature 59: 3D perspective skew, thumbnail dynamic scaling ($0.16 \le S \le 0.24$), multi-window stacking decay ($S \cdot 0.94$), Opcode 0x88, 20-property `_WMWindowShadowProperties` | Gen 17 M1 | DONE |
+| Gen 17 M3 | Fluid Spring Dynamics & Interactive Gesture Pressure Decoding | Features 58, 60: $T_{\text{pos}} = 0.380\,\text{s}$, $T_{\text{alpha}} = 0.300\,\text{s}$, $\zeta = 1.000$, Event 29 Subtype 32 memory offsets (`+0x08`, `+0x88`, `+0xa4`, `+0xa8`), $<48\,\text{pt}$ edge auto-hide | Gen 17 M2 | DONE |
+| Gen 17 M4 | WindowManager Documentation Reconciliation & Parity Audit | Features 57–60: `docs/05_windowmanager/` full suite audit, zero speculative placeholders, 100% binary truthfulness, Swift 6 strict concurrency compliance | Gen 17 M3 | DONE |
 
 ## Interface Contracts
 
@@ -82,8 +104,12 @@ OmniBlack combines deep reverse engineering of macOS WindowServer, SkyLight fram
   - `CGXMoveWindowRequest` (MIG 30006)
   - `CGXOrderWindowRequest` (MIG 30010)
   - `CGXSetWindowLevelRequest` (MIG 30012)
+  - `CGXFindWindowRequest` / `CGXFindWindowReply` (MIG 30014)
   - `CGXSetWindowTransformRequest` (MIG 30033)
+  - `CGXSetMouseFocusWindowRequest` (MIG 30088)
+  - `CGXWarpCursorPositionRequest` (MIG 30124)
   - `CGXTransactionCommitAsyncRequest` (MIG 30429)
+  - `CGXTransactionCommitSyncRequest` (MIG 30430)
   - `CGXSpaceCreateRequest` / `CGXSpaceCreateReply` (MIG 30328)
   - `CGXMoveWindowsToSpaceRequest` (MIG 30374)
   - `CGXRegisterSystemGesturesRequest` (MIG 30645)
@@ -108,8 +134,10 @@ OmniBlack combines deep reverse engineering of macOS WindowServer, SkyLight fram
   - `kSLSTransactionOpcodeSetWindowSystemAlpha` (0x08)
   - `kSLSTransactionOpcodeSetWindowSystemLevel` (0x0A)
   - `kSLSTransactionOpcodeMoveWindowWithGroup` (0x0C)
+  - `kSLSTransactionOpcodeSetWindowCornerRadii` (0x0D)
   - `kSLSTransactionOpcodeOrderWindowGroup` (0x0E)
   - `kSLSTransactionOpcodeMoveWindowsToManagedSpace` (0x12)
+  - `kSLSTransactionOpcodeSetWindowCornerMask` (0x1B)
   - `kSLSTransactionOpcodeSetSpaceTransform` (0x1C)
   - `kSLSTransactionOpcodeSetSpaceShape` (0x1D)
   - `kSLSTransactionOpcodeSetSpaceOrderingWeight` (0x1E)
@@ -119,40 +147,55 @@ OmniBlack combines deep reverse engineering of macOS WindowServer, SkyLight fram
   - `kSLSTransactionOpcodeSetManagedDisplayCurrentSpace` (0x2A)
   - `kSLSTransactionOpcodeSetManagedDisplayIsAnimating` (0x2B)
   - `kSLSTransactionOpcodeSetSpaceReveal` (0x2C)
+  - `kSLSTransactionOpcodeSetWindowCornerRadius` (0x69)
+  - `kSLSTransactionOpcodeSetWindowContentBlurRadius` (0x86)
+  - `kSLSTransactionOpcodeSetWindowTransform3D` (0x88)
   - `kSLSTransactionOpcodeSetWindowTrustedForObscuring` (0x8C)
   - `kSLSTransactionOpcodeSetWindowTouchCornerResizeRegion` (0x8E)
-- Core function declarations with correct pointer ABIs:
-  - `SLSTransactionCreate(int32_t cid) -> CFTypeRef`
-  - `SLSTransactionCommit(CFTypeRef transaction, int32_t synchronous) -> CGError`
-  - `SLSTransactionCommitUsingMethod(CFTypeRef transaction, uint32_t method) -> CGError`
-  - `SLSTransactionSetWindowTransform(CFTypeRef txn, uint32_t wid, uint32_t flags, int32_t reserved, const CGAffineTransform *transform) -> CGError`
-  - `SLSTransactionSetWindowTransform3D(CFTypeRef txn, uint32_t wid, const CATransform3D *transform3D) -> void`
-  - `SLSTransactionSetWindowLockedBounds(CFTypeRef txn, uint32_t wid, CGRect bounds) -> CGError`
-  - `SLSTransactionClearWindowLockedBounds(CFTypeRef txn, uint32_t wid) -> CGError`
-  - `SLSTransactionOrderWindow(CFTypeRef txn, uint32_t wid, int32_t mode, uint32_t relWid) -> CGError`
-  - `SLSTransactionSetWindowAlpha(CFTypeRef txn, uint32_t wid, float alpha) -> CGError`
-  - `SLSTransactionSetWindowSystemAlpha(CFTypeRef txn, uint32_t wid, float alpha) -> CGError`
-  - `SLSTransactionSetWindowSystemLevel(CFTypeRef txn, uint32_t wid, int32_t level) -> CGError`
-  - `SLSTransactionMoveWindowWithGroup(CFTypeRef txn, uint32_t wid, CGPoint delta) -> CGError`
-  - `SLSTransactionMoveWindowsToManagedSpace(CFTypeRef txn, CFArrayRef windowIDs, uint64_t spaceID) -> void`
-  - `SLSTransactionSetWindowTrustedForObscuring(CFTypeRef txn, uint32_t wid, bool isTrusted) -> void`
-  - `SLSTransactionSetWindowTouchCornerResizeRegion(CFTypeRef txn, uint32_t wid, CFTypeRef region) -> void`
 
-### Runtime Probes (`scripts/probes/`)
-- `scripts/probes/trace_mach_ipc.d`: Non-blocking DTrace script for live Mach IPC trapping.
-- `scripts/probes/trace_transactions.d`: DTrace script for measuring `SLSTransactionCommit` latency.
-- `scripts/probes/ws_probe.py`: Non-stopping LLDB Python script with auto-continue breakpoints.
-- `scripts/probes/lldb_dump_mig.py`: Standalone LLDB target parser extracting MIG tables offline.
-- `scripts/probes/mach_interposer.c` & `libmach_interposer.dylib`: Dynamic library interposing `mach_msg`.
+### Client Resize Protocol (`OmniBridge_ClientResize.h`)
+- Native resize negotiation via `_WMClientResizeWindowRequest` over BoardServices (`com.apple.windowmanager.app-service`).
+- AX Mach IPC fallback to `com.apple.axserver` routine `860005` (`AXSize`).
+- Non-blocking asynchronous dispatch via Swift 6 actor `ClientResizePipeline`.
+
+### CARenderServer & Surface Attachment SPIs (`OmniBridge.h`)
+- `_CARenderServerGetServerPort`: Resolves master Mach send right to `com.apple.CARenderServer`.
+- `+[CAContext contextWithCGSConnection:options:]`: Binds remote layer tree context to CGS connection.
+- `SLSAddSurface`, `SLSBindSurface`, `SLSSetSurfaceBounds`, `SLSOrderSurface`, `SLSFlushSurfaceWithOptions`: Low-level surface management and buffer synchronization.
+
+### Display Management & Multi-Monitor Configuration
+- `SLDisplayCopyAllDisplayModes`: Hardware display mode enumeration with HiDPI pixel density resolution.
+- `SLSDisplayGetRefreshTiming` (MIG 33023): ProMotion 120Hz refresh timing query.
+- `SLSBeginDisplayConfiguration` -> `SLSConfigureDisplayOrigin` -> `SLSCompleteDisplayConfiguration` (MIG 33009): Atomic multi-monitor arrangement.
+- Composite hardware identity matching: `VendorID:ProductID:SerialNumber:UUID`.
+
+### Session Lifecycle & Screen Shielding
+- `_XCreateSession` (MIG 29001), `_XSwitchConsoleToSession` (MIG 29007): Multi-user session management.
+- `SLSSessionIDSetScreenLockWindowID` (MIG 29011): Screen lock shielding at `kSLSSpaceAbsoluteLevelScreenLock` (`2147483620`).
+- Crash recovery watchdog: Dead-name notification monitoring and exponential backoff Universal Owner re-registration.
+
+### Stage Manager & Gesture Introspection Contracts
+- `SLSTransactionSetWindowTransform3D` (Opcode 0x88): 3D perspective pile projection ($d = 1200.0\,\text{pt}$, $\theta = -18.5^{\circ}$, $S \in [0.16, 0.24]$, $\Delta x = 12\,\text{pt}$, $\Delta y = -8\,\text{pt}$, scale decay $S \cdot 0.94$).
+- `_SLSEventRecordGetStagePressure` & `_SLSEventRecordGetTransitionProgress`: Low-level trackpad gesture decoding on Event Type 29 (`kCGEventGesture`) Subtype 32 at offsets `+0x08`, `+0x88`, `+0xa4`, `+0xa8`.
+- `_WMWindowShadowProperties`: Ground-truth 20-property multi-tier inner/outer rim and drop shadow model ($28\text{pt} \to 10\text{pt}$ radius, $12\text{pt} \to 4\text{pt}$ vertical drop, density multiplier $0.52$).
+- `WindowManagerSpringBehavior`: Fluid harmonic oscillator dynamics ($T_{\text{pos}} = 0.380\,\text{s}$, $T_{\text{alpha}} = 0.300\,\text{s}$, critical damping $\zeta = 1.000$, $\epsilon_{\text{geom}} = 1.0\,\text{pt}$, $\epsilon_{\text{scalar}} = 0.001$).
 
 ## Code Layout
 - `Sources/OmniBridge/include/OmniBridge.h`: Umbrella header integrating all OmniBridge components.
 - `Sources/OmniBridge/include/OmniBridge_MachMIG.h`: Mach message structs, subsystem descriptors, routine IDs.
 - `Sources/OmniBridge/include/OmniBridge_SkyLightTransactions.h`: `SLSTransaction` wire protocol, opcodes, matrix structs.
+- `Sources/OmniBridge/include/OmniBridge_ClientResize.h`: Client resize IPC message formats and prototypes.
 - `Sources/OmniBridge/OmniBridge.c`: Private SkyLight symbol bindings, CGS/SLS calls, `MultitouchSupport` touch callbacks, Mach MIG demuxers.
-- `Sources/OmniCore/`: Swift 6 core window management, Niri layout, Hyprland physics, animation curves, window rules v2, IPC socket server.
+- `Sources/OmniCore/`: Swift 6 core window management, Niri layout, Hyprland physics, animation curves, window rules v2, client resize pipeline, IPC socket server.
 - `Sources/omniblackd/`: Daemon entrypoint, compositor loop, live window tracking, probe primitives.
-- `scripts/probes/`: Dynamic introspection and runtime probing toolchain.
-- `docs/01_windowserver/`: WindowServer, SkyLight transaction architecture, Universal Owner security model.
+- `scripts/probes/`: Dynamic introspection and runtime probing toolchain (`probe_mig_subsystems.py`, `probe_compositor_surfaces.py`, `geometry_authority_audit.swift`, etc.).
+- `docs/01_windowserver/`: Window authority specification (`01_WINDOW_AUTHORITY_SPEC.md`), layout policy (`02_LAYOUT_POLICY_SPEC.md`), Universal Owner security model.
 - `docs/02_mach_ipc/`: Complete Mach MIG dispatch maps, subsystem catalogs (Markdown & JSON).
+- `docs/03_compositor_surfaces/`: Scene graph specification (`01_SCENE_GRAPH_SPEC.md`), surface rendering (`03_SURFACE_RENDERING_SPEC.md`), frame scheduling (`04_FRAME_SCHEDULING_SPEC.md`).
+- `docs/04_input_pipeline/`: Visibility and hit testing (`01_VISIBILITY_HIT_TESTING_SPEC.md`), input routing (`02_INPUT_ROUTING_SPEC.md`).
+- `docs/05_windowmanager/`: Stage manager internals, window management framework, layer shell struts (`09_DESKTOP_SHELL_STRUTS_SPEC.md`).
+- `docs/06_native_compatibility/`: Native compatibility contract (`01_NATIVE_COMPATIBILITY_CONTRACT.md`), AppKit geometry negotiation.
+- `docs/07_display_session/`: Display management (`01_DISPLAY_MANAGEMENT_SPEC.md`), session lifecycle (`02_SESSION_LIFECYCLE_SPEC.md`).
+- `docs/08_standalone_compositor_spec.md`: Master clean-room architectural specification for 100% standalone display server and compositor replacement.
+- `docs/MASTER_REVERSE_ENGINEERING_INDEX.md`: Master reverse engineering cross-reference index tying all components to Ghidra decompilation notes and live probes.
 - `Tests/`: Unit, integration, and stress test suites under Swift 6 strict concurrency.

@@ -802,3 +802,22 @@ To match the tactile responsiveness of native macOS, OmniWM must adopt the verif
 - **Spring Stiffness ($k$):** $1000.0$
 - **Spring Damping Ratio ($\zeta$):** $1.0$ (Critically Damped)
 - **Settlement Duration:** $291.2 \text{ ms}$
+
+---
+
+## 9. CoreGraphics Dynamic Re-Export Architecture & Entitlement Gating Reality
+
+A critical architectural clarification must be established regarding the availability of low-level CGS spaces APIs on modern macOS (macOS 13 Ventura through macOS 15 Sequoia / Darwin 27.x):
+
+### 9.1 Refutation of the "Symbol Removal" Misconception
+Previous open-source window manager investigations asserted that direct CGS space management functions (`CGSSpaceCreate`, `CGSSpaceDestroy`, `CGSAddWindowsToSpaces`, `CGSGetActiveSpace`, `CGSCopyManagedDisplaySpaces`) were stripped or removed from CoreGraphics.
+
+**This assertion is false.**
+Binary inspection of `/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics` reveals a Mach-O `LC_REEXPORT_DYLIB` load command pointing directly to `/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight`. Through this mechanism, CoreGraphics dynamically re-exports **911 CGS and SLS symbols**. All CGS space APIs remain fully present, linkable, and resolvable via `dlsym(RTLD_DEFAULT)`.
+
+### 9.2 The True Barrier: Server-Side Entitlement Gating
+The runtime failures observed by unentitled processes (`kCGErrorCannotComplete` / 1002) are produced by server-side security checks inside WindowServer (`CGXServices` Subsystem 30000) and Dock (`com.apple.dock.server` Subsystem 96500). The display server verifies caller audit tokens against:
+1. `com.apple.private.dock.spaces` (authorized space mutation entitlement)
+2. `com.apple.private.skylight.universal-owner` (activates bit 25 / `0x02000000` on `CGXConnection->flags` at offset `0x88`)
+
+Because OmniBlack runs as an entitled Universal Owner, it possesses complete, unrestricted authority to invoke these re-exported CGS space routines directly or batch them atomically via `SLSTransaction` command streams. For an exhaustive breakdown and disassembly callgraphs, see `docs/macosspacesrev/03_SPACE_API_EVOLUTION.md`.

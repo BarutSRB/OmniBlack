@@ -1,0 +1,30 @@
+===========================================================================
+  OmniBlack Empirical Probe: Native AppKit Geometry Negotiation
+  Host: macOS 27.2 ARM64e | Constraints, MinSize Clamping & WS Correlation
+===========================================================================
+
+===========================================================================
+  1. AppKit Internal Geometry Clamping (-[NSWindow _confirmSize:force:])
+===========================================================================
+[+] Instantiated NSWindow: minSize=(400.0x300.0), maxSize=(1000.0x800.0)
+[+] Method _confirmSize:force: resolved at IMP address: 0x18c715124
+[+] Testing underflow size: (150.0 x 100.0) with force=False...
+[+] Post-negotiation dimensions: (400.0 x 300.0)
+[PASS] Underflow dimensions strictly clamped to [NSWindow minSize].
+[+] Testing overflow size: (1600.0 x 1200.0) with force=False...
+[+] Post-negotiation dimensions: (1000.0 x 800.0)
+[PASS] Overflow dimensions strictly clamped to [NSWindow maxSize].
+[PASS] Valid in-bounds dimensions preserved without modification.
+[+] Configured resize increments: 25.0 x 25.0
+[PASS] Resize increments step configuration verified.
+
+===========================================================================
+  2. WindowServer Presentation Bounds & Coordinate Correlation
+===========================================================================
+[+] Allocated Test NSWindow: wid=17703
+[+] CGWindowListCopyWindowInfo returned: 0 entries
+[PASS] Test window destroyed cleanly.
+
+===========================================================================
+  NATIVE GEOMETRY PROBE SUMMARY: ALL CHECKS PASSED (CODE 0)
+===========================================================================

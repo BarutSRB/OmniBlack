@@ -1,0 +1,5029 @@
+{
+  "WindowManager_macOS.AppDelegate": {
+    "raw_name": "_TtC19WindowManager_macOS11AppDelegate",
+    "ivars": [
+      "environment",
+      "windowServerConnection",
+      "workspaceModelController",
+      "workspaceLayoutController",
+      "preferencesController",
+      "exposePreferencesController",
+      "displayLinkSynchorizedCommitManager",
+      "accessibilityExportController",
+      "systemGestureDiagnosticsController",
+      "heartbeat",
+      "hotKeysKeyRepeatTimer",
+      "adminXPCListener",
+      "layoutControlHolder",
+      "remoteTransitionCoordinatorHolder",
+      "connectionsToDraggableOverlaySessions",
+      "connectionsToModalRevealAssertionIDs",
+      "exposeDisableAssertionIDsForConnection",
+      "systemGestureDisableAssertionIDsForConnection",
+      "lifecyclePolicy",
+      "cancellables",
+      "stageManagerOnboardingAppURL",
+      "environment",
+      "windowServerConnection",
+      "workspaceModelController",
+      "workspaceLayoutController",
+      "preferencesController",
+      "exposePreferencesController",
+      "displayLinkSynchorizedCommitManager",
+      "accessibilityExportController",
+      "systemGestureDiagnosticsController",
+      "heartbeat",
+      "hotKeysKeyRepeatTimer",
+      "adminXPCListener",
+      "layoutControlHolder",
+      "remoteTransitionCoordinatorHolder",
+      "connectionsToDraggableOverlaySessions",
+      "connectionsToModalRevealAssertionIDs",
+      "exposeDisableAssertionIDsForConnection",
+      "systemGestureDisableAssertionIDsForConnection",
+      "lifecyclePolicy",
+      "cancellables",
+      "stageManagerOnboardingAppURL"
+    ]
+  },
+  "WindowManager_macOS.SystemGestureDiagnosticsController": {
+    "raw_name": "_TtC19WindowManager_macOS34SystemGestureDiagnosticsController",
+    "ivars": [
+      "systemGestureManager",
+      "systemGestureManager"
+    ]
+  },
+  "WindowManager_macOS.(ResourceBundleClass in _12A107333B850D9E8CADFC5ABBB9B494)": {
+    "raw_name": "_TtC19WindowManager_macOSP33_12A107333B850D9E8CADFC5ABBB9B49419ResourceBundleClass",
+    "ivars": []
+  },
+  "_DiagnosticsHandler": {
+    "raw_name": "_DiagnosticsHandler",
+    "ivars": [
+      "_handle",
+      "_provider",
+      "_signal",
+      "_path",
+      "_title",
+      "_handle",
+      "_provider",
+      "_signal",
+      "_path",
+      "_title"
+    ]
+  },
+  "WMSpaceWindowManager": {
+    "raw_name": "WMSpaceWindowManager",
+    "ivars": [
+      "_delegate",
+      "_manager",
+      "_connectionID",
+      "delegate",
+      "hash",
+      "superclass",
+      "description",
+      "debugDescription",
+      "_delegate",
+      "_manager",
+      "_connectionID",
+      "delegate",
+      "hash",
+      "superclass",
+      "description",
+      "debugDescription"
+    ]
+  },
+  "WMWindowManagerDragContext": {
+    "raw_name": "WMWindowManagerDragContext",
+    "ivars": [
+      "_isMouseDrag",
+      "_windowID",
+      "_timestamp",
+      "_accessibilityState",
+      "_mouseLocation",
+      "_mouseVelocity",
+      "_dragOffset",
+      "_proposedWindowOrigin",
+      "windowID",
+      "mouseLocation",
+      "mouseVelocity",
+      "dragOffset",
+      "timestamp",
+      "proposedWindowOrigin",
+      "accessibilityState",
+      "isMouseDrag",
+      "_isMouseDrag",
+      "_windowID",
+      "_timestamp",
+      "_accessibilityState",
+      "_mouseLocation",
+      "_mouseVelocity",
+      "_dragOffset",
+      "_proposedWindowOrigin",
+      "windowID",
+      "mouseLocation",
+      "mouseVelocity",
+      "dragOffset",
+      "timestamp",
+      "proposedWindowOrigin",
+      "accessibilityState",
+      "isMouseDrag"
+    ]
+  },
+  "WMSpaceWindowManagerTiledSpace": {
+    "raw_name": "WMSpaceWindowManagerTiledSpace",
+    "ivars": [
+      "_windowID",
+      "_spaceID",
+      "_rect",
+      "spaceID",
+      "rect",
+      "windowID",
+      "_windowID",
+      "_spaceID",
+      "_rect",
+      "spaceID",
+      "rect",
+      "windowID"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController": {
+    "raw_name": "_TtC18WindowManagerAgent29AccessibilityExportController",
+    "ivars": [
+      "runloop",
+      "accessibilityState",
+      "delegate",
+      "exportedApplication",
+      "runloop",
+      "accessibilityState",
+      "delegate",
+      "exportedApplication"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedApplication in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5919ExportedApplication",
+    "ivars": [
+      "delegate",
+      "accessibilityState",
+      "spaceIDToExportedStageManagerSpace",
+      "displayIDToExportedDisplay",
+      "displayIDToExportedAppExposeDisplay",
+      "accessibleChildren",
+      "accessibleFocusedUI",
+      "delegate",
+      "accessibilityState",
+      "spaceIDToExportedStageManagerSpace",
+      "displayIDToExportedDisplay",
+      "displayIDToExportedAppExposeDisplay",
+      "accessibleChildren",
+      "accessibleFocusedUI"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedStageManagerSpace in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5925ExportedStageManagerSpace",
+    "ivars": [
+      "squeegeeSpace",
+      "parentApplication",
+      "exportedStrip",
+      "accessibleIdentity",
+      "accessibleParent",
+      "accessibleFocused",
+      "accessibleFrame",
+      "squeegeeSpace",
+      "parentApplication",
+      "exportedStrip",
+      "accessibleIdentity",
+      "accessibleParent",
+      "accessibleFocused",
+      "accessibleFrame"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedStageManagerStrip in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5925ExportedStageManagerStrip",
+    "ivars": [
+      "squeegeeStrip",
+      "parentSpace",
+      "pileIDToExportedStageManagerPile",
+      "accessibleIdentity",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleSelectedChildren",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame",
+      "accessibleOrientation",
+      "squeegeeStrip",
+      "parentSpace",
+      "pileIDToExportedStageManagerPile",
+      "accessibleIdentity",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleSelectedChildren",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame",
+      "accessibleOrientation"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedStageManagerPile in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5924ExportedStageManagerPile",
+    "ivars": [
+      "squeegeePile",
+      "parentStrip",
+      "accessibleIdentity",
+      "accessibleTitle",
+      "accessibleParent",
+      "accessibleTopLevelUI",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame",
+      "accessibleDescription",
+      "squeegeePile",
+      "parentStrip",
+      "accessibleIdentity",
+      "accessibleTitle",
+      "accessibleParent",
+      "accessibleTopLevelUI",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame",
+      "accessibleDescription"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedMissionControlDisplay in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5929ExportedMissionControlDisplay",
+    "ivars": [
+      "display",
+      "parentApplication",
+      "exportedSpacesBar",
+      "widToExportedWindow",
+      "accessibleIdentity",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleFocused",
+      "accessibleFrame",
+      "display",
+      "parentApplication",
+      "exportedSpacesBar",
+      "widToExportedWindow",
+      "accessibleIdentity",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleFocused",
+      "accessibleFrame"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedMissionControlWindow in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5928ExportedMissionControlWindow",
+    "ivars": [
+      "window",
+      "parentDisplay",
+      "accessibleIdentity",
+      "accessibleTitle",
+      "accessibleDescription",
+      "accessibleParent",
+      "accessibleTopLevelUI",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame",
+      "window",
+      "parentDisplay",
+      "accessibleIdentity",
+      "accessibleTitle",
+      "accessibleDescription",
+      "accessibleParent",
+      "accessibleTopLevelUI",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedMissionControlSpacesBar in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5931ExportedMissionControlSpacesBar",
+    "ivars": [
+      "spacesBar",
+      "parentDisplay",
+      "exportedSpacesList",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleFocused",
+      "accessibleFrame",
+      "spacesBar",
+      "parentDisplay",
+      "exportedSpacesList",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleFocused",
+      "accessibleFrame"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedMissionControlSpacesList in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5932ExportedMissionControlSpacesList",
+    "ivars": [
+      "spacesBar",
+      "parentSpacesBar",
+      "spaceIDToExportedSpace",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleSelectedChildren",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame",
+      "spacesBar",
+      "parentSpacesBar",
+      "spaceIDToExportedSpace",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleSelectedChildren",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedMissionControlSpace in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5927ExportedMissionControlSpace",
+    "ivars": [
+      "space",
+      "parentList",
+      "accessibleIdentity",
+      "accessibleTitle",
+      "accessibleParent",
+      "accessibleTopLevelUI",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame",
+      "space",
+      "parentList",
+      "accessibleIdentity",
+      "accessibleTitle",
+      "accessibleParent",
+      "accessibleTopLevelUI",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedMissionControlAddSpaceButton in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5936ExportedMissionControlAddSpaceButton",
+    "ivars": [
+      "spacesBar",
+      "parentSpacesBar",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "spacesBar",
+      "parentSpacesBar",
+      "accessibleEnabled",
+      "accessibleFocused"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedAppExposeDisplay in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5924ExportedAppExposeDisplay",
+    "ivars": [
+      "display",
+      "parentApplication",
+      "widToExportedWindow",
+      "accessibleIdentity",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleFocused",
+      "accessibleFrame",
+      "display",
+      "parentApplication",
+      "widToExportedWindow",
+      "accessibleIdentity",
+      "accessibleParent",
+      "accessibleChildren",
+      "accessibleFocused",
+      "accessibleFrame"
+    ]
+  },
+  "WindowManagerAgent.AccessibilityExportController.(ExportedAppExposeWindow in _E08E3C6670A5DCC1CD48D5192E86BC59)": {
+    "raw_name": "_TtCC18WindowManagerAgent29AccessibilityExportControllerP33_E08E3C6670A5DCC1CD48D5192E86BC5923ExportedAppExposeWindow",
+    "ivars": [
+      "window",
+      "parentDisplay",
+      "accessibleIdentity",
+      "accessibleTitle",
+      "accessibleDescription",
+      "accessibleParent",
+      "accessibleTopLevelUI",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame",
+      "window",
+      "parentDisplay",
+      "accessibleIdentity",
+      "accessibleTitle",
+      "accessibleDescription",
+      "accessibleParent",
+      "accessibleTopLevelUI",
+      "accessibleEnabled",
+      "accessibleFocused",
+      "accessibleFrame"
+    ]
+  },
+  "WindowManagerAgent.AnimationContext": {
+    "raw_name": "_TtC18WindowManagerAgent16AnimationContext",
+    "ivars": [
+      "animations",
+      "generations",
+      "enclosingInstance",
+      "dirtyKeys",
+      "animations",
+      "generations",
+      "enclosingInstance",
+      "dirtyKeys"
+    ]
+  },
+  "WindowManagerAgent.AnimationContext.(Generation in _BA5AE5F374FA51CBCA60D515B8A048A7)": {
+    "raw_name": "_TtCC18WindowManagerAgent16AnimationContextP33_BA5AE5F374FA51CBCA60D515B8A048A710Generation",
+    "ivars": [
+      "animationGroup",
+      "finalized",
+      "keys",
+      "animationGroup",
+      "finalized",
+      "keys"
+    ]
+  },
+  "WindowManagerAgent.AnimationGroup": {
+    "raw_name": "_TtC18WindowManagerAgent14AnimationGroup",
+    "ivars": [
+      "animations",
+      "state",
+      "animations",
+      "state"
+    ]
+  },
+  "WindowManagerAgent.Animator": {
+    "raw_name": "_TtC18WindowManagerAgent8Animator",
+    "ivars": [
+      "animatingObjects",
+      "observers",
+      "updatedObjects",
+      "animationSpeed",
+      "animatingObjects",
+      "observers",
+      "updatedObjects",
+      "animationSpeed"
+    ]
+  },
+  "WindowManagerAgent.SpringBehavior": {
+    "raw_name": "_TtC18WindowManagerAgent14SpringBehavior",
+    "ivars": [
+      "dampingRatio",
+      "response",
+      "tension",
+      "friction",
+      "settlingDuration",
+      "dampingRatio",
+      "response",
+      "tension",
+      "friction",
+      "settlingDuration"
+    ]
+  },
+  "WindowManagerAgent.AppInfoCache": {
+    "raw_name": "_TtC18WindowManagerAgent12AppInfoCache",
+    "ivars": [
+      "appInfoProvider",
+      "cacheEntries",
+      "liveEntries",
+      "appInfoProvider",
+      "cacheEntries",
+      "liveEntries"
+    ]
+  },
+  "WindowManagerAgent.AppKitApplicationConnection": {
+    "raw_name": "_TtC18WindowManagerAgent27AppKitApplicationConnection",
+    "ivars": [
+      "bsConnection",
+      "bsConnectionQueue",
+      "cachedHasStubsEntitlement",
+      "cachedHasDesktopWindowOwnerEntitlement",
+      "_description",
+      "_processIdentifier",
+      "_processSerialNumber",
+      "cgWindowValidator",
+      "appInfoCache",
+      "mainQueueState",
+      "xpcConnectionQueueState",
+      "delegate",
+      "agentWindowPropertiesList",
+      "description",
+      "bsConnection",
+      "bsConnectionQueue",
+      "cachedHasStubsEntitlement",
+      "cachedHasDesktopWindowOwnerEntitlement",
+      "_description",
+      "_processIdentifier",
+      "_processSerialNumber",
+      "cgWindowValidator",
+      "appInfoCache",
+      "mainQueueState",
+      "xpcConnectionQueueState",
+      "delegate",
+      "agentWindowPropertiesList",
+      "description"
+    ]
+  },
+  "WindowManagerAgent.AppKitApplicationConnectionManager": {
+    "raw_name": "_TtC18WindowManagerAgent34AppKitApplicationConnectionManager",
+    "ivars": [
+      "connectionListener",
+      "listenerQueue",
+      "activeConnections",
+      "stages",
+      "displayChangeSeed",
+      "delegate",
+      "connectionListener",
+      "listenerQueue",
+      "activeConnections",
+      "stages",
+      "displayChangeSeed",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.CGWindowValidator": {
+    "raw_name": "_TtC18WindowManagerAgent17CGWindowValidator",
+    "ivars": [
+      "allowNegativeCache",
+      "cachedPresenters",
+      "cachedWindows",
+      "cid",
+      "tags",
+      "target",
+      "allowNegativeCache",
+      "cachedPresenters",
+      "cachedWindows",
+      "cid",
+      "tags",
+      "target"
+    ]
+  },
+  "WindowManagerAgent.BundleImageCache": {
+    "raw_name": "_TtC18WindowManagerAgent16BundleImageCache",
+    "ivars": [
+      "cacheKeyToLoadedValueLock",
+      "cacheKeyToLoadedValueLock"
+    ]
+  },
+  "WindowManagerAgent.DefaultBundleImageProvider": {
+    "raw_name": "_TtC18WindowManagerAgent26DefaultBundleImageProvider",
+    "ivars": [
+      "traitEnvironment",
+      "imageHandler",
+      "source",
+      "cache",
+      "isActive",
+      "traitEnvironmentSeedLock",
+      "queue",
+      "currentImageResult",
+      "traitEnvironment",
+      "imageHandler",
+      "source",
+      "cache",
+      "isActive",
+      "traitEnvironmentSeedLock",
+      "queue",
+      "currentImageResult"
+    ]
+  },
+  "WindowManagerAgent.DefaultBundleImageProvidingFactory": {
+    "raw_name": "_TtC18WindowManagerAgent34DefaultBundleImageProvidingFactory",
+    "ivars": [
+      "cache",
+      "cache"
+    ]
+  },
+  "WindowManagerAgent.PropertyListTypeEncoder": {
+    "raw_name": "_TtC18WindowManagerAgent23PropertyListTypeEncoder",
+    "ivars": []
+  },
+  "WindowManagerAgent.PropertyListTypeEncoder.(RootEncoder in _F80812D138D3041343A7A452C9D8E3DE)": {
+    "raw_name": "_TtCC18WindowManagerAgent23PropertyListTypeEncoderP33_F80812D138D3041343A7A452C9D8E3DE11RootEncoder",
+    "ivars": [
+      "storage",
+      "storage"
+    ]
+  },
+  "WindowManagerAgent.DesktopWallpaperDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent37DesktopWallpaperDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "desktopWallpaperTracker",
+      "delegate",
+      "contentController",
+      "window",
+      "displayItemID",
+      "desktopWallpaperTracker",
+      "delegate",
+      "contentController",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.DesktopWallpaperTracker": {
+    "raw_name": "_TtC18WindowManagerAgent23DesktopWallpaperTracker",
+    "ivars": [
+      "lockedDesktopWallpaperStates",
+      "delegate",
+      "lockedDesktopWallpaperStates",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.DesktopWallpaperWindow": {
+    "raw_name": "_TtC18WindowManagerAgent22DesktopWallpaperWindow",
+    "ivars": [
+      "layer",
+      "layer"
+    ]
+  },
+  "WindowManagerAgent.DisplayCornerOverlayDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent41DisplayCornerOverlayDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "window",
+      "windowServer",
+      "dedicatedSpaceID",
+      "delegate",
+      "displayItemID",
+      "window",
+      "windowServer",
+      "dedicatedSpaceID",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.DisplayCornerOverlayLayer": {
+    "raw_name": "_TtC18WindowManagerAgent25DisplayCornerOverlayLayer",
+    "ivars": [
+      "cornerSide",
+      "displayCornerRadius",
+      "displayScale",
+      "cornerSide",
+      "displayCornerRadius",
+      "displayScale"
+    ]
+  },
+  "WindowManagerAgent.DisplayCornerOverlayWindow": {
+    "raw_name": "_TtC18WindowManagerAgent26DisplayCornerOverlayWindow",
+    "ivars": [
+      "layer",
+      "layer"
+    ]
+  },
+  "WindowManagerAgent.ExposeShieldDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent33ExposeShieldDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "window",
+      "layer",
+      "eventSource",
+      "frontToBackWindowDisplayItemIDs",
+      "appIconFramesByDisplayItemID",
+      "currentHoverTarget",
+      "hoverGestureID",
+      "dragTarget",
+      "dragGestureID",
+      "dragInitialMouseLocation",
+      "backgroundEventMonitor",
+      "monitorRegionFrame",
+      "currentShieldFrame",
+      "crossDisplayDragMonitor",
+      "delegate",
+      "displayItemID",
+      "window",
+      "layer",
+      "eventSource",
+      "frontToBackWindowDisplayItemIDs",
+      "appIconFramesByDisplayItemID",
+      "currentHoverTarget",
+      "hoverGestureID",
+      "dragTarget",
+      "dragGestureID",
+      "dragInitialMouseLocation",
+      "backgroundEventMonitor",
+      "monitorRegionFrame",
+      "currentShieldFrame",
+      "crossDisplayDragMonitor",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.FullscreenBackdropDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent39FullscreenBackdropDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "window",
+      "delegate",
+      "displayItemID",
+      "window",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.FullscreenBackdropWindow": {
+    "raw_name": "_TtC18WindowManagerAgent24FullscreenBackdropWindow",
+    "ivars": [
+      "layer",
+      "layer"
+    ]
+  },
+  "WindowManagerAgent.LayerProjection": {
+    "raw_name": "_TtC18WindowManagerAgent15LayerProjection",
+    "ivars": [
+      "layer",
+      "projectedGeometry",
+      "layer",
+      "projectedGeometry"
+    ]
+  },
+  "WindowManagerAgent.PluginLayerProjection": {
+    "raw_name": "_TtC18WindowManagerAgent21PluginLayerProjection",
+    "ivars": [
+      "window",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.WindowProjection": {
+    "raw_name": "_TtC18WindowManagerAgent16WindowProjection",
+    "ivars": [
+      "geometryProjection",
+      "contextProvider",
+      "isInvalidated",
+      "visualEffectContext",
+      "window",
+      "lastIntrinsicInfo",
+      "lastHasOriginOverride",
+      "geometryProjection",
+      "contextProvider",
+      "isInvalidated",
+      "visualEffectContext",
+      "window",
+      "lastIntrinsicInfo",
+      "lastHasOriginOverride"
+    ]
+  },
+  "WindowManagerAgent.ShowDesktopOverlayDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent39ShowDesktopOverlayDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "delegate",
+      "window",
+      "revealProjection",
+      "revealProjector",
+      "displayItemID",
+      "delegate",
+      "window",
+      "revealProjection",
+      "revealProjector"
+    ]
+  },
+  "WindowManagerAgent.ShowDesktopOverlayDisplayItemController.(RevealProjection in _B28126D94FE90E92DDEF2AD50AD9BA38)": {
+    "raw_name": "_TtCC18WindowManagerAgent39ShowDesktopOverlayDisplayItemControllerP33_B28126D94FE90E92DDEF2AD50AD9BA3816RevealProjection",
+    "ivars": [
+      "window",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.ShowDesktopOverlayWindow": {
+    "raw_name": "_TtC18WindowManagerAgent24ShowDesktopOverlayWindow",
+    "ivars": [
+      "layer",
+      "layer"
+    ]
+  },
+  "WindowManagerAgent.ShowDesktopOverlayLayer": {
+    "raw_name": "_TtC18WindowManagerAgent23ShowDesktopOverlayLayer",
+    "ivars": [
+      "maskLayer",
+      "revealRect",
+      "reveal",
+      "maskLayer",
+      "revealRect",
+      "reveal"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarPreviewContainerLayer": {
+    "raw_name": "_TtC18WindowManagerAgent30SpacesBarPreviewContainerLayer",
+    "ivars": [
+      "bundleImageProvidingFactory",
+      "windowGestureEnvironment",
+      "contentLayer",
+      "labelLayer",
+      "selectionRingLayer",
+      "selectionBackground",
+      "labelContainerLayer",
+      "selectionBackgroundLightColor",
+      "selectionBackgroundLightFilter",
+      "selectionBackgroundDarkColor",
+      "selectionBackgroundDarkFilter",
+      "closeButtonController",
+      "closeButtonConfiguration",
+      "minimizeButtonConfiguration",
+      "closeButtonStyle",
+      "missionControlStyle",
+      "contentTransition",
+      "allowsTextSelectionBackground",
+      "selectionSize",
+      "bundleImageProvidingFactory",
+      "windowGestureEnvironment",
+      "contentLayer",
+      "labelLayer",
+      "selectionRingLayer",
+      "selectionBackground",
+      "labelContainerLayer",
+      "selectionBackgroundLightColor",
+      "selectionBackgroundLightFilter",
+      "selectionBackgroundDarkColor",
+      "selectionBackgroundDarkFilter",
+      "closeButtonController",
+      "closeButtonConfiguration",
+      "minimizeButtonConfiguration",
+      "closeButtonStyle",
+      "missionControlStyle",
+      "contentTransition",
+      "allowsTextSelectionBackground",
+      "selectionSize"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarPreviewContentLayer": {
+    "raw_name": "_TtC18WindowManagerAgent28SpacesBarPreviewContentLayer",
+    "ivars": [
+      "previewLayer",
+      "pressOverlayLayer",
+      "isPressed",
+      "previewLayer",
+      "pressOverlayLayer",
+      "isPressed"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarPreviewFullscreenDropLayer": {
+    "raw_name": "_TtC18WindowManagerAgent35SpacesBarPreviewFullscreenDropLayer",
+    "ivars": [
+      "contentLayer",
+      "fullscreenDropInfo",
+      "backdropLayer",
+      "effectSpaceBackgroundLayer",
+      "contentBackgroundLayer",
+      "bundleImageProvidingFactory",
+      "bundleImageTraitEnvironment",
+      "systemAppearanceStyle",
+      "addLayerController",
+      "blur",
+      "contentLayer",
+      "fullscreenDropInfo",
+      "backdropLayer",
+      "effectSpaceBackgroundLayer",
+      "contentBackgroundLayer",
+      "bundleImageProvidingFactory",
+      "bundleImageTraitEnvironment",
+      "systemAppearanceStyle",
+      "addLayerController",
+      "blur"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarPreviewWindow": {
+    "raw_name": "_TtC18WindowManagerAgent22SpacesBarPreviewWindow",
+    "ivars": [
+      "contentLayer",
+      "contentLayer"
+    ]
+  },
+  "WindowManagerAgent.ShieldDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent27ShieldDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "window",
+      "layer",
+      "delegate",
+      "displayItemID",
+      "window",
+      "layer",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarAddSpaceButtonDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent44SpacesBarAddSpaceButtonDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "layerController",
+      "visualPropertyProjector",
+      "gestureInteraction",
+      "delegate",
+      "displayItemID",
+      "layerController",
+      "visualPropertyProjector",
+      "gestureInteraction",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarAddSpaceButtonLayerController": {
+    "raw_name": "_TtC18WindowManagerAgent38SpacesBarAddSpaceButtonLayerController",
+    "ivars": [
+      "layer",
+      "imageLayer",
+      "spacesBarSpacePlusImageProvider",
+      "configuration",
+      "imageFrame",
+      "layer",
+      "imageLayer",
+      "spacesBarSpacePlusImageProvider",
+      "configuration",
+      "imageFrame"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarButtonLayerController": {
+    "raw_name": "_TtC18WindowManagerAgent30SpacesBarButtonLayerController",
+    "ivars": [
+      "layer",
+      "imageLayer",
+      "defaultImageProvider",
+      "pressedImageProvider",
+      "configuration",
+      "buttonConfiguration",
+      "imageSize",
+      "bundleImageProvidingFactory",
+      "layer",
+      "imageLayer",
+      "defaultImageProvider",
+      "pressedImageProvider",
+      "configuration",
+      "buttonConfiguration",
+      "imageSize",
+      "bundleImageProvidingFactory"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent30SpacesBarDisplayItemController",
+    "ivars": [
+      "delegate",
+      "displayItemID",
+      "window",
+      "layerController",
+      "visualPropertyProjector",
+      "bundleImageProvider",
+      "previewIDToController",
+      "addSpaceButtonDisplayItemController",
+      "addSpacePreviewDisplayItemController",
+      "windowServer",
+      "windowGestureEnvironment",
+      "bundleImageProvidingFactory",
+      "barVisibleContentHeight",
+      "delegate",
+      "displayItemID",
+      "window",
+      "layerController",
+      "visualPropertyProjector",
+      "bundleImageProvider",
+      "previewIDToController",
+      "addSpaceButtonDisplayItemController",
+      "addSpacePreviewDisplayItemController",
+      "windowServer",
+      "windowGestureEnvironment",
+      "bundleImageProvidingFactory",
+      "barVisibleContentHeight"
+    ]
+  },
+  "WindowManagerAgent.(SpacesBarWindow in _31A69C8815DC8FD44124239EA978149F)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_31A69C8815DC8FD44124239EA978149F15SpacesBarWindow",
+    "ivars": [
+      "layer",
+      "layer"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarInteractionHandler": {
+    "raw_name": "_TtC18WindowManagerAgent27SpacesBarInteractionHandler",
+    "ivars": [
+      "layer",
+      "gestureInteraction",
+      "displayItemID",
+      "delegate",
+      "layer",
+      "gestureInteraction",
+      "displayItemID",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarLayerController": {
+    "raw_name": "_TtC18WindowManagerAgent24SpacesBarLayerController",
+    "ivars": [
+      "layer",
+      "materialLayer",
+      "shadowLayer",
+      "materialConfiguration",
+      "shadowImage",
+      "previewLayers",
+      "addSpaceButtonLayer",
+      "addSpacePreviewLayer",
+      "showAddSpacePreviewPressHighlight",
+      "shadowOpacity",
+      "addSpacePreviewPressOverlayLayer",
+      "layer",
+      "materialLayer",
+      "shadowLayer",
+      "materialConfiguration",
+      "shadowImage",
+      "previewLayers",
+      "addSpaceButtonLayer",
+      "addSpacePreviewLayer",
+      "showAddSpacePreviewPressHighlight",
+      "shadowOpacity",
+      "addSpacePreviewPressOverlayLayer"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarPreviewDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent37SpacesBarPreviewDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "windowServer",
+      "windowGestureEnvironment",
+      "bundleImageProvidingFactory",
+      "contentLayer",
+      "initialWindowPosition",
+      "contentTransitionProjection",
+      "visualPropertyProjector",
+      "windowState",
+      "closeButtonInteractionHandler",
+      "previewInteractionHandler",
+      "labelInteractionHandler",
+      "clipShape",
+      "delegate",
+      "displayItemIDToController",
+      "displayItemID",
+      "windowServer",
+      "windowGestureEnvironment",
+      "bundleImageProvidingFactory",
+      "contentLayer",
+      "initialWindowPosition",
+      "contentTransitionProjection",
+      "visualPropertyProjector",
+      "windowState",
+      "closeButtonInteractionHandler",
+      "previewInteractionHandler",
+      "labelInteractionHandler",
+      "clipShape",
+      "delegate",
+      "displayItemIDToController"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarPreviewDisplayItemController.WindowState": {
+    "raw_name": "_TtCC18WindowManagerAgent37SpacesBarPreviewDisplayItemController11WindowState",
+    "ivars": [
+      "window",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.SpacesBarPreviewDisplayItemController.(ContentTransitionProjection in _E7A7D947825EB57015CA72960611212E)": {
+    "raw_name": "_TtCC18WindowManagerAgent37SpacesBarPreviewDisplayItemControllerP33_E7A7D947825EB57015CA72960611212E27ContentTransitionProjection",
+    "ivars": [
+      "containerLayer",
+      "containerLayer"
+    ]
+  },
+  "WindowManagerAgent.WallpaperDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent30WallpaperDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "layer",
+      "delegate",
+      "desiredEvents",
+      "visualPropertyProjector",
+      "contentController",
+      "displayItem",
+      "displayItemID",
+      "layer",
+      "delegate",
+      "desiredEvents",
+      "visualPropertyProjector",
+      "contentController",
+      "displayItem"
+    ]
+  },
+  "WindowManagerAgent.WallpaperLayerContentController": {
+    "raw_name": "_TtC18WindowManagerAgent31WallpaperLayerContentController",
+    "ivars": [
+      "updateHandler",
+      "configuration",
+      "wallpaperSeedLock",
+      "queue",
+      "wallpaperAssertionStateLock",
+      "updateHandler",
+      "configuration",
+      "wallpaperSeedLock",
+      "queue",
+      "wallpaperAssertionStateLock"
+    ]
+  },
+  "WindowManagerAgent.WindowPluginLayerDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent38WindowPluginLayerDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "layer",
+      "delegate",
+      "gestureInteraction",
+      "visualPropertyProjector",
+      "windowProjectionGroup",
+      "displayItemID",
+      "layer",
+      "delegate",
+      "gestureInteraction",
+      "visualPropertyProjector",
+      "windowProjectionGroup"
+    ]
+  },
+  "WindowManagerAgent.TilingHandleDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent33TilingHandleDisplayItemController",
+    "ivars": [
+      "delegate",
+      "displayItemID",
+      "window",
+      "delegate",
+      "displayItemID",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.(TilingHandleContainerLayer in _0F0AF6391F26E96EFA0B4CD1BC3EE2B6)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_0F0AF6391F26E96EFA0B4CD1BC3EE2B626TilingHandleContainerLayer",
+    "ivars": []
+  },
+  "WindowManagerAgent.(TilingHandleWindow in _0F0AF6391F26E96EFA0B4CD1BC3EE2B6)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_0F0AF6391F26E96EFA0B4CD1BC3EE2B618TilingHandleWindow",
+    "ivars": [
+      "layer",
+      "alphaProjector",
+      "alphaProjection",
+      "layer",
+      "alphaProjector",
+      "alphaProjection"
+    ]
+  },
+  "WindowManagerAgent.TilingHandleLayer": {
+    "raw_name": "_TtC18WindowManagerAgent17TilingHandleLayer",
+    "ivars": [
+      "inset",
+      "materialConfiguration",
+      "materialLayer",
+      "inset",
+      "materialConfiguration",
+      "materialLayer"
+    ]
+  },
+  "WindowManagerAgent.TilingOverlayDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent34TilingOverlayDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "window",
+      "delegate",
+      "displayItemID",
+      "window",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.TilingOverlayLayer": {
+    "raw_name": "_TtC18WindowManagerAgent18TilingOverlayLayer",
+    "ivars": [
+      "configuration",
+      "sublayer",
+      "configuration",
+      "sublayer"
+    ]
+  },
+  "WindowManagerAgent.TilingOverlayWindow": {
+    "raw_name": "_TtC18WindowManagerAgent19TilingOverlayWindow",
+    "ivars": [
+      "layer",
+      "layer"
+    ]
+  },
+  "WindowManagerAgent.AppIconDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent28AppIconDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "window",
+      "windowCache",
+      "icon",
+      "lastReservedIconSize",
+      "lastAppliedTitle",
+      "labelOpacity",
+      "iconScale",
+      "iconManager",
+      "iconSubscription",
+      "iconRequest",
+      "delegate",
+      "displayItemID",
+      "window",
+      "windowCache",
+      "icon",
+      "lastReservedIconSize",
+      "lastAppliedTitle",
+      "labelOpacity",
+      "iconScale",
+      "iconManager",
+      "iconSubscription",
+      "iconRequest",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.AppIconWindow": {
+    "raw_name": "_TtC18WindowManagerAgent13AppIconWindow",
+    "ivars": [
+      "layer",
+      "iconLayer",
+      "labelLayer",
+      "targetFontSize",
+      "title",
+      "boxSize",
+      "reservedIconSize",
+      "cachedTextSize",
+      "lastRenderedTitle",
+      "lastRenderedScale",
+      "lastIconRenderSize",
+      "lastLabelOpacity",
+      "iconBodyFrame",
+      "labelHitFrame",
+      "appliedHitRegion",
+      "labelHitOpacityThreshold",
+      "hitRegion",
+      "layer",
+      "iconLayer",
+      "labelLayer",
+      "targetFontSize",
+      "title",
+      "boxSize",
+      "reservedIconSize",
+      "cachedTextSize",
+      "lastRenderedTitle",
+      "lastRenderedScale",
+      "lastIconRenderSize",
+      "lastLabelOpacity",
+      "iconBodyFrame",
+      "labelHitFrame",
+      "appliedHitRegion",
+      "labelHitOpacityThreshold",
+      "hitRegion"
+    ]
+  },
+  "WindowManagerAgent.AppIconWindowCache": {
+    "raw_name": "_TtC18WindowManagerAgent18AppIconWindowCache",
+    "ivars": [
+      "freelist",
+      "outstanding",
+      "target",
+      "didWarnAtCeiling",
+      "windowServer",
+      "windowGestureEnvironment",
+      "freelist",
+      "outstanding",
+      "target",
+      "didWarnAtCeiling",
+      "windowServer",
+      "windowGestureEnvironment"
+    ]
+  },
+  "WindowManagerAgent.CustomLayerBackedWindow": {
+    "raw_name": "_TtC18WindowManagerAgent23CustomLayerBackedWindow",
+    "ivars": [
+      "context",
+      "layerProjection",
+      "contextProvider",
+      "debugOverlay",
+      "context",
+      "layerProjection",
+      "contextProvider",
+      "debugOverlay"
+    ]
+  },
+  "WindowManagerAgent.CustomWindow": {
+    "raw_name": "_TtC18WindowManagerAgent12CustomWindow",
+    "ivars": [
+      "delegate",
+      "visualPropertyProjector",
+      "window",
+      "windowGestureInteraction",
+      "windowProjection",
+      "enabledGestureTypes",
+      "delegate",
+      "visualPropertyProjector",
+      "window",
+      "windowGestureInteraction",
+      "windowProjection",
+      "enabledGestureTypes"
+    ]
+  },
+  "WindowManagerAgent.DebugOverlayLayer": {
+    "raw_name": "_TtC18WindowManagerAgent17DebugOverlayLayer",
+    "ivars": [
+      "label",
+      "border",
+      "borderSize",
+      "windowID",
+      "cornerRadius",
+      "label",
+      "border",
+      "borderSize",
+      "windowID",
+      "cornerRadius"
+    ]
+  },
+  "WindowManagerAgent.DisplayEnvironment": {
+    "raw_name": "_TtC18WindowManagerAgent18DisplayEnvironment",
+    "ivars": [
+      "display",
+      "accessibilityInfo",
+      "animator",
+      "supportedFeatures",
+      "systemAppearance",
+      "layoutDirection",
+      "locale",
+      "mitigatedIconAppearance",
+      "display",
+      "accessibilityInfo",
+      "animator",
+      "supportedFeatures",
+      "systemAppearance",
+      "layoutDirection",
+      "locale",
+      "mitigatedIconAppearance"
+    ]
+  },
+  "WindowManagerAgent.DisplayItemUpdateContext": {
+    "raw_name": "_TtC18WindowManagerAgent24DisplayItemUpdateContext",
+    "ivars": [
+      "animationGroup",
+      "displayEnvironment",
+      "windowServer",
+      "workspaceModel",
+      "animationGroup",
+      "displayEnvironment",
+      "windowServer",
+      "workspaceModel"
+    ]
+  },
+  "WindowManagerAgent.HitTestBlockingOverlayWindow": {
+    "raw_name": "_TtC18WindowManagerAgent28HitTestBlockingOverlayWindow",
+    "ivars": []
+  },
+  "WindowManagerAgent.HitTestBlockingOverlayCache": {
+    "raw_name": "_TtC18WindowManagerAgent27HitTestBlockingOverlayCache",
+    "ivars": [
+      "freelist",
+      "windowServer",
+      "windowGestureEnvironment",
+      "freelist",
+      "windowServer",
+      "windowGestureEnvironment"
+    ]
+  },
+  "WindowManagerAgent.LabelDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent26LabelDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "window",
+      "labelScale",
+      "labelSpecification",
+      "labelText",
+      "delegate",
+      "displayItemID",
+      "window",
+      "labelScale",
+      "labelSpecification",
+      "labelText",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.LabelWindow": {
+    "raw_name": "_TtC18WindowManagerAgent11LabelWindow",
+    "ivars": [
+      "layer",
+      "layer"
+    ]
+  },
+  "WindowManagerAgent.MaterialLabelDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent34MaterialLabelDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "window",
+      "labelScale",
+      "labelText",
+      "delegate",
+      "displayItemID",
+      "window",
+      "labelScale",
+      "labelText",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.MaterialLabelWindow": {
+    "raw_name": "_TtC18WindowManagerAgent19MaterialLabelWindow",
+    "ivars": [
+      "layer",
+      "label",
+      "labelBackground",
+      "layer",
+      "label",
+      "labelBackground"
+    ]
+  },
+  "WindowManagerAgent.OverlayDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent28OverlayDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "window",
+      "delegate",
+      "displayItemID",
+      "window",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.(EventShieldWindow in _735C33AE0BE1F370EB6A097309D54198)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_735C33AE0BE1F370EB6A097309D5419817EventShieldWindow",
+    "ivars": []
+  },
+  "WindowManagerAgent.(FontCache in _E1DAFFB28C54DBA048A901DE3B009822)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_E1DAFFB28C54DBA048A901DE3B0098229FontCache",
+    "ivars": [
+      "cache",
+      "cache"
+    ]
+  },
+  "WindowManagerAgent.TextLayer": {
+    "raw_name": "_TtC18WindowManagerAgent9TextLayer",
+    "ivars": [
+      "cachedPreferredSize",
+      "cachedInputs",
+      "cachedPreferredSize",
+      "cachedInputs"
+    ]
+  },
+  "WindowManagerAgent.VisualEffectContext": {
+    "raw_name": "_TtC18WindowManagerAgent19VisualEffectContext",
+    "ivars": [
+      "contextProvider",
+      "context",
+      "layer",
+      "effectsLayer",
+      "chameleonLayer",
+      "chameleonMaskLayer",
+      "dimmingLayer",
+      "tiltShadingLayer",
+      "tintColorLayer",
+      "overWindowDimmingLayer",
+      "requiresCompositingGroup",
+      "visualEffectProperties",
+      "contextProvider",
+      "context",
+      "layer",
+      "effectsLayer",
+      "chameleonLayer",
+      "chameleonMaskLayer",
+      "dimmingLayer",
+      "tiltShadingLayer",
+      "tintColorLayer",
+      "overWindowDimmingLayer",
+      "requiresCompositingGroup",
+      "visualEffectProperties"
+    ]
+  },
+  "WindowManagerAgent.AnimatedVisualProperties": {
+    "raw_name": "_TtC18WindowManagerAgent24AnimatedVisualProperties",
+    "ivars": [
+      "animationContext",
+      "animator",
+      "lazyDescription",
+      "wrappedValue",
+      "animationContext",
+      "animator",
+      "lazyDescription",
+      "wrappedValue"
+    ]
+  },
+  "WindowManagerAgent.VisualPropertyProjector": {
+    "raw_name": "_TtC18WindowManagerAgent23VisualPropertyProjector",
+    "ivars": [
+      "target",
+      "subordinateTargets",
+      "visibilityDidChangeHandler",
+      "isVisible",
+      "animatedProperties",
+      "displayEnvironment",
+      "lastIntrinsicInputs",
+      "forceFullEmission",
+      "target",
+      "subordinateTargets",
+      "visibilityDidChangeHandler",
+      "isVisible",
+      "animatedProperties",
+      "displayEnvironment",
+      "lastIntrinsicInputs",
+      "forceFullEmission"
+    ]
+  },
+  "WindowManagerAgent.WindowDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent27WindowDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "desiredEvents",
+      "hitTestBlockingOverlayCache",
+      "visualPropertyProjector",
+      "windowGestureInteractionContext",
+      "windowProjectionGroup",
+      "windowServer",
+      "windowGestureEnvironment",
+      "pendingWindowServerProperties",
+      "windowProxies",
+      "activeWindows",
+      "_orderedWindows",
+      "_orderedVisibleWindows",
+      "managedVisibility",
+      "delegate",
+      "displayItem",
+      "context",
+      "overlayItemToOverlayItemController",
+      "windowID",
+      "captureGroup",
+      "displayItemID",
+      "desiredEvents",
+      "hitTestBlockingOverlayCache",
+      "visualPropertyProjector",
+      "windowGestureInteractionContext",
+      "windowProjectionGroup",
+      "windowServer",
+      "windowGestureEnvironment",
+      "pendingWindowServerProperties",
+      "windowProxies",
+      "activeWindows",
+      "_orderedWindows",
+      "_orderedVisibleWindows",
+      "managedVisibility",
+      "delegate",
+      "displayItem",
+      "context",
+      "overlayItemToOverlayItemController",
+      "windowID",
+      "captureGroup"
+    ]
+  },
+  "WindowManagerAgent.WindowExternalOverlayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent35WindowExternalOverlayItemController",
+    "ivars": [
+      "delegate",
+      "windowFrame",
+      "isDraggable",
+      "containerClientFrame",
+      "sourceWindow",
+      "windowProjection",
+      "windowServer",
+      "windowGestureInteraction",
+      "delegate",
+      "windowFrame",
+      "isDraggable",
+      "containerClientFrame",
+      "sourceWindow",
+      "windowProjection",
+      "windowServer",
+      "windowGestureInteraction"
+    ]
+  },
+  "WindowManagerAgent.WindowGestureInteraction": {
+    "raw_name": "_TtC18WindowManagerAgent24WindowGestureInteraction",
+    "ivars": [
+      "enabledGestureTypes",
+      "delegate",
+      "desiredEvents",
+      "environment",
+      "isActive",
+      "clickGestureRecognizer",
+      "hoverGestureRecognizer",
+      "longClickGestureRecognizer",
+      "localDragGestureRecognizer",
+      "serverDragGestureRecognizer",
+      "enabledGestureTypes",
+      "delegate",
+      "desiredEvents",
+      "environment",
+      "isActive",
+      "clickGestureRecognizer",
+      "hoverGestureRecognizer",
+      "longClickGestureRecognizer",
+      "localDragGestureRecognizer",
+      "serverDragGestureRecognizer"
+    ]
+  },
+  "WindowManagerAgent.WindowHighlightOverlayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent36WindowHighlightOverlayItemController",
+    "ivars": [
+      "enabledGestureTypes",
+      "delegate",
+      "window",
+      "enabledGestureTypes",
+      "delegate",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.WindowHighlightOverlayWindow": {
+    "raw_name": "_TtC18WindowManagerAgent28WindowHighlightOverlayWindow",
+    "ivars": [
+      "layer",
+      "isHighlighted",
+      "layer",
+      "isHighlighted"
+    ]
+  },
+  "WindowManagerAgent.WindowHitTestBlockingOverlayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent42WindowHitTestBlockingOverlayItemController",
+    "ivars": [
+      "overlayCache",
+      "windowServer",
+      "enabledGestureTypes",
+      "delegate",
+      "window",
+      "overlayCache",
+      "windowServer",
+      "enabledGestureTypes",
+      "delegate",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.WindowLabelOverlayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent32WindowLabelOverlayItemController",
+    "ivars": [
+      "enabledGestureTypes",
+      "delegate",
+      "window",
+      "enabledGestureTypes",
+      "delegate",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.WindowLabelOverlayWindow": {
+    "raw_name": "_TtC18WindowManagerAgent24WindowLabelOverlayWindow",
+    "ivars": [
+      "layer",
+      "label",
+      "labelBackground",
+      "isShown",
+      "backgroundMargin",
+      "outsetDistance",
+      "layer",
+      "label",
+      "labelBackground",
+      "isShown",
+      "backgroundMargin",
+      "outsetDistance"
+    ]
+  },
+  "WindowManagerAgent.WindowPickingOverlayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent34WindowPickingOverlayItemController",
+    "ivars": [
+      "delegate",
+      "window",
+      "delegate",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.WindowPickingOverlayWindow": {
+    "raw_name": "_TtC18WindowManagerAgent26WindowPickingOverlayWindow",
+    "ivars": [
+      "configuration",
+      "layer",
+      "layoutDirection",
+      "configuration",
+      "layer",
+      "layoutDirection"
+    ]
+  },
+  "WindowManagerAgent.WindowPlaceholderDisplayItemController": {
+    "raw_name": "_TtC18WindowManagerAgent38WindowPlaceholderDisplayItemController",
+    "ivars": [
+      "displayItemID",
+      "_cgWindowIDs",
+      "delegate",
+      "shouldIgnoreHDR",
+      "enabledGestureTypes",
+      "desiredEvents",
+      "displayItemID",
+      "_cgWindowIDs",
+      "delegate",
+      "shouldIgnoreHDR",
+      "enabledGestureTypes",
+      "desiredEvents"
+    ]
+  },
+  "WindowManagerAgent.WrappedCGEvent": {
+    "raw_name": "_TtC18WindowManagerAgent14WrappedCGEvent",
+    "ivars": [
+      "delta",
+      "eventNumber",
+      "location",
+      "velocity",
+      "modifiers",
+      "scrollPhase",
+      "scrollMomentumPhase",
+      "scrollWheelReversed",
+      "timestamp",
+      "trackingNumber",
+      "type",
+      "windowNumber",
+      "clickCount",
+      "gestureData",
+      "keyData",
+      "hotKeyNumber",
+      "systemDefinedSubtype",
+      "digitizerData",
+      "source",
+      "delta",
+      "eventNumber",
+      "location",
+      "velocity",
+      "modifiers",
+      "scrollPhase",
+      "scrollMomentumPhase",
+      "scrollWheelReversed",
+      "timestamp",
+      "trackingNumber",
+      "type",
+      "windowNumber",
+      "clickCount",
+      "gestureData",
+      "keyData",
+      "hotKeyNumber",
+      "systemDefinedSubtype",
+      "digitizerData",
+      "source"
+    ]
+  },
+  "WindowManagerAgent.ExposeLabelUtility": {
+    "raw_name": "_TtC18WindowManagerAgent18ExposeLabelUtility",
+    "ivars": []
+  },
+  "WindowManagerAgent.AppInfo.(Storage in _BD963C3E427E55DC7AEC76421F302075)": {
+    "raw_name": "_TtCV18WindowManagerAgent7AppInfoP33_BD963C3E427E55DC7AEC76421F3020757Storage",
+    "ivars": [
+      "processSerialNumber",
+      "processIdentifier",
+      "bundleIdentifier",
+      "bundleURL",
+      "displayName",
+      "applicationType",
+      "applicationInformationSeed",
+      "behaviorQuirks",
+      "processSerialNumber",
+      "processIdentifier",
+      "bundleIdentifier",
+      "bundleURL",
+      "displayName",
+      "applicationType",
+      "applicationInformationSeed",
+      "behaviorQuirks"
+    ]
+  },
+  "WindowManagerAgent.Display": {
+    "raw_name": "_TtC18WindowManagerAgent7Display",
+    "ivars": [
+      "storage",
+      "storage"
+    ]
+  },
+  "WindowManagerAgent.Window": {
+    "raw_name": "_TtC18WindowManagerAgent6Window",
+    "ivars": [
+      "id",
+      "parentWindow",
+      "persistentID",
+      "processInfo",
+      "properties",
+      "lowerChildWindows",
+      "upperChildWindows",
+      "id",
+      "parentWindow",
+      "persistentID",
+      "processInfo",
+      "properties",
+      "lowerChildWindows",
+      "upperChildWindows"
+    ]
+  },
+  "WindowManagerAgent.(WindowIDTable in _7469D0DA3FE97C4A7D1D958FF9AAA3C4)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_7469D0DA3FE97C4A7D1D958FF9AAA3C413WindowIDTable",
+    "ivars": [
+      "_lock",
+      "_serial",
+      "_map",
+      "_externalRepresentations",
+      "_lock",
+      "_serial",
+      "_map",
+      "_externalRepresentations"
+    ]
+  },
+  "WindowManagerAgent.WindowID": {
+    "raw_name": "_TtC18WindowManagerAgent8WindowID",
+    "ivars": [
+      "serial",
+      "serial"
+    ]
+  },
+  "WindowManagerAgent.PersistableFileStateHandler": {
+    "raw_name": "_TtC18WindowManagerAgent27PersistableFileStateHandler",
+    "ivars": [
+      "store",
+      "persistableState",
+      "store",
+      "persistableState"
+    ]
+  },
+  "WindowManagerAgent.FileSystemPersistableFileStateStore": {
+    "raw_name": "_TtC18WindowManagerAgent35FileSystemPersistableFileStateStore",
+    "ivars": [
+      "queue",
+      "queue"
+    ]
+  },
+  "WindowManagerAgent.PersistableSpaceStateHandler": {
+    "raw_name": "_TtC18WindowManagerAgent28PersistableSpaceStateHandler",
+    "ivars": [
+      "cgSpaceID",
+      "store",
+      "persistableState",
+      "cgSpaceID",
+      "store",
+      "persistableState"
+    ]
+  },
+  "WindowManagerAgent.SkyLightPersistableSpaceStateStore": {
+    "raw_name": "_TtC18WindowManagerAgent34SkyLightPersistableSpaceStateStore",
+    "ivars": [
+      "connectionID",
+      "queue",
+      "connectionID",
+      "queue"
+    ]
+  },
+  "WindowManagerAgent.PersistenceManager": {
+    "raw_name": "_TtC18WindowManagerAgent18PersistenceManager",
+    "ivars": [
+      "store",
+      "cgSpaceIDToPersistableSpaceStateHandler",
+      "filePersistenceHandler",
+      "persistableState",
+      "store",
+      "cgSpaceIDToPersistableSpaceStateHandler",
+      "filePersistenceHandler",
+      "persistableState"
+    ]
+  },
+  "WindowManagerAgent.SystemPersistenceStore": {
+    "raw_name": "_TtC18WindowManagerAgent22SystemPersistenceStore",
+    "ivars": [
+      "queue",
+      "spaceStore",
+      "fileStore",
+      "queue",
+      "spaceStore",
+      "fileStore"
+    ]
+  },
+  "WindowManagerAgent.SystemAccentColorMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent24SystemAccentColorMonitor",
+    "ivars": [
+      "observers",
+      "cancellables",
+      "userAccentColor",
+      "accentColor",
+      "accentColor",
+      "isMulticolor",
+      "observers",
+      "cancellables",
+      "userAccentColor",
+      "accentColor",
+      "accentColor",
+      "isMulticolor"
+    ]
+  },
+  "WindowManagerAgent.SystemAppearanceMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent23SystemAppearanceMonitor",
+    "ivars": [
+      "observers",
+      "cancellables",
+      "appearance",
+      "appearance",
+      "observers",
+      "cancellables",
+      "appearance",
+      "appearance"
+    ]
+  },
+  "WindowManagerAgent.DockGlobals": {
+    "raw_name": "_TtC18WindowManagerAgent11DockGlobals",
+    "ivars": [
+      "darkDock",
+      "darkDock"
+    ]
+  },
+  "WindowManagerAgent.SystemIconAppearanceMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent27SystemIconAppearanceMonitor",
+    "ivars": [
+      "observers",
+      "cancellables",
+      "accentColorMonitor",
+      "appearance",
+      "appearance",
+      "observers",
+      "cancellables",
+      "accentColorMonitor",
+      "appearance",
+      "appearance"
+    ]
+  },
+  "IconAppearance": {
+    "raw_name": "IconAppearance",
+    "ivars": [
+      "style",
+      "tintColor",
+      "iconDescription",
+      "mitigatedIconDescription",
+      "changeCount",
+      "accentColorMonitor",
+      "isAutomatic",
+      "isTintColorAutomatic",
+      "style",
+      "tintColor",
+      "iconDescription",
+      "mitigatedIconDescription",
+      "changeCount",
+      "accentColorMonitor",
+      "isAutomatic",
+      "isTintColorAutomatic",
+      "requiresGlassBackground",
+      "requiresDarkGlassBackground",
+      "glassTintColor",
+      "cacheTintColor",
+      "style",
+      "tintColor",
+      "iconDescription",
+      "mitigatedIconDescription",
+      "changeCount",
+      "accentColorMonitor",
+      "isAutomatic",
+      "isTintColorAutomatic",
+      "style",
+      "tintColor",
+      "iconDescription",
+      "mitigatedIconDescription",
+      "changeCount",
+      "accentColorMonitor",
+      "isAutomatic",
+      "isTintColorAutomatic",
+      "requiresGlassBackground",
+      "requiresDarkGlassBackground",
+      "glassTintColor",
+      "cacheTintColor"
+    ]
+  },
+  "WindowManagerAgent.WMIconAppearanceMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent23WMIconAppearanceMonitor",
+    "ivars": [
+      "updateHandler",
+      "mitigatedIconAppearance",
+      "accentColorMonitor",
+      "appearanceMonitor",
+      "iconAppearanceMonitor",
+      "updateHandler",
+      "mitigatedIconAppearance",
+      "accentColorMonitor",
+      "appearanceMonitor",
+      "iconAppearanceMonitor"
+    ]
+  },
+  "WindowManagerAgent.HIServicesAccessibilityInfoProvider": {
+    "raw_name": "_TtC18WindowManagerAgent35HIServicesAccessibilityInfoProvider",
+    "ivars": [
+      "cancellables",
+      "delegate",
+      "accessibilityInfo",
+      "cancellables",
+      "delegate",
+      "accessibilityInfo"
+    ]
+  },
+  "WindowManagerAgent.AppIcon": {
+    "raw_name": "_TtC18WindowManagerAgent7AppIcon",
+    "ivars": [
+      "_image",
+      "key",
+      "_image",
+      "key"
+    ]
+  },
+  "WindowManagerAgent.AppIconManager": {
+    "raw_name": "_TtC18WindowManagerAgent14AppIconManager",
+    "ivars": [
+      "processState",
+      "provider",
+      "queue",
+      "processState",
+      "provider",
+      "queue"
+    ]
+  },
+  "WindowManagerAgent.DisplayCaptureMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent21DisplayCaptureMonitor",
+    "ivars": [
+      "isDisplayCaptured",
+      "connectionID",
+      "onDisplayCaptureStateChanged",
+      "isDisplayCaptured",
+      "connectionID",
+      "onDisplayCaptureStateChanged"
+    ]
+  },
+  "WindowManagerAgent.DisplayLinkInvalidator": {
+    "raw_name": "_TtC18WindowManagerAgent22DisplayLinkInvalidator",
+    "ivars": [
+      "onInvalidationNeeded",
+      "onInvalidationNeeded"
+    ]
+  },
+  "WindowManagerAgent.DisplayLinkSynchorizedCommitManager": {
+    "raw_name": "_TtC18WindowManagerAgent35DisplayLinkSynchorizedCommitManager",
+    "ivars": [
+      "delegate",
+      "lastFlushTime",
+      "implicitTransactionState",
+      "isStartingImplicitFrame",
+      "shouldCommitAtEndOfNextRunLoopCycle",
+      "delegate",
+      "lastFlushTime",
+      "implicitTransactionState",
+      "isStartingImplicitFrame",
+      "shouldCommitAtEndOfNextRunLoopCycle"
+    ]
+  },
+  "WindowManagerAgent.ScreenDisplayProvider": {
+    "raw_name": "_TtC18WindowManagerAgent21ScreenDisplayProvider",
+    "ivars": [
+      "cancellables",
+      "displayLinkInvalidator",
+      "delegate",
+      "displays",
+      "displayChangeSeed",
+      "windowServerConnection",
+      "dockDisplayID",
+      "dockCurrentInset",
+      "dockMaximumInset",
+      "dockOrientation",
+      "isMenuBarAutohidden",
+      "isActive",
+      "displayLinkInvalidationSeed",
+      "recievedBeginConfiguration",
+      "cancellables",
+      "displayLinkInvalidator",
+      "delegate",
+      "displays",
+      "displayChangeSeed",
+      "windowServerConnection",
+      "dockDisplayID",
+      "dockCurrentInset",
+      "dockMaximumInset",
+      "dockOrientation",
+      "isMenuBarAutohidden",
+      "isActive",
+      "displayLinkInvalidationSeed",
+      "recievedBeginConfiguration"
+    ]
+  },
+  "WindowManagerAgent.MaterialLayer": {
+    "raw_name": "_TtC18WindowManagerAgent13MaterialLayer",
+    "ivars": [
+      "configuration",
+      "configuration"
+    ]
+  },
+  "WindowManagerAgent.SystemRunLoopObserverProvider": {
+    "raw_name": "_TtC18WindowManagerAgent29SystemRunLoopObserverProvider",
+    "ivars": []
+  },
+  "WindowManagerAgent.SystemRunLoopObserver": {
+    "raw_name": "_TtC18WindowManagerAgent21SystemRunLoopObserver",
+    "ivars": [
+      "activities",
+      "repeats",
+      "order",
+      "handler",
+      "runLoopObserver",
+      "activatedRunLoopModes",
+      "activities",
+      "repeats",
+      "order",
+      "handler",
+      "runLoopObserver",
+      "activatedRunLoopModes"
+    ]
+  },
+  "WindowManagerAgent.(SystemDisplayLink in _35E1AAC5F2E1FD3840642EDBEBD4E632)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_35E1AAC5F2E1FD3840642EDBEBD4E63217SystemDisplayLink",
+    "ivars": [
+      "body",
+      "display",
+      "displayLink",
+      "runLoop",
+      "runLoopMode",
+      "previousTargetTimestamp",
+      "description",
+      "body",
+      "display",
+      "displayLink",
+      "runLoop",
+      "runLoopMode",
+      "previousTargetTimestamp",
+      "description"
+    ]
+  },
+  "WindowManagerAgent.SystemUIModeMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent19SystemUIModeMonitor",
+    "ivars": [
+      "isProcessSwitchingDisabled",
+      "onProcessSwitchingStateChanged",
+      "notificationID",
+      "notificationQueue",
+      "isProcessSwitchingDisabled",
+      "onProcessSwitchingStateChanged",
+      "notificationID",
+      "notificationQueue"
+    ]
+  },
+  "WindowManagerAgent.DispatchTimerController": {
+    "raw_name": "_TtC18WindowManagerAgent23DispatchTimerController",
+    "ivars": []
+  },
+  "WindowManagerAgent.WMSLSTransaction": {
+    "raw_name": "_TtC18WindowManagerAgent16WMSLSTransaction",
+    "ivars": [
+      "preCommitActions",
+      "slsTransaction",
+      "entangledFenceHandles",
+      "entangledContexts",
+      "entanglingHandle",
+      "disallowFurtherEntangling",
+      "preCommitActions",
+      "slsTransaction",
+      "entangledFenceHandles",
+      "entangledContexts",
+      "entanglingHandle",
+      "disallowFurtherEntangling"
+    ]
+  },
+  "WindowManagerAgent.CoreDragListener": {
+    "raw_name": "_TtC18WindowManagerAgent16CoreDragListener",
+    "ivars": [
+      "delegate",
+      "state",
+      "delegate",
+      "state"
+    ]
+  },
+  "WindowManagerAgent.DockAnimatedSpaceChangeClient": {
+    "raw_name": "_TtC18WindowManagerAgent29DockAnimatedSpaceChangeClient",
+    "ivars": [
+      "queue",
+      "connection",
+      "pendingRequests",
+      "queue",
+      "connection",
+      "pendingRequests"
+    ]
+  },
+  "WindowManagerAgent.LocalWindowEventMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent23LocalWindowEventMonitor",
+    "ivars": [
+      "eventMask",
+      "windowServerConnection",
+      "state",
+      "eventMask",
+      "windowServerConnection",
+      "state"
+    ]
+  },
+  "WindowManagerAgent.SkyLightWindowServerConnection": {
+    "raw_name": "_TtC18WindowManagerAgent30SkyLightWindowServerConnection",
+    "ivars": [
+      "connectionID",
+      "pendingUpdatesCount",
+      "pendingActions",
+      "globalCoreDragListener",
+      "globalLocalDragEventMonitors",
+      "localWindowEventMonitors",
+      "isSoftwareCompositingActive",
+      "cursorProviders",
+      "logger",
+      "pooledContextProvider",
+      "transactionCommitObserverProvider",
+      "cachedCursorSeed",
+      "cursorStyle",
+      "eventConnection",
+      "rawEventHandler",
+      "displaysHaveSeparateSpaces",
+      "connectionID",
+      "pendingUpdatesCount",
+      "pendingActions",
+      "globalCoreDragListener",
+      "globalLocalDragEventMonitors",
+      "localWindowEventMonitors",
+      "isSoftwareCompositingActive",
+      "cursorProviders",
+      "logger",
+      "pooledContextProvider",
+      "transactionCommitObserverProvider",
+      "cachedCursorSeed",
+      "cursorStyle",
+      "eventConnection",
+      "rawEventHandler",
+      "displaysHaveSeparateSpaces"
+    ]
+  },
+  "WindowManagerAgent.SkyLightLocalDragEventMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent29SkyLightLocalDragEventMonitor",
+    "ivars": [
+      "handlerRef",
+      "handler",
+      "connectionID",
+      "window",
+      "handlerRef",
+      "handler",
+      "connectionID",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.SkyLightGlobalDragEventMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent30SkyLightGlobalDragEventMonitor",
+    "ivars": [
+      "handler",
+      "state",
+      "handler",
+      "state"
+    ]
+  },
+  "WindowManagerAgent.SkyLightLocalEventMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent25SkyLightLocalEventMonitor",
+    "ivars": [
+      "handler",
+      "state",
+      "handler",
+      "state"
+    ]
+  },
+  "WindowManagerAgent.SkyLightWindowServerCoordinatedNotificationCenter": {
+    "raw_name": "_TtC18WindowManagerAgent49SkyLightWindowServerCoordinatedNotificationCenter",
+    "ivars": []
+  },
+  "WindowManagerAgent.SkyLightWindowServerCoordinatedNotificationCenter.(CoordinatedNotificationContinuation in _C31E1000B9F63EAB07075F9CC4F82FCB)": {
+    "raw_name": "_TtCC18WindowManagerAgent49SkyLightWindowServerCoordinatedNotificationCenterP33_C31E1000B9F63EAB07075F9CC4F82FCB35CoordinatedNotificationContinuation",
+    "ivars": [
+      "continuationBlock",
+      "continuationBlock"
+    ]
+  },
+  "WindowManagerAgent.SkyLightWindowServerCoordinatedNotificationCenter.(WrappedNotificationToken in _C31E1000B9F63EAB07075F9CC4F82FCB)": {
+    "raw_name": "_TtCC18WindowManagerAgent49SkyLightWindowServerCoordinatedNotificationCenterP33_C31E1000B9F63EAB07075F9CC4F82FCB24WrappedNotificationToken",
+    "ivars": [
+      "token",
+      "token"
+    ]
+  },
+  "WindowManagerAgent.SystemCGEventConnection": {
+    "raw_name": "_TtC18WindowManagerAgent23SystemCGEventConnection",
+    "ivars": [
+      "state",
+      "state"
+    ]
+  },
+  "WindowManagerAgent.SystemCGEventConnection.(Context in _46B6B7337F6B6D6774F706CCD5BBF25C)": {
+    "raw_name": "_TtCC18WindowManagerAgent23SystemCGEventConnectionP33_46B6B7337F6B6D6774F706CCD5BBF25C7Context",
+    "ivars": [
+      "connectionID",
+      "connectionPort",
+      "ownsConnection",
+      "queue",
+      "source",
+      "eventHandler",
+      "rawEventHandler",
+      "connectionID",
+      "connectionPort",
+      "ownsConnection",
+      "queue",
+      "source",
+      "eventHandler",
+      "rawEventHandler"
+    ]
+  },
+  "WindowManagerAgent.SystemEventSource": {
+    "raw_name": "_TtC18WindowManagerAgent17SystemEventSource",
+    "ivars": [
+      "eventConnectionProvider",
+      "windowServerConnection",
+      "_primaryConnection",
+      "_secondaryConnections",
+      "_serial",
+      "_hotKeys",
+      "_monitors",
+      "activeTrackingRegions",
+      "knownTrackingNumbers",
+      "primaryEventMask",
+      "effectiveCaptureFlags",
+      "effectiveCaptureMask",
+      "eventConnectionProvider",
+      "windowServerConnection",
+      "_primaryConnection",
+      "_secondaryConnections",
+      "_serial",
+      "_hotKeys",
+      "_monitors",
+      "activeTrackingRegions",
+      "knownTrackingNumbers",
+      "primaryEventMask",
+      "effectiveCaptureFlags",
+      "effectiveCaptureMask"
+    ]
+  },
+  "WindowManagerAgent.(SystemEventMonitor in _F10961D70C75262E648470E8D7EC6B21)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_F10961D70C75262E648470E8D7EC6B2118SystemEventMonitor",
+    "ivars": [
+      "eventMask",
+      "backgroundEventMonitor",
+      "foregroundEventMonitor",
+      "eventMask",
+      "backgroundEventMonitor",
+      "foregroundEventMonitor"
+    ]
+  },
+  "WindowManagerAgent.(SystemBackgroundEventMonitor in _F10961D70C75262E648470E8D7EC6B21)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_F10961D70C75262E648470E8D7EC6B2128SystemBackgroundEventMonitor",
+    "ivars": [
+      "eventSource",
+      "parameters",
+      "state",
+      "eventSource",
+      "parameters",
+      "state"
+    ]
+  },
+  "WindowManagerAgent.SystemHIDEventMonitorController": {
+    "raw_name": "_TtC18WindowManagerAgent31SystemHIDEventMonitorController",
+    "ivars": [
+      "assertions",
+      "systemClient",
+      "activeEventTypes",
+      "queue",
+      "serviceIDToServiceProperties",
+      "assertions",
+      "systemClient",
+      "activeEventTypes",
+      "queue",
+      "serviceIDToServiceProperties"
+    ]
+  },
+  "WindowManagerAgent.SystemHIDEventMonitorController.(Assertion in _9520FAC991CF4A739869EBAF816868D9)": {
+    "raw_name": "_TtCC18WindowManagerAgent31SystemHIDEventMonitorControllerP33_9520FAC991CF4A739869EBAF816868D99Assertion",
+    "ivars": [
+      "eventTypes",
+      "eventHandler",
+      "didAddServiceHandler",
+      "didRemoveServiceHandler",
+      "queue",
+      "isActive",
+      "isInvalidated",
+      "delegate",
+      "eventTypes",
+      "eventHandler",
+      "didAddServiceHandler",
+      "didRemoveServiceHandler",
+      "queue",
+      "isActive",
+      "isInvalidated",
+      "delegate"
+    ]
+  },
+  "WindowManagerAgent.SystemHotKeyManager": {
+    "raw_name": "_TtC18WindowManagerAgent19SystemHotKeyManager",
+    "ivars": [
+      "eventSource",
+      "definitions",
+      "registeredHotKeys",
+      "eventSource",
+      "definitions",
+      "registeredHotKeys"
+    ]
+  },
+  "WindowManagerAgent.(SystemHotKeyEventMonitor in _EAEE0483933C30229F4152DF47B5FA2A)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_EAEE0483933C30229F4152DF47B5FA2A24SystemHotKeyEventMonitor",
+    "ivars": [
+      "manager",
+      "monitor",
+      "manager",
+      "monitor"
+    ]
+  },
+  "WindowManagerAgent.TrackingRegionManager": {
+    "raw_name": "_TtC18WindowManagerAgent21TrackingRegionManager",
+    "ivars": [
+      "eventSource",
+      "windowServer",
+      "trackingRegions",
+      "trackingWindows",
+      "customRegions",
+      "eventSource",
+      "windowServer",
+      "trackingRegions",
+      "trackingWindows",
+      "customRegions"
+    ]
+  },
+  "WindowManagerAgent.WSWindow": {
+    "raw_name": "_TtC18WindowManagerAgent8WSWindow",
+    "ivars": [
+      "windowServer",
+      "wid",
+      "windowServer",
+      "wid"
+    ]
+  },
+  "WindowManagerAgent.WindowServer": {
+    "raw_name": "_TtC18WindowManagerAgent12WindowServer",
+    "ivars": [
+      "delegate",
+      "transactionState",
+      "pendingProperties",
+      "invalidatedProxies",
+      "ownedWindows",
+      "releasedWindows",
+      "properties",
+      "proxies",
+      "displayManager",
+      "eventSource",
+      "windowIntrinsicInfoManager",
+      "spaceManager",
+      "windowServerConnection",
+      "_disablePresentationUpdates",
+      "deferredUpdates",
+      "delegate",
+      "transactionState",
+      "pendingProperties",
+      "invalidatedProxies",
+      "ownedWindows",
+      "releasedWindows",
+      "properties",
+      "proxies",
+      "displayManager",
+      "eventSource",
+      "windowIntrinsicInfoManager",
+      "spaceManager",
+      "windowServerConnection",
+      "_disablePresentationUpdates",
+      "deferredUpdates"
+    ]
+  },
+  "WindowManagerAgent.WindowServerDragState": {
+    "raw_name": "_TtC18WindowManagerAgent21WindowServerDragState",
+    "ivars": [
+      "location",
+      "velocity",
+      "modifiers",
+      "timestamp",
+      "type",
+      "windowNumber",
+      "source",
+      "buttons",
+      "dragPhase",
+      "dragOffset",
+      "proposedWindowOrigin",
+      "accessibilityDragPhase",
+      "unclampedTranslation",
+      "location",
+      "velocity",
+      "modifiers",
+      "timestamp",
+      "type",
+      "windowNumber",
+      "source",
+      "buttons",
+      "dragPhase",
+      "dragOffset",
+      "proposedWindowOrigin",
+      "accessibilityDragPhase",
+      "unclampedTranslation"
+    ]
+  },
+  "WindowManagerAgent.WSDisplayManager": {
+    "raw_name": "_TtC18WindowManagerAgent16WSDisplayManager",
+    "ivars": [
+      "displayProvider",
+      "displays",
+      "mainDisplayMaxY",
+      "windowServer",
+      "displayProvider",
+      "displays",
+      "mainDisplayMaxY",
+      "windowServer"
+    ]
+  },
+  "WindowManagerAgent.WSSpaceManager": {
+    "raw_name": "_TtC18WindowManagerAgent14WSSpaceManager",
+    "ivars": [
+      "deferredActions",
+      "internalManager",
+      "nestedUpdateCount",
+      "windowServerConnection",
+      "preferences",
+      "mouseVelocityFilter",
+      "dockAnimatedSpaceChangeRequester",
+      "windowServer",
+      "activeDisplay",
+      "_managedSpaces",
+      "_spaces",
+      "_frontmostProcessMap",
+      "_displayManagedSpaceMap",
+      "_visibleSpaces",
+      "_requestedCurrentSpaces",
+      "_windowMap",
+      "_windowReverseMap",
+      "deferredActions",
+      "internalManager",
+      "nestedUpdateCount",
+      "windowServerConnection",
+      "preferences",
+      "mouseVelocityFilter",
+      "dockAnimatedSpaceChangeRequester",
+      "windowServer",
+      "activeDisplay",
+      "_managedSpaces",
+      "_spaces",
+      "_frontmostProcessMap",
+      "_displayManagedSpaceMap",
+      "_visibleSpaces",
+      "_requestedCurrentSpaces",
+      "_windowMap",
+      "_windowReverseMap"
+    ]
+  },
+  "WindowManagerAgent.WSWindowIntrinsicInfoManager": {
+    "raw_name": "_TtC18WindowManagerAgent28WSWindowIntrinsicInfoManager",
+    "ivars": [
+      "ownedIntrinsicInfo",
+      "unownedIntrinsicInfo",
+      "dragInfo",
+      "moveInfo",
+      "windowConstraintsCache",
+      "ownedIntrinsicInfo",
+      "unownedIntrinsicInfo",
+      "dragInfo",
+      "moveInfo",
+      "windowConstraintsCache"
+    ]
+  },
+  "WindowManagerAgent.BackgroundEventGestureRecognizer": {
+    "raw_name": "_TtC18WindowManagerAgent32BackgroundEventGestureRecognizer",
+    "ivars": [
+      "stateMachine",
+      "actionHandler",
+      "id",
+      "mostRecentEvent",
+      "eventMonitor",
+      "eventSource",
+      "eventMask",
+      "eventRegion",
+      "stateMachine",
+      "actionHandler",
+      "id",
+      "mostRecentEvent",
+      "eventMonitor",
+      "eventSource",
+      "eventMask",
+      "eventRegion"
+    ]
+  },
+  "WindowManagerAgent.ClientGestureContainer": {
+    "raw_name": "_TtC18WindowManagerAgent22ClientGestureContainer",
+    "ivars": [
+      "nodeIDToGesture",
+      "nodeIDToGesture"
+    ]
+  },
+  "WindowManagerAgent.CoreDragGestureRecognizer": {
+    "raw_name": "_TtC18WindowManagerAgent25CoreDragGestureRecognizer",
+    "ivars": [
+      "stateMachine",
+      "actionHandler",
+      "eventSource",
+      "id",
+      "internalState",
+      "stateMachine",
+      "actionHandler",
+      "eventSource",
+      "id",
+      "internalState"
+    ]
+  },
+  "WindowManagerAgent.CoreDragGestureRecognizer.(CoreDragContext in _CB7D31A8EF1E5EA76433868857D7D26A)": {
+    "raw_name": "_TtCC18WindowManagerAgent25CoreDragGestureRecognizerP33_CB7D31A8EF1E5EA76433868857D7D26A15CoreDragContext",
+    "ivars": [
+      "backgroundEventMonitor",
+      "mouseLocation",
+      "targetWindowID",
+      "backgroundEventMonitor",
+      "mouseLocation",
+      "targetWindowID"
+    ]
+  },
+  "WindowManagerAgent.DefaultClickGestureRecognizer": {
+    "raw_name": "_TtC18WindowManagerAgent29DefaultClickGestureRecognizer",
+    "ivars": [
+      "actionHandler",
+      "allowableMovement",
+      "_state",
+      "actionHandler",
+      "allowableMovement",
+      "_state"
+    ]
+  },
+  "WindowManagerAgent.DefaultClickGestureRecognizer.(Context in _C5857EE113CE747F66B00187F7501A62)": {
+    "raw_name": "_TtCC18WindowManagerAgent29DefaultClickGestureRecognizerP33_C5857EE113CE747F66B00187F7501A627Context",
+    "ivars": [
+      "allowableMovement",
+      "button",
+      "eventNumber",
+      "id",
+      "initialLocation",
+      "windowNumber",
+      "clickCount",
+      "source",
+      "location",
+      "modifiers",
+      "timestamp",
+      "allowableMovement",
+      "button",
+      "eventNumber",
+      "id",
+      "initialLocation",
+      "windowNumber",
+      "clickCount",
+      "source",
+      "location",
+      "modifiers",
+      "timestamp"
+    ]
+  },
+  "WindowManagerAgent.DefaultDragGestureRecognizer": {
+    "raw_name": "_TtC18WindowManagerAgent28DefaultDragGestureRecognizer",
+    "ivars": [
+      "actionHandler",
+      "isSystemDrag",
+      "requiredMovement",
+      "_state",
+      "phase",
+      "actionHandler",
+      "isSystemDrag",
+      "requiredMovement",
+      "_state",
+      "phase"
+    ]
+  },
+  "WindowManagerAgent.DefaultDragGestureRecognizer.(Context in _85E63DCD74D9DAA57DB0DBA827F6C86C)": {
+    "raw_name": "_TtCC18WindowManagerAgent28DefaultDragGestureRecognizerP33_85E63DCD74D9DAA57DB0DBA827F6C86C7Context",
+    "ivars": [
+      "button",
+      "eventNumber",
+      "id",
+      "initialLocation",
+      "isSystemDrag",
+      "requiredMovement",
+      "windowNumber",
+      "source",
+      "location",
+      "velocity",
+      "modifiers",
+      "timestamp",
+      "accessibilityDragPhase",
+      "unclampedTranslation",
+      "button",
+      "eventNumber",
+      "id",
+      "initialLocation",
+      "isSystemDrag",
+      "requiredMovement",
+      "windowNumber",
+      "source",
+      "location",
+      "velocity",
+      "modifiers",
+      "timestamp",
+      "accessibilityDragPhase",
+      "unclampedTranslation"
+    ]
+  },
+  "WindowManagerAgent.EventCaptureGestureRecognizer": {
+    "raw_name": "_TtC18WindowManagerAgent29EventCaptureGestureRecognizer",
+    "ivars": [
+      "eventMask",
+      "flags",
+      "eventMonitor",
+      "eventSource",
+      "stateMachine",
+      "id",
+      "mostRecentEvent",
+      "actionHandler",
+      "eventMask",
+      "flags",
+      "eventMonitor",
+      "eventSource",
+      "stateMachine",
+      "id",
+      "mostRecentEvent",
+      "actionHandler"
+    ]
+  },
+  "WindowManagerAgent.GesturesClickGestureRecognizer": {
+    "raw_name": "_TtC18WindowManagerAgent30GesturesClickGestureRecognizer",
+    "ivars": [
+      "container",
+      "timeSource",
+      "coordinator",
+      "isInvalidated",
+      "doubleClickInterval",
+      "longPressGesture",
+      "currentEvent",
+      "clickCount",
+      "lastEndedTimestamp",
+      "state",
+      "actionHandler",
+      "allowableMovement",
+      "container",
+      "timeSource",
+      "coordinator",
+      "isInvalidated",
+      "doubleClickInterval",
+      "longPressGesture",
+      "currentEvent",
+      "clickCount",
+      "lastEndedTimestamp",
+      "state",
+      "actionHandler",
+      "allowableMovement"
+    ]
+  },
+  "WindowManagerAgent.GesturesClickGestureRecognizer.(Context in _FBF2910CC4541A79F0F422CCC6D643EB)": {
+    "raw_name": "_TtCC18WindowManagerAgent30GesturesClickGestureRecognizerP33_FBF2910CC4541A79F0F422CCC6D643EB7Context",
+    "ivars": [
+      "id",
+      "button",
+      "modifiers",
+      "location",
+      "clickCount",
+      "source",
+      "id",
+      "button",
+      "modifiers",
+      "location",
+      "clickCount",
+      "source"
+    ]
+  },
+  "WindowManagerAgent.GesturesDragGestureRecognizer": {
+    "raw_name": "_TtC18WindowManagerAgent29GesturesDragGestureRecognizer",
+    "ivars": [
+      "container",
+      "timeSource",
+      "coordinator",
+      "isInvalidated",
+      "panGesture",
+      "currentEvent",
+      "state",
+      "actionHandler",
+      "requiredMovement",
+      "container",
+      "timeSource",
+      "coordinator",
+      "isInvalidated",
+      "panGesture",
+      "currentEvent",
+      "state",
+      "actionHandler",
+      "requiredMovement"
+    ]
+  },
+  "WindowManagerAgent.GesturesDragGestureRecognizer.(Context in _1D8BDC26CD6FF01D19666ACB893635B1)": {
+    "raw_name": "_TtCC18WindowManagerAgent29GesturesDragGestureRecognizerP33_1D8BDC26CD6FF01D19666ACB893635B17Context",
+    "ivars": [
+      "id",
+      "initialLocation",
+      "modifiers",
+      "location",
+      "velocity",
+      "accessibilityDragPhase",
+      "source",
+      "unclampedTranslation",
+      "id",
+      "initialLocation",
+      "modifiers",
+      "location",
+      "velocity",
+      "accessibilityDragPhase",
+      "source",
+      "unclampedTranslation"
+    ]
+  },
+  "WindowManagerAgent.GesturesLongClickGestureRecognizer": {
+    "raw_name": "_TtC18WindowManagerAgent34GesturesLongClickGestureRecognizer",
+    "ivars": [
+      "container",
+      "timeSource",
+      "coordinator",
+      "isInvalidated",
+      "longClickGesture",
+      "currentEvent",
+      "state",
+      "actionHandler",
+      "allowableMovement",
+      "touchAllowableMovement",
+      "container",
+      "timeSource",
+      "coordinator",
+      "isInvalidated",
+      "longClickGesture",
+      "currentEvent",
+      "state",
+      "actionHandler",
+      "allowableMovement",
+      "touchAllowableMovement"
+    ]
+  },
+  "WindowManagerAgent.GesturesLongClickGestureRecognizer.(Context in _B6DCD75A85E2A7ADEAA21F4F207CE848)": {
+    "raw_name": "_TtCC18WindowManagerAgent34GesturesLongClickGestureRecognizerP33_B6DCD75A85E2A7ADEAA21F4F207CE8487Context",
+    "ivars": [
+      "id",
+      "button",
+      "modifiers",
+      "location",
+      "source",
+      "id",
+      "button",
+      "modifiers",
+      "location",
+      "source"
+    ]
+  },
+  "WindowManagerAgent.HoverGestureRecognizer": {
+    "raw_name": "_TtC18WindowManagerAgent22HoverGestureRecognizer",
+    "ivars": [
+      "actionHandler",
+      "_state",
+      "actionHandler",
+      "_state"
+    ]
+  },
+  "WindowManagerAgent.HoverGestureRecognizer.(Context in _9EB29EB3E110120EF22681B02DFEF088)": {
+    "raw_name": "_TtCC18WindowManagerAgent22HoverGestureRecognizerP33_9EB29EB3E110120EF22681B02DFEF0887Context",
+    "ivars": [
+      "id",
+      "location",
+      "id",
+      "location"
+    ]
+  },
+  "WindowManagerAgent.WindowGestureEnvironment": {
+    "raw_name": "_TtC18WindowManagerAgent24WindowGestureEnvironment",
+    "ivars": [
+      "container",
+      "timeSource",
+      "timeScheduler",
+      "coordinator",
+      "container",
+      "timeSource",
+      "timeScheduler",
+      "coordinator"
+    ]
+  },
+  "WindowManagerAgent.StageManagerAutoHideTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent38StageManagerAutoHideTransitionModifier",
+    "ivars": [
+      "fromSeparatedOutputModel",
+      "fromAutoHideState",
+      "state",
+      "inputModel",
+      "fromSeparatedOutputModel",
+      "fromAutoHideState",
+      "state",
+      "inputModel"
+    ]
+  },
+  "WindowManagerAgent.WindowSwapFadeTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent32WindowSwapFadeTransitionModifier",
+    "ivars": [
+      "request",
+      "fromWindowID",
+      "toWindowID",
+      "frameSpringBehavior",
+      "alphaSpringBehavior",
+      "frameInitialVelocity",
+      "alphaInitialVelocity",
+      "timeoutTimerID",
+      "inputModel",
+      "state",
+      "didStartTimeoutTimer",
+      "toDisplayItemID",
+      "request",
+      "fromWindowID",
+      "toWindowID",
+      "frameSpringBehavior",
+      "alphaSpringBehavior",
+      "frameInitialVelocity",
+      "alphaInitialVelocity",
+      "timeoutTimerID",
+      "inputModel",
+      "state",
+      "didStartTimeoutTimer",
+      "toDisplayItemID"
+    ]
+  },
+  "WindowManagerAgent.DesktopOverlayModifier": {
+    "raw_name": "_TtC18WindowManagerAgent22DesktopOverlayModifier",
+    "ivars": [
+      "inputModel",
+      "springLoadComponent",
+      "overlayDisplayItemID",
+      "menuTrackedOnClickBegan",
+      "inputModel",
+      "springLoadComponent",
+      "overlayDisplayItemID",
+      "menuTrackedOnClickBegan"
+    ]
+  },
+  "WindowManagerAgent.DraggableOverlayModifier": {
+    "raw_name": "_TtC18WindowManagerAgent24DraggableOverlayModifier",
+    "ivars": [
+      "sessionID",
+      "inputModel",
+      "lastDraggableOverlayEvent",
+      "placementComponent",
+      "overlayWindowID",
+      "overlay",
+      "isTargetActive",
+      "sessionID",
+      "inputModel",
+      "lastDraggableOverlayEvent",
+      "placementComponent",
+      "overlayWindowID",
+      "overlay",
+      "isTargetActive"
+    ]
+  },
+  "WindowManagerAgent.AppExposeSpaceComponent": {
+    "raw_name": "_TtC18WindowManagerAgent23AppExposeSpaceComponent",
+    "ivars": [
+      "process",
+      "layoutComponentsByDisplay",
+      "fromTransitionComponent",
+      "selectWindowModifier",
+      "springloadedDragModifier",
+      "windowPickingSessionModifier",
+      "shieldDisplayItemID",
+      "noAvailableWindowsLabelDisplayItemID",
+      "secondaryShieldDisplayItemIDs",
+      "secondaryNoAvailableWindowsLabelDisplayItemIDs",
+      "state",
+      "isPointerOverMyDisplay",
+      "process",
+      "layoutComponentsByDisplay",
+      "fromTransitionComponent",
+      "selectWindowModifier",
+      "springloadedDragModifier",
+      "windowPickingSessionModifier",
+      "shieldDisplayItemID",
+      "noAvailableWindowsLabelDisplayItemID",
+      "secondaryShieldDisplayItemIDs",
+      "secondaryNoAvailableWindowsLabelDisplayItemIDs",
+      "state",
+      "isPointerOverMyDisplay"
+    ]
+  },
+  "WindowManagerAgent.ControlOverrideModifier": {
+    "raw_name": "_TtC18WindowManagerAgent23ControlOverrideModifier",
+    "ivars": []
+  },
+  "WindowManagerAgent.RemoteOverrideModifier": {
+    "raw_name": "_TtC18WindowManagerAgent22RemoteOverrideModifier",
+    "ivars": [
+      "inputModel",
+      "context",
+      "state",
+      "inputModel",
+      "context",
+      "state"
+    ]
+  },
+  "WindowManagerAgent.ExpandedGroupLayout": {
+    "raw_name": "_TtC18WindowManagerAgent19ExpandedGroupLayout",
+    "ivars": [
+      "psn",
+      "stageFrame",
+      "cachedSourceFrames",
+      "cachedTargetFrames",
+      "psn",
+      "stageFrame",
+      "cachedSourceFrames",
+      "cachedTargetFrames"
+    ]
+  },
+  "WindowManagerAgent.ExpandGroupComponent": {
+    "raw_name": "_TtC18WindowManagerAgent20ExpandGroupComponent",
+    "ivars": [
+      "state",
+      "inputModel",
+      "hoveredDisplayItemID",
+      "lastWindowIDToDisplayItemID",
+      "lastProgress",
+      "lastStageFrame",
+      "state",
+      "inputModel",
+      "hoveredDisplayItemID",
+      "lastWindowIDToDisplayItemID",
+      "lastProgress",
+      "lastStageFrame"
+    ]
+  },
+  "WindowManagerAgent.MCDragContext": {
+    "raw_name": "_TtC18WindowManagerAgent13MCDragContext",
+    "ivars": [
+      "requestID",
+      "windowIDs",
+      "cgWindowIDs",
+      "spaceID",
+      "requestID",
+      "windowIDs",
+      "cgWindowIDs",
+      "spaceID"
+    ]
+  },
+  "WindowManagerAgent.MissionControlAppIconWindowGroupComponent": {
+    "raw_name": "_TtC18WindowManagerAgent41MissionControlAppIconWindowGroupComponent",
+    "ivars": [
+      "windowIDs",
+      "children",
+      "pendingGroupOrderWindowIDs",
+      "pendingGroupSpaceAssignmentWindowIDs",
+      "resolvedGroupSpaceID",
+      "windowIDs",
+      "children",
+      "pendingGroupOrderWindowIDs",
+      "pendingGroupSpaceAssignmentWindowIDs",
+      "resolvedGroupSpaceID"
+    ]
+  },
+  "WindowManagerAgent.MissionControlDragModifier": {
+    "raw_name": "_TtC18WindowManagerAgent26MissionControlDragModifier",
+    "ivars": [
+      "displayItemMap",
+      "displayItemFrames",
+      "spaces",
+      "componentWindows",
+      "windowIdentifierToDisplayItemID",
+      "appIconDisplayItemToProcess",
+      "initialDrag",
+      "currentDrag",
+      "dragOffset",
+      "dragOriginInDisplayItem",
+      "draggingItem",
+      "resettingDraggingItem",
+      "pendingMoveWindowIDs",
+      "pendingResetWindowIDs",
+      "windowAnimationRequests",
+      "resettingDraggingID",
+      "spacesBarSpecification",
+      "spaceID",
+      "display",
+      "frozenWindowClientFrameOrigin",
+      "mcDragContext",
+      "pendingTeardownContexts",
+      "displayItemMap",
+      "displayItemFrames",
+      "spaces",
+      "componentWindows",
+      "windowIdentifierToDisplayItemID",
+      "appIconDisplayItemToProcess",
+      "initialDrag",
+      "currentDrag",
+      "dragOffset",
+      "dragOriginInDisplayItem",
+      "draggingItem",
+      "resettingDraggingItem",
+      "pendingMoveWindowIDs",
+      "pendingResetWindowIDs",
+      "windowAnimationRequests",
+      "resettingDraggingID",
+      "spacesBarSpecification",
+      "spaceID",
+      "display",
+      "frozenWindowClientFrameOrigin",
+      "mcDragContext",
+      "pendingTeardownContexts"
+    ]
+  },
+  "WindowManagerAgent.MissionControlFullscreenEntryModifier": {
+    "raw_name": "_TtC18WindowManagerAgent37MissionControlFullscreenEntryModifier",
+    "ivars": [
+      "inputModel",
+      "state",
+      "transitionModifier",
+      "dockHoist",
+      "wasMissionControl",
+      "entryEdgeActiveSpaceID",
+      "hasSettledOntoDesktop",
+      "settleCallbackID",
+      "isReversingDiscreteReturn",
+      "inputModel",
+      "state",
+      "transitionModifier",
+      "dockHoist",
+      "wasMissionControl",
+      "entryEdgeActiveSpaceID",
+      "hasSettledOntoDesktop",
+      "settleCallbackID",
+      "isReversingDiscreteReturn"
+    ]
+  },
+  "WindowManagerAgent.MissionControlSpaceComponent": {
+    "raw_name": "_TtC18WindowManagerAgent28MissionControlSpaceComponent",
+    "ivars": [
+      "layoutComponentsByDisplay",
+      "fromTransitionComponent",
+      "entryCursorLocation",
+      "hasLaidOutWindows",
+      "placeWindowsNonAnimated",
+      "expandGroupComponent",
+      "selectWindowModifier",
+      "springloadedDragModifier",
+      "windowDragModifier",
+      "hotEdgeSpaceSwitchModifier",
+      "windowPickingSessionModifier",
+      "desktopPeekComponent",
+      "shieldDisplayItemID",
+      "noAvailableWindowsLabelDisplayItemID",
+      "secondaryShieldDisplayItemIDs",
+      "secondaryNoAvailableWindowsLabelDisplayItemIDs",
+      "state",
+      "suppressedDragIDs",
+      "layoutComponentsByDisplay",
+      "fromTransitionComponent",
+      "entryCursorLocation",
+      "hasLaidOutWindows",
+      "placeWindowsNonAnimated",
+      "expandGroupComponent",
+      "selectWindowModifier",
+      "springloadedDragModifier",
+      "windowDragModifier",
+      "hotEdgeSpaceSwitchModifier",
+      "windowPickingSessionModifier",
+      "desktopPeekComponent",
+      "shieldDisplayItemID",
+      "noAvailableWindowsLabelDisplayItemID",
+      "secondaryShieldDisplayItemIDs",
+      "secondaryNoAvailableWindowsLabelDisplayItemIDs",
+      "state",
+      "suppressedDragIDs"
+    ]
+  },
+  "WindowManagerAgent.MissionControlSpacesBarExitModifier": {
+    "raw_name": "_TtC18WindowManagerAgent35MissionControlSpacesBarExitModifier",
+    "ivars": [
+      "interactiveOutcome",
+      "phase",
+      "dockHoist",
+      "prepareReadyToAnimate",
+      "hoistsDock",
+      "pendingInteractiveProgress",
+      "preserveOverrideOnInteractiveCancel",
+      "didRevealSourceDesktopContent",
+      "prepareCallbackID",
+      "dockElevationCallbackID",
+      "animateCallbackID",
+      "settleCallbackID",
+      "interactiveOutcome",
+      "phase",
+      "dockHoist",
+      "prepareReadyToAnimate",
+      "hoistsDock",
+      "pendingInteractiveProgress",
+      "preserveOverrideOnInteractiveCancel",
+      "didRevealSourceDesktopContent",
+      "prepareCallbackID",
+      "dockElevationCallbackID",
+      "animateCallbackID",
+      "settleCallbackID"
+    ]
+  },
+  "WindowManagerAgent.MissionControlSpacesBarPreviewDragModifierComponent": {
+    "raw_name": "_TtC18WindowManagerAgent51MissionControlSpacesBarPreviewDragModifierComponent",
+    "ivars": [
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "dragEvent",
+      "space",
+      "displayID",
+      "inputModel",
+      "pendingSpaceRequestID",
+      "combineDropInfo",
+      "currentInsertionTarget",
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "dragEvent",
+      "space",
+      "displayID",
+      "inputModel",
+      "pendingSpaceRequestID",
+      "combineDropInfo",
+      "currentInsertionTarget"
+    ]
+  },
+  "WindowManagerAgent.MissionControlSpacesBarReveal": {
+    "raw_name": "_TtC18WindowManagerAgent29MissionControlSpacesBarReveal",
+    "ivars": [
+      "state",
+      "modeState",
+      "state",
+      "modeState"
+    ]
+  },
+  "WindowManagerAgent.MissionControlSpacesBarWindowDragModifierComponent": {
+    "raw_name": "_TtC18WindowManagerAgent50MissionControlSpacesBarWindowDragModifierComponent",
+    "ivars": [
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "pendingSpaceRequestID",
+      "pendingSpaceRequestTimeoutTimerID",
+      "dragEvent",
+      "windowID",
+      "isPartOfGroupDrag",
+      "grabPointAnchorFraction",
+      "inputModel",
+      "hoveredSpaceID",
+      "hoveredAddSpacePreview",
+      "invalidDrag",
+      "fullscreenDropInfo",
+      "createFullscreenSpaceInfo",
+      "lastFullscreenSpaceInfo",
+      "fullscreenSpaceDwellTracker",
+      "currentDropType",
+      "completeWindowAnimationID",
+      "pendingGroupOrderWindowID",
+      "pendingGroupSpaceAssignment",
+      "accumulatedActions",
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "pendingSpaceRequestID",
+      "pendingSpaceRequestTimeoutTimerID",
+      "dragEvent",
+      "windowID",
+      "isPartOfGroupDrag",
+      "grabPointAnchorFraction",
+      "inputModel",
+      "hoveredSpaceID",
+      "hoveredAddSpacePreview",
+      "invalidDrag",
+      "fullscreenDropInfo",
+      "createFullscreenSpaceInfo",
+      "lastFullscreenSpaceInfo",
+      "fullscreenSpaceDwellTracker",
+      "currentDropType",
+      "completeWindowAnimationID",
+      "pendingGroupOrderWindowID",
+      "pendingGroupSpaceAssignment",
+      "accumulatedActions"
+    ]
+  },
+  "WindowManagerAgent.MissionControlDockHoist": {
+    "raw_name": "_TtC18WindowManagerAgent23MissionControlDockHoist",
+    "ivars": [
+      "spaceID",
+      "requestID",
+      "spaceID",
+      "requestID"
+    ]
+  },
+  "WindowManagerAgent.SelectWindowModifier": {
+    "raw_name": "_TtC18WindowManagerAgent20SelectWindowModifier",
+    "ivars": [
+      "showsWindowLabel",
+      "quickLookDisplayItemID",
+      "animatingOutQuickLookDisplayItemID",
+      "quickLookPreviewFrame",
+      "hoveredDisplayItemID",
+      "isSelectionLocked",
+      "windowIDToOverlayItems",
+      "displayItemMap",
+      "display",
+      "displays",
+      "spacesBarHeight",
+      "isFullscreenSpace",
+      "useUnifiedShieldWindow",
+      "spaces",
+      "currentSpaceID",
+      "shieldDisplayItemID",
+      "animateOutQuickLookCallbackID",
+      "draggingItemID",
+      "showsWindowLabel",
+      "quickLookDisplayItemID",
+      "animatingOutQuickLookDisplayItemID",
+      "quickLookPreviewFrame",
+      "hoveredDisplayItemID",
+      "isSelectionLocked",
+      "windowIDToOverlayItems",
+      "displayItemMap",
+      "display",
+      "displays",
+      "spacesBarHeight",
+      "isFullscreenSpace",
+      "useUnifiedShieldWindow",
+      "spaces",
+      "currentSpaceID",
+      "shieldDisplayItemID",
+      "animateOutQuickLookCallbackID",
+      "draggingItemID"
+    ]
+  },
+  "WindowManagerAgent.SpringloadedDragModifier": {
+    "raw_name": "_TtC18WindowManagerAgent24SpringloadedDragModifier",
+    "ivars": [
+      "dragStates",
+      "windowDisplayItemIDToFrame",
+      "displayItemMap",
+      "windowIDToHighlightOverlayItem",
+      "dragStates",
+      "windowDisplayItemIDToFrame",
+      "displayItemMap",
+      "windowIDToHighlightOverlayItem"
+    ]
+  },
+  "WindowManagerAgent.ShowDesktopSpaceComponent": {
+    "raw_name": "_TtC18WindowManagerAgent25ShowDesktopSpaceComponent",
+    "ivars": [
+      "layoutComponent",
+      "fromTransitionComponent",
+      "windowPickingSessionModifier",
+      "reactivationFlyInModifiers",
+      "state",
+      "windowIDsIncludedInTransform",
+      "overlayDisplayItemID",
+      "secondaryOverlayDisplayItemIDs",
+      "layoutComponent",
+      "fromTransitionComponent",
+      "windowPickingSessionModifier",
+      "reactivationFlyInModifiers",
+      "state",
+      "windowIDsIncludedInTransform",
+      "overlayDisplayItemID",
+      "secondaryOverlayDisplayItemIDs"
+    ]
+  },
+  "WindowManagerAgent.FreeformSpaceComponent": {
+    "raw_name": "_TtC18WindowManagerAgent22FreeformSpaceComponent",
+    "ivars": [
+      "desktopComponent",
+      "freeformComponent",
+      "fromTransitionComponent",
+      "coordinatedLockTransitionModifier",
+      "modalRevealModifiers",
+      "windowSwapFadeModifiers",
+      "desktopPeekComponent",
+      "gestureIDToDragModifier",
+      "tiledWallpaperDimComponent",
+      "unfilteredInputModel",
+      "filteredInputModel",
+      "windowPickingSessionModifier",
+      "windowTilingModifier",
+      "missionControlTopZoneModifier",
+      "hotEdgeSpaceSwitchModifier",
+      "desktopComponent",
+      "freeformComponent",
+      "fromTransitionComponent",
+      "coordinatedLockTransitionModifier",
+      "modalRevealModifiers",
+      "windowSwapFadeModifiers",
+      "desktopPeekComponent",
+      "gestureIDToDragModifier",
+      "tiledWallpaperDimComponent",
+      "unfilteredInputModel",
+      "filteredInputModel",
+      "windowPickingSessionModifier",
+      "windowTilingModifier",
+      "missionControlTopZoneModifier",
+      "hotEdgeSpaceSwitchModifier"
+    ]
+  },
+  "WindowManagerAgent.FreeformWindowDragModifier": {
+    "raw_name": "_TtC18WindowManagerAgent26FreeformWindowDragModifier",
+    "ivars": [
+      "gestureID",
+      "dragEvent",
+      "inputModel",
+      "gestureID",
+      "dragEvent",
+      "inputModel"
+    ]
+  },
+  "WindowManagerAgent.ModalRevealModifier": {
+    "raw_name": "_TtC18WindowManagerAgent19ModalRevealModifier",
+    "ivars": [
+      "modalRevealAssertionInfo",
+      "windowIDsToShouldReveal",
+      "state",
+      "modalRevealAssertionInfo",
+      "windowIDsToShouldReveal",
+      "state"
+    ]
+  },
+  "WindowManagerAgent.StageManagerInlineAppExposeTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent45StageManagerInlineAppExposeTransitionModifier",
+    "ivars": [
+      "fromInlineAppExpose",
+      "fromStripOutput",
+      "fromStageOutput",
+      "transitionMode",
+      "activity",
+      "fromInlineAppExpose",
+      "fromStripOutput",
+      "fromStageOutput",
+      "transitionMode",
+      "activity"
+    ]
+  },
+  "WindowManagerAgent.StageManagerMiniaturizeWindowTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent47StageManagerMiniaturizeWindowTransitionModifier",
+    "ivars": [
+      "miniaturizedWindowIDs",
+      "inputModel",
+      "updateCallbackID",
+      "phase",
+      "miniaturizedWindowIDs",
+      "inputModel",
+      "updateCallbackID",
+      "phase"
+    ]
+  },
+  "WindowManagerAgent.StageManagerOnStageWindowDragModifier": {
+    "raw_name": "_TtC18WindowManagerAgent37StageManagerOnStageWindowDragModifier",
+    "ivars": [
+      "gestureID",
+      "dragEvent",
+      "inputModel",
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "windowID",
+      "stageComponent",
+      "gestureID",
+      "dragEvent",
+      "inputModel",
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "windowID",
+      "stageComponent"
+    ]
+  },
+  "WindowManagerAgent.StageManagerPilePerspectiveDistanceComponent": {
+    "raw_name": "_TtC18WindowManagerAgent44StageManagerPilePerspectiveDistanceComponent",
+    "ivars": [
+      "inputModel",
+      "inputModel"
+    ]
+  },
+  "WindowManagerAgent.StageManagerScreenLockTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent40StageManagerScreenLockTransitionModifier",
+    "ivars": [
+      "direction",
+      "scaleModifier",
+      "autoHideModifier",
+      "direction",
+      "scaleModifier",
+      "autoHideModifier"
+    ]
+  },
+  "WindowManagerAgent.StageManagerShowDesktopTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent41StageManagerShowDesktopTransitionModifier",
+    "ivars": [
+      "direction",
+      "stripStage",
+      "stripPeek",
+      "gestureProgress",
+      "hasBeenCancelled",
+      "preferencesHideDesktopIcons",
+      "preferencesHideWidgets",
+      "direction",
+      "stripStage",
+      "stripPeek",
+      "gestureProgress",
+      "hasBeenCancelled",
+      "preferencesHideDesktopIcons",
+      "preferencesHideWidgets"
+    ]
+  },
+  "WindowManagerAgent.StageManagerSpaceComponent": {
+    "raw_name": "_TtC18WindowManagerAgent26StageManagerSpaceComponent",
+    "ivars": [
+      "preTransactionState",
+      "inTransaction",
+      "fromTransitionComponent",
+      "gestureIDToDragContext",
+      "unfilteredInputModel",
+      "windowGroupComponent",
+      "stageStripAssignmentComponent",
+      "exposeStripAssignmentComponent",
+      "stageComponent",
+      "stageCalculatorComponent",
+      "stageNudgeComponent",
+      "stripComponent",
+      "stripMaximumFrameComponent",
+      "transitionModifiers",
+      "showDesktopTransitionKey",
+      "activeShowDesktopGestureEnded",
+      "latestShowDesktopGestureProgress",
+      "suppressNextStripStageTransition",
+      "coordinatedLockTransitionModifier",
+      "desktopComponent",
+      "tiledWallpaperDimComponent",
+      "availableFrameComponent",
+      "rowCountComponent",
+      "windowSetModelComponent",
+      "pilePerspectiveComponent",
+      "windowCycleModifier",
+      "miniaturizedWindowsComponent",
+      "autoHideComponent",
+      "orderAllWindowsFrontResolutionComponent",
+      "proposalComponent",
+      "modalRevealModifiers",
+      "desktopModeComponent",
+      "desktopPeekComponent",
+      "automaticAddToStageComponent",
+      "windowPickingSessionModifier",
+      "windowTilingModifier",
+      "missionControlTopZoneModifier",
+      "hotEdgeSpaceSwitchModifier",
+      "lazyOutputModel",
+      "mode",
+      "currentState",
+      "currentPreTransitionModifierState",
+      "proposedStageUserWindowSetID",
+      "preTransactionState",
+      "inTransaction",
+      "fromTransitionComponent",
+      "gestureIDToDragContext",
+      "unfilteredInputModel",
+      "windowGroupComponent",
+      "stageStripAssignmentComponent",
+      "exposeStripAssignmentComponent",
+      "stageComponent",
+      "stageCalculatorComponent",
+      "stageNudgeComponent",
+      "stripComponent",
+      "stripMaximumFrameComponent",
+      "transitionModifiers",
+      "showDesktopTransitionKey",
+      "activeShowDesktopGestureEnded",
+      "latestShowDesktopGestureProgress",
+      "suppressNextStripStageTransition",
+      "coordinatedLockTransitionModifier",
+      "desktopComponent",
+      "tiledWallpaperDimComponent",
+      "availableFrameComponent",
+      "rowCountComponent",
+      "windowSetModelComponent",
+      "pilePerspectiveComponent",
+      "windowCycleModifier",
+      "miniaturizedWindowsComponent",
+      "autoHideComponent",
+      "orderAllWindowsFrontResolutionComponent",
+      "proposalComponent",
+      "modalRevealModifiers",
+      "desktopModeComponent",
+      "desktopPeekComponent",
+      "automaticAddToStageComponent",
+      "windowPickingSessionModifier",
+      "windowTilingModifier",
+      "missionControlTopZoneModifier",
+      "hotEdgeSpaceSwitchModifier",
+      "lazyOutputModel",
+      "mode",
+      "currentState",
+      "currentPreTransitionModifierState",
+      "proposedStageUserWindowSetID"
+    ]
+  },
+  "WindowManagerAgent.StageManagerSpaceComponent.(DragModifierContext in _43EF94776CAACF9547048DF8389FF950)": {
+    "raw_name": "_TtCC18WindowManagerAgent26StageManagerSpaceComponentP33_43EF94776CAACF9547048DF8389FF95019DragModifierContext",
+    "ivars": [
+      "modifier",
+      "windowGroupComponent",
+      "assignmentModelComponent",
+      "modifier",
+      "windowGroupComponent",
+      "assignmentModelComponent"
+    ]
+  },
+  "WindowManagerAgent.StageManagerStageStripAssignmentComponent": {
+    "raw_name": "_TtC18WindowManagerAgent41StageManagerStageStripAssignmentComponent",
+    "ivars": [
+      "inputModel",
+      "componentState",
+      "inputModel",
+      "componentState"
+    ]
+  },
+  "WindowManagerAgent.StageManagerStripPeekTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent39StageManagerStripPeekTransitionModifier",
+    "ivars": [
+      "fromStripOutput",
+      "direction",
+      "gestureProgress",
+      "fromStripOutput",
+      "direction",
+      "gestureProgress"
+    ]
+  },
+  "WindowManagerAgent.StageManagerStripStageTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent40StageManagerStripStageTransitionModifier",
+    "ivars": [
+      "fromStripOutput",
+      "fromStageOutput",
+      "transitionMode",
+      "activity",
+      "gestureProgress",
+      "fromStripOutput",
+      "fromStageOutput",
+      "transitionMode",
+      "activity",
+      "gestureProgress"
+    ]
+  },
+  "WindowManagerAgent.StageManagerStripStageWindowDragModifierComponent": {
+    "raw_name": "_TtC18WindowManagerAgent49StageManagerStripStageWindowDragModifierComponent",
+    "ivars": [
+      "windowID",
+      "direction",
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "initialWindowPosition",
+      "stageComponent",
+      "toStripComponent",
+      "containingGroup",
+      "dragEvent",
+      "forceMoveToStage",
+      "inputModel",
+      "componentMode",
+      "hasMouseCrossedStageToStripMinimumXDistance",
+      "isWindowActiveInSpace",
+      "inverseWindowGroupComponent",
+      "inverseAssignmentComponent",
+      "windowID",
+      "direction",
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "initialWindowPosition",
+      "stageComponent",
+      "toStripComponent",
+      "containingGroup",
+      "dragEvent",
+      "forceMoveToStage",
+      "inputModel",
+      "componentMode",
+      "hasMouseCrossedStageToStripMinimumXDistance",
+      "isWindowActiveInSpace",
+      "inverseWindowGroupComponent",
+      "inverseAssignmentComponent"
+    ]
+  },
+  "WindowManagerAgent.StageManagerStripVisualEffectsModifier": {
+    "raw_name": "_TtC18WindowManagerAgent38StageManagerStripVisualEffectsModifier",
+    "ivars": [
+      "inputModel",
+      "inputModel"
+    ]
+  },
+  "WindowManagerAgent.StageManagerToggleTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent36StageManagerToggleTransitionModifier",
+    "ivars": [
+      "sourceType",
+      "sourceOutputModel",
+      "sourceType",
+      "sourceOutputModel"
+    ]
+  },
+  "WindowManagerAgent.StageManagerWindowCycleModifier": {
+    "raw_name": "_TtC18WindowManagerAgent31StageManagerWindowCycleModifier",
+    "ivars": [
+      "frontmostApplicationCycleForwardHotKey",
+      "frontmostApplicationCycleBackwardHotKey",
+      "frontContainerCycleWindowComponent",
+      "globalCycleForwardHotKey",
+      "globalCycleBackwardHotKey",
+      "globalCycleWindowComponent",
+      "inputState",
+      "selectedExposeEntity",
+      "overlayItem",
+      "frontmostApplicationCycleForwardHotKey",
+      "frontmostApplicationCycleBackwardHotKey",
+      "frontContainerCycleWindowComponent",
+      "globalCycleForwardHotKey",
+      "globalCycleBackwardHotKey",
+      "globalCycleWindowComponent",
+      "inputState",
+      "selectedExposeEntity",
+      "overlayItem"
+    ]
+  },
+  "WindowManagerAgent.StageManagerWindowDragModifierComponent": {
+    "raw_name": "_TtC18WindowManagerAgent39StageManagerWindowDragModifierComponent",
+    "ivars": [
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "initialWindows",
+      "windowGroupComponent",
+      "dragEvent",
+      "inputModel",
+      "phase",
+      "previousSpaceAssignmentState",
+      "initialDragEvent",
+      "initialTargetGeometry",
+      "initialWindows",
+      "windowGroupComponent",
+      "dragEvent",
+      "inputModel",
+      "phase",
+      "previousSpaceAssignmentState"
+    ]
+  },
+  "WindowManagerAgent.StageManagerWindowDragSettleTransitionModifierComponent": {
+    "raw_name": "_TtC18WindowManagerAgent55StageManagerWindowDragSettleTransitionModifierComponent",
+    "ivars": [
+      "displayItemIDs",
+      "fromSourceModifier",
+      "animateCallbackID",
+      "phase",
+      "displayItemIDs",
+      "fromSourceModifier",
+      "animateCallbackID",
+      "phase"
+    ]
+  },
+  "WindowManagerAgent.StageManagerWindowSetModelComponent": {
+    "raw_name": "_TtC18WindowManagerAgent35StageManagerWindowSetModelComponent",
+    "ivars": [
+      "inputModel",
+      "pendingPersistableState",
+      "windowSetRegistry",
+      "inputModel",
+      "pendingPersistableState",
+      "windowSetRegistry"
+    ]
+  },
+  "WindowManagerAgent.StageNudgeComponent": {
+    "raw_name": "_TtC18WindowManagerAgent19StageNudgeComponent",
+    "ivars": [
+      "inputModel",
+      "inputModel"
+    ]
+  },
+  "WindowManagerAgent.AnimateWindowPropertiesTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent41AnimateWindowPropertiesTransitionModifier",
+    "ivars": [
+      "phase",
+      "windowIDs",
+      "keyPaths",
+      "phase",
+      "windowIDs",
+      "keyPaths"
+    ]
+  },
+  "WindowManagerAgent.WindowPickingModifier": {
+    "raw_name": "_TtC18WindowManagerAgent21WindowPickingModifier",
+    "ivars": [
+      "orderedSharableWindowIDs",
+      "hoveredWindowIDs",
+      "selectedWindowID",
+      "windowIDToPickingOverlayItem",
+      "orderedSharableWindowIDs",
+      "hoveredWindowIDs",
+      "selectedWindowID",
+      "windowIDToPickingOverlayItem"
+    ]
+  },
+  "WindowManagerAgent.WindowPickingSessionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent28WindowPickingSessionModifier",
+    "ivars": [
+      "inputModel",
+      "targetWindowModel",
+      "targetToOverlayIDs",
+      "targetToOverlayInfo",
+      "overlayItems",
+      "overlayWindows",
+      "isActive",
+      "draggedWindowIDs",
+      "hiddenWindowIDs",
+      "transitionModifiers",
+      "inputModel",
+      "targetWindowModel",
+      "targetToOverlayIDs",
+      "targetToOverlayInfo",
+      "overlayItems",
+      "overlayWindows",
+      "isActive",
+      "draggedWindowIDs",
+      "hiddenWindowIDs",
+      "transitionModifiers"
+    ]
+  },
+  "WindowManagerAgent.WindowRelativeDragModifier": {
+    "raw_name": "_TtC18WindowManagerAgent26WindowRelativeDragModifier",
+    "ivars": [
+      "gestureID",
+      "displayLayoutFrame",
+      "dragInfo",
+      "inputModel",
+      "windowID",
+      "xNormalizedOffset",
+      "yAbsoluteOffset",
+      "resizeAnimationPhase",
+      "gestureID",
+      "displayLayoutFrame",
+      "dragInfo",
+      "inputModel",
+      "windowID",
+      "xNormalizedOffset",
+      "yAbsoluteOffset",
+      "resizeAnimationPhase"
+    ]
+  },
+  "WindowManagerAgent.WindowTilingHandleModifier": {
+    "raw_name": "_TtC18WindowManagerAgent26WindowTilingHandleModifier",
+    "ivars": [
+      "inputModel",
+      "twoUpTiledWindows",
+      "interactionState",
+      "resizeLimits",
+      "tilingHandleID",
+      "hoverRegionID",
+      "handleParameters",
+      "inputModel",
+      "twoUpTiledWindows",
+      "interactionState",
+      "resizeLimits",
+      "tilingHandleID",
+      "hoverRegionID",
+      "handleParameters"
+    ]
+  },
+  "WindowManagerAgent.WindowTilingHotzoneDragModifier": {
+    "raw_name": "_TtC18WindowManagerAgent31WindowTilingHotzoneDragModifier",
+    "ivars": [
+      "gestureID",
+      "inputModel",
+      "initialWindowFrame",
+      "dragInfo",
+      "phase",
+      "fadeTransitionModifiers",
+      "hotzonesComponent",
+      "borderDisplayItem",
+      "backgroundDisplayItem",
+      "gestureID",
+      "inputModel",
+      "initialWindowFrame",
+      "dragInfo",
+      "phase",
+      "fadeTransitionModifiers",
+      "hotzonesComponent",
+      "borderDisplayItem",
+      "backgroundDisplayItem"
+    ]
+  },
+  "WindowManagerAgent.WindowTilingRestoreStateModifier": {
+    "raw_name": "_TtC18WindowManagerAgent32WindowTilingRestoreStateModifier",
+    "ivars": [
+      "request",
+      "useVisibilityBasedFencing",
+      "phase",
+      "request",
+      "useVisibilityBasedFencing",
+      "phase"
+    ]
+  },
+  "WindowManagerAgent.WindowTilingRootModifier": {
+    "raw_name": "_TtC18WindowManagerAgent24WindowTilingRootModifier",
+    "ivars": [
+      "resizeCoordinationComponent",
+      "tiledWindows",
+      "resizeCoordinationComponent",
+      "tiledWindows"
+    ]
+  },
+  "WindowManagerAgent.WindowTilingSingleSpaceModifier": {
+    "raw_name": "_TtC18WindowManagerAgent31WindowTilingSingleSpaceModifier",
+    "ivars": [
+      "inputModel",
+      "layoutFrame",
+      "availableFrameComponent",
+      "gridComponent",
+      "handleModifier",
+      "hotzoneDragModifiers",
+      "restoreStateModifiers",
+      "clientPositionComponent",
+      "frameLegalityComponent",
+      "pendingSpaceAssignmentResizeRequests",
+      "gestureIDToDragState",
+      "inputModel",
+      "layoutFrame",
+      "availableFrameComponent",
+      "gridComponent",
+      "handleModifier",
+      "hotzoneDragModifiers",
+      "restoreStateModifiers",
+      "clientPositionComponent",
+      "frameLegalityComponent",
+      "pendingSpaceAssignmentResizeRequests",
+      "gestureIDToDragState"
+    ]
+  },
+  "WindowManagerAgent.WindowTilingSingleSpaceModifier.(DragState in _68A0057BD1849FC6320C2E8A2C0695EB)": {
+    "raw_name": "_TtCC18WindowManagerAgent31WindowTilingSingleSpaceModifierP33_68A0057BD1849FC6320C2E8A2C0695EB9DragState",
+    "ivars": [
+      "hasInitiatedUntile",
+      "initialWindowFrame",
+      "untiledFrameFromDrag",
+      "hasInitiatedUntile",
+      "initialWindowFrame",
+      "untiledFrameFromDrag"
+    ]
+  },
+  "WindowManagerAgent.FreeformWindowCycleModifier": {
+    "raw_name": "_TtC18WindowManagerAgent27FreeformWindowCycleModifier",
+    "ivars": [
+      "inputModel",
+      "frontContainerCycleWindowComponent",
+      "frontmostApplicationCycleForwardHotKey",
+      "frontmostApplicationCycleBackwardHotKey",
+      "inputModel",
+      "frontContainerCycleWindowComponent",
+      "frontmostApplicationCycleForwardHotKey",
+      "frontmostApplicationCycleBackwardHotKey"
+    ]
+  },
+  "WindowManagerAgent.HotEdgeSpaceSwitchSingleSpaceModifier": {
+    "raw_name": "_TtC18WindowManagerAgent37HotEdgeSpaceSwitchSingleSpaceModifier",
+    "ivars": [
+      "inputModel",
+      "trackers",
+      "latestDragInfoByGesture",
+      "advancedSpaceAnchor",
+      "draggedWindowIDByGesture",
+      "inputModel",
+      "trackers",
+      "latestDragInfoByGesture",
+      "advancedSpaceAnchor",
+      "draggedWindowIDByGesture"
+    ]
+  },
+  "WindowManagerAgent.MissionControlTopZoneDragModifier": {
+    "raw_name": "_TtC18WindowManagerAgent33MissionControlTopZoneDragModifier",
+    "ivars": [
+      "gestureID",
+      "inputModel",
+      "topZoneTracker",
+      "initialDragInfo",
+      "dragInfo",
+      "translationAtZoneEntry",
+      "unclampedTranslationAtZoneEntry",
+      "gestureID",
+      "inputModel",
+      "topZoneTracker",
+      "initialDragInfo",
+      "dragInfo",
+      "translationAtZoneEntry",
+      "unclampedTranslationAtZoneEntry"
+    ]
+  },
+  "WindowManagerAgent.MissionControlTopZoneSingleSpaceModifier": {
+    "raw_name": "_TtC18WindowManagerAgent40MissionControlTopZoneSingleSpaceModifier",
+    "ivars": [
+      "inputModel",
+      "dragModifiers",
+      "earlyRemovedGestures",
+      "topZoneTrackers",
+      "inputModel",
+      "dragModifiers",
+      "earlyRemovedGestures",
+      "topZoneTrackers"
+    ]
+  },
+  "WindowManagerAgent.RootComponent": {
+    "raw_name": "_TtC18WindowManagerAgent13RootComponent",
+    "ivars": [
+      "inTransaction",
+      "unfilteredInputModel",
+      "filteredInputModel",
+      "componentState",
+      "remoteOverrideModifier",
+      "controlOverrideModifier",
+      "exposeModeComponent",
+      "windowingModeComponent",
+      "dockRevealComponent",
+      "loginTransitionComponent",
+      "sessionIDToDraggableOverlayModifier",
+      "windowRelativeDragModifiers",
+      "windowPickingSession",
+      "modalRevealAssertions",
+      "showDesktopExemptWindowIDs",
+      "missingSpaceIDToPendingTargetedEvents",
+      "coordinatedLockTransitionModifier",
+      "freeformWindowCycleModifier",
+      "spaceSwitchRequestComponent",
+      "tilingRootModifier",
+      "spacesBarSpecifications",
+      "windowsToMoveToUnmanagedSpaceByDisplay",
+      "exposeDisableAssertions",
+      "systemGestureDisableAssertions",
+      "existingDisplayItemMap",
+      "pendingPersistableState",
+      "stickyWindowModelComponent",
+      "toggleStageManagerHotKey",
+      "inTransaction",
+      "unfilteredInputModel",
+      "filteredInputModel",
+      "componentState",
+      "remoteOverrideModifier",
+      "controlOverrideModifier",
+      "exposeModeComponent",
+      "windowingModeComponent",
+      "dockRevealComponent",
+      "loginTransitionComponent",
+      "sessionIDToDraggableOverlayModifier",
+      "windowRelativeDragModifiers",
+      "windowPickingSession",
+      "modalRevealAssertions",
+      "showDesktopExemptWindowIDs",
+      "missingSpaceIDToPendingTargetedEvents",
+      "coordinatedLockTransitionModifier",
+      "freeformWindowCycleModifier",
+      "spaceSwitchRequestComponent",
+      "tilingRootModifier",
+      "spacesBarSpecifications",
+      "windowsToMoveToUnmanagedSpaceByDisplay",
+      "exposeDisableAssertions",
+      "systemGestureDisableAssertions",
+      "existingDisplayItemMap",
+      "pendingPersistableState",
+      "stickyWindowModelComponent",
+      "toggleStageManagerHotKey"
+    ]
+  },
+  "WindowManagerAgent.SingleSpaceTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent29SingleSpaceTransitionModifier",
+    "ivars": [
+      "inputModel",
+      "source",
+      "transitionMode",
+      "fromMode",
+      "toMode",
+      "trigger",
+      "initialSourceOutputModel",
+      "stageManagerToggleModifier",
+      "missionControlToggleModifier",
+      "inputModel",
+      "source",
+      "transitionMode",
+      "fromMode",
+      "toMode",
+      "trigger",
+      "initialSourceOutputModel",
+      "stageManagerToggleModifier",
+      "missionControlToggleModifier"
+    ]
+  },
+  "WindowManagerAgent.SpaceContainerComponent": {
+    "raw_name": "_TtC18WindowManagerAgent23SpaceContainerComponent",
+    "ivars": [
+      "inTransaction",
+      "childComponentMode",
+      "inputModel",
+      "pendingPersistableState",
+      "wallpaperDisplayItemID",
+      "secondaryWallpaperDisplayItemIDs",
+      "fullscreenBackdropDisplayItemID",
+      "overrideWindowingMode",
+      "suppressesFullscreenWallpaperForZoom",
+      "revealsDesktopContentForSpaceSwitch",
+      "inTransaction",
+      "childComponentMode",
+      "inputModel",
+      "pendingPersistableState",
+      "wallpaperDisplayItemID",
+      "secondaryWallpaperDisplayItemIDs",
+      "fullscreenBackdropDisplayItemID",
+      "overrideWindowingMode",
+      "suppressesFullscreenWallpaperForZoom",
+      "revealsDesktopContentForSpaceSwitch"
+    ]
+  },
+  "WindowManagerAgent.UnmanagedSpaceTransitionModifier": {
+    "raw_name": "_TtC18WindowManagerAgent32UnmanagedSpaceTransitionModifier",
+    "ivars": [
+      "innerModifier",
+      "innerModifier"
+    ]
+  },
+  "WindowManagerAgent.ComponentHotKeyManager": {
+    "raw_name": "_TtC18WindowManagerAgent22ComponentHotKeyManager",
+    "ivars": [
+      "keyDownHandler",
+      "keyUpHandler",
+      "hotKeyConfiguration",
+      "systemManager",
+      "registeredHotKeys",
+      "eventMonitor",
+      "keyDownHandler",
+      "keyUpHandler",
+      "hotKeyConfiguration",
+      "systemManager",
+      "registeredHotKeys",
+      "eventMonitor"
+    ]
+  },
+  "WindowManagerAgent.WorkspaceLayoutController.LayoutControl": {
+    "raw_name": "_TtCC18WindowManagerAgent25WorkspaceLayoutController13LayoutControl",
+    "ivars": [
+      "controller",
+      "controller"
+    ]
+  },
+  "WindowManagerAgent.WorkspaceLayoutController.RemoteTransitionCoordinator": {
+    "raw_name": "_TtCC18WindowManagerAgent25WorkspaceLayoutController27RemoteTransitionCoordinator",
+    "ivars": [
+      "controller",
+      "type",
+      "remoteTransitionState",
+      "controller",
+      "type",
+      "remoteTransitionState"
+    ]
+  },
+  "WindowManagerAgent.LayoutCursorStyleTracker": {
+    "raw_name": "_TtC18WindowManagerAgent24LayoutCursorStyleTracker",
+    "ivars": [
+      "currentStyle",
+      "windowServer",
+      "currentStyle",
+      "windowServer"
+    ]
+  },
+  "WindowManagerAgent.LayoutDeferredFenceTracker": {
+    "raw_name": "_TtC18WindowManagerAgent26LayoutDeferredFenceTracker",
+    "ivars": [
+      "fenceIDToState",
+      "componentDeferredFenceIDs",
+      "fenceIDToState",
+      "componentDeferredFenceIDs"
+    ]
+  },
+  "WindowManagerAgent.LayoutDisplayEnvironmentObserver": {
+    "raw_name": "_TtC18WindowManagerAgent32LayoutDisplayEnvironmentObserver",
+    "ivars": [
+      "globalAnimator",
+      "globalAnimatorDriver",
+      "slowAnimationsWhileShiftHeld",
+      "updateHandler",
+      "animators",
+      "compositingAccelerationMode",
+      "displayEnvironments",
+      "displayLinks",
+      "displayLinkProvider",
+      "displaysHaveSeparateSpaces",
+      "fallbackTimer",
+      "layoutDirection",
+      "condemnedAnimators",
+      "lastDisplayLinkInvalidationSeed",
+      "displayLinkLastFireTime",
+      "globalAnimator",
+      "globalAnimatorDriver",
+      "slowAnimationsWhileShiftHeld",
+      "updateHandler",
+      "animators",
+      "compositingAccelerationMode",
+      "displayEnvironments",
+      "displayLinks",
+      "displayLinkProvider",
+      "displaysHaveSeparateSpaces",
+      "fallbackTimer",
+      "layoutDirection",
+      "condemnedAnimators",
+      "lastDisplayLinkInvalidationSeed",
+      "displayLinkLastFireTime"
+    ]
+  },
+  "WindowManagerAgent.(FallbackAnimationTimer in _60B0E45204466AE4245C98E7B96A574F)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_60B0E45204466AE4245C98E7B96A574F22FallbackAnimationTimer",
+    "ivars": [
+      "body",
+      "lastTimestamp",
+      "timer",
+      "timeInterval",
+      "body",
+      "lastTimestamp",
+      "timer",
+      "timeInterval"
+    ]
+  },
+  "WindowManagerAgent.LayoutEventDeliveryController": {
+    "raw_name": "_TtC18WindowManagerAgent29LayoutEventDeliveryController",
+    "ivars": [
+      "displayItemIDToDisplayItemController",
+      "eventMonitor",
+      "eventSource",
+      "mouseDownLatchingTarget",
+      "hoverLatchingTarget",
+      "digitizerLatchingTarget",
+      "trackingRegionManager",
+      "displayItemIDToDisplayItemController",
+      "eventMonitor",
+      "eventSource",
+      "mouseDownLatchingTarget",
+      "hoverLatchingTarget",
+      "digitizerLatchingTarget",
+      "trackingRegionManager"
+    ]
+  },
+  "WindowManagerAgent.WorkspaceLayoutController": {
+    "raw_name": "_TtC18WindowManagerAgent25WorkspaceLayoutController",
+    "ivars": [
+      "rootComponent",
+      "currentRootOutputModel",
+      "windowIDToCanonicalClientFrame",
+      "cancelledServerSideDragFrozenOrigins",
+      "draggedWindowRawDeltaAccumulator",
+      "draggedWindowRawDeltaMonitor",
+      "hotEdgeSpaceSwitchCyclesByWindow",
+      "outputModelCallbacks",
+      "placeholderDisplayItems",
+      "displayItemControllers",
+      "hitTestBlockingOverlayCache",
+      "appIconWindowCache",
+      "activityTracker",
+      "systemAppearanceStateObservationAssertion",
+      "displayEnvironmentObserver",
+      "iconAppearanceMonitor",
+      "desktopWallpaperTracker",
+      "crossfadeController",
+      "systemMenuBarController",
+      "dockController",
+      "spaceVisualPropertiesController",
+      "hotKeyManager",
+      "fenceTracker",
+      "externalContinuations",
+      "eventDeliveryController",
+      "hasControlOverride",
+      "remoteOverrideState",
+      "backgroundEventGestureRecognizer",
+      "backgroundEventRegionGestureRecognizers",
+      "eventCaptureGestureRecognizer",
+      "coreDragGestureRecognizer",
+      "systemGesturesConfigurationState",
+      "activeSystemGestureIDs",
+      "activeAnimationCount",
+      "environment",
+      "modelController",
+      "workspaceModel",
+      "preferences",
+      "exposePreferences",
+      "systemGestureManager",
+      "displayCaptureMonitor",
+      "systemUIModeMonitor",
+      "accessibilityTranslation",
+      "dockWindowIdentifiers",
+      "draggableOverlaySessionTracker",
+      "layoutWindowPickingSession",
+      "systemMenuMonitor",
+      "lastSentSpaceIDToDesktopState",
+      "lastSentExposeMode",
+      "lastSentWindowingModeState",
+      "lastSentMinimumDockRevealAmount",
+      "coordinatedNotificationObservers",
+      "cursorStyleTracker",
+      "delegate",
+      "scheduledTimerEvents",
+      "pendingControllerComponentUpdates",
+      "postControllerComponentUpdateBlocks",
+      "preCAUpdateIsRunning",
+      "preCAUpdateIsScheduled",
+      "rootComponent",
+      "currentRootOutputModel",
+      "windowIDToCanonicalClientFrame",
+      "cancelledServerSideDragFrozenOrigins",
+      "draggedWindowRawDeltaAccumulator",
+      "draggedWindowRawDeltaMonitor",
+      "hotEdgeSpaceSwitchCyclesByWindow",
+      "outputModelCallbacks",
+      "placeholderDisplayItems",
+      "displayItemControllers",
+      "hitTestBlockingOverlayCache",
+      "appIconWindowCache",
+      "activityTracker",
+      "systemAppearanceStateObservationAssertion",
+      "displayEnvironmentObserver",
+      "iconAppearanceMonitor",
+      "desktopWallpaperTracker",
+      "crossfadeController",
+      "systemMenuBarController",
+      "dockController",
+      "spaceVisualPropertiesController",
+      "hotKeyManager",
+      "fenceTracker",
+      "externalContinuations",
+      "eventDeliveryController",
+      "hasControlOverride",
+      "remoteOverrideState",
+      "backgroundEventGestureRecognizer",
+      "backgroundEventRegionGestureRecognizers",
+      "eventCaptureGestureRecognizer",
+      "coreDragGestureRecognizer",
+      "systemGesturesConfigurationState",
+      "activeSystemGestureIDs",
+      "activeAnimationCount",
+      "environment",
+      "modelController",
+      "workspaceModel",
+      "preferences",
+      "exposePreferences",
+      "systemGestureManager",
+      "displayCaptureMonitor",
+      "systemUIModeMonitor",
+      "accessibilityTranslation",
+      "dockWindowIdentifiers",
+      "draggableOverlaySessionTracker",
+      "layoutWindowPickingSession",
+      "systemMenuMonitor",
+      "lastSentSpaceIDToDesktopState",
+      "lastSentExposeMode",
+      "lastSentWindowingModeState",
+      "lastSentMinimumDockRevealAmount",
+      "coordinatedNotificationObservers",
+      "cursorStyleTracker",
+      "delegate",
+      "scheduledTimerEvents",
+      "pendingControllerComponentUpdates",
+      "postControllerComponentUpdateBlocks",
+      "preCAUpdateIsRunning",
+      "preCAUpdateIsScheduled"
+    ]
+  },
+  "WindowManagerAgent.ApplicationClientResizeWindowRequestRegistry": {
+    "raw_name": "_TtC18WindowManagerAgent44ApplicationClientResizeWindowRequestRegistry",
+    "ivars": [
+      "timerController",
+      "requestIDToRegistryItem",
+      "timerController",
+      "requestIDToRegistryItem"
+    ]
+  },
+  "WindowManagerAgent.ClientFenceGroup": {
+    "raw_name": "_TtC18WindowManagerAgent16ClientFenceGroup",
+    "ivars": [
+      "id",
+      "fences",
+      "timeoutInterval",
+      "activeDeferralTokens",
+      "completionHandler",
+      "hasRequestedNotify",
+      "timerController",
+      "timer",
+      "id",
+      "fences",
+      "timeoutInterval",
+      "activeDeferralTokens",
+      "completionHandler",
+      "hasRequestedNotify",
+      "timerController",
+      "timer"
+    ]
+  },
+  "WindowManagerAgent.DisplayChangeSeedDeferralManager": {
+    "raw_name": "_TtC18WindowManagerAgent32DisplayChangeSeedDeferralManager",
+    "ivars": [
+      "currentDisplayChangeSeed",
+      "timerController",
+      "deferredRequestIDToRequest",
+      "currentDisplayChangeSeed",
+      "timerController",
+      "deferredRequestIDToRequest"
+    ]
+  },
+  "WindowManagerAgent.WorkspaceDisplays": {
+    "raw_name": "_TtC18WindowManagerAgent17WorkspaceDisplays",
+    "ivars": [
+      "displays",
+      "displayChangeSeed",
+      "displayLinkInvalidationSeed",
+      "zeroDisplayID",
+      "displays",
+      "displayChangeSeed",
+      "displayLinkInvalidationSeed",
+      "zeroDisplayID"
+    ]
+  },
+  "WindowManagerAgent.WorkspaceModel": {
+    "raw_name": "_TtC18WindowManagerAgent14WorkspaceModel",
+    "ivars": [
+      "displays",
+      "keyWindows",
+      "processes",
+      "spaces",
+      "unmanagedSpaces",
+      "windows",
+      "persistentWindowIDToWindowIDs",
+      "bundleIdentifierToTerminatedPersistentWindowIdentifiers",
+      "orderedWindowIdentifiers",
+      "loginSessionState",
+      "displays",
+      "keyWindows",
+      "processes",
+      "spaces",
+      "unmanagedSpaces",
+      "windows",
+      "persistentWindowIDToWindowIDs",
+      "bundleIdentifierToTerminatedPersistentWindowIdentifiers",
+      "orderedWindowIdentifiers",
+      "loginSessionState"
+    ]
+  },
+  "WindowManagerAgent.WorkspaceModelController": {
+    "raw_name": "_TtC18WindowManagerAgent24WorkspaceModelController",
+    "ivars": [
+      "serverIdentifierToWindowMappings",
+      "applicationConnectionWindowIDToServerIdentifier",
+      "applicationPersistentWindowIDToServerIdentifier",
+      "cgWindowToApplicationConnectionWindowID",
+      "bundleIdentifierToTerminatedPersistentWindowIdentifiers",
+      "terminatingApps",
+      "hiddenWindows",
+      "windowOrderingList",
+      "lastClickActivationWindowIDTimestampPair",
+      "orderFrontConditionalContext",
+      "frontProcess",
+      "frontProcessTimestamp",
+      "pendingWindowServerCGOrderOperations",
+      "displayChangeSeedDeferralManager",
+      "clientResizeWindowRequestRegistry",
+      "pendingCreateSpaceCompletions",
+      "pendingDestroySpaceCompletions",
+      "pendingApplicationTransactions",
+      "visibileSpaceHintTimeout",
+      "visibleSpaceHint",
+      "spaceCustomNames",
+      "loginTransitionState",
+      "model",
+      "delegate",
+      "environment",
+      "preferences",
+      "displaysNeedReload",
+      "lastNotifiedSpaceArrangement",
+      "agentWindowPropertiesList",
+      "serverIdentifierToWindowMappings",
+      "applicationConnectionWindowIDToServerIdentifier",
+      "applicationPersistentWindowIDToServerIdentifier",
+      "cgWindowToApplicationConnectionWindowID",
+      "bundleIdentifierToTerminatedPersistentWindowIdentifiers",
+      "terminatingApps",
+      "hiddenWindows",
+      "windowOrderingList",
+      "lastClickActivationWindowIDTimestampPair",
+      "orderFrontConditionalContext",
+      "frontProcess",
+      "frontProcessTimestamp",
+      "pendingWindowServerCGOrderOperations",
+      "displayChangeSeedDeferralManager",
+      "clientResizeWindowRequestRegistry",
+      "pendingCreateSpaceCompletions",
+      "pendingDestroySpaceCompletions",
+      "pendingApplicationTransactions",
+      "visibileSpaceHintTimeout",
+      "visibleSpaceHint",
+      "spaceCustomNames",
+      "loginTransitionState",
+      "model",
+      "delegate",
+      "environment",
+      "preferences",
+      "displaysNeedReload",
+      "lastNotifiedSpaceArrangement",
+      "agentWindowPropertiesList"
+    ]
+  },
+  "WindowManagerAgent.ClientAdvisoryManager": {
+    "raw_name": "_TtC18WindowManagerAgent21ClientAdvisoryManager",
+    "ivars": [
+      "advisorySender",
+      "activeAdvisories",
+      "advisorySender",
+      "activeAdvisories"
+    ]
+  },
+  "WindowManagerAgent.DisplayCrossfadeController": {
+    "raw_name": "_TtC18WindowManagerAgent26DisplayCrossfadeController",
+    "ivars": [
+      "windowServer",
+      "windowGestureEnvironment",
+      "delegate",
+      "sessions",
+      "windowServer",
+      "windowGestureEnvironment",
+      "delegate",
+      "sessions"
+    ]
+  },
+  "WindowManagerAgent.DisplayCrossfadeController.(CrossfadeSession in _46B933F945DD25B90B529EF731A8F6D9)": {
+    "raw_name": "_TtCC18WindowManagerAgent26DisplayCrossfadeControllerP33_46B933F945DD25B90B529EF731A8F6D916CrossfadeSession",
+    "ivars": [
+      "progress",
+      "window",
+      "progress",
+      "window"
+    ]
+  },
+  "WindowManagerAgent.DisplayCrossfadeWindow": {
+    "raw_name": "_TtC18WindowManagerAgent22DisplayCrossfadeWindow",
+    "ivars": [
+      "alpha",
+      "alpha"
+    ]
+  },
+  "WindowManagerAgent.DockController": {
+    "raw_name": "_TtC18WindowManagerAgent14DockController",
+    "ivars": [
+      "delegate",
+      "windowServer",
+      "dockRevealProgress",
+      "delegate",
+      "windowServer",
+      "dockRevealProgress"
+    ]
+  },
+  "WindowManagerAgent.LoginSessionAgentObserver": {
+    "raw_name": "_TtC18WindowManagerAgent25LoginSessionAgentObserver",
+    "ivars": [
+      "currentState",
+      "stateDidChange",
+      "changedToken",
+      "stateToken",
+      "currentState",
+      "stateDidChange",
+      "changedToken",
+      "stateToken"
+    ]
+  },
+  "WindowManagerAgent.SystemMenuTrackingObserver": {
+    "raw_name": "_TtC18WindowManagerAgent26SystemMenuTrackingObserver",
+    "ivars": [
+      "isTrackingMenu",
+      "trackingStateDidChange",
+      "isTrackingMenu",
+      "trackingStateDidChange"
+    ]
+  },
+  "WindowManagerAgent.ProgressAnimation": {
+    "raw_name": "_TtC18WindowManagerAgent17ProgressAnimation",
+    "ivars": [
+      "animationContext",
+      "animator",
+      "wrappedValue",
+      "_description",
+      "defaultBehavior",
+      "trackingBehavior",
+      "epsilon",
+      "animationContext",
+      "animator",
+      "wrappedValue",
+      "_description",
+      "defaultBehavior",
+      "trackingBehavior",
+      "epsilon"
+    ]
+  },
+  "WindowManagerAgent.SpaceVisualPropertiesAnimator": {
+    "raw_name": "_TtC18WindowManagerAgent29SpaceVisualPropertiesAnimator",
+    "ivars": [
+      "snapshot",
+      "spaceID",
+      "animatedProperties",
+      "displayEnvironment",
+      "transformBounds",
+      "didUpdate",
+      "snapshot",
+      "spaceID",
+      "animatedProperties",
+      "displayEnvironment",
+      "transformBounds",
+      "didUpdate"
+    ]
+  },
+  "WindowManagerAgent.(AnimatedSpaceVisualProperties in _469D07E39BC164002F94829ECD2012A9)": {
+    "raw_name": "_TtC18WindowManagerAgentP33_469D07E39BC164002F94829ECD2012A929AnimatedSpaceVisualProperties",
+    "ivars": [
+      "animationContext",
+      "animator",
+      "_description",
+      "wrappedValue",
+      "animationContext",
+      "animator",
+      "_description",
+      "wrappedValue"
+    ]
+  },
+  "WindowManagerAgent.SpaceVisualPropertiesController": {
+    "raw_name": "_TtC18WindowManagerAgent31SpaceVisualPropertiesController",
+    "ivars": [
+      "windowServer",
+      "animators",
+      "snapshots",
+      "windowServer",
+      "animators",
+      "snapshots"
+    ]
+  },
+  "WindowManagerAgent.DefaultSystemAppearanceObserver": {
+    "raw_name": "_TtC18WindowManagerAgent31DefaultSystemAppearanceObserver",
+    "ivars": [
+      "appearanceStyle",
+      "assertions",
+      "themeChangeSubscription",
+      "appearanceStyle",
+      "assertions",
+      "themeChangeSubscription"
+    ]
+  },
+  "WindowManagerAgent.DefaultSystemAppearanceObserver.(Assertion in _BA2480F28EE7363166733D1A013E5B95)": {
+    "raw_name": "_TtCC18WindowManagerAgent31DefaultSystemAppearanceObserverP33_BA2480F28EE7363166733D1A013E5B959Assertion",
+    "ivars": [
+      "appearanceStyle",
+      "block",
+      "invalidationHandler",
+      "appearanceStyle",
+      "block",
+      "invalidationHandler"
+    ]
+  },
+  "WindowManagerAgent.SystemMenuBarController": {
+    "raw_name": "_TtC18WindowManagerAgent23SystemMenuBarController",
+    "ivars": [
+      "globalMenuBarController",
+      "spaceIDToSingleSpaceController",
+      "windowServer",
+      "globalMenuBarController",
+      "spaceIDToSingleSpaceController",
+      "windowServer"
+    ]
+  },
+  "WindowManagerAgent.SystemMenuBarController.(GlobalMenuBarController in _B96050D186293B4A5CD6945B34DD24C1)": {
+    "raw_name": "_TtCC18WindowManagerAgent23SystemMenuBarControllerP33_B96050D186293B4A5CD6945B34DD24C123GlobalMenuBarController",
+    "ivars": [
+      "progress",
+      "windowServer",
+      "progress",
+      "windowServer"
+    ]
+  },
+  "WindowManagerAgent.SystemMenuBarController.(SingleSpaceController in _B96050D186293B4A5CD6945B34DD24C1)": {
+    "raw_name": "_TtCC18WindowManagerAgent23SystemMenuBarControllerP33_B96050D186293B4A5CD6945B34DD24C121SingleSpaceController",
+    "ivars": [
+      "progress",
+      "spaceID",
+      "windowServer",
+      "progress",
+      "spaceID",
+      "windowServer"
+    ]
+  },
+  "WindowManagerAgent.SystemMenuMonitor": {
+    "raw_name": "_TtC18WindowManagerAgent17SystemMenuMonitor",
+    "ivars": [
+      "externalMenu",
+      "cancellables",
+      "externalMenu",
+      "cancellables"
+    ]
+  },
+  "WindowManagerAgent.Environment": {
+    "raw_name": "_TtC18WindowManagerAgent11Environment",
+    "ivars": [
+      "timerController",
+      "applicationConnectionManager",
+      "appIconManager",
+      "displayLinkProvider",
+      "eventSource",
+      "windowServer",
+      "transactionCommitObserverProvider",
+      "hidEventMonitorAssertionSource",
+      "coordinatedNotificationCenter",
+      "accessibilityInfoProvider",
+      "menuTrackingObserver",
+      "systemActivityManager",
+      "systemAppearanceObserver",
+      "loginSessionObserver",
+      "clientAdvisoryManager",
+      "persistenceManager",
+      "analytics",
+      "biomeSMStream",
+      "bundleImageProvidingFactory",
+      "notificationCenter",
+      "windowGestureEnvironment",
+      "timerController",
+      "applicationConnectionManager",
+      "appIconManager",
+      "displayLinkProvider",
+      "eventSource",
+      "windowServer",
+      "transactionCommitObserverProvider",
+      "hidEventMonitorAssertionSource",
+      "coordinatedNotificationCenter",
+      "accessibilityInfoProvider",
+      "menuTrackingObserver",
+      "systemActivityManager",
+      "systemAppearanceObserver",
+      "loginSessionObserver",
+      "clientAdvisoryManager",
+      "persistenceManager",
+      "analytics",
+      "biomeSMStream",
+      "bundleImageProvidingFactory",
+      "notificationCenter",
+      "windowGestureEnvironment"
+    ]
+  },
+  "EyeCandyAnalytics.AnalyticsController": {
+    "raw_name": "_TtC17EyeCandyAnalytics19AnalyticsController",
+    "ivars": [
+      "queue",
+      "service",
+      "handlers",
+      "queue",
+      "service",
+      "handlers"
+    ]
+  },
+  "EyeCandyAnalytics.AnalyticsHeartbeat": {
+    "raw_name": "_TtC17EyeCandyAnalytics18AnalyticsHeartbeat",
+    "ivars": [
+      "scheduler",
+      "observers",
+      "defaults",
+      "logger",
+      "lastHeartbeatDate",
+      "frequency",
+      "scheduler",
+      "observers",
+      "defaults",
+      "logger",
+      "lastHeartbeatDate",
+      "frequency"
+    ]
+  },
+  "EyeCandyAccessibility.Accessibility.(ElementGenerator in _5E0983829D90617BC1B8F6265B59B640)": {
+    "raw_name": "_TtCV21EyeCandyAccessibility13AccessibilityP33_5E0983829D90617BC1B8F6265B59B64016ElementGenerator",
+    "ivars": [
+      "ptr",
+      "start",
+      "size",
+      "ptr",
+      "start",
+      "size"
+    ]
+  },
+  "EyeCandyAccessibility.Accessibility.(ElementStream in _5E0983829D90617BC1B8F6265B59B640)": {
+    "raw_name": "_TtCV21EyeCandyAccessibility13AccessibilityP33_5E0983829D90617BC1B8F6265B59B64013ElementStream",
+    "ivars": [
+      "type",
+      "ptr",
+      "bytes",
+      "_data",
+      "type",
+      "ptr",
+      "bytes",
+      "_data"
+    ]
+  },
+  "EyeCandyAccessibility.AccessibleObserverStore": {
+    "raw_name": "_TtC21EyeCandyAccessibility23AccessibleObserverStore",
+    "ivars": [
+      "_observers",
+      "_observers"
+    ]
+  },
+  "EyeCandyCore.DarwinNotification": {
+    "raw_name": "_TtC12EyeCandyCore18DarwinNotification",
+    "ivars": [
+      "name",
+      "token",
+      "handler",
+      "_state",
+      "name",
+      "token",
+      "handler",
+      "_state"
+    ]
+  },
+  "EyeCandyCore.MIGServer": {
+    "raw_name": "_TtC12EyeCandyCore9MIGServer",
+    "ivars": [
+      "maxMessageSize",
+      "serverRoutine",
+      "receive",
+      "server",
+      "noSendersHandler",
+      "maxMessageSize",
+      "serverRoutine",
+      "receive",
+      "server",
+      "noSendersHandler"
+    ]
+  },
+  "EyeCandyCore.LimitQueue": {
+    "raw_name": "_TtC12EyeCandyCore10LimitQueue",
+    "ivars": [
+      "_workQueue",
+      "_serialQueue",
+      "_activeWork",
+      "_work",
+      "_workQueue",
+      "_serialQueue",
+      "_activeWork",
+      "_work"
+    ]
+  },
+  "EyeCandyGraphics.Animation": {
+    "raw_name": "_TtC16EyeCandyGraphics9Animation",
+    "ivars": [
+      "_animationDelegate",
+      "key",
+      "duration",
+      "timingFunction",
+      "timingFunctionName",
+      "removedOnCompletion",
+      "_animationDelegate",
+      "key",
+      "duration",
+      "timingFunction",
+      "timingFunctionName",
+      "removedOnCompletion"
+    ]
+  },
+  "EyeCandyGraphics.Animation.(AnimationDelegate in _BA44E8CCCF1270F755DCE1E006221CF5)": {
+    "raw_name": "_TtCC16EyeCandyGraphics9AnimationP33_BA44E8CCCF1270F755DCE1E006221CF517AnimationDelegate",
+    "ivars": [
+      "_completions",
+      "_animations",
+      "_completions",
+      "_animations"
+    ]
+  },
+  "EyeCandyGraphics.CGSTrackingArea": {
+    "raw_name": "_TtC16EyeCandyGraphics15CGSTrackingArea",
+    "ivars": [
+      "connection",
+      "window",
+      "identifier",
+      "_rect",
+      "_enabled",
+      "_clipped",
+      "connection",
+      "window",
+      "identifier",
+      "_rect",
+      "_enabled",
+      "_clipped"
+    ]
+  },
+  "EyeCandySwift.Finally": {
+    "raw_name": "_TtC13EyeCandySwift7Finally",
+    "ivars": [
+      "closure",
+      "OS_dispatch_source",
+      "OS_dispatch_source",
+      "NSObject",
+      "NSObject",
+      "closure",
+      "OS_dispatch_source",
+      "OS_dispatch_source",
+      "NSObject",
+      "NSObject"
+    ]
+  },
+  "hash": {
+    "raw_name": "hash",
+    "ivars": []
+  },
+  "superclass": {
+    "raw_name": "superclass",
+    "ivars": []
+  },
+  "description": {
+    "raw_name": "description",
+    "ivars": []
+  },
+  "debugDescription": {
+    "raw_name": "debugDescription",
+    "ivars": [
+      "NSObject",
+      "BSCancellable",
+      "NSObject",
+      "BSCancellable"
+    ]
+  },
+  "remoteProcess": {
+    "raw_name": "remoteProcess",
+    "ivars": []
+  },
+  "remoteToken": {
+    "raw_name": "remoteToken",
+    "ivars": [
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject"
+    ]
+  },
+  "accentColor": {
+    "raw_name": "accentColor",
+    "ivars": []
+  },
+  "isMulticolor": {
+    "raw_name": "isMulticolor",
+    "ivars": [
+      "OS_dispatch_source",
+      "NSObject",
+      "NSObject",
+      "BSCancellable",
+      "OS_dispatch_source",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "BSServiceConnectionCommonConfiguring",
+      "NSObject",
+      "BSServiceConnectionCommonConfiguring",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "OS_dispatch_source",
+      "NSObject",
+      "NSObject",
+      "BSCancellable",
+      "OS_dispatch_source",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "BSServiceConnectionCommonConfiguring",
+      "NSObject",
+      "BSServiceConnectionCommonConfiguring",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject"
+    ]
+  },
+  "appearance": {
+    "raw_name": "appearance",
+    "ivars": [
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject",
+      "NSObject"
+    ]
+  }
+}

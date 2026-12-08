@@ -122,6 +122,8 @@ public final class NiriRibbon: @unchecked Sendable, Codable, Equatable {
         let removed = columns.remove(at: index)
         if columns.isEmpty {
             activeColumnIndex = 0
+        } else if index < activeColumnIndex {
+            activeColumnIndex -= 1
         } else if activeColumnIndex >= columns.count {
             activeColumnIndex = columns.count - 1
         }

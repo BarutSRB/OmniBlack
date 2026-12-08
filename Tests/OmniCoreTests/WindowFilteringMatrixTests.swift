@@ -86,7 +86,7 @@ struct WindowFilteringMatrixTests {
 
     // MARK: - Layer 3: System Daemon & Agent Blacklist
 
-    @Test("Filter Layer 3: All 12 blacklisted macOS system daemons are excluded")
+    @Test("Filter Layer 3: Blacklisted macOS system daemons are excluded")
     func testLayer3SystemDaemonBlacklist() {
         let matrix = WindowFilterMatrix(selfPID: myPID)
         let blacklistedNames = [
@@ -96,6 +96,7 @@ struct WindowFilteringMatrixTests {
             "ControlCenter",
             "NotificationCenter",
             "Spotlight",
+            "Siri",
             "Wallpaper",
             "TextInputMenuAgent",
             "loginwindow",

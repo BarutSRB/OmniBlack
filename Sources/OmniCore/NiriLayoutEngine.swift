@@ -38,16 +38,16 @@ public struct NiriSettings: Sendable, Hashable, Equatable, Codable {
     public var windowInset: CGFloat
 
     public static let `default` = NiriSettings(
-        gap: 8.0,
+        gap: 16.0,
         defaultWidth: .presetOneHalf,
-        centerMode: .onOverflow,
+        centerMode: .never,
         windowInset: 0.0
     )
 
     public init(
-        gap: CGFloat = 8.0,
+        gap: CGFloat = 16.0,
         defaultWidth: ColumnWidth = .presetOneHalf,
-        centerMode: CenterFocusedColumn = .onOverflow,
+        centerMode: CenterFocusedColumn = .never,
         windowInset: CGFloat = 0.0
     ) {
         self.gap = max(0.0, gap)
@@ -204,11 +204,13 @@ public final class NiriLayoutEngine: @unchecked Sendable {
     // MARK: - Window Management
 
     /// Adds a window to a workspace ribbon. If columnID is specified, appends to that column;
-    /// otherwise, appends to the active column or creates a new column.
+    /// otherwise, appends to the active column or creates a new column when
+    /// startNewColumn is true.
     public func addWindow(
         windowID: WindowID,
         to workspaceID: UInt64 = 0,
         columnID: UUID? = nil,
+        startNewColumn: Bool = false,
         columnWidth: ColumnWidth? = nil,
         fixedHeight: CGFloat? = nil,
         minHeight: CGFloat? = nil,
@@ -223,6 +225,8 @@ public final class NiriLayoutEngine: @unchecked Sendable {
             ribbons[workspaceID] = r
             return r
         }()
+        let previousCameraX = currentCameraX(for: rib, workspaceID: workspaceID)
+        let previousColumnIndex = rib.activeColumnIndex
 
         let node = NiriWindowNode(
             id: windowID,
@@ -249,7 +253,7 @@ public final class NiriLayoutEngine: @unchecked Sendable {
                 rib.columns[idx].width = cw
             }
             rib.activeColumnIndex = idx
-        } else if !rib.columns.isEmpty, rib.activeColumnIndex < rib.columns.count {
+        } else if !startNewColumn, !rib.columns.isEmpty, rib.activeColumnIndex < rib.columns.count {
             // Add as a new tile in the active column
             rib.columns[rib.activeColumnIndex].addWindow(node)
             if let cw = columnWidth {
@@ -262,8 +266,18 @@ public final class NiriLayoutEngine: @unchecked Sendable {
                 windows: [node],
                 activeTileIndex: 0
             )
-            rib.appendColumn(col)
+            if startNewColumn, !rib.columns.isEmpty {
+                rib.insertColumn(col, at: rib.activeColumnIndex + 1)
+            } else {
+                rib.appendColumn(col)
+            }
         }
+        updateCameraAfterFocus(
+            in: rib,
+            workspaceID: workspaceID,
+            previousCameraX: previousCameraX,
+            previousColumnIndex: previousColumnIndex
+        )
     }
 
     /// Removes a window from any workspace ribbon it belongs to.
@@ -281,6 +295,13 @@ public final class NiriLayoutEngine: @unchecked Sendable {
 
         var found = false
         for rib in targets {
+            let priorProjection = cameraProjection(for: rib, workspaceID: rib.workspaceID)
+            let priorFocusedColumnID = rib.activeColumn?.id
+            let priorFocusedScreenX: CGFloat? = priorProjection.map { projection in
+                let index = max(0, min(rib.columns.count - 1, rib.activeColumnIndex))
+                return projection.positions[index] - projection.baseX - CGFloat(rib.viewOffset)
+            }
+            var removedColumn = false
             var colIdx = 0
             while colIdx < rib.columns.count {
                 if rib.columns[colIdx].windows.contains(where: { $0.id == windowID }) {
@@ -288,11 +309,20 @@ public final class NiriLayoutEngine: @unchecked Sendable {
                     found = true
                     if rib.columns[colIdx].windows.isEmpty {
                         rib.removeColumn(at: colIdx)
+                        removedColumn = true
                         // Do not increment colIdx since elements shifted
                         continue
                     }
                 }
                 colIdx += 1
+            }
+            if removedColumn,
+               let priorFocusedColumnID,
+               let priorFocusedScreenX,
+               let newIndex = rib.columns.firstIndex(where: { $0.id == priorFocusedColumnID }),
+               let projection = cameraProjection(for: rib, workspaceID: rib.workspaceID) {
+                let cameraX = projection.positions[newIndex] - priorFocusedScreenX
+                rib.viewOffset = Double(cameraX - projection.baseX)
             }
         }
         return found
@@ -304,7 +334,16 @@ public final class NiriLayoutEngine: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let rib = ribbons[workspaceID] else { return false }
-        return rib.focusWindow(id: windowID)
+        let previousCameraX = currentCameraX(for: rib, workspaceID: workspaceID)
+        let previousColumnIndex = rib.activeColumnIndex
+        guard rib.focusWindow(id: windowID) else { return false }
+        updateCameraAfterFocus(
+            in: rib,
+            workspaceID: workspaceID,
+            previousCameraX: previousCameraX,
+            previousColumnIndex: previousColumnIndex
+        )
+        return true
     }
 
     /// Focuses a specific column index within a workspace ribbon.
@@ -312,7 +351,15 @@ public final class NiriLayoutEngine: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let rib = ribbons[workspaceID] else { return }
+        let previousCameraX = currentCameraX(for: rib, workspaceID: workspaceID)
+        let previousColumnIndex = rib.activeColumnIndex
         rib.focusColumn(index: index)
+        updateCameraAfterFocus(
+            in: rib,
+            workspaceID: workspaceID,
+            previousCameraX: previousCameraX,
+            previousColumnIndex: previousColumnIndex
+        )
     }
 
     /// Moves the active column in the specified direction within a workspace ribbon.
@@ -321,7 +368,16 @@ public final class NiriLayoutEngine: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let rib = ribbons[workspaceID], !rib.columns.isEmpty else { return false }
-        return rib.moveColumn(index: rib.activeColumnIndex, direction: direction)
+        let previousCameraX = currentCameraX(for: rib, workspaceID: workspaceID)
+        let previousColumnIndex = rib.activeColumnIndex
+        guard rib.moveColumn(index: previousColumnIndex, direction: direction) else { return false }
+        updateCameraAfterFocus(
+            in: rib,
+            workspaceID: workspaceID,
+            previousCameraX: previousCameraX,
+            previousColumnIndex: previousColumnIndex
+        )
+        return true
     }
 
     // MARK: - Dynamic Column Operations (Feature 9)
@@ -348,8 +404,12 @@ public final class NiriLayoutEngine: @unchecked Sendable {
 
         // Pull top/active window from target neighbor into current column
         guard !rib.columns[targetIdx].windows.isEmpty else { return false }
+        let focusedID = rib.columns[curIdx].activeWindowID
         let windowToMove = rib.columns[targetIdx].windows.removeFirst()
         rib.columns[curIdx].addWindow(windowToMove)
+        if let focusedID {
+            _ = rib.columns[curIdx].selectWindow(id: focusedID)
+        }
 
         // If target neighbor column is now empty, remove it
         if rib.columns[targetIdx].windows.isEmpty {
@@ -395,6 +455,7 @@ public final class NiriLayoutEngine: @unchecked Sendable {
         }
 
         rib.insertColumn(newColumn, at: insertIdx)
+        rib.focusColumn(index: curIdx + (insertIdx <= curIdx ? 1 : 0))
         return true
     }
 
@@ -536,6 +597,20 @@ public final class NiriLayoutEngine: @unchecked Sendable {
 
         guard targetColIdx >= 0 && targetColIdx < rib.columns.count else { return false }
         guard !rib.columns[targetColIdx].windows.isEmpty else { return false }
+        let previousCameraX = currentCameraX(for: rib, workspaceID: workspaceID)
+        let previousColumnIndex = rib.activeColumnIndex
+
+        if rib.columns[colIdx].windows.count == 1 && rib.columns[targetColIdx].windows.count == 1 {
+            rib.columns.swapAt(colIdx, targetColIdx)
+            rib.activeColumnIndex = targetColIdx
+            updateCameraAfterFocus(
+                in: rib,
+                workspaceID: workspaceID,
+                previousCameraX: previousCameraX,
+                previousColumnIndex: previousColumnIndex
+            )
+            return true
+        }
 
         let rawNeighborIdx = rib.columns[targetColIdx].activeTileIndex
         let neighborTileIdx = max(0, min(rib.columns[targetColIdx].windows.count - 1, rawNeighborIdx))
@@ -548,6 +623,12 @@ public final class NiriLayoutEngine: @unchecked Sendable {
         // Focus tracks the moved window
         rib.activeColumnIndex = targetColIdx
         rib.columns[targetColIdx].activeTileIndex = neighborTileIdx
+        updateCameraAfterFocus(
+            in: rib,
+            workspaceID: workspaceID,
+            previousCameraX: previousCameraX,
+            previousColumnIndex: previousColumnIndex
+        )
 
         return true
     }
@@ -877,6 +958,102 @@ public final class NiriLayoutEngine: @unchecked Sendable {
 
     // MARK: - Camera Helpers
 
+    private func cameraProjection(
+        for ribbon: NiriRibbon,
+        workspaceID: UInt64
+    ) -> (viewWidth: CGFloat, positions: [CGFloat], widths: [CGFloat], baseX: CGFloat)? {
+        guard !ribbon.columns.isEmpty else { return nil }
+        let displayID = displayActiveWorkspaces.first(where: { $0.value == workspaceID })?.key ?? 0
+        let viewWidth = max(1.0, (displayAreas[displayID] ?? displayAreas[0])?.width ?? 1920.0)
+        let widths = ribbon.columns.map { $0.width.resolvedWidth(for: viewWidth) }
+        var positions: [CGFloat] = []
+        positions.reserveCapacity(widths.count)
+        var x: CGFloat = 0
+        for width in widths {
+            positions.append(x)
+            x += width + settings.gap
+        }
+        let activeIndex = max(0, min(ribbon.columns.count - 1, ribbon.activeColumnIndex))
+        let baseX = computeBaseCameraX(
+            ribbon: ribbon,
+            columnWorldXs: positions,
+            columnWidths: widths,
+            k: activeIndex,
+            viewportWidth: viewWidth,
+            gap: settings.gap
+        )
+        return (viewWidth, positions, widths, baseX)
+    }
+
+    private func currentCameraX(for ribbon: NiriRibbon, workspaceID: UInt64) -> CGFloat? {
+        guard let projection = cameraProjection(for: ribbon, workspaceID: workspaceID) else { return nil }
+        return projection.baseX + CGFloat(ribbon.viewOffset)
+    }
+
+    private func updateCameraAfterFocus(
+        in ribbon: NiriRibbon,
+        workspaceID: UInt64,
+        previousCameraX: CGFloat?,
+        previousColumnIndex: Int
+    ) {
+        guard let previousCameraX,
+              let projection = cameraProjection(for: ribbon, workspaceID: workspaceID) else { return }
+        let targetIndex = max(0, min(ribbon.columns.count - 1, ribbon.activeColumnIndex))
+        guard targetIndex != previousColumnIndex else { return }
+
+        let targetX = projection.positions[targetIndex]
+        let targetWidth = projection.widths[targetIndex]
+        let viewWidth = projection.viewWidth
+        let centeredX = targetWidth >= viewWidth
+            ? targetX
+            : targetX - (viewWidth - targetWidth) / 2.0
+
+        let cameraX: CGFloat
+        if ribbon.centerMode == .always || targetWidth >= viewWidth {
+            cameraX = centeredX
+        } else if ribbon.centerMode == .onOverflow {
+            let neighborIndex = previousColumnIndex > targetIndex
+                ? min(targetIndex + 1, ribbon.columns.count - 1)
+                : max(targetIndex - 1, 0)
+            let neighborX = projection.positions[neighborIndex]
+            let neighborWidth = projection.widths[neighborIndex]
+            let span = max(targetX + targetWidth, neighborX + neighborWidth) - min(targetX, neighborX)
+            cameraX = span + settings.gap * 2.0 > viewWidth
+                ? centeredX
+                : cameraXToReveal(
+                    columnX: targetX,
+                    columnWidth: targetWidth,
+                    from: previousCameraX,
+                    viewWidth: viewWidth
+                )
+        } else {
+            cameraX = cameraXToReveal(
+                columnX: targetX,
+                columnWidth: targetWidth,
+                from: previousCameraX,
+                viewWidth: viewWidth
+            )
+        }
+        ribbon.viewOffset = Double(cameraX - projection.baseX)
+    }
+
+    private func cameraXToReveal(
+        columnX: CGFloat,
+        columnWidth: CGFloat,
+        from currentX: CGFloat,
+        viewWidth: CGFloat
+    ) -> CGFloat {
+        let padding = max(0.0, min(settings.gap, (viewWidth - columnWidth) / 2.0))
+        let alignLeft = columnX - padding
+        let alignRight = columnX + columnWidth + padding - viewWidth
+        if alignLeft >= currentX && alignRight <= currentX {
+            return currentX
+        }
+        return abs(alignLeft - currentX) <= abs(alignRight - currentX)
+            ? alignLeft
+            : alignRight
+    }
+
     private func computeBaseCameraX(
         ribbon: NiriRibbon,
         columnWorldXs: [CGFloat],
@@ -1052,4 +1229,3 @@ public final class NiriLayoutEngine: @unchecked Sendable {
         )
     }
 }
-

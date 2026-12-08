@@ -559,3 +559,90 @@ All Swift code must comply with Swift 6 strict concurrency (`.swiftLanguageMode(
 ### Surface & Visuals
 - [ ] Window close animations render a visual ghost frame backed by hardware IOSurface capture without stalling the main runloop.
 - [ ] Exclusive struts dynamically resize usable tiling bounds when layer-shell surfaces or menu bars change dimensions.
+
+## 2026-09-26T03:15:59Z
+
+Fully reverse engineer the macOS WindowManager subsystems (WindowManager.framework, SkyLight.framework, WindowServer, and Dock.app Mach interfaces) using Ghidra, lldb, and binary inspection tools, expanding existing OmniBlack reverse-engineering documentation and producing complete protocol specifications, MIG definitions, and clean-room architectural documentation so OmniBlack can reimplement, own, and enhance native macOS window management.
+
+Working directory: /Users/barut/OmniBlack/docs
+Integrity mode: development
+
+## Requirements
+
+### R1. Existing Documentation Audit & Delta Expansion
+Audit existing reverse engineering documentation in `docs/` (`docs/01_windowserver/`, `docs/02_mach_ipc/`, `docs/macosspacesrev/`, and `docs/COMPONENT_PARITY_MAP.md`). Expand and update these existing documents directly with newly uncovered symbols, structures, and behaviors rather than recreating duplicate files.
+
+### R2. Subsystem Disassembly & Symbol Recovery (WindowManager & SkyLight)
+Analyze target macOS binaries (`/System/Library/PrivateFrameworks/WindowManager.framework`, `/System/Library/PrivateFrameworks/SkyLight.framework`, and `/System/Library/CoreServices/Dock.app`), extracting entry points, private SPIs, Objective-C/Swift class hierarchies, Stage Manager internals, and required entitlements (`com.apple.private.*`). Establish a dedicated documentation module for WindowManager.framework (`docs/05_windowmanager/`).
+
+### R3. Mach IPC, MIG Routine & Wire Protocol Specification
+Reverse engineer the inter-process communication mechanisms, specifically `com.apple.dock.server` MIG routines, Mach message IDs, message payload structs, port handshakes, and `SLSTransaction` batching protocols that govern window spaces, staging, and surface presentation, expanding `docs/02_mach_ipc/`.
+
+### R4. Compilable Interface Headers & Type Definitions
+Produce modular, compilable C headers and Swift bridging definitions for the discovered private/restricted functions, Mach message formats, and data structures in `Sources/OmniBridge/include/` and `docs/` so they can be consumed directly by OmniBlack.
+
+### R5. Clean-Room Architectural Blueprint & Re-implementation Guide
+Document the subsystem architecture, component lifecycle, IPC flow diagrams, and error-handling semantics, providing an actionable roadmap for OmniBlack to replicate window management capabilities strictly from an external compositor boundary without application-process injection.
+
+## Acceptance Criteria
+
+### Coverage & Analysis
+- [ ] Existing documentation in `docs/01_windowserver` and `docs/02_mach_ipc` is audited and updated with missing symbols, structs, and transaction flows.
+- [ ] New comprehensive documentation for `WindowManager.framework` (Stage Manager) is created in `docs/05_windowmanager/`.
+- [ ] Analysis covers `WindowManager.framework`, `SkyLight.framework`, and `Dock.app` (`com.apple.dock.server`).
+- [ ] MIG routine IDs, Mach message structures, and subsystem entitlements are cataloged with field offsets and types.
+
+### Code & Specification Quality
+- [ ] Discovered SPI prototypes and Mach structs are exported into standalone C/Swift interface files (e.g. in `Sources/OmniBridge/include/` or interface headers).
+- [ ] Generated C headers compile cleanly without syntax errors (`clang -fsyntax-only`).
+- [ ] Generated Swift definitions validate cleanly (`swiftc -typecheck`).
+
+### Architecture & Re-implementation Deliverables
+- [ ] Comprehensive architectural guides, sequence diagrams, and transaction lifecycle documentation are integrated into `docs/`.
+- [ ] Clean-room implementation instructions conform to OmniBlack's Restricted/Private API priority hierarchy and external compositor boundary.
+
+## 2026-09-27T18:23:07Z
+
+Reverse engineer macOS Stage Manager and Mission Control subsystems across Dock.app, WindowManager.framework, WindowManagement.framework, and SkyLight.framework using Ghidra and binary analysis tools, producing comprehensive technical documentation, SPI signatures, Mach IPC protocols, and internal state machine specifications reconciled directly into `docs/03_mission_control/` and `docs/05_windowmanager/`.
+
+Working directory: /Users/barut/OmniBlack
+Integrity mode: development
+
+## Requirements
+
+### R1. Stage Manager Reverse Engineering & Deep Documentation
+- Reverse engineer Stage Manager internals within `/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock`, `/System/Library/PrivateFrameworks/WindowManager.framework`, and related frameworks using Ghidra, class dumps, and symbol analysis.
+- Document the end-to-end spatial layout model, inactive strip management, window grouping and staging state machines, thumbnail pile generation/projection, auto-hide thresholds, and safe area strut negotiation.
+- Document all Mach IPC interactions, notification center bindings, and CGS/SLS window ordering transactions involved in staging and group switching.
+
+### R2. Mission Control & Expose Reverse Engineering & Deep Documentation
+- Reverse engineer Mission Control, Spaces, and Expose subsystems within `Dock.app` (`WVExpose`, `FluidGestureController`), `WindowManager.framework` (`ExposeCoordinator`), and `SkyLight.framework`.
+- Document the complete gesture ingestion pipeline, non-interactive vs. interactive tracking dynamics, damped harmonic oscillator physics, boundary rubber-banding, velocity handoff ($C^0/C^1$ continuity), and Spaces bar transition mechanics.
+- Identify and document private CGS/SLS APIs, Mach message IDs (including `com.apple.dock.server` MIG routines), and display transition transactions.
+
+### R3. Header Reconstruction & Documentation Reconcilement
+- Reconcile, audit, and deepen the existing files in `docs/03_mission_control/` and `docs/05_windowmanager/`, eliminating speculative placeholders and replacing them with verified ground-truth data.
+- Produce reconstructed private Objective-C/Swift interfaces, C function prototypes, and Mach message structures for all identified SPIs.
+- Provide Ghidra decompilation notes, key algorithm flowcharts/state charts, and cross-reference tables between symbols and binary offsets.
+
+## Acceptance Criteria
+
+### Ground-Truth Binary Symbol Verification
+- [ ] Every documented Objective-C class, Swift type, selector, CGS/SLS function, and Mach message ID is verified against macOS system binaries (`Dock.app`, `WindowManager.framework`, `SkyLight.framework`, or dyld shared cache) via `nm`, `otool`, `jtool2`, or Ghidra.
+- [ ] Binary paths, frameworks, and architecture targets (arm64/arm64e) are documented for all analyzed routines.
+
+### Technical Completeness & Precision
+- [ ] `docs/05_windowmanager/04_STAGE_MANAGER_INTERNALS.md` and related documents in `docs/05_windowmanager/` cover the complete Stage Manager state transitions, staging algorithms, strip placement logic, and IPC protocols.
+- [ ] `docs/03_mission_control/SPECIFICATION.md` and related documents in `docs/03_mission_control/` cover the complete Mission Control event pipeline, spring constants, gesture progression formulas, and Mach message dispatch IDs.
+- [ ] Reconstructed SPI headers and data structures use exact argument types, calling conventions, and return types.
+
+### Documentation Quality & Guideline Compliance
+- [ ] All documentation strictly adheres to OmniBlack API Selection Hierarchy (Restricted SPI > Private API > Public API) and External Compositor Boundary principles.
+- [ ] All Markdown files are syntactically valid, with structured diagrams, tables, and zero unverified placeholders.
+
+## 2026-09-27T19:16:43Z
+
+CRITICAL INSTRUCTION FROM USER: Stop all testing, live window/compositor probing, and test execution immediately. Do NOT run any live probes, do NOT run swift test, and do NOT interact with WindowServer or live windows. Wrap up and conclude immediately based on the already written documentation in docs/03_mission_control and docs/05_windowmanager.
+
+
+

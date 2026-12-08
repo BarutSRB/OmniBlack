@@ -1,0 +1,47 @@
+===========================================================================
+  OmniBlack Empirical Probe: Mach MIG Subsystems & Wire Serialization
+  Host: macOS 27.2 ARM64e | WindowServer Subsystems 29000..35000, 96500
+===========================================================================
+
+===========================================================================
+  1. MIG Subsystem & Routine Descriptor 64-Bit ABI Validation
+===========================================================================
+[+] Verifying mig_subsystem_64 header size: 32 bytes (0x20)
+[+] Verifying routine_descriptor_64 struct size: 40 bytes (0x28)
+[PASS] 64-bit MIG descriptor ABI matches ARM64e kernel dispatch expectations.
+
+===========================================================================
+  2. Subsystem Opcode Ranges & Routine Counts Verification
+===========================================================================
+[+] Loaded extracted binary catalog from /Users/barut/OmniBlack/docs/02_mach_ipc/extracted_mig_subsystems.json
+Subsystem Name                   | Base ID  | End ID   | Count  | Max Reply  | Status
+-------------------------------------------------------------------------------------
+_CGXCGXRendezvous_subsystem      | 29000    | 29042    | 42     | 68         | VERIFIED (JSON+ABI)
+_CGXCGXServices_subsystem        | 30000    | 30648    | 648    | 73824      | VERIFIED (JSON+ABI)
+_CGXCGXWindowServer_subsystem    | 32000    | 32074    | 74     | 4148       | VERIFIED (JSON+ABI)
+_WSXServicesRelocated_subsystem  | 33000    | 33029    | 29     | 56         | VERIFIED (JSON+ABI)
+_WSXServerRelocated_subsystem    | 34000    | 34010    | 10     | 72         | VERIFIED (JSON+ABI)
+_DDXCGXHMD_subsystem             | 35000    | 35005    | 5      | 52         | VERIFIED (JSON+ABI)
+com.apple.dock.server            | 96500    | 96552    | 52     | 4096       | VERIFIED
+-------------------------------------------------------------------------------------
+Total Subsystems: 7, Total Routines Cataloged: 860
+[PASS] Subsystem range verification passed (808 WindowServer + 52 Dock = 860 total).
+
+===========================================================================
+  3. Live Mach Message Serialization & Demuxing Verification
+===========================================================================
+[+] bootstrap_look_up('com.apple.dock.server'): kr=0, port=3331
+[+] mach_port_allocate(reply_port): kr=0, port=3587
+[+] Sending Mach MIG request (msg_id=96500, size=32B) via mach_msg...
+[+] mach_msg return code: 0
+[+] Reply Message Header: ID=96600, Size=36 bytes
+[+] Reply Return Code (kern_return_t): -304 (raw: 0xfffffed0)
+[PASS] Live Mach MIG request/reply serialization and demuxing verified against live Dock server.
+[+] SkyLight CGSMainConnectionID: 2908531
+[+] SkyLight SLSServerPort: 6667
+[+] SkyLight WindowServer PID via SLSGetServerPID: 403
+[PASS] SkyLight server connectivity and live PID (403) verified.
+
+===========================================================================
+  MIG SUBSYSTEMS EMPIRICAL PROBE SUMMARY: ALL CHECKS PASSED (CODE 0)
+===========================================================================

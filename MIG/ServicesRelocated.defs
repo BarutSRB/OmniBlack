@@ -1,0 +1,220 @@
+/*
+ * Clean-Room Mach Interface Generator (MIG) Specification: ServicesRelocated
+ * Subsystem: 33000 (ServicesRelocated)
+ * Target: macOS 27.2 (ARM64e LP64)
+ * Reverse-engineered from SkyLight.framework / WindowServer
+ */
+
+subsystem ServicesRelocated 33000;
+
+#include <mach/std_types.defs>
+#include <mach/mach_types.defs>
+import "OmniBridge_MachMIG.h";
+
+type string_t = c_string[*:512];
+
+/* 33000 */
+routine _XInitializeGamma(
+        server_port : mach_port_t;
+        display_id  : uint32_t
+);
+
+/* 33001 */
+routine _XSetDisplayRotation(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        rotation    : uint32_t
+);
+
+/* 33002 */
+routine _XSetDisplayOption(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        option      : uint32_t;
+        value       : uint32_t
+);
+
+/* 33003 */
+routine _XEnableAmbientDisplay(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        enable      : boolean_t
+);
+
+/* 33004 */
+routine _XIsAmbientDisplayEnabled(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out enabled     : boolean_t
+);
+
+/* 33005 */
+routine _XSetDisplayIntention(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        intention   : uint32_t
+);
+
+/* 33006 */
+routine _XSetDisplayIntentionWiper(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        wiper       : uint32_t
+);
+
+/* 33007 */
+routine _XSetDisplayTransferByTable(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        sample_count: uint32_t;
+        red_table   : pointer_t;
+        green_table : pointer_t;
+        blue_table  : pointer_t
+);
+
+/* 33008 */
+routine _XSetDisplayTransferByFormula(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        formula_data: pointer_t
+);
+
+/* 33009 */
+routine _XCompleteDisplayConfiguration(
+        server_port : mach_port_t;
+        config_data : pointer_t;
+        option      : uint32_t
+);
+
+/* 33010 */
+routine _XDisplayVisualBell(
+        server_port : mach_port_t;
+        display_id  : uint32_t
+);
+
+/* 33011 */
+routine _XSetDisplayBrightness(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        brightness  : uint32_t
+);
+
+/* 33012 */
+routine _XGetDisplayBrightness(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out brightness  : uint32_t
+);
+
+/* 33013 */
+routine _XGetDisplayMaximumHDRValue(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out hdr_value   : uint32_t
+);
+
+/* 33014 */
+routine _XEnableHDR(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        enable      : boolean_t
+);
+
+/* 33015 */
+routine _XIsHDREnabled(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out enabled     : boolean_t
+);
+
+/* 33016 */
+routine _XIsHDRSupported(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out supported   : boolean_t
+);
+
+/* 33017 */
+routine _XAcquireDisplayFadeReservation(
+        server_port : mach_port_t;
+        seconds     : uint32_t;
+    out token       : uint32_t
+);
+
+/* 33018 */
+routine _XReleaseDisplayFadeReservation(
+        server_port : mach_port_t;
+        token       : uint32_t
+);
+
+/* 33019 */
+routine _XDisplayFade(
+        server_port : mach_port_t;
+        token       : uint32_t;
+        duration    : uint32_t;
+        start_blend : uint32_t;
+        end_blend   : uint32_t;
+        r           : uint32_t;
+        g           : uint32_t;
+        b           : uint32_t;
+        wait_flag   : boolean_t
+);
+
+/* 33020 */
+routine _XSetDisplayContrast(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        contrast    : uint32_t
+);
+
+/* 33021 */
+routine _XSetDisplayColorProfile(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        profile_data: pointer_t
+);
+
+/* 33022 */
+routine _XSetDisplayColorProfileTransfer(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        transfer_data: pointer_t
+);
+
+/* 33023 */
+routine _XDisplayGetRefreshTiming(
+        server_port     : mach_port_t;
+        display_id      : uint32_t;
+    out timing_data     : pointer_t, dealloc
+);
+
+/* 33024 */
+routine _XAirDisplayOnline(
+        server_port : mach_port_t;
+        display_id  : uint32_t
+);
+
+/* 33025 */
+routine _XAirDisplayOffline(
+        server_port : mach_port_t;
+        display_id  : uint32_t
+);
+
+/* 33026 */
+routine _XMachineSupportsLowPowerVideo(
+        server_port : mach_port_t;
+    out supported   : boolean_t
+);
+
+/* 33027 */
+routine _XCopyDisplayInfoDictionary(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out dict_data   : pointer_t, dealloc
+);
+
+/* 33028 */
+routine _XMainDisplayBoundsIgnoringCap(
+        server_port : mach_port_t;
+    out bounds_data : pointer_t, dealloc
+);

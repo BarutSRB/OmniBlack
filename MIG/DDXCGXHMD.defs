@@ -1,0 +1,51 @@
+/*
+ * Clean-Room Mach Interface Generator (MIG) Specification: DDXCGXHMD
+ * Subsystem: 35000 (DDXCGXHMD)
+ * Target: macOS 27.2 (ARM64e LP64)
+ * Reverse-engineered from SkyLight.framework / WindowServer
+ */
+
+subsystem DDXCGXHMD 35000;
+
+#include <mach/std_types.defs>
+#include <mach/mach_types.defs>
+
+type string_t = c_string[*:512];
+type ool_data_t = ^array [] of MACH_MSG_TYPE_BYTE;
+
+/* 35000: Next Drawable */
+routine _XHMDNextDrawable(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+    out drawable_id : uint32_t;
+    out surface_id  : uint32_t
+);
+
+/* 35001: Present Frame */
+routine _XHMDPresent(
+        server_port : mach_port_t;
+        display_id  : uint32_t;
+        drawable_id : uint32_t;
+        flags       : uint32_t
+);
+
+/* 35002: Set Work Interval */
+routine _XHMDSetWorkInterval(
+        server_port   : mach_port_t;
+        display_id    : uint32_t;
+        interval_port : mach_port_make_send_t
+);
+
+/* 35003: Get Refresh Timing */
+routine _XHMDGetRefreshTiming(
+        server_port     : mach_port_t;
+        display_id      : uint32_t;
+    out frame_timestamp : uint64_t;
+    out frame_duration  : uint64_t
+);
+
+/* 35004: Wake Up */
+routine _XHMDWakeUp(
+        server_port : mach_port_t;
+        display_id  : uint32_t
+);

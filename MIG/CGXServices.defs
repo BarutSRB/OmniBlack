@@ -1,0 +1,1024 @@
+/*
+ * Clean-Room Mach Interface Generator (MIG) Specification: CGXServices
+ * Subsystem: 30000 (CGXServices)
+ * Target: macOS 27.2 (ARM64e LP64)
+ * Reverse-engineered from SkyLight.framework / WindowServer
+ */
+
+subsystem CGXServices 30000;
+
+#include <mach/std_types.defs>
+#include <mach/mach_types.defs>
+import "OmniBridge_MachMIG.h";
+
+type string_t = c_string[*:512];
+
+/* 30000 */
+routine _XEventPing(
+        server_port : mach_port_t
+);
+
+/* 30001 */
+routine _XSetUniversalOwner(
+        server_port : mach_port_t
+);
+
+/* 30002 */
+simpleroutine _XSetOtherUniversalConnection(
+        server_port : mach_port_t;
+        target_cid  : uint32_t
+);
+
+/* 30003 */
+routine _XSetLoginwindowConnection(
+        server_port : mach_port_t;
+        login_port  : mach_port_make_send_t
+);
+
+/* 30004 */
+routine _XSetLoginNameAndParameters(
+        server_port : mach_port_t;
+        user_name   : string_t;
+        flags       : uint32_t
+);
+
+/* 30005 */
+routine _XTerminateWindow(
+        server_port : mach_port_t;
+        wid         : uint32_t
+);
+
+/* 30006 */
+routine _XMoveWindow(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        x           : int32_t;
+        y           : int32_t;
+        flags       : uint32_t;
+        options     : uint32_t
+);
+
+/* 30007 */
+routine _XMoveWindowMatchingDisplaySeed(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        x           : int32_t;
+        y           : int32_t;
+        seed        : uint32_t
+);
+
+skip; /* 30008 */
+skip; /* 30009 */
+/* 30010 */
+routine _XOrderWindow(
+        server_port  : mach_port_t;
+        wid          : uint32_t;
+        order_op     : int32_t;
+        relative_wid : uint32_t
+);
+
+/* 30011 */
+routine _XOrderWindowList(
+        server_port  : mach_port_t;
+        order_op     : int32_t;
+        relative_wid : uint32_t;
+        wids         : pointer_t
+);
+
+/* 30012 */
+routine _XSetWindowLevel(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        level       : int32_t
+);
+
+/* 30013 */
+routine _XGetWindowLevel(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+    out level       : int32_t
+);
+
+/* 30014 */
+routine _XFindWindow(
+        server_port  : mach_port_t;
+        target_space : uint32_t;
+        search_flags : uint32_t;
+        x            : int32_t;
+        y            : int32_t;
+    out hit_wid      : uint32_t;
+    out owner_cid    : int32_t;
+    out local_x      : int32_t;
+    out local_y      : int32_t
+);
+
+skip; /* 30015 */
+skip; /* 30016 */
+skip; /* 30017 */
+skip; /* 30018 */
+skip; /* 30019 */
+skip; /* 30020 */
+skip; /* 30021 */
+skip; /* 30022 */
+skip; /* 30023 */
+skip; /* 30024 */
+/* 30025 */
+routine _XSetWindowOpaqueShape(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        shape_data  : pointer_t
+);
+
+skip; /* 30026 */
+skip; /* 30027 */
+skip; /* 30028 */
+/* 30029 */
+routine _XSetWindowClipShape(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        shape_data  : pointer_t
+);
+
+skip; /* 30030 */
+/* 30031 */
+routine _XSetWindowWarp(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        warp_data   : pointer_t
+);
+
+/* 30032 */
+routine _XSetWindowTransformList(
+        server_port : mach_port_t;
+        wids        : pointer_t;
+        transforms  : pointer_t
+);
+
+/* 30033 */
+routine _XSetWindowTransform(
+        server_port    : mach_port_t;
+        wid            : uint32_t;
+        flags          : uint32_t;
+        reserved       : int32_t;
+        transform_data : pointer_t
+);
+
+/* 30034 */
+routine _XGetWindowTransform(
+        server_port        : mach_port_t;
+        wid                : uint32_t;
+    out transform_data     : pointer_t, dealloc
+);
+
+skip; /* 30035 */
+skip; /* 30036 */
+skip; /* 30037 */
+skip; /* 30038 */
+skip; /* 30039 */
+/* 30040 */
+routine _XSetWindowListSystemAlpha(
+        server_port : mach_port_t;
+        wids        : pointer_t;
+        alpha       : uint32_t
+);
+
+/* 30041 */
+routine _XSetWindowListAlpha(
+        server_port : mach_port_t;
+        wids        : pointer_t;
+        alpha       : uint32_t
+);
+
+skip; /* 30042 */
+skip; /* 30043 */
+skip; /* 30044 */
+skip; /* 30045 */
+skip; /* 30046 */
+skip; /* 30047 */
+/* 30048 */
+routine _XSetWindowProperty(
+        server_port : mach_port_t;
+        wid         : uint32_t;
+        key         : string_t;
+        value_data  : pointer_t
+);
+
+skip; /* 30049 */
+skip; /* 30050 */
+skip; /* 30051 */
+skip; /* 30052 */
+skip; /* 30053 */
+skip; /* 30054 */
+skip; /* 30055 */
+skip; /* 30056 */
+skip; /* 30057 */
+skip; /* 30058 */
+skip; /* 30059 */
+skip; /* 30060 */
+skip; /* 30061 */
+skip; /* 30062 */
+skip; /* 30063 */
+/* 30064 */
+routine _XGetWindowSnappingRects2(
+        server_port : mach_port_t;
+        options     : uint32_t;
+    out rects_data  : pointer_t, dealloc
+);
+
+skip; /* 30065 */
+skip; /* 30066 */
+/* 30067 */
+routine _XGetWindowList(
+        server_port : mach_port_t;
+        options     : uint32_t;
+    out wids        : pointer_t, dealloc
+);
+
+skip; /* 30068 */
+skip; /* 30069 */
+skip; /* 30070 */
+skip; /* 30071 */
+skip; /* 30072 */
+skip; /* 30073 */
+skip; /* 30074 */
+skip; /* 30075 */
+skip; /* 30076 */
+skip; /* 30077 */
+skip; /* 30078 */
+skip; /* 30079 */
+skip; /* 30080 */
+skip; /* 30081 */
+skip; /* 30082 */
+skip; /* 30083 */
+skip; /* 30084 */
+skip; /* 30085 */
+skip; /* 30086 */
+skip; /* 30087 */
+/* 30088 */
+simpleroutine _XSetMouseFocusWindow(
+        server_port : mach_port_t;
+        wid         : uint32_t
+);
+
+skip; /* 30089 */
+skip; /* 30090 */
+skip; /* 30091 */
+skip; /* 30092 */
+skip; /* 30093 */
+skip; /* 30094 */
+skip; /* 30095 */
+skip; /* 30096 */
+skip; /* 30097 */
+skip; /* 30098 */
+skip; /* 30099 */
+skip; /* 30100 */
+skip; /* 30101 */
+skip; /* 30102 */
+skip; /* 30103 */
+skip; /* 30104 */
+skip; /* 30105 */
+skip; /* 30106 */
+skip; /* 30107 */
+skip; /* 30108 */
+skip; /* 30109 */
+skip; /* 30110 */
+skip; /* 30111 */
+skip; /* 30112 */
+skip; /* 30113 */
+skip; /* 30114 */
+skip; /* 30115 */
+skip; /* 30116 */
+skip; /* 30117 */
+skip; /* 30118 */
+skip; /* 30119 */
+skip; /* 30120 */
+skip; /* 30121 */
+skip; /* 30122 */
+skip; /* 30123 */
+/* 30124 */
+routine _XWarpCursorPosition(
+        server_port : mach_port_t;
+        x           : int32_t;
+        y           : int32_t
+);
+
+skip; /* 30125 */
+skip; /* 30126 */
+skip; /* 30127 */
+skip; /* 30128 */
+skip; /* 30129 */
+skip; /* 30130 */
+skip; /* 30131 */
+skip; /* 30132 */
+skip; /* 30133 */
+skip; /* 30134 */
+skip; /* 30135 */
+skip; /* 30136 */
+skip; /* 30137 */
+skip; /* 30138 */
+skip; /* 30139 */
+skip; /* 30140 */
+skip; /* 30141 */
+skip; /* 30142 */
+skip; /* 30143 */
+skip; /* 30144 */
+skip; /* 30145 */
+skip; /* 30146 */
+skip; /* 30147 */
+skip; /* 30148 */
+skip; /* 30149 */
+skip; /* 30150 */
+skip; /* 30151 */
+skip; /* 30152 */
+skip; /* 30153 */
+skip; /* 30154 */
+skip; /* 30155 */
+skip; /* 30156 */
+skip; /* 30157 */
+skip; /* 30158 */
+skip; /* 30159 */
+skip; /* 30160 */
+skip; /* 30161 */
+skip; /* 30162 */
+skip; /* 30163 */
+skip; /* 30164 */
+skip; /* 30165 */
+skip; /* 30166 */
+skip; /* 30167 */
+skip; /* 30168 */
+skip; /* 30169 */
+skip; /* 30170 */
+skip; /* 30171 */
+skip; /* 30172 */
+skip; /* 30173 */
+skip; /* 30174 */
+skip; /* 30175 */
+skip; /* 30176 */
+skip; /* 30177 */
+skip; /* 30178 */
+skip; /* 30179 */
+skip; /* 30180 */
+skip; /* 30181 */
+skip; /* 30182 */
+skip; /* 30183 */
+skip; /* 30184 */
+skip; /* 30185 */
+skip; /* 30186 */
+skip; /* 30187 */
+skip; /* 30188 */
+skip; /* 30189 */
+skip; /* 30190 */
+skip; /* 30191 */
+skip; /* 30192 */
+skip; /* 30193 */
+skip; /* 30194 */
+skip; /* 30195 */
+skip; /* 30196 */
+skip; /* 30197 */
+skip; /* 30198 */
+skip; /* 30199 */
+skip; /* 30200 */
+skip; /* 30201 */
+skip; /* 30202 */
+skip; /* 30203 */
+skip; /* 30204 */
+skip; /* 30205 */
+skip; /* 30206 */
+skip; /* 30207 */
+skip; /* 30208 */
+skip; /* 30209 */
+skip; /* 30210 */
+skip; /* 30211 */
+skip; /* 30212 */
+skip; /* 30213 */
+skip; /* 30214 */
+skip; /* 30215 */
+skip; /* 30216 */
+skip; /* 30217 */
+skip; /* 30218 */
+skip; /* 30219 */
+skip; /* 30220 */
+skip; /* 30221 */
+skip; /* 30222 */
+skip; /* 30223 */
+skip; /* 30224 */
+skip; /* 30225 */
+skip; /* 30226 */
+skip; /* 30227 */
+skip; /* 30228 */
+skip; /* 30229 */
+skip; /* 30230 */
+skip; /* 30231 */
+skip; /* 30232 */
+skip; /* 30233 */
+skip; /* 30234 */
+skip; /* 30235 */
+skip; /* 30236 */
+skip; /* 30237 */
+skip; /* 30238 */
+skip; /* 30239 */
+skip; /* 30240 */
+skip; /* 30241 */
+skip; /* 30242 */
+skip; /* 30243 */
+skip; /* 30244 */
+skip; /* 30245 */
+skip; /* 30246 */
+skip; /* 30247 */
+skip; /* 30248 */
+skip; /* 30249 */
+skip; /* 30250 */
+skip; /* 30251 */
+skip; /* 30252 */
+skip; /* 30253 */
+skip; /* 30254 */
+skip; /* 30255 */
+skip; /* 30256 */
+skip; /* 30257 */
+skip; /* 30258 */
+skip; /* 30259 */
+skip; /* 30260 */
+skip; /* 30261 */
+skip; /* 30262 */
+skip; /* 30263 */
+skip; /* 30264 */
+skip; /* 30265 */
+skip; /* 30266 */
+skip; /* 30267 */
+skip; /* 30268 */
+skip; /* 30269 */
+skip; /* 30270 */
+skip; /* 30271 */
+skip; /* 30272 */
+skip; /* 30273 */
+skip; /* 30274 */
+skip; /* 30275 */
+skip; /* 30276 */
+skip; /* 30277 */
+skip; /* 30278 */
+skip; /* 30279 */
+skip; /* 30280 */
+skip; /* 30281 */
+skip; /* 30282 */
+skip; /* 30283 */
+skip; /* 30284 */
+skip; /* 30285 */
+skip; /* 30286 */
+skip; /* 30287 */
+skip; /* 30288 */
+skip; /* 30289 */
+skip; /* 30290 */
+skip; /* 30291 */
+skip; /* 30292 */
+skip; /* 30293 */
+skip; /* 30294 */
+skip; /* 30295 */
+skip; /* 30296 */
+skip; /* 30297 */
+skip; /* 30298 */
+skip; /* 30299 */
+skip; /* 30300 */
+skip; /* 30301 */
+skip; /* 30302 */
+skip; /* 30303 */
+skip; /* 30304 */
+skip; /* 30305 */
+skip; /* 30306 */
+skip; /* 30307 */
+skip; /* 30308 */
+skip; /* 30309 */
+/* 30310 */
+routine _XTransactionCommitBatch(
+        server_port : mach_port_t;
+        batch_data  : pointer_t;
+        flags       : uint32_t
+);
+
+skip; /* 30311 */
+skip; /* 30312 */
+skip; /* 30313 */
+skip; /* 30314 */
+skip; /* 30315 */
+skip; /* 30316 */
+skip; /* 30317 */
+skip; /* 30318 */
+skip; /* 30319 */
+skip; /* 30320 */
+skip; /* 30321 */
+skip; /* 30322 */
+skip; /* 30323 */
+/* 30324 */
+routine _XCopySpaces(
+        server_port : mach_port_t;
+        options     : uint32_t;
+    out spaces_data : pointer_t, dealloc
+);
+
+/* 30325 */
+routine _XCopySpacesForWindows(
+        server_port : mach_port_t;
+        selector    : int32_t;
+        wids        : pointer_t;
+    out spaces_data : pointer_t, dealloc
+);
+
+skip; /* 30326 */
+skip; /* 30327 */
+/* 30328 */
+routine _XSpaceCreate(
+        server_port : mach_port_t;
+        space_type  : uint32_t;
+        options     : uint32_t;
+        reserved    : uint32_t;
+    out space_id    : uint64_t
+);
+
+/* 30329 */
+routine _XSpaceDestroy(
+        server_port : mach_port_t;
+        space_id    : uint64_t
+);
+
+skip; /* 30330 */
+skip; /* 30331 */
+skip; /* 30332 */
+/* 30333 */
+routine _XSpaceCopyName(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+    out name        : string_t
+);
+
+/* 30334 */
+routine _XSpaceSetName(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+        name        : string_t
+);
+
+skip; /* 30335 */
+skip; /* 30336 */
+skip; /* 30337 */
+skip; /* 30338 */
+skip; /* 30339 */
+skip; /* 30340 */
+/* 30341 */
+routine _XSpaceAddOwner(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+        pid         : int32_t
+);
+
+/* 30342 */
+routine _XSpaceRemoveOwner(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+        pid         : int32_t
+);
+
+skip; /* 30343 */
+/* 30344 */
+routine _XSpaceSetShape(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+        shape_data  : pointer_t
+);
+
+skip; /* 30345 */
+/* 30346 */
+routine _XSpaceSetTransform(
+        server_port    : mach_port_t;
+        space_id       : uint64_t;
+        transform_data : pointer_t
+);
+
+/* 30347 */
+routine _XSpaceGetAbsoluteLevel(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+    out level       : int32_t
+);
+
+/* 30348 */
+routine _XSpaceSetAbsoluteLevel(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+        level       : int32_t
+);
+
+skip; /* 30349 */
+skip; /* 30350 */
+/* 30351 */
+routine _XSpaceSetFrontPSN(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+        psn_high    : uint32_t;
+        psn_low     : uint32_t
+);
+
+skip; /* 30352 */
+skip; /* 30353 */
+skip; /* 30354 */
+skip; /* 30355 */
+/* 30356 */
+routine _XCopyManagedDisplaySpaces(
+        server_port : mach_port_t;
+    out spaces_data : pointer_t, dealloc
+);
+
+skip; /* 30357 */
+skip; /* 30358 */
+/* 30359 */
+routine _XManagedDisplaySetCurrentSpace(
+        server_port  : mach_port_t;
+        display_uuid : string_t;
+        space_id     : uint64_t
+);
+
+skip; /* 30360 */
+skip; /* 30361 */
+skip; /* 30362 */
+skip; /* 30363 */
+skip; /* 30364 */
+skip; /* 30365 */
+skip; /* 30366 */
+skip; /* 30367 */
+skip; /* 30368 */
+skip; /* 30369 */
+skip; /* 30370 */
+skip; /* 30371 */
+skip; /* 30372 */
+skip; /* 30373 */
+/* 30374 */
+routine _XMoveWindowsToManagedSpace(
+        server_port : mach_port_t;
+        wids        : pointer_t;
+        space_id    : uint64_t
+);
+
+skip; /* 30375 */
+skip; /* 30376 */
+skip; /* 30377 */
+skip; /* 30378 */
+skip; /* 30379 */
+skip; /* 30380 */
+skip; /* 30381 */
+skip; /* 30382 */
+skip; /* 30383 */
+skip; /* 30384 */
+skip; /* 30385 */
+skip; /* 30386 */
+skip; /* 30387 */
+skip; /* 30388 */
+skip; /* 30389 */
+skip; /* 30390 */
+skip; /* 30391 */
+skip; /* 30392 */
+skip; /* 30393 */
+skip; /* 30394 */
+skip; /* 30395 */
+skip; /* 30396 */
+skip; /* 30397 */
+skip; /* 30398 */
+skip; /* 30399 */
+skip; /* 30400 */
+skip; /* 30401 */
+skip; /* 30402 */
+skip; /* 30403 */
+skip; /* 30404 */
+skip; /* 30405 */
+skip; /* 30406 */
+skip; /* 30407 */
+skip; /* 30408 */
+skip; /* 30409 */
+skip; /* 30410 */
+skip; /* 30411 */
+skip; /* 30412 */
+skip; /* 30413 */
+/* 30414 */
+routine _XSpaceCreateTile(
+        server_port   : mach_port_t;
+        options       : uint32_t;
+        reserved      : uint32_t;
+    out tile_space_id : uint64_t
+);
+
+skip; /* 30415 */
+skip; /* 30416 */
+skip; /* 30417 */
+/* 30418 */
+routine _XSpaceTileMoveToSpaceAtIndex(
+        server_port : mach_port_t;
+        tile_id     : uint64_t;
+        space_id    : uint64_t;
+        index       : uint32_t
+);
+
+skip; /* 30419 */
+skip; /* 30420 */
+/* 30421 */
+routine _XSpaceMoveSpacersToPoint(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+        x           : int32_t;
+        y           : int32_t
+);
+
+skip; /* 30422 */
+skip; /* 30423 */
+skip; /* 30424 */
+skip; /* 30425 */
+/* 30426 */
+routine _XOrderWindowListWithGroups(
+        server_port  : mach_port_t;
+        order_op     : int32_t;
+        relative_wid : uint32_t;
+        wids         : pointer_t
+);
+
+skip; /* 30427 */
+skip; /* 30428 */
+/* 30429 */
+simpleroutine _XTransactionCommitAsync(
+        server_port : mach_port_t;
+        ool_data    : pointer_t;
+        flags       : uint32_t;
+        seed        : uint64_t;
+        inline_len  : uint32_t
+);
+
+/* 30430 */
+routine _XTransactionCommitSync(
+        server_port : mach_port_t;
+        ool_data    : pointer_t;
+        flags       : uint32_t;
+        seed        : uint64_t;
+        inline_len  : uint32_t;
+    out commit_seed : uint64_t
+);
+
+skip; /* 30431 */
+/* 30432 */
+routine _XSpaceAddAndRemove(
+        server_port   : mach_port_t;
+        add_spaces    : pointer_t;
+        remove_spaces : pointer_t
+);
+
+skip; /* 30433 */
+skip; /* 30434 */
+skip; /* 30435 */
+skip; /* 30436 */
+skip; /* 30437 */
+skip; /* 30438 */
+skip; /* 30439 */
+skip; /* 30440 */
+skip; /* 30441 */
+skip; /* 30442 */
+/* 30443 */
+routine _XSpaceSetAlpha(
+        server_port : mach_port_t;
+        space_id    : uint64_t;
+        alpha       : uint32_t
+);
+
+skip; /* 30444 */
+skip; /* 30445 */
+skip; /* 30446 */
+skip; /* 30447 */
+skip; /* 30448 */
+skip; /* 30449 */
+skip; /* 30450 */
+skip; /* 30451 */
+skip; /* 30452 */
+skip; /* 30453 */
+skip; /* 30454 */
+skip; /* 30455 */
+skip; /* 30456 */
+skip; /* 30457 */
+skip; /* 30458 */
+skip; /* 30459 */
+skip; /* 30460 */
+skip; /* 30461 */
+skip; /* 30462 */
+skip; /* 30463 */
+skip; /* 30464 */
+skip; /* 30465 */
+skip; /* 30466 */
+skip; /* 30467 */
+skip; /* 30468 */
+skip; /* 30469 */
+skip; /* 30470 */
+skip; /* 30471 */
+skip; /* 30472 */
+skip; /* 30473 */
+/* 30474 */
+routine _XWindowQuery(
+        server_port   : mach_port_t;
+        wids          : pointer_t;
+        query_options : uint32_t;
+    out query_reply   : pointer_t, dealloc
+);
+
+skip; /* 30475 */
+skip; /* 30476 */
+skip; /* 30477 */
+skip; /* 30478 */
+skip; /* 30479 */
+skip; /* 30480 */
+skip; /* 30481 */
+skip; /* 30482 */
+skip; /* 30483 */
+skip; /* 30484 */
+skip; /* 30485 */
+skip; /* 30486 */
+skip; /* 30487 */
+skip; /* 30488 */
+skip; /* 30489 */
+skip; /* 30490 */
+skip; /* 30491 */
+skip; /* 30492 */
+skip; /* 30493 */
+skip; /* 30494 */
+skip; /* 30495 */
+skip; /* 30496 */
+skip; /* 30497 */
+skip; /* 30498 */
+skip; /* 30499 */
+skip; /* 30500 */
+skip; /* 30501 */
+skip; /* 30502 */
+skip; /* 30503 */
+skip; /* 30504 */
+skip; /* 30505 */
+skip; /* 30506 */
+skip; /* 30507 */
+skip; /* 30508 */
+skip; /* 30509 */
+skip; /* 30510 */
+skip; /* 30511 */
+skip; /* 30512 */
+skip; /* 30513 */
+skip; /* 30514 */
+skip; /* 30515 */
+skip; /* 30516 */
+skip; /* 30517 */
+skip; /* 30518 */
+skip; /* 30519 */
+skip; /* 30520 */
+skip; /* 30521 */
+skip; /* 30522 */
+skip; /* 30523 */
+skip; /* 30524 */
+skip; /* 30525 */
+skip; /* 30526 */
+skip; /* 30527 */
+skip; /* 30528 */
+skip; /* 30529 */
+skip; /* 30530 */
+skip; /* 30531 */
+skip; /* 30532 */
+skip; /* 30533 */
+skip; /* 30534 */
+skip; /* 30535 */
+skip; /* 30536 */
+skip; /* 30537 */
+skip; /* 30538 */
+skip; /* 30539 */
+skip; /* 30540 */
+skip; /* 30541 */
+skip; /* 30542 */
+skip; /* 30543 */
+skip; /* 30544 */
+skip; /* 30545 */
+skip; /* 30546 */
+skip; /* 30547 */
+skip; /* 30548 */
+skip; /* 30549 */
+skip; /* 30550 */
+skip; /* 30551 */
+skip; /* 30552 */
+skip; /* 30553 */
+skip; /* 30554 */
+skip; /* 30555 */
+skip; /* 30556 */
+skip; /* 30557 */
+skip; /* 30558 */
+skip; /* 30559 */
+skip; /* 30560 */
+skip; /* 30561 */
+skip; /* 30562 */
+skip; /* 30563 */
+skip; /* 30564 */
+skip; /* 30565 */
+skip; /* 30566 */
+skip; /* 30567 */
+/* 30568 */
+routine _XSetTransactionCompletion(
+        server_port     : mach_port_t;
+        completion_port : mach_port_make_send_t
+);
+
+skip; /* 30569 */
+skip; /* 30570 */
+skip; /* 30571 */
+/* 30572 */
+routine _XGetWindowTransform3D(
+        server_port        : mach_port_t;
+        wid                : uint32_t;
+    out transform3D_data   : pointer_t, dealloc
+);
+
+skip; /* 30573 */
+skip; /* 30574 */
+skip; /* 30575 */
+skip; /* 30576 */
+skip; /* 30577 */
+skip; /* 30578 */
+skip; /* 30579 */
+skip; /* 30580 */
+skip; /* 30581 */
+skip; /* 30582 */
+skip; /* 30583 */
+skip; /* 30584 */
+skip; /* 30585 */
+skip; /* 30586 */
+skip; /* 30587 */
+skip; /* 30588 */
+skip; /* 30589 */
+skip; /* 30590 */
+skip; /* 30591 */
+skip; /* 30592 */
+skip; /* 30593 */
+skip; /* 30594 */
+skip; /* 30595 */
+skip; /* 30596 */
+skip; /* 30597 */
+/* 30598 */
+routine _XTakeMouseFocusTracking(
+        server_port : mach_port_t;
+        enable      : boolean_t;
+        a           : int32_t;
+        b           : int32_t;
+        c           : int32_t;
+        d           : int32_t;
+        e           : int32_t
+);
+
+skip; /* 30599 */
+skip; /* 30600 */
+skip; /* 30601 */
+skip; /* 30602 */
+skip; /* 30603 */
+skip; /* 30604 */
+skip; /* 30605 */
+skip; /* 30606 */
+skip; /* 30607 */
+skip; /* 30608 */
+skip; /* 30609 */
+skip; /* 30610 */
+skip; /* 30611 */
+skip; /* 30612 */
+skip; /* 30613 */
+skip; /* 30614 */
+skip; /* 30615 */
+skip; /* 30616 */
+skip; /* 30617 */
+skip; /* 30618 */
+skip; /* 30619 */
+skip; /* 30620 */
+/* 30621 */
+routine _XGetAvailableDisplayWallGroups(
+        server_port : mach_port_t;
+    out wall_groups : pointer_t, dealloc
+);
+
+skip; /* 30622 */
+skip; /* 30623 */
+skip; /* 30624 */
+skip; /* 30625 */
+skip; /* 30626 */
+skip; /* 30627 */
+skip; /* 30628 */
+skip; /* 30629 */
+skip; /* 30630 */
+skip; /* 30631 */
+skip; /* 30632 */
+skip; /* 30633 */
+skip; /* 30634 */
+skip; /* 30635 */
+skip; /* 30636 */
+skip; /* 30637 */
+skip; /* 30638 */
+skip; /* 30639 */
+skip; /* 30640 */
+skip; /* 30641 */
+skip; /* 30642 */
+skip; /* 30643 */
+skip; /* 30644 */
+/* 30645 */
+routine _XWindowRegisterForSystemGestures(
+        server_port  : mach_port_t;
+        wid          : uint32_t;
+        gesture_mask : uint32_t
+);

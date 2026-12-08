@@ -91,8 +91,7 @@ struct Phase5IntegrationTests {
             96512, // UpdateWindow
             96515, // RestoreItemAsync
             96547, // GetDesktopForDisplayAndSpace
-            96548, // SetDesktopForDisplayAndSpace
-            96551  // SetProcessRecents
+            96548  // SetDesktopForDisplayAndSpace
         ]
 
         var reply = OmniMIGSimpleReply()

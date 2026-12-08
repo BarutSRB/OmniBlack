@@ -1,0 +1,28 @@
+===========================================================================
+  OmniBlack Empirical Probe: WindowServer Transaction Batching
+  Host: macOS 27.2 ARM64e | SLSTransaction Atomic Mutations
+===========================================================================
+
+===========================================================================
+  1. SLSTransaction Lifecycle & Atomic Batching
+===========================================================================
+[+] Active SkyLight CGSConnectionID: 3264067
+[+] Allocated Test NSWindow: wid=17704
+[+] SLSTransactionCreate(3264067) -> txn pointer: 0x79e3344680
+[+] Batched SLSTransactionSetWindowAlpha(wid=17704, alpha=0.92)
+[+] Batched SLSTransactionOrderWindow(wid=17704, mode=1, relWid=0)
+[+] Batched SLSTransactionSetWindowTransform(wid=17704, tx=10.0, ty=-10.0)
+[+] Committing batched transaction via SLSTransactionCommit(synchronous=1)...
+[+] SLSTransactionCommit executed successfully.
+[+] Test window closed cleanly.
+[PASS] Atomic window transaction batching verified against live WindowServer.
+
+===========================================================================
+  2. WindowServer Daemon Stability Verification
+===========================================================================
+[+] Live WindowServer PID: 403
+[PASS] WindowServer daemon PID (403) verified stable.
+
+===========================================================================
+  WINDOW TRANSACTIONS PROBE SUMMARY: ALL CHECKS PASSED (CODE 0)
+===========================================================================

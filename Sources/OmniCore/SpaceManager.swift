@@ -138,39 +138,46 @@ public struct SpaceManager: Sendable {
     private static func enrichWithLiveDisplays(_ displays: inout [DisplayInfo]) {
         var activeDisplays = [CGDirectDisplayID](repeating: 0, count: 16)
         var displayCount: UInt32 = 0
-        guard CGGetActiveDisplayList(16, &activeDisplays, &displayCount) == .success else {
+        guard OmniBridge_GetPrivateDisplayList(16, &activeDisplays, &displayCount) == .success else {
             return
         }
 
-        let mainID = CGMainDisplayID()
+        var liveDisplays: [(id: CGDirectDisplayID, bounds: CGRect)] = []
+        for did in activeDisplays.prefix(Int(displayCount)) {
+            var bounds = CGRect.zero
+            if OmniBridge_GetPrivateDisplayBounds(did, &bounds) == .success,
+               bounds.width > 1, bounds.height > 1 {
+                liveDisplays.append((did, bounds))
+            }
+        }
+        let mainDisplay = liveDisplays.first(where: { $0.bounds.contains(CGPoint.zero) }) ?? liveDisplays.first
 
         for i in 0..<displays.count {
             if displays[i].uuid.caseInsensitiveCompare("Main") == .orderedSame {
-                let frame = CGDisplayBounds(mainID)
+                guard let mainDisplay else { continue }
                 displays[i] = DisplayInfo(
-                    id: mainID,
+                    id: mainDisplay.id,
                     uuidString: displays[i].uuid,
                     activeSpaceID: displays[i].currentSpaceID,
                     spaces: displays[i].spaces,
-                    bounds: frame
+                    bounds: mainDisplay.bounds
                 )
                 continue
             }
 
-            for dIndex in 0..<Int(displayCount) {
-                let did = activeDisplays[dIndex]
+            for display in liveDisplays {
+                let did = display.id
                 var cfUUID: Unmanaged<CFUUID>?
                 if OmniBridge_CopyDisplayUUID(did, &cfUUID) == .success, let cfUUID {
                     let uuid = cfUUID.takeRetainedValue()
                     if let uuidStr = CFUUIDCreateString(nil, uuid) as String? {
                         if uuidStr.caseInsensitiveCompare(displays[i].uuid) == .orderedSame {
-                            let frame = CGDisplayBounds(did)
                             displays[i] = DisplayInfo(
                                 id: did,
                                 uuidString: displays[i].uuid,
                                 activeSpaceID: displays[i].currentSpaceID,
                                 spaces: displays[i].spaces,
-                                bounds: frame
+                                bounds: display.bounds
                             )
                             break
                         }

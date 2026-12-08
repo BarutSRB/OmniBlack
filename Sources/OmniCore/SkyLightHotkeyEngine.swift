@@ -784,7 +784,7 @@ public final class SkyLightHotkeyEngine: @unchecked Sendable {
                                 (1 << CGEventType.flagsChanged.rawValue)
         let contextPtr = Unmanaged.passUnretained(self).toOpaque()
 
-        // Create tap using restricted SkyLight _SLSEventTapCreate (falling back to CGEventTapCreate)
+        // Create tap using private SkyLight SLSEventTapCreate or SLEventTapCreate.
         // Prefer .cgSessionEventTap to intercept all user session hotkeys
         guard let unmanagedTap = OmniBridge_CreateEventTap(
             location,
@@ -801,7 +801,7 @@ public final class SkyLightHotkeyEngine: @unchecked Sendable {
         // Permanently disable timeout termination via private SkyLight _SLSSetEventTapTimeout
         OmniBridge_SetEventTapTimeout(tap, 0.0)
 
-        // Enable tap via private SkyLight SLEventTapEnable / CGEventTapEnable
+        // Enable tap via private SkyLight SLEventTapEnable.
         OmniBridge_EnableEventTap(tap, true)
 
         // Attach to main runloop in commonModes and defaultMode to ensure execution in all runloop loops

@@ -46,6 +46,24 @@ kern_return_t OmniBridge_SendClientResizeMachMsg(
     uint32_t timeout_ms
 );
 
+/**
+ * Resolves the genuine accessibility element token for a target window ID in a target process.
+ *
+ * @param target_pid Target process ID.
+ * @param window_id Target WindowServer window ID.
+ * @param out_element_type Pointer to receive the 4-byte element type (e.g. 'coco' = 0x636f636f).
+ * @param out_token_bytes Buffer of at least 8 bytes to receive the resolved element token.
+ * @param out_token_len Pointer to receive the token length (typically 8).
+ * @return KERN_SUCCESS if matched, or KERN_FAILURE / KERN_INVALID_ARGUMENT.
+ */
+kern_return_t OmniBridge_ResolveWindowElementToken(
+    pid_t target_pid,
+    uint32_t window_id,
+    uint32_t *out_element_type,
+    uint8_t *out_token_bytes,
+    uint32_t *out_token_len
+);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,0 +1,42 @@
+===========================================================================
+  OmniBlack Empirical Probe: Display Management & Session Integration
+  Host: macOS 27.2 ARM64e | SkyLight Display Modes, Bounds & Session Shield
+===========================================================================
+
+===========================================================================
+  1. Display Mode Enumeration & Introspection (SLDisplayCopyAllDisplayModes)
+===========================================================================
+[+] Primary CGDirectDisplayID: 5
+[+] SLDisplayCopyAllDisplayModes(5) -> CFArrayRef: 0x74d30103c0
+[+] Total Available Display Modes: 100
+Index  | Logical Size   | Pixel Dimensions   | Scale  | Refresh Rate
+---------------------------------------------------------------------------
+0      | 800x600         | 800x600             | 1.0x   | 144.0 Hz
+1      | 800x600         | 800x600             | 1.0x   | 144.0 Hz
+25     | 1152x864         | 1152x864             | 1.0x   | 75.0 Hz
+50     | 1344x1008        | 1344x1008            | 1.0x   | 60.0 Hz
+99     | 1920x1080        | 1920x1080            | 1.0x   | 60.0 Hz
+---------------------------------------------------------------------------
+[PASS] Display mode enumeration, dimensions, and refresh timing verified.
+
+===========================================================================
+  2. Multi-Monitor Coordinate Envelope & Menubar Struts
+===========================================================================
+[+] CGGetActiveDisplayList returned: err=0, display count=2
+[+] Display [0] ID=5: origin=(0.0, 0.0), size=2560.0x1440.0
+    Menubar Strut Height for display 5: 30 pt (kr=0)
+[+] Display [1] ID=4: origin=(2560.0, -1080.0), size=1920.0x1080.0
+    Menubar Strut Height for display 4: 30 pt (kr=0)
+[PASS] Display bounds and dynamic menubar struts verified across all active screens.
+
+===========================================================================
+  3. Session Lifecycle & Screen Lock Window Shielding
+===========================================================================
+[+] login.framework SACLockScreenImmediate export verified at 0x19b467b0c
+[+] SkyLight SLSSessionIDSetScreenLockWindowID export verified at 0x18860f5d4
+[+] NSDistributedNotificationCenter available for 'com.apple.screenIsLocked': <CFNotificationCenter 0x74d31ee160 [0x1e7fec528]>
+[PASS] Session lock window SPI and screen lock notification channels verified.
+
+===========================================================================
+  DISPLAY & SESSION PROBE SUMMARY: ALL CHECKS PASSED (CODE 0)
+===========================================================================

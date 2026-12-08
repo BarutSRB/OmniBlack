@@ -5,64 +5,66 @@ Extracted via Ghidra 12.1.2 Headless Analyzer from `/System/Library/CoreServices
 ## 1. MIG Subsystem: `com.apple.dock.server`
 
 - **Service Port Name**: `com.apple.dock.server`
-- **MIG Subsystem Table Address**: `0x10039a880` (offset `0x39a880` in `__DATA_CONST.__const`)
-- **Message Range**: 96500 to 96551 (52 slots total, 42 active, 10 deprecated/null)
-- **Dispatcher Entry**: `0x1000ba8fc`
+- **MIG Subsystem Table Address**: `0x10039a880` (offset `0x39a880` in `__DATA_CONST.__const` / `0x1002bc698`)
+- **Message Range**: 96500 to 96551 (**52 slots total: exactly 41 active, 11 deprecated returning `MIG_BAD_ID` (-303)**)
+- **Server Demuxer Entry**: `dock_server_routine` at `0x1000af718` (`0x1000ba8fc`)
+- **Server Push Notification**: Message ID `97008` (`0x17af0`), simple 76 bytes (dispatched to clients registered via Routine 96519)
 
-| MsgID | Routine Name | Stub Address | Impl Address | Min Req | Max Reply | Complexity | Description |
-|---|---|---|---|---|---|---|---|
-| 96500 | `SetItemTitle` | `0x1000ba940` | `0x100056664` | 60B | 36B | simple | Updates the tooltip/hover label badge for an application tile or minimized window in the Dock. |
-| 96501 | `BounceAppTile` | `0x1000ba9d8` | `0x100056340` | 40B | 36B | simple | Triggers the macOS Dock bounce animation for an application dock icon. |
-| 96502 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. Returns MIG_BAD_ID (-303). |
-| 96503 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. Returns MIG_BAD_ID (-303). |
-| 96504 | `SetDragStatus` | `0x1000baadc` | `0x100024138` | 48B | 36B | simple | Informs the Dock that a drag-and-drop session over the Dock or an app icon has changed state. |
-| 96505 | `CopyPreferences` | `0x1000bab7c` | `0x100059fdc` | 32B | 56B | complex | Serializes and returns current Dock preferences (autohide, magnification, orientation, tile size) via Out-Of-Line Mach memory. |
-| 96506 | `SetPreferences` | `0x1000bac60` | `0x10005a388` | 40B | 36B | complex | Deserializes XML property list and updates persistent Dock preferences. |
-| 96507 | `MinimizeWindowWithTitle` | `0x1000bacf4` | `0x1000568d0` | 64B | 36B | simple | Initiates minimization animation for a single window with title badge into the right/bottom side of the Dock. |
-| 96508 | `MinimizeManyWindowsWithTitle` | `0x1000252e0` | `0x1000253b4` | 56B | 36B | complex | Batch-minimizes multiple windows belonging to the specified PSN with synchronized genie/scale animation. |
-| 96509 | `RestoreWindowWithOrder` | `0x1000badcc` | `0x100057290` | 60B | 36B | simple | Restores a minimized window from the Dock and orders it relative to a target window in WindowServer. |
-| 96510 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. Returns MIG_BAD_ID (-303). |
-| 96511 | `RemoveWindow` | `0x1000bae70` | `0x100057c4c` | 36B | 36B | simple | Removes a minimized or proxy window item from Dock tracking when destroyed by client process. |
-| 96512 | `UpdateWindow` | `0x1000baf0c` | `0x100057dd0` | 36B | 36B | simple | Notifies Dock that a minimized window's contents or attributes have changed and thumbnail needs refreshing. |
-| 96513 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. Returns MIG_BAD_ID (-303). |
-| 96514 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. Returns MIG_BAD_ID (-303). |
-| 96515 | `RestoreItemAsync` | `0x1000bafa8` | `0x1000a5c64` | 36B | 36B | simple | Asynchronously unminimizes a window without waiting for animation completion. |
-| 96516 | `GetSpecialPort` | `0x1000bb034` | `0x100058e54` | 36B | 44B | complex | Returns special Mach communication ports managed by Dock. |
-| 96517 | `RevealWindowForShowDesktop` | `0x1000bb100` | `0x100059278` | 36B | 36B | simple | Temporarily reveals and orders a single window during Show Desktop / Expose mode without exiting expose. |
-| 96518 | `GetContainerRect` | `0x1000bb164` | `0x100057f20` | 40B | 72B | simple | Returns the screen coordinate bounding box of the Dock tile corresponding to the given file or bundle path. |
-| 96519 | `GetRectAndOrientation` | `0x10000b334` | `0x10000b3c0` | 32B | 72B | simple | Queries Dock window screen frame rectangle, edge orientation, and pinning mode. |
-| 96520 | `GetBooleanPreference` | `0x1000bb228` | `0x100059314` | 36B | 44B | simple | Queries a boolean Dock preference key. |
-| 96521 | `SetBooleanPreference` | `0x1000bb2b0` | `0x1000593d4` | 40B | 40B | simple | Sets a boolean Dock preference key and triggers immediate UI reconfiguration. |
-| 96522 | `GetFloatPreference` | `0x1000bb334` | `0x100059644` | 36B | 44B | simple | Queries float Dock preference (e.g. tile size or magnification large size). |
-| 96523 | `SetFloatPreference` | `0x1000bb3bc` | `0x1000596fc` | 40B | 40B | simple | Sets float Dock preference. |
-| 96524 | `GetEnumPreference` | `0x1000bb448` | `0x100059bf4` | 36B | 44B | simple | Queries enum Dock preference (e.g. minimize effect: genie=1, scale=2, suck=3). |
-| 96525 | `SetEnumPreference` | `0x1000bb4d0` | `0x100059cac` | 40B | 40B | simple | Sets enum Dock preference. |
-| 96526 | `GetOrientationPreference` | `0x1000bb554` | `0x100059dd8` | 32B | 44B | simple | Queries current screen edge attachment orientation. |
-| 96527 | `SetOrientationPreference` | `0x1000bb5d8` | `0x100059e90` | 40B | 40B | simple | Sets screen edge orientation and pinning position. |
-| 96528 | `GetWorkspacesKeyBindings` | `0x1000bb65c` | `0x100095100` | 32B | 56B | complex | Queries serialized keyboard shortcut bindings for Spaces and Mission Control. |
-| 96529 | `SetWorkspacesKeyBindings` | `0x1000bb6e8` | `0x1000951ac` | 40B | 40B | complex | Updates Spaces keyboard shortcuts. |
-| 96530 | `GetWorkspacesAppBindings` | `0x1000bb76c` | `0x1000951f0` | 32B | 72B | complex | Queries application-to-Space assignment dictionary (bundle identifier -> space UUID). |
-| 96531 | `SetWorkspacesAppBindings` | `0x1000bb814` | `0x1000952d0` | 40B | 40B | complex | Updates application-to-Space assignment dictionary. |
-| 96532 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. Returns MIG_BAD_ID (-303). |
-| 96533 | `GetWorkspacesCountPreference` | `0x1000bb89c` | `0x1000580cc` | 32B | 44B | simple | Returns total count of user desktop spaces configured in Dock. |
-| 96534 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. |
-| 96535 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. |
-| 96536 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. |
-| 96537 | `<unused/null>` | `null` | `null` | 0B | 0B | none | Deprecated legacy routine slot in MIG subsystem. |
-| 96538 | `SendDragWindowMessage` | `0x1000bb91c` | `0x10005a634` | 48B | 36B | simple | Forwards window drag location to Dock for drop-zone and hot-corner highlighting. |
-| 96539 | `SetProcessBitmap` | `0x1000bb97c` | `0x10005817c` | 48B | 36B | simple | Sets a custom CAContext / surface bitmap for an application's Dock tile. |
-| 96540 | `RemoveProcessBitmap` | `0x1000bba1c` | `0x10005826c` | 40B | 36B | simple | Resets custom dock tile back to standard application icon. |
-| 96541 | `SetMinizedWindowBitmap` | `0x100027d10` | `0x100027dac` | 48B | 36B | simple | Sets custom live preview surface for a minimized window item. |
-| 96542 | `RemoveMinizedWindowBitmap` | `0x100029100` | `0x100029164` | 36B | 36B | simple | Clears custom live preview surface for a minimized window item. |
-| 96543 | `SetTrashWindowBitmap` | `0x1000bba80` | `0x1000589d0` | 44B | 36B | simple | Sets custom trash tile icon/badge surface. |
-| 96544 | `SendNotification` | `0x1000bbb1c` | `0x100058bc4` | 44B | 36B | simple | Dispatches generic system notification event to Dock run loop. |
-| 96545 | `AddFileToDock` | `0x1000bbbb4` | `0x100058f68` | 48B | 44B | simple | Adds a persistent file, folder, or application tile to the Dock bar. |
-| 96546 | `_DSXSetMiniView` | `0x1000bbc84` | `0x100059130` | 48B | 36B | simple | Attaches a live mini-view overlay window to an application dock tile (e.g. media player controls). |
-| 96547 | `GetDesktopForDisplayAndSpace` | `0x1000bbd28` | `0x1000a84d8` | 56B | 72B | simple | Queries the wallpaper picture path configured for the specified display and space ID. |
-| 96548 | `SetDesktopForDisplayAndSpace` | `0x1000bbe7c` | `0x1000a869c` | 64B | 36B | simple | Sets the wallpaper picture path for the specified display and space ID. |
-| 96549 | `SetProcessLabel` | `0x1000bbfd0` | `0x100058304` | 56B | 36B | simple | Sets a badge string on an application dock tile. |
-| 96550 | `SetWindowLabel` | `0x1000bc078` | `0x1000588b8` | 60B | 36B | simple | Sets a badge string on a minimized window tile. |
-| 96551 | `SetProcessRecents` | `0x1000bc130` | `0x10005864c` | 40B | 36B | complex | Updates the list of recent document URLs shown in the application tile context menu. |
+| MsgID | Routine Name | Server Stub Address | Complex Req? | Req Size (Bytes) | Max Reply (Bytes) | Reply Complex? | Argc | Complexity Flags | Description & Parameters |
+|---|---|---|---|---|---|---|---|---|---|
+| **96500** | `SetItemTitle` | `0x1000af75c` | **Yes (1 OOL)** | 60 (`0x3C`) | 36 | No | 4 | `MACH_MSGH_BITS_COMPLEX` | Sets tooltip/hover label badge. `wid: u32`, `title: OOL char*`, `titleCnt: u32`. |
+| **96501** | `BounceAppTile` | `0x1000af7f4` | No | 44 (or var to 1024) | 36 | No | 11 | Simple | Triggers Dock bounce. Dual ABI: PSN (44B) or inline bundle string + `bounce_type: i32`. |
+| 96502 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| 96503 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| **96504** | `SetDragStatus` | `0x1000af8f8` | No | 48 (`0x30`) | 36 | No | 13 | Simple | Notifies drag state over Dock tile. `psn: 8B`, `message: i32`, `window_changed: i32`. |
+| **96505** | `CopyPreferences` | `0x1000af998` | **Yes (1 OOL)** | 56 (`0x38`) | 56 | **Yes (1 OOL)** | 5 | `MACH_MSGH_BITS_COMPLEX` | Queries persistent preferences XML plist via OOL memory. |
+| **96506** | `SetPreferences` | `0x1000afa7c` | **Yes (1 OOL)** | 56 (`0x38`) | 36 | No | 3 | `MACH_MSGH_BITS_COMPLEX` | Deserializes XML property list and updates persistent preferences. |
+| **96507** | `MinimizeWindowWithTitle` | `0x1000afb10` | **Yes (1 OOL)** | 72 (`0x48`) | 36 | No | 15 | `MACH_MSGH_BITS_COMPLEX` | Single window minimize. `psn: 8B`, `wid: u32`, `titleCnt: u32`, `txId: u32`, `title: OOL char*`. |
+| **96508** | `MinimizeManyWindowsWithTitle`| `0x100024774` | **Yes (1 OOL)** | 68 (`0x44`) | 36 | No | 14 | `MACH_MSGH_BITS_COMPLEX` | Batch minimize multiple windows. `psn: 8B`, `widsCnt: u32`, `txId: u32`, `wids: OOL u32*`. |
+| **96509** | `RestoreWindowWithOrder` | `0x1000afbe8` | No | 56 (`0x38`) | 36 | No | 15 | Simple | Unminimizes window and orders relative to peer. `psn: 8B`, `wid: u32`, `orderWid: u32`, `op: i32`, `txId: u32`. |
+| 96510 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| **96511** | `RemoveWindow` | `0x1000afc8c` | No | 36 (`0x24`) | 36 | No | 10 | Simple | Destroys minimized dock proxy item. `wid: u32`. |
+| **96512** | `UpdateWindow` | `0x1000afd28` | No | 36 (`0x24`) | 36 | No | 10 | Simple | Requests thumbnail update for minimized window. `wid: u32`. |
+| 96513 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| 96514 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| **96515** | `RestoreItemAsync` | `0x1000afdc4` | **Yes (1 Port)**| 52 (`0x34`) | 36 | No | 3 | `MACH_MSGH_BITS_COMPLEX` | Asynchronously unminimizes window without waiting for animation. `wid: u32`. |
+| **96516** | `GetSpecialPort` | `0x1000afe50` | No | 36 (`0x24`) | 40 (`0x28`) | **Yes (1 Port)** | 11 | `MACH_MSGH_BITS_COMPLEX` (rep) | Returns special Mach communication port. Request: `id: i32`. Reply: `port: mach_port_t`. |
+| **96517** | `RevealWindowForShowDesktop` | `0x1000aff1c` | No | 36 (`0x24`) | 36 | No | 2 | Simple | Temporarily reveals window during Show Desktop / Expose mode. `wid: u32`. |
+| **96518** | `GetContainerRect` | `0x1000aff80` | No | Variable (>40B) | 72 (`0x48`) | No | 4 | Simple | Returns screen bounding box of Dock tile. Request: inline path. Reply: `CGRect` (32B) + flags. |
+| **96519** | `GetRectAndOrientation` | `0x10000b0d4` | **Yes (1 Port)**| 56 (`0x38`) | 36 | No | 4 | `MACH_MSGH_BITS_COMPLEX` | **Client Registration Handshake**. Registers listener Mach port for Dock geometry changes. Triggers push `0x17af0` (97008). |
+| **96520** | `GetBooleanPreference` | `0x1000b0044` | No | 36 (`0x24`) | 44 (`0x2C`) | No | 4 | Simple | Reads boolean preference (autohide=1, magnification=2). Reply: `val: boolean_t`, `aux: u32`. |
+| **96521** | `SetBooleanPreference` | `0x1000b00cc` | No | 40 (`0x28`) | 40 | No | 4 | Simple | Writes boolean preference. `key: i32`, `val: boolean_t`. |
+| **96522** | `GetFloatPreference` | `0x1000b0150` | No | 36 (`0x24`) | 44 (`0x2C`) | No | 4 | Simple | Reads float preference (tilesize=1, largesize=2). Reply: `val: float`, `aux: u32`. |
+| **96523** | `SetFloatPreference` | `0x1000b01d8` | No | 44 (`0x2C`) | 40 | No | 5 | Simple | Writes float preference. `key: i32`, `val: float`. |
+| **96524** | `GetEnumPreference` | `0x1000b0264` | No | 36 (`0x24`) | 44 (`0x2C`) | No | 4 | Simple | Reads enum preference (mineffect: genie=1, scale=2, suck=3). Reply: `val: i32`, `aux: u32`. |
+| **96525** | `SetEnumPreference` | `0x1000b02ec` | No | 40 (`0x28`) | 40 | No | 4 | Simple | Writes enum preference. `key: i32`, `val: i32`. |
+| **96526** | `GetOrientationPreference`| `0x1000b0370` | No | 24 (`0x18`) | 48 (`0x30`) | No | 4 | Simple | Reads edge orientation. Reply: `orientation: i32` (1=bottom, 2=left, 3=right), `pinning: i32`, `aux: u32`. |
+| **96527** | `SetOrientationPreference`| `0x1000b03f4` | No | 40 (`0x28`) | 40 | No | 4 | Simple | Sets edge orientation and pinning. `orientation: i32`, `pinning: i32`. |
+| **96528** | `GetWorkspacesKeyBindings`| `0x1000b0478` | No | 24 (`0x18`) | 56 (`0x38`) | No | 6 | Simple | Reads Spaces keyboard shortcut configuration. Reply: 5 x uint32 key slots. |
+| **96529** | `SetWorkspacesKeyBindings`| `0x1000b0504` | No | 40 (`0x28`) | 40 | No | 4 | Simple | Writes Spaces keyboard shortcuts. |
+| **96530** | `GetWorkspacesAppBindings`| `0x1000b0588` | No | 24 (`0x18`) | 72 (`0x48`) | No | 10 | Simple | Reads application-to-Space bindings dictionary. Reply: bindings slots. |
+| **96531** | `SetWorkspacesAppBindings`| `0x1000b0630` | No | 44 (`0x2C`) | 40 | No | 5 | Simple | Updates application-to-Space bindings dictionary. |
+| 96532 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| **96533** | `GetWorkspacesCountPreference`| `0x1000b06b8`| No | 24 (`0x18`) | 44 (`0x2C`) | No | 3 | Simple | Reads total count of user desktop spaces. Reply: `count: u32`, `aux: u32`. |
+| 96534 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| 96535 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| 96536 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| 96537 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303). |
+| **96538** | `SendDragWindowMessage` | `0x1000b0738` | No | 40 (`0x28`) | 36 | No | 3 | Simple | Forwards window drag location to Dock for drop-zone highlighting. `wid: u32`, `point: CGPoint`. |
+| **96539** | `SetProcessBitmap` | `0x1000b0798` | **Yes (1 Port)**| 80 (`0x50`) | 36 | No | 9 | `MACH_MSGH_BITS_COMPLEX` | Sets custom CAContext surface for application tile. `psn: 8B`, `contextId: u32`. |
+| **96540** | `RemoveProcessBitmap` | `0x1000b0838` | No | 40 (`0x28`) | 36 | No | 3 | Simple | Resets custom dock tile back to application icon. `psn: 8B`. |
+| **96541** | `SetMinizedWindowBitmap`| `0x1000271a4` | **Yes (1 Port)**| 72 (`0x48`) | 36 | No | 7 | `MACH_MSGH_BITS_COMPLEX` | Sets custom CAContext live snapshot for minimized window. `wid: u32`, `contextId: u32`. |
+| **96542** | `RemoveMinizedWindowBitmap`|`0x100028524` | No | 36 (`0x24`) | 36 | No | 2 | Simple | Clears custom live snapshot for minimized window. `wid: u32`. |
+| **96543** | `SetTrashWindowBitmap` | `0x1000b089c` | **Yes (1 Port)**| 68 (`0x44`) | 36 | No | 6 | `MACH_MSGH_BITS_COMPLEX` | Sets custom trash tile icon surface. `contextId: u32`. |
+| **96544** | `SendNotification` | `0x1000b0938` | **Yes (1 Port)**| 60 (`0x3C`) | 36 | No | 4 | `MACH_MSGH_BITS_COMPLEX` | Dispatches generic system notification event to Dock run loop. `opcode: u32`, `data: u32`. |
+| **96545** | `AddFileToDock` | `0x1000b09d0` | **Yes (1 OOL)** | 60 (`0x3C`) | 36 | No | 12 | `MACH_MSGH_BITS_COMPLEX` | Adds persistent item to Dock bar. `path: OOL char*`, `section: i32`. |
+| **96546** | `_DSXSetMiniView` | `0x1000b0aa0` | No | 52 (`0x34`) | 36 | No | 14 | Simple | Attaches live mini-view overlay window to dock icon. `wid: u32`, `contextId: u32`, `pid: i32`. |
+| **96547** | `GetDesktopForDisplayAndSpace`|`0x1000b0b44`| No | Variable (>48B) | 56 (`0x38`) | **Yes (1 OOL)** | 14 | `MACH_MSGH_BITS_COMPLEX` (rep) | Queries wallpaper picture path for display and space UUID. Reply: OOL path string. |
+| **96548** | `SetDesktopForDisplayAndSpace`|`0x1000b0c98`| **Yes (1 OOL)** | Variable (>72B) | 36 | No | 14 | `MACH_MSGH_BITS_COMPLEX` | Sets desktop wallpaper picture path for display and space UUID. |
+| **96549** | `SetProcessLabel` | `0x1000b0dec` | **Yes (1 OOL)** | 116 (`0x74`)| 36 | No | 18 | `MACH_MSGH_BITS_COMPLEX` | Sets text badge on app icon. `psn: 8B`, `labelCnt: u32`, 6 x double floats, `label: OOL char*`. |
+| **96550** | `SetWindowLabel` | `0x1000b0e94` | **Yes (1 OOL)** | 120 (`0x78`)| 36 | No | 19 | `MACH_MSGH_BITS_COMPLEX` | Sets text badge on minimized window. `psn: 8B`, `wid: u32`, `labelCnt: u32`, 6 x double floats. |
+| 96551 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | None | Deprecated recents routine slot in macOS 27.2. Returns `MIG_BAD_ID` (-303). |
+
 
 ### 1.1 Detailed MIG Routine Signatures
 
@@ -534,15 +536,602 @@ Extracted via Ghidra 12.1.2 Headless Analyzer from `/System/Library/CoreServices
 
 - **Server Stub**: `0x1000bc130` (offset `0xbc130`)
 - **Implementation Function**: `0x10005864c` (offset `0x5864c`)
-- **Descriptor Type**: `5` | **Min Size**: `40` bytes | **Max Reply**: `36` bytes
-- **Description**: Updates the list of recent document URLs shown in the application tile context menu.
-- **Parameters**:
-  - `dock_port` (`mach_port_t`, direction: `in`): Mach port for com.apple.dock.server
-  - `psn` (`ProcessSerialNumber`, direction: `in`): PSN of application
-  - `plistCnt` (`mach_msg_type_number_t`, direction: `in`): Length of recents array data
-  - `plistData` (`uint8_t *`, direction: `in`): OOL data containing CFArray of recent document URLs
+- **Status in macOS 27.2**: **Deprecated slot**. Returns `MIG_BAD_ID` (-303).
+- **Description**: Historically updated recent document URLs in application tile context menus. Deprecated in modern macOS; now handled by LaunchServices/Spotlight.
+
+---
+
+### 1.2 Routine 96519 Registration Handshake & Server Push Notification (ID 97008 / `0x17af0`)
+
+Routine 96519 (`GetRectAndOrientation`) is fundamentally distinct from standard MIG getters. Rather than executing a synchronous, one-shot rectangle query, it acts as an **asynchronous registration handshake**:
+
+```
+Client Process (AppKit / WindowManager / OmniBlack)
+   │
+   ├─► Allocates Mach Receive Right (clientNotificationPort)
+   ├─► Sends Mach Message 96519 (OmniMIGRegisterRectNotificationRequest, 56 Bytes, Complex)
+   │   Embedding mach_msg_port_descriptor_t (MACH_MSG_TYPE_MAKE_SEND) + clientID
+   │
+   ▼
+Dock Server (com.apple.dock.server)
+   │
+   ├─► Receives clientNotificationPort send right
+   ├─► Registers client in active geometry subscriber list: [clientID -> mach_port_t]
+   ├─► Replies with OmniMIGSimpleReplyHeader (36 Bytes, retCode = KERN_SUCCESS)
+   │
+   ▼ [Dock Geometry Changes: Display reconfiguration, Autohide trigger, Tile resize]
+Dock Server (Asynchronous Push Pipeline)
+   │
+   ├─► Formats Mach Message 97008 (0x17af0) (OmniMIGDockGeometryNotificationMsg, 76 Bytes, Simple)
+   ├─► Transmits message to all registered subscriber clientNotificationPorts
+   ▼
+Client Process
+   │
+   └─► Mach message arrives on clientNotificationPort run loop source:
+       Directly unpacks CGRect dockRect, orientation, pinning, and flags with zero IPC polling!
+```
+
+#### Detailed Push Message Schema (`0x17af0` / 97008):
+- **Message Type**: Simple (76 bytes contiguous, `MACH_MSGH_BITS_COMPLEX` NOT set).
+- **Message ID**: `97008` (hex: `0x17af0`).
+- **Wire Fields**:
+  1. `mach_msg_header_t head` (24 bytes): `msgh_id = 97008`, `msgh_size = 76`, `msgh_remote_port = clientNotificationPort`.
+  2. `NDR_record_t ndr` (8 bytes): Standard NDR record (`0x00000000`).
+  3. `CGRect dockRect` (32 bytes): Four contiguous IEEE-754 64-bit doubles: `origin.x`, `origin.y`, `size.width`, `size.height`.
+  4. `int32_t orientation` (4 bytes):
+     - `1`: Attached to Bottom screen edge (`kDockOrientationBottom`)
+     - `2`: Attached to Left screen edge (`kDockOrientationLeft`)
+     - `3`: Attached to Right screen edge (`kDockOrientationRight`)
+  5. `int32_t pinning` (4 bytes):
+     - `1`: Pinned to Start (left or top)
+     - `2`: Pinned to Center/Middle
+     - `3`: Pinned to End (right or bottom)
+  6. `uint32_t flags` (4 bytes):
+     - Bit 0 (`0x01`): Autohide is enabled in user preferences
+     - Bit 1 (`0x02`): Dock surface is currently retracted/hidden off-screen
+     - Bit 2 (`0x04`): Screen edge strut reservation active
+
+---
+
+### 1.3 Complete C Wire Message Structures for `com.apple.dock.server`
+
+Below are the exact, compilable C structure definitions for all active request and reply packets under LP64 / arm64e ABI (`#pragma pack(push, 4)`):
+
+```c
+#pragma pack(push, 4)
+
+/* ========================================================================= */
+/* Process Serial Number (8 Bytes)                                           */
+/* ========================================================================= */
+typedef struct {
+    uint32_t highLongOfPSN;
+    uint32_t lowLongOfPSN;
+} OmniMIGProcessSerialNumber;
+
+/* ========================================================================= */
+/* Standard MIG Simple Reply Header (36 Bytes)                               */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes (0x00..0x17) */
+    NDR_record_t      ndr;        /*  8 bytes (0x18..0x1F) */
+    kern_return_t     retCode;    /*  4 bytes (0x20..0x23) */
+} OmniMIGSimpleReplyHeader;
+
+/* ========================================================================= */
+/* 96500: SetItemTitle Request (Complex, 1 OOL Descriptor, 60 Bytes)         */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t         head;       /* 24 bytes */
+    mach_msg_body_t           body;       /*  4 bytes: msgh_descriptor_count = 1 */
+    mach_msg_ool_descriptor_t title_desc; /* 16 bytes: OOL UTF-8 title string */
+    NDR_record_t              ndr;        /*  8 bytes */
+    uint32_t                  wid;        /*  4 bytes: window ID */
+    mach_msg_type_number_t    titleCnt;   /*  4 bytes: title byte count */
+} OmniMIGSetItemTitleRequest;
+
+/* ========================================================================= */
+/* 96501: BounceAppTile Request (Simple, 44 Bytes or Variable)               */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;        /* 24 bytes */
+    NDR_record_t               ndr;         /*  8 bytes */
+    OmniMIGProcessSerialNumber psn;         /*  8 bytes: target application PSN */
+    int32_t                    bounce_type; /*  4 bytes: 1=once, 2=continuous */
+} OmniMIGBounceAppTileRequest;
+
+/* ========================================================================= */
+/* 96504: SetDragStatus Request (Simple, 48 Bytes)                           */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;           /* 24 bytes */
+    NDR_record_t               ndr;            /*  8 bytes */
+    OmniMIGProcessSerialNumber psn;            /*  8 bytes */
+    int32_t                    message;        /*  4 bytes: 1=enter, 2=move, 3=exit, 4=drop */
+    int32_t                    window_changed; /*  4 bytes */
+} OmniMIGSetDragStatusRequest;
+
+/* ========================================================================= */
+/* 96505: CopyPreferences Request (Complex, 56 Bytes) & Reply (56 Bytes)     */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t         head;       /* 24 bytes: msgh_bits | MACH_MSGH_BITS_COMPLEX */
+    mach_msg_body_t           body;       /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t prefs_desc; /* 16 bytes: client buffer */
+    NDR_record_t              ndr;        /*  8 bytes */
+    uint32_t                  flags;      /*  4 bytes */
+} OmniMIGCopyPreferencesRequest;
+
+typedef struct {
+    mach_msg_header_t         head;       /* 24 bytes: msgh_bits | MACH_MSGH_BITS_COMPLEX */
+    mach_msg_body_t           body;       /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t prefs_desc; /* 16 bytes: OOL XML plist memory */
+    NDR_record_t              ndr;        /*  8 bytes */
+    kern_return_t             retCode;    /*  4 bytes: KERN_SUCCESS */
+    mach_msg_type_number_t    prefsCnt;   /*  4 bytes: byte length of XML */
+} OmniMIGCopyPreferencesReply;
+
+/* ========================================================================= */
+/* 96506: SetPreferences Request (Complex, 1 OOL Descriptor, 56 Bytes)       */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t         head;       /* 24 bytes: msgh_bits | MACH_MSGH_BITS_COMPLEX */
+    mach_msg_body_t           body;       /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t prefs_desc; /* 16 bytes: OOL XML plist buffer */
+    NDR_record_t              ndr;        /*  8 bytes */
+    mach_msg_type_number_t    prefsCnt;   /*  4 bytes */
+} OmniMIGSetPreferencesRequest;
+
+/* ========================================================================= */
+/* 96507: MinimizeWindowWithTitle Request (Complex, 72 Bytes)                */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;       /* 24 bytes */
+    mach_msg_body_t            body;       /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t  title_desc; /* 16 bytes: OOL window title */
+    NDR_record_t               ndr;        /*  8 bytes */
+    OmniMIGProcessSerialNumber psn;        /*  8 bytes */
+    uint32_t                   wid;        /*  4 bytes */
+    uint32_t                   txId;       /*  4 bytes: transaction ID */
+    mach_msg_type_number_t     titleCnt;   /*  4 bytes */
+} OmniMIGMinimizeWindowWithTitleRequest;
+
+/* ========================================================================= */
+/* 96508: MinimizeManyWindowsWithTitle Request (Complex, 68 Bytes)           */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;      /* 24 bytes */
+    mach_msg_body_t            body;      /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t  wids_desc; /* 16 bytes: OOL array of uint32_t window IDs */
+    NDR_record_t               ndr;       /*  8 bytes */
+    OmniMIGProcessSerialNumber psn;       /*  8 bytes */
+    uint32_t                   txId;      /*  4 bytes */
+    mach_msg_type_number_t     widsCnt;   /*  4 bytes: window ID count */
+} OmniMIGMinimizeManyWindowsWithTitleRequest;
+
+/* ========================================================================= */
+/* 96509: RestoreWindowWithOrder Request (Simple, 56 Bytes)                  */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;      /* 24 bytes */
+    NDR_record_t               ndr;       /*  8 bytes */
+    OmniMIGProcessSerialNumber psn;       /*  8 bytes */
+    uint32_t                   wid;       /*  4 bytes */
+    uint32_t                   orderWid;  /*  4 bytes: relative window ID */
+    int32_t                    op;        /*  4 bytes: order operation */
+    uint32_t                   txId;      /*  4 bytes */
+} OmniMIGRestoreWindowWithOrderRequest;
+
+/* ========================================================================= */
+/* 96511: RemoveWindow Request (Simple, 36 Bytes)                            */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    uint32_t          wid;        /*  4 bytes */
+} OmniMIGRemoveWindowRequest;
+
+/* ========================================================================= */
+/* 96512: UpdateWindow Request (Simple, 36 Bytes)                            */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    uint32_t          wid;        /*  4 bytes */
+} OmniMIGUpdateWindowRequest;
+
+/* ========================================================================= */
+/* 96515: RestoreItemAsync Request (Complex, 1 Port Descriptor, 52 Bytes)    */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;      /* 24 bytes */
+    mach_msg_body_t            body;      /*  4 bytes: count = 1 */
+    mach_msg_port_descriptor_t ack_port;  /* 12 bytes: client notification port */
+    NDR_record_t               ndr;       /*  8 bytes */
+    uint32_t                   wid;       /*  4 bytes */
+} OmniMIGRestoreItemAsyncRequest;
+
+/* ========================================================================= */
+/* 96516: GetSpecialPort Request (36 Bytes) & Reply (Complex, 40 Bytes)      */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    int32_t           portID;     /*  4 bytes: requested port identifier */
+} OmniMIGGetSpecialPortRequest;
+
+typedef struct {
+    mach_msg_header_t          head;      /* 24 bytes: msgh_bits | MACH_MSGH_BITS_COMPLEX */
+    mach_msg_body_t            body;      /*  4 bytes: count = 1 */
+    mach_msg_port_descriptor_t port_desc; /* 12 bytes: Mach send right */
+    kern_return_t              retCode;   /*  4 bytes */
+} OmniMIGGetSpecialPortReply;
+
+/* ========================================================================= */
+/* 96517: RevealWindowForShowDesktop Request (Simple, 36 Bytes)              */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    uint32_t          wid;        /*  4 bytes */
+} OmniMIGRevealWindowForShowDesktopRequest;
+
+/* ========================================================================= */
+/* 96518: GetContainerRect Reply (Simple, 72 Bytes)                          */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    kern_return_t     retCode;    /*  4 bytes */
+    CGRect            rect;       /* 32 bytes: on-screen tile bounding box */
+    uint32_t          flags;      /*  4 bytes */
+} OmniMIGGetContainerRectReply;
+
+/* ========================================================================= */
+/* 96519: Registration Request (Complex, 56 Bytes)                           */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;        /* 24 bytes */
+    mach_msg_body_t            body;        /*  4 bytes: count = 1 */
+    mach_msg_port_descriptor_t client_port; /* 12 bytes: listener Mach receive/send right */
+    NDR_record_t               ndr;         /*  8 bytes */
+    uint64_t                   clientID;    /*  8 bytes: unique client token */
+} OmniMIGRegisterRectNotificationRequest;
+
+/* ========================================================================= */
+/* 97008 (0x17af0): Server Geometry Push Notification (Simple, 76 Bytes)     */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;        /* 24 bytes: msgh_id = 97008 */
+    NDR_record_t      ndr;         /*  8 bytes */
+    CGRect            dockRect;    /* 32 bytes: on-screen frame */
+    int32_t           orientation; /*  4 bytes: 1=bottom, 2=left, 3=right */
+    int32_t           pinning;     /*  4 bytes: 1=start, 2=middle, 3=end */
+    uint32_t          flags;       /*  4 bytes */
+} OmniMIGDockGeometryNotificationMsg;
+
+/* ========================================================================= */
+/* 96520: GetBooleanPreference Reply (Simple, 44 Bytes)                      */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    kern_return_t     retCode;    /*  4 bytes */
+    boolean_t         val;        /*  4 bytes */
+    uint32_t          aux;        /*  4 bytes */
+} OmniMIGGetBooleanPreferenceReply;
+
+/* ========================================================================= */
+/* 96521: SetBooleanPreference Request (Simple, 40 Bytes)                    */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    int32_t           key;        /*  4 bytes */
+    boolean_t         val;        /*  4 bytes */
+} OmniMIGSetBooleanPreferenceRequest;
+
+/* ========================================================================= */
+/* 96522: GetFloatPreference Reply (Simple, 44 Bytes)                        */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    kern_return_t     retCode;    /*  4 bytes */
+    float             val;        /*  4 bytes */
+    uint32_t          aux;        /*  4 bytes */
+} OmniMIGGetFloatPreferenceReply;
+
+/* ========================================================================= */
+/* 96523: SetFloatPreference Request (Simple, 44 Bytes)                      */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    int32_t           key;        /*  4 bytes */
+    float             val;        /*  4 bytes */
+} OmniMIGSetFloatPreferenceRequest;
+
+/* ========================================================================= */
+/* 96524: GetEnumPreference Reply (Simple, 44 Bytes)                         */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    kern_return_t     retCode;    /*  4 bytes */
+    int32_t           val;        /*  4 bytes */
+    uint32_t          aux;        /*  4 bytes */
+} OmniMIGGetEnumPreferenceReply;
+
+/* ========================================================================= */
+/* 96525: SetEnumPreference Request (Simple, 40 Bytes)                       */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    int32_t           key;        /*  4 bytes */
+    int32_t           val;        /*  4 bytes */
+} OmniMIGSetEnumPreferenceRequest;
+
+/* ========================================================================= */
+/* 96526: GetOrientationPreference Reply (Simple, 48 Bytes)                  */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;        /* 24 bytes */
+    NDR_record_t      ndr;         /*  8 bytes */
+    kern_return_t     retCode;     /*  4 bytes */
+    int32_t           orientation; /*  4 bytes: 1=bottom, 2=left, 3=right */
+    int32_t           pinning;     /*  4 bytes: 1=start, 2=middle, 3=end */
+    uint32_t          aux;         /*  4 bytes */
+} OmniMIGGetOrientationPreferenceReply;
+
+/* ========================================================================= */
+/* 96527: SetOrientationPreference Request (Simple, 40 Bytes)                */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;        /* 24 bytes */
+    NDR_record_t      ndr;         /*  8 bytes */
+    int32_t           orientation; /*  4 bytes */
+    int32_t           pinning;     /*  4 bytes */
+} OmniMIGSetOrientationPreferenceRequest;
+
+/* ========================================================================= */
+/* 96528: GetWorkspacesKeyBindings Reply (Simple, 56 Bytes)                  */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    kern_return_t     retCode;    /*  4 bytes */
+    uint32_t          slots[5];   /* 20 bytes: 5 keyboard shortcut values */
+} OmniMIGGetWorkspacesKeyBindingsReply;
+
+/* ========================================================================= */
+/* 96529: SetWorkspacesKeyBindings Request (Simple, 40 Bytes)                */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    uint32_t          slot;       /*  4 bytes */
+    uint32_t          shortcut;   /*  4 bytes */
+} OmniMIGSetWorkspacesKeyBindingsRequest;
+
+/* ========================================================================= */
+/* 96530: GetWorkspacesAppBindings Reply (Simple, 72 Bytes)                  */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    kern_return_t     retCode;    /*  4 bytes */
+    uint32_t          bindings[9];/* 36 bytes */
+} OmniMIGGetWorkspacesAppBindingsReply;
+
+/* ========================================================================= */
+/* 96531: SetWorkspacesAppBindings Request (Simple, 44 Bytes)                */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    uint32_t          appIndex;   /*  4 bytes */
+    uint64_t          spaceID;    /*  8 bytes */
+} OmniMIGSetWorkspacesAppBindingsRequest;
+
+/* ========================================================================= */
+/* 96533: GetWorkspacesCountPreference Reply (Simple, 44 Bytes)              */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    kern_return_t     retCode;    /*  4 bytes */
+    uint32_t          count;      /*  4 bytes */
+    uint32_t          aux;        /*  4 bytes */
+} OmniMIGGetWorkspacesCountReply;
+
+/* ========================================================================= */
+/* 96538: SendDragWindowMessage Request (Simple, 40 Bytes)                   */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    uint32_t          wid;        /*  4 bytes */
+    CGPoint           location;   /* 16 bytes: drag point (x, y) */
+} OmniMIGSendDragWindowMessageRequest;
+
+/* ========================================================================= */
+/* 96539: SetProcessBitmap Request (Complex, 1 Port Descriptor, 80 Bytes)    */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;         /* 24 bytes */
+    mach_msg_body_t            body;         /*  4 bytes: count = 1 */
+    mach_msg_port_descriptor_t context_port; /* 12 bytes: CAContext Mach port */
+    NDR_record_t               ndr;          /*  8 bytes */
+    OmniMIGProcessSerialNumber psn;          /*  8 bytes */
+    uint32_t                   contextId;    /*  4 bytes */
+    uint32_t                   flags;        /*  4 bytes */
+    uint64_t                   reserved;     /*  8 bytes */
+} OmniMIGSetProcessBitmapRequest;
+
+/* ========================================================================= */
+/* 96540: RemoveProcessBitmap Request (Simple, 40 Bytes)                     */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;       /* 24 bytes */
+    NDR_record_t               ndr;        /*  8 bytes */
+    OmniMIGProcessSerialNumber psn;        /*  8 bytes */
+} OmniMIGRemoveProcessBitmapRequest;
+
+/* ========================================================================= */
+/* 96541: SetMinizedWindowBitmap Request (Complex, 1 Port Desc, 72 Bytes)    */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;         /* 24 bytes */
+    mach_msg_body_t            body;         /*  4 bytes: count = 1 */
+    mach_msg_port_descriptor_t context_port; /* 12 bytes: CAContext port */
+    NDR_record_t               ndr;          /*  8 bytes */
+    uint32_t                   wid;          /*  4 bytes */
+    uint32_t                   contextId;    /*  4 bytes */
+    uint64_t                   reserved;     /*  8 bytes */
+} OmniMIGSetMinizedWindowBitmapRequest;
+
+/* ========================================================================= */
+/* 96542: RemoveMinizedWindowBitmap Request (Simple, 36 Bytes)               */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    uint32_t          wid;        /*  4 bytes */
+} OmniMIGRemoveMinizedWindowBitmapRequest;
+
+/* ========================================================================= */
+/* 96543: SetTrashWindowBitmap Request (Complex, 1 Port Desc, 68 Bytes)      */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;         /* 24 bytes */
+    mach_msg_body_t            body;         /*  4 bytes: count = 1 */
+    mach_msg_port_descriptor_t context_port; /* 12 bytes: CAContext port */
+    NDR_record_t               ndr;          /*  8 bytes */
+    uint32_t                   contextId;    /*  4 bytes */
+    uint64_t                   reserved;     /*  8 bytes */
+} OmniMIGSetTrashWindowBitmapRequest;
+
+/* ========================================================================= */
+/* 96544: SendNotification Request (Complex, 1 Port Desc, 60 Bytes)          */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;         /* 24 bytes */
+    mach_msg_body_t            body;         /*  4 bytes: count = 1 */
+    mach_msg_port_descriptor_t notify_port;  /* 12 bytes */
+    NDR_record_t               ndr;          /*  8 bytes */
+    uint32_t                   opcode;       /*  4 bytes */
+    uint32_t                   data;         /*  4 bytes */
+} OmniMIGSendNotificationRequest;
+
+/* ========================================================================= */
+/* 96545: AddFileToDock Request (Complex, 1 OOL Descriptor, 60 Bytes)        */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t         head;       /* 24 bytes */
+    mach_msg_body_t           body;       /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t path_desc;  /* 16 bytes: OOL UTF-8 file path */
+    NDR_record_t              ndr;        /*  8 bytes */
+    int32_t                   section;    /*  4 bytes */
+    mach_msg_type_number_t    pathCnt;    /*  4 bytes */
+} OmniMIGAddFileToDockRequest;
+
+/* ========================================================================= */
+/* 96546: _DSXSetMiniView Request (Simple, 52 Bytes)                         */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t head;       /* 24 bytes */
+    NDR_record_t      ndr;        /*  8 bytes */
+    uint32_t          wid;        /*  4 bytes */
+    uint32_t          contextId;  /*  4 bytes */
+    int32_t           pid;        /*  4 bytes */
+    uint32_t          flags;      /*  4 bytes */
+} OmniMIGSetMiniViewRequest;
+
+/* ========================================================================= */
+/* 96547: GetDesktopForDisplayAndSpace Reply (Complex, 1 OOL Desc, 56 Bytes) */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t         head;       /* 24 bytes: msgh_bits | MACH_MSGH_BITS_COMPLEX */
+    mach_msg_body_t           body;       /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t path_desc;  /* 16 bytes: OOL wallpaper path */
+    NDR_record_t              ndr;        /*  8 bytes */
+    kern_return_t             retCode;    /*  4 bytes */
+    mach_msg_type_number_t    pathCnt;    /*  4 bytes */
+} OmniMIGGetDesktopForDisplayAndSpaceReply;
+
+/* ========================================================================= */
+/* 96548: SetDesktopForDisplayAndSpace Request (Complex, 1 OOL Desc, >72 B)  */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t         head;       /* 24 bytes */
+    mach_msg_body_t           body;       /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t path_desc;  /* 16 bytes: OOL wallpaper path */
+    NDR_record_t              ndr;        /*  8 bytes */
+    uint64_t                  spaceID;    /*  8 bytes */
+    uuid_t                    displayUUID;/* 16 bytes */
+    mach_msg_type_number_t    pathCnt;    /*  4 bytes */
+} OmniMIGSetDesktopForDisplayAndSpaceRequest;
+
+/* ========================================================================= */
+/* 96549: SetProcessLabel Request (Complex, 1 OOL Descriptor, 116 Bytes)     */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;       /* 24 bytes */
+    mach_msg_body_t            body;       /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t  label_desc; /* 16 bytes: OOL UTF-8 label string */
+    NDR_record_t               ndr;        /*  8 bytes */
+    OmniMIGProcessSerialNumber psn;        /*  8 bytes */
+    mach_msg_type_number_t     labelCnt;   /*  4 bytes */
+    double                     coords[6];  /* 48 bytes: 6 x double layout anchors */
+    uint32_t                   badgeStyle; /*  4 bytes */
+} OmniMIGSetProcessLabelRequest;
+
+/* ========================================================================= */
+/* 96550: SetWindowLabel Request (Complex, 1 OOL Descriptor, 120 Bytes)      */
+/* ========================================================================= */
+typedef struct {
+    mach_msg_header_t          head;       /* 24 bytes */
+    mach_msg_body_t            body;       /*  4 bytes: count = 1 */
+    mach_msg_ool_descriptor_t  label_desc; /* 16 bytes: OOL UTF-8 label string */
+    NDR_record_t               ndr;        /*  8 bytes */
+    OmniMIGProcessSerialNumber psn;        /*  8 bytes */
+    uint32_t                   wid;        /*  4 bytes */
+    mach_msg_type_number_t     labelCnt;   /*  4 bytes */
+    double                     coords[6];  /* 48 bytes: 6 x double layout anchors */
+    uint32_t                   badgeStyle; /*  4 bytes */
+} OmniMIGSetWindowLabelRequest;
+
+#pragma pack(pop)
+```
+
+---
+
+### 1.4 Zero Stub Remediation & Calling Hazard Analysis
+
+OmniBlack strictly enforces a **Zero Stub Policy**. Previous naive Mach responder stubs implemented blanket fallbacks:
+```c
+// DANGEROUS ZERO-STUB ANTI-PATTERN:
+default: {
+    mig_reply_error_t *simpleReply = (mig_reply_error_t *)reply;
+    simpleReply->Head.msgh_size = sizeof(mig_reply_error_t); // 36 bytes
+    simpleReply->Head.msgh_id = req->msgh_id + 100;
+    simpleReply->retCode = KERN_SUCCESS;
+    return KERN_SUCCESS;
+}
+```
+
+#### Why This Crashes and Freezes the macOS GUI:
+1. **Unmarshaling Memory Corruption**: When an AppKit client calls `GetContainerRect` (96518), the caller's MIG stub allocates a 72-byte stack frame. If the server replies with a 36-byte message declaring `retCode = KERN_SUCCESS`, the client reads uninitialized memory for `CGRect`, resulting in `NaN` or wildly distorted window geometries.
+2. **Mach Port Right Invalidation**: When a client calls `GetSpecialPort` (96516), it expects a complex message with a valid `mach_msg_port_descriptor_t`. If the server returns a simple 36-byte reply with `KERN_SUCCESS`, the client's MIG deserializer attempts to unmarshal a non-existent descriptor and aborts with `MIG_TYPE_ERROR` (-300), crashing the client application.
+3. **Out-of-Line Memory Leaks and Traps**: When calling `CopyPreferences` (96505) or `GetDesktopForDisplayAndSpace` (96547), the client expects an OOL memory descriptor. Missing descriptors trigger `vm_deallocate` panics.
+4. **The 11 Deprecated Slots Must Return `MIG_BAD_ID` (-303)**:
+   For routines 96502, 96503, 96510, 96513, 96514, 96532, 96534, 96535, 96536, 96537, and 96551, the server MUST return `MIG_BAD_ID` (-303) in `simpleReply->retCode`. Emulators that return `KERN_SUCCESS` on these slots confuse caller state machines into expecting modern responses from dead legacy codepaths.
+
+---
 
 ## 2. Modern XPC Mach Services
+
 
 ### 2.1 Service `com.apple.dock.spaces`
 

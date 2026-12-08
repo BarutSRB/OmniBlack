@@ -5,6 +5,159 @@ import OmniBridge
 import OmniCore
 import OmniUI
 
+private func privateRibbonReduceMotionActive() -> Bool {
+    CFPreferencesGetAppBooleanValue(
+        "reduceMotion" as CFString,
+        "com.apple.universalaccess" as CFString,
+        nil
+    )
+}
+
+/// Keeps the ribbon in sync from private WindowServer notifications. The inventory
+/// scan also catches creations and removals that are not delivered to this connection.
+@MainActor
+private final class PrivateRibbonLifecycle {
+    private let windowManager: LiveWindowManager
+    private let observer: WindowServerEventObserver
+    private weak var pushStream: IPCPushEventStream?
+    private var inventoryTimer: DispatchSourceTimer?
+    private var pendingScan: Task<Void, Never>?
+    private var lastScanUptimeNs: UInt64 = 0
+    private var isRunning = false
+    private var didReportNotificationFailure = false
+
+    init(windowManager: LiveWindowManager, observer: WindowServerEventObserver, pushStream: IPCPushEventStream?) {
+        self.windowManager = windowManager
+        self.observer = observer
+        self.pushStream = pushStream
+    }
+
+    func start() {
+        guard !isRunning else { return }
+        isRunning = true
+        observer.onEventsDispatched = { [weak self] events in
+            Task { @MainActor [weak self] in
+                self?.receive(events)
+            }
+        }
+
+        if observer.start() {
+            print("[+] Private SkyLight ribbon window notifications active.")
+            refreshTrackedNotifications()
+        } else {
+            print("[i] SkyLight ribbon notifications unavailable; private inventory timer remains active.")
+        }
+
+        let timer = DispatchSource.makeTimerSource(queue: .main)
+        timer.schedule(deadline: .now() + .seconds(2), repeating: .seconds(2), leeway: .milliseconds(200))
+        timer.setEventHandler { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.scanInventory()
+            }
+        }
+        timer.resume()
+        inventoryTimer = timer
+    }
+
+    func stop() {
+        guard isRunning else { return }
+        isRunning = false
+        pendingScan?.cancel()
+        pendingScan = nil
+        inventoryTimer?.cancel()
+        inventoryTimer = nil
+        observer.stop()
+    }
+
+    private func receive(_ events: [WindowServerEvent]) {
+        guard isRunning else { return }
+        for event in events {
+            switch event {
+            case .moved(let wid, let frame), .resized(let wid, let frame):
+                if frame != .zero {
+                    pushStream?.emitWindowGeometry(windowID: wid, bounds: frame, isAnimating: false)
+                }
+            case .focusOrSpaceChanged(let wid):
+                if wid > 0 {
+                    pushStream?.emitWindowFocused(windowID: wid, prevWindowID: nil)
+                }
+            default:
+                break
+            }
+        }
+
+        // The last focus notification in a burst wins. Programmatic focus is
+        // already handled by LiveWindowManager and must not start another spring.
+        if let wid = events.compactMap({ event -> UInt32? in
+            if case .focusOrSpaceChanged(let wid) = event { return wid }
+            return nil
+        }).last, wid > 0,
+           windowManager.isTracked(windowID: wid),
+           windowManager.currentFocusedWindowID != wid {
+            windowManager.handleExternalWindowFocused(wid: wid)
+        }
+
+        scheduleInventoryScan()
+    }
+
+    private func scheduleInventoryScan() {
+        guard pendingScan == nil else { return }
+        let now = DispatchTime.now().uptimeNanoseconds
+        let elapsed = now >= lastScanUptimeNs ? now - lastScanUptimeNs : 0
+        let minimumInterval: UInt64 = 500_000_000
+        let delay = max(120_000_000, elapsed < minimumInterval ? minimumInterval - elapsed : 0)
+        pendingScan = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: delay)
+            guard !Task.isCancelled, let self else { return }
+            self.pendingScan = nil
+            self.scanInventory()
+        }
+    }
+
+    private func scanInventory() {
+        guard isRunning else { return }
+        lastScanUptimeNs = DispatchTime.now().uptimeNanoseconds
+        let discovered = windowManager.discoverWindows()
+        let needsSync = discovered.count != windowManager.managedWindowCount || discovered.contains { candidate in
+            guard let tracked = windowManager.managedWindow(for: candidate.id) else { return true }
+            if tracked.info.owningPID != candidate.info.owningPID ||
+                tracked.displayID != candidate.displayID || tracked.workspaceID != candidate.workspaceID ||
+                tracked.decision.isTiled != candidate.decision.isTiled {
+                return true
+            }
+            let physical = windowManager.physicalSize(for: candidate.id) ?? tracked.info.bounds.size
+            return abs(physical.width - candidate.info.bounds.width) > 0.5 ||
+                abs(physical.height - candidate.info.bounds.height) > 0.5
+        }
+
+        if needsSync {
+            do {
+                _ = try windowManager.syncWithSystem(animated: true)
+                let focused = windowManager.currentFocusedWindowID
+                if (focused.map { !windowManager.isTracked(windowID: $0) } ?? true),
+                   let replacement = discovered.first(where: { $0.decision.isTiled }) {
+                    windowManager.handleExternalWindowFocused(wid: replacement.id)
+                }
+            } catch {
+                print("[-] Private ribbon inventory reconciliation failed: \(error)")
+            }
+        }
+        refreshTrackedNotifications()
+    }
+
+    private func refreshTrackedNotifications() {
+        let ids = windowManager.getAllManagedWindows().map(\.id)
+        guard observer.updateTrackedWindows(ids) else {
+            if !didReportNotificationFailure {
+                print("[i] SkyLight per-window notification request failed; private inventory timer remains active.")
+                didReportNotificationFailure = true
+            }
+            return
+        }
+        didReportNotificationFailure = false
+    }
+}
+
 // MARK: - CLI Configuration & Flags
 
 struct CLIConfig {
@@ -16,10 +169,8 @@ struct CLIConfig {
     var enableStatusBar: Bool = false
     var enableBorders: Bool = true
     var enableCompositor: Bool = true
-    var simulateOwner: Bool = false
     var jsonOutput: Bool = false
     var testOverview: String? = nil // "open", "close", "toggle"
-    var simulatedGesture: (direction: GestureDirection, distance: Double)? = nil
     var borderColorHex: String? = nil
     var borderWidth: CGFloat? = nil
     var borderRadius: CGFloat? = nil
@@ -27,6 +178,7 @@ struct CLIConfig {
     var runWatchdog: Bool = false
     var restoreDockImmediately: Bool = false
     var enableTiling: Bool = true
+    var startInRibbon: Bool = false
     var noAnimations: Bool = false
     var enableAnimations: Bool = true
 
@@ -97,6 +249,8 @@ func parseArguments() -> CLIConfig {
             config.enableUniversalOwner = false
         case "--no-tiling":
             config.enableTiling = false
+        case "--ribbon":
+            config.startInRibbon = true
         case "--no-animations":
             config.noAnimations = true
             config.enableAnimations = false
@@ -134,8 +288,6 @@ func parseArguments() -> CLIConfig {
             config.followSystemAXBorders = true
         case "--no-compositor":
             config.enableCompositor = false
-        case "--simulate-owner":
-            config.simulateOwner = true
         case "--json":
             config.jsonOutput = true
         case "--overview-toggle":
@@ -144,21 +296,6 @@ func parseArguments() -> CLIConfig {
             config.testOverview = "open"
         case "--overview-close":
             config.testOverview = "close"
-        case "--simulate-gesture":
-            if i + 2 < args.count {
-                let dirStr = args[i + 1]
-                let distStr = args[i + 2]
-                if let dir = GestureDirection(rawValue: dirStr), let dist = Double(distStr) {
-                    config.simulatedGesture = (dir, dist)
-                } else {
-                    fputs("[!] Invalid gesture arguments: \(dirStr) \(distStr)\n", stderr)
-                    exit(1)
-                }
-                i += 2
-            } else {
-                fputs("[!] --simulate-gesture requires <direction> <distance>\n", stderr)
-                exit(1)
-            }
         case "-h", "--help":
             printUsage()
             exit(0)
@@ -197,6 +334,7 @@ func printUsage() {
       --no-mach-dummy          Disable Mach IPC dummy responder for com.apple.dock.server.
       --no-universal-owner     Skip claiming SLSSetUniversalOwner.
       --no-tiling              Disable automatic Dwindle BSP window tiling (run in floating mode).
+      --ribbon                 Start directly in Niri ribbon layout.
       --no-animations          Disable Hyprland spring window and overview animations.
       --no-compositor          Disable 120Hz VBlank compositor animation loop.
       --desktop-shell          Spawn native dark desktop wallpaper window at kCGDesktopWindowLevel.
@@ -206,12 +344,9 @@ func printUsage() {
       --border-width <pt>      Set border rim width in points (default: 2.5).
       --border-radius <pt>     Set border corner radius in points (default: 10.0).
       --border-follow-system-ax Synchronize with macOS Accessibility 'Show Borders' (AXShowBorders).
-      --simulate-owner         Simulate Universal Owner state without kernel entitlement.
       --overview-toggle        Demonstrate Mission Control overview toggle animation and exit.
       --overview-open          Demonstrate Mission Control overview open animation and exit.
       --overview-close         Demonstrate Mission Control overview close animation and exit.
-      --simulate-gesture <dir> <dist>
-                               Simulate trackpad swipe gesture (e.g. swipe-up 300, swipe-left 400).
       --json                   Format check-env output as structured JSON.
       -v, --version            Display version information and exit.
       -h, --help               Display this help text and exit.
@@ -849,6 +984,7 @@ if CommandLine.arguments.count > 1 && CommandLine.arguments[1] == "msg" {
 // MARK: - Main Execution
 
 let config = parseArguments()
+let privateRibbonMode = config.startInRibbon
 
 if config.restoreDockImmediately {
     print("==> Triggering emergency Apple Dock restoration...")
@@ -1483,13 +1619,9 @@ if config.enableUniversalOwner && !config.dryRun {
         isUniversalOwnerClaimed = true
     case .failure(let err):
         print("[-] Universal Owner registration: \(err)")
-        if !config.simulateOwner {
-            print("[i] To claim Universal Ownership, ensure SIP is disabled and amfi_get_out_of_my_way=1 is set.")
-        }
-        isUniversalOwnerClaimed = config.simulateOwner
+        print("[i] To claim Universal Ownership, ensure SIP is disabled and amfi_get_out_of_my_way=1 is set.")
+        isUniversalOwnerClaimed = false
     }
-} else if config.simulateOwner {
-    isUniversalOwnerClaimed = true
 }
 
 // 3. Setup Configuration Watcher, Spring Physics & Dwindle BSP Live Window Manager FIRST
@@ -1505,7 +1637,7 @@ var windowManager: LiveWindowManager?
 var eventCoordinator: LiveEventCoordinator?
 
 if config.enableTiling && !config.dryRun {
-    print("[*] Initializing Dwindle BSP Layout Engine & Live Window Manager...")
+    print("[*] Initializing \(config.startInRibbon ? "Niri ribbon" : "Dwindle BSP") Layout Engine & Live Window Manager...")
     let dwindleEngine = DwindleLayoutEngine(settings: initialOmniConfig.dwindle.toDwindleSettings())
     var initialMatrix = WindowFilterMatrix()
     initialMatrix.floatingBundleIDs.formUnion(initialOmniConfig.rules.float)
@@ -1515,7 +1647,7 @@ if config.enableTiling && !config.dryRun {
         configEnabled: config.enableAnimations,
         noAnimationsFlag: config.noAnimations,
         isUniversalOwner: isUniversalOwnerClaimed,
-        reduceMotion: MotionPolicy.isSystemReduceMotionActive
+        reduceMotion: privateRibbonMode ? privateRibbonReduceMotionActive() : MotionPolicy.isSystemReduceMotionActive
     )
     if !MotionPolicy.shouldAnimate(settings: motionSettings) {
         let reasons = MotionPolicy.disabledReasons(settings: motionSettings).map { $0.rawValue }.joined(separator: "; ")
@@ -1524,13 +1656,17 @@ if config.enableTiling && !config.dryRun {
 
     let wm = LiveWindowManager(
         engine: dwindleEngine,
+        niriEngine: NiriLayoutEngine(settings: initialOmniConfig.niri.toNiriSettings()),
+        activeLayoutType: config.startInRibbon ? .ribbon : .dwindle,
+        preserveNativeWindowSizeInRibbon: true,
         physicsEngine: physics,
         connection: connection,
         filterMatrix: initialMatrix,
         hasStatusBar: config.enableStatusBar,
         statusBarHeight: 32.0,
         menuBarHeight: 25.0,
-        motionPolicySettings: motionSettings
+        motionPolicySettings: motionSettings,
+        defaultAnimationStyle: config.startInRibbon ? .slide(direction: .right) : .popin(minPercent: 0.87)
     )
     wm.refreshDisplayGeometries()
 
@@ -1538,12 +1674,13 @@ if config.enableTiling && !config.dryRun {
     print("[+] Discovered and tiled \(initialCount) active application window(s).")
     wm.commitRestingGeometry(clearBounds: false)
 
-    let ec = LiveEventCoordinator(windowManager: wm)
-    ec.start()
-
     windowManager = wm
-    eventCoordinator = ec
-    print("[+] Live window lifecycle event listeners active (NSWorkspace & AXObserver).")
+    if !config.startInRibbon {
+        let ec = LiveEventCoordinator(windowManager: wm)
+        ec.start()
+        eventCoordinator = ec
+        print("[+] Live window lifecycle event listeners active (NSWorkspace & AXObserver).")
+    }
 }
 
 // 4. Initialize Overview, Workspace, Ribbon, and Gesture Engines
@@ -1624,21 +1761,11 @@ if let testMode = config.testOverview {
     print("[+] Mission Control overview active with \(overviewEngine.windowCount) live window(s).")
 }
 
-// 6. Handle Multi-Touch Hardware Ingestion & Simulation Handling
-if let gesture = config.simulatedGesture {
-    print("[*] Simulating trackpad gesture: \(gesture.direction.rawValue) distance=\(gesture.distance) pt...")
-    prepareLiveOverview()
-    gestureEngine.simulateGesture(direction: gesture.direction, distance: gesture.distance)
-    print(String(format: "[+] Gesture simulation complete. Overview progress=%.3f, Active mode=%@",
-                 overviewEngine.currentProgress, String(describing: gestureEngine.activeMode)))
-    exit(0)
+// 6. Handle Multi-Touch Hardware Ingestion
+if touchListener.start() {
+    print("[+] Live hardware multi-touch trackpad listener active (MultitouchSupport).")
 } else {
-    // Production Daemon: Start live hardware multi-touch trackpad listener
-    if touchListener.start() {
-        print("[+] Live hardware multi-touch trackpad listener active (MultitouchSupport).")
-    } else {
-        print("[i] Multi-touch trackpad unavailable or not present (running in non-gesture mode).")
-    }
+    print("[i] Multi-touch trackpad unavailable or not present (running in non-gesture mode).")
 }
 
 compositorLoop.physicalSizeProvider = { [weak windowManager] wid in
@@ -1946,8 +2073,13 @@ if let wm = windowManager {
         }
     }
 
-    // Ingest initial frontmost application focus so focused border appears immediately on startup
-    if let frontApp = NSWorkspace.shared.frontmostApplication {
+    // The SkyLight window query is ordered front to back; select its first tiled
+    // window without asking public application or Accessibility services.
+    if config.startInRibbon {
+        if let frontWindow = wm.discoverWindows().first(where: { $0.decision.isTiled }) {
+            wm.handleExternalWindowFocused(wid: frontWindow.id)
+        }
+    } else if let frontApp = NSWorkspace.shared.frontmostApplication {
         eventCoordinator?.handleAppActivated(pid: frontApp.processIdentifier)
     }
 }
@@ -2024,7 +2156,7 @@ socketServer.motionPolicySettingsProvider = { [weak windowManager] in
         configEnabled: configWatcher.currentConfig.animations.enabled,
         noAnimationsFlag: !configWatcher.currentConfig.animations.enabled,
         isUniversalOwner: true,
-        reduceMotion: MotionPolicy.isSystemReduceMotionActive
+        reduceMotion: privateRibbonMode ? privateRibbonReduceMotionActive() : MotionPolicy.isSystemReduceMotionActive
     )
 }
 socketServer.compositorStateProvider = { [weak compositorLoop] in
@@ -2081,6 +2213,7 @@ ipcSocketServer = socketServer
 // 10b. Push Event Stream & Native Compositor Disarm (Milestone Gen 15 M1)
 var pushEventStream: IPCPushEventStream?
 var wsEventObserver: WindowServerEventObserver?
+private var privateRibbonLifecycle: PrivateRibbonLifecycle?
 
 // Disarm conflicting native symbolic hotkeys (32, 33, 34, 79, 80, 81-85)
 let disarmedHotkeys = SymbolicHotkeyDisarmManager.shared.disarmConflictingHotkeys()
@@ -2115,27 +2248,35 @@ do {
 
 if connection.connectionID > 0 {
     let observer = WindowServerEventObserver(connectionID: connection.connectionID)
-    observer.onEventsDispatched = { [weak pes] events in
-        for ev in events {
-            switch ev {
-            case .moved(let wid, let frame):
-                if frame != .zero {
-                    pes?.emitWindowGeometry(windowID: wid, bounds: frame, isAnimating: false)
+    if config.startInRibbon, let wm = windowManager {
+        let lifecycle = PrivateRibbonLifecycle(windowManager: wm, observer: observer, pushStream: pes)
+        lifecycle.start()
+        privateRibbonLifecycle = lifecycle
+    } else {
+        observer.onEventsDispatched = { [weak pes] events in
+            for ev in events {
+                switch ev {
+                case .moved(let wid, let frame):
+                    if frame != .zero {
+                        pes?.emitWindowGeometry(windowID: wid, bounds: frame, isAnimating: false)
+                    }
+                case .resized(let wid, let frame):
+                    if frame != .zero {
+                        pes?.emitWindowGeometry(windowID: wid, bounds: frame, isAnimating: false)
+                    }
+                case .focusOrSpaceChanged(let wid):
+                    if wid > 0 {
+                        pes?.emitWindowFocused(windowID: wid, prevWindowID: nil)
+                    }
+                default:
+                    break
                 }
-            case .resized(let wid, let frame):
-                if frame != .zero {
-                    pes?.emitWindowGeometry(windowID: wid, bounds: frame, isAnimating: false)
-                }
-            case .focusOrSpaceChanged(let wid):
-                if wid > 0 {
-                    pes?.emitWindowFocused(windowID: wid, prevWindowID: nil)
-                }
-            default:
-                break
             }
         }
+        if !observer.start() {
+            print("[i] SkyLight window notifications unavailable.")
+        }
     }
-    observer.start()
     wsEventObserver = observer
 }
 
@@ -2153,7 +2294,7 @@ configWatcher.onConfigReloaded = { [weak windowManager, weak borderManager, weak
 
         // 2. Motion Policy Dynamic Synchronization
         if let wm = windowManager {
-            let isReduceMotion = MotionPolicy.isSystemReduceMotionActive
+            let isReduceMotion = privateRibbonMode ? privateRibbonReduceMotionActive() : MotionPolicy.isSystemReduceMotionActive
             let wasEnabled = wm.effectiveAnimationsEnabled
 
             var motionSettings = wm.motionPolicySettings
@@ -2178,7 +2319,7 @@ configWatcher.onConfigReloaded = { [weak windowManager, weak borderManager, weak
 
         // 4. Layout Engine Settings & Window Inset Recalculation
         if let wm = windowManager {
-            let primaryScale = NSScreen.main?.backingScaleFactor ?? 2.0
+            let primaryScale = privateRibbonMode ? 2.0 : (NSScreen.main?.backingScaleFactor ?? 2.0)
             let requiredClearance: CGFloat
             if reloaded.borders.enabled && reloaded.borders.width > 0 {
                 requiredClearance = BorderGeometry.clearance(
@@ -2257,12 +2398,13 @@ func shutdownDaemon(sig: Int32) {
     sigSource?.cancel()
     sigtermSource?.cancel()
     if let tap = overviewTapPort {
-        CGEvent.tapEnable(tap: tap, enable: false)
+        OmniBridge_EnableEventTap(tap, false)
     }
     hotkeyEngine?.stop()
     ipcSocketServer?.stop()
     configWatcher.stop()
     eventCoordinator?.stop()
+    privateRibbonLifecycle?.stop()
     touchListener.stop()
     windowManager?.commitRestingGeometry(clearBounds: true)
     compositorLoop.stop()

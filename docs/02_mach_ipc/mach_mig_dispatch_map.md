@@ -490,61 +490,66 @@ When a message with `msgh_id` arrives at a port handler:
 - **Target Binary**: `/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock`
 - **Table Virtual Address**: `0x1002bc698` (Slice 0 file offset `0x2c2698` in `__DATA_CONST.__const`)
 - **Server Demuxer**: `dock_server_routine` at `0x1000af718`
-- **Routine Range**: 96500 to 96551 (52 routine slots total: 42 active, 10 deprecated/null)
+- **Routine Range**: 96500 to 96551 (52 routine slots total: **41 active**, **11 deprecated returning `MIG_BAD_ID` (-303)**)
 - **Max Reply Size**: 72 bytes
+- **Geometry Push Notification**: Message ID `97008` (`0x17af0`), simple 76 bytes, dispatched by Dock to clients registered via Routine 96519.
 - **Summary**: Apple Dock IPC service responsible for dock items, bouncing, genie animations, window minimization/restoration, and desktop wallpapers.
 
-| Msg ID | Routine Name | Server Stub Address | Argc | Descr | Max Reply | Description & Implementation |
-|---|---|---|---|---|---|---|
-| **96500** | `SetItemTitle` | `0x1000af75c` | 4 | 0 | 36 | Sets hover tooltip title on dock icon or minimized window |
-| **96501** | `BounceAppTile` | `0x1000af7f4` | 11 | 0 | 36 | Triggers Dock icon bounce animation (type: 1 = once, 2 = continuous) |
-| 96502 | `<deprecated/null>` | `0x0` | 0 | 0 | 0 | Returns `MIG_BAD_ID` (-303) |
-| 96503 | `<deprecated/null>` | `0x0` | 0 | 0 | 0 | Returns `MIG_BAD_ID` (-303) |
-| **96504** | `SetDragStatus` | `0x1000af8f8` | 13 | 0 | 36 | Informs Dock of drag-and-drop session over icon |
-| **96505** | `CopyPreferences` | `0x1000af998` | 5 | 1 | 56 | Returns serialized Dock preferences XML (OOL reply) |
-| **96506** | `SetPreferences` | `0x1000afa7c` | 3 | 0 | 36 | Deserializes XML and sets persistent Dock preferences |
-| **96507** | `MinimizeWindowWithTitle` | `0x1000afb10` | 15 | 1 | 36 | Single Window Minimize: complex message with OOL title descriptor, wid, PSN, transaction ID |
-| **96508** | `MinimizeManyWindowsWithTitle` | `0x100024774` | 14 | 1 | 36 | Batch Window Minimize: complex message with OOL wids descriptor |
-| **96509** | `RestoreWindowWithOrder` | `0x1000afbe8` | 15 | 0 | 36 | Restore Minimized Window: unminimizes window and orders relative to peer |
-| 96510 | `<deprecated/null>` | `0x0` | 0 | 0 | 0 | Returns `MIG_BAD_ID` (-303) |
-| **96511** | `RemoveWindow` | `0x1000afc8c` | 10 | 0 | 36 | Notifies Dock that client destroyed a minimized window |
-| **96512** | `UpdateWindow` | `0x1000afd28` | 10 | 0 | 36 | Requests live thumbnail refresh for minimized window |
-| 96513 | `<deprecated/null>` | `0x0` | 0 | 0 | 0 | Returns `MIG_BAD_ID` (-303) |
-| 96514 | `<deprecated/null>` | `0x0` | 0 | 0 | 0 | Returns `MIG_BAD_ID` (-303) |
-| **96515** | `RestoreItemAsync` | `0x1000afdc4` | 3 | 0 | 36 | Asynchronous window restore without waiting for animation |
-| **96516** | `GetSpecialPort` | `0x1000afe50` | 11 | 0 | 40 | Returns special communication Mach send right |
-| **96517** | `RevealWindowForShowDesktop` | `0x1000aff1c` | 2 | 0 | 36 | Reveals window during Show Desktop / Expose |
-| **96518** | `GetContainerRect` | `0x1000aff80` | 4 | 0 | 72 | Returns screen bounding box of Dock tile (CGRect reply) |
-| **96519** | `GetRectAndOrientation` | `0x10000b0d4` | 4 | 0 | 36 | Queries Dock Geometry: returns Dock screen frame, edge orientation, and pinning |
-| **96520** | `GetBooleanPreference` | `0x1000b0044` | 4 | 0 | 44 | Reads boolean preference (autohide, magnification) |
-| **96521** | `SetBooleanPreference` | `0x1000b00cc` | 4 | 0 | 40 | Writes boolean preference |
-| **96522** | `GetFloatPreference` | `0x1000b0150` | 4 | 0 | 44 | Reads float preference (tile size, magnification size) |
-| **96523** | `SetFloatPreference` | `0x1000b01d8` | 5 | 0 | 40 | Writes float preference |
-| **96524** | `GetEnumPreference` | `0x1000b0264` | 4 | 0 | 44 | Reads enum preference (minimize effect: genie=1, scale=2, suck=3) |
-| **96525** | `SetEnumPreference` | `0x1000b02ec` | 4 | 0 | 40 | Writes enum preference |
-| **96526** | `GetOrientationPreference` | `0x1000b0370` | 4 | 0 | 48 | Reads edge orientation (bottom=1, left=2, right=3) |
-| **96527** | `SetOrientationPreference` | `0x1000b03f4` | 4 | 0 | 40 | Sets edge orientation |
-| **96528** | `GetWorkspacesKeyBindings` | `0x1000b0478` | 6 | 1 | 56 | Reads Spaces keyboard shortcut bindings (OOL data) |
-| **96529** | `SetWorkspacesKeyBindings` | `0x1000b0504` | 4 | 1 | 40 | Writes Spaces keyboard shortcuts (OOL data) |
-| **96530** | `GetWorkspacesAppBindings` | `0x1000b0588` | 10 | 1 | 72 | Reads app-to-Space bindings dictionary (OOL plist) |
-| **96531** | `SetWorkspacesAppBindings` | `0x1000b0630` | 5 | 1 | 40 | Writes app-to-Space bindings dictionary (OOL plist) |
-| 96532 | `<deprecated/null>` | `0x0` | 0 | 0 | 0 | Returns `MIG_BAD_ID` (-303) |
-| **96533** | `GetWorkspacesCountPreference` | `0x1000b06b8` | 3 | 0 | 44 | Returns total count of user desktop spaces |
-| 96534..96537 | `<deprecated/null>` | `0x0` | 0 | 0 | 0 | Deprecated legacy routine slots |
-| **96538** | `SendDragWindowMessage` | `0x1000b0738` | 3 | 0 | 36 | Forwards window drag coordinate to Dock |
-| **96539** | `SetProcessBitmap` | `0x1000b0798` | 9 | 0 | 36 | Sets custom CAContext surface for application tile |
-| **96540** | `RemoveProcessBitmap` | `0x1000b0838` | 3 | 0 | 36 | Resets custom dock tile back to application icon |
-| **96541** | `SetMinizedWindowBitmap` | `0x1000271a4` | 7 | 0 | 36 | Sets custom CAContext live snapshot for minimized window |
-| **96542** | `RemoveMinizedWindowBitmap` | `0x100028524` | 2 | 0 | 36 | Clears custom live snapshot |
-| **96543** | `SetTrashWindowBitmap` | `0x1000b089c` | 6 | 0 | 36 | Sets trash icon surface |
-| **96544** | `SendNotification` | `0x1000b0938` | 4 | 0 | 36 | Sends generic system notification to Dock |
-| **96545** | `AddFileToDock` | `0x1000b09d0` | 12 | 0 | 36 | Adds persistent file or stack to Dock |
-| **96546** | `_DSXSetMiniView` | `0x1000b0aa0` | 14 | 0 | 36 | Attaches mini-view overlay window to dock icon |
-| **96547** | `GetDesktopForDisplayAndSpace` | `0x1000b0b44` | 14 | 1 | 56 | Queries wallpaper picture path for display and space |
-| **96548** | `SetDesktopForDisplayAndSpace` | `0x1000b0c98` | 14 | 1 | 36 | Sets wallpaper picture path for display and space |
-| **96549** | `SetProcessLabel` | `0x1000b0dec` | 18 | 0 | 36 | Sets text badge on app icon (e.g. unread count) |
-| **96550** | `SetWindowLabel` | `0x1000b0e94` | 19 | 0 | 36 | Sets text badge on minimized window item |
-| 96551 | `<deprecated/null>` | `0x0` | 0 | 0 | 0 | Deprecated recents routine slot in macOS 27.2 |
+| Msg ID | Routine Name | Server Stub Address | Complex Req? | Req Size (Bytes) | Max Reply | Complex Reply? | Argc | Description & Implementation |
+|---|---|---|---|---|---|---|---|---|
+| **96500** | `SetItemTitle` | `0x1000af75c` | **Yes (1 OOL)** | 60 (`0x3C`) | 36 | No | 4 | Sets hover tooltip title on dock icon or minimized window |
+| **96501** | `BounceAppTile` | `0x1000af7f4` | No | 44 (or var to 1024) | 36 | No | 11 | Triggers Dock icon bounce animation (type: 1 = once, 2 = continuous) |
+| 96502 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| 96503 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| **96504** | `SetDragStatus` | `0x1000af8f8` | No | 48 (`0x30`) | 36 | No | 13 | Informs Dock of drag-and-drop session over icon |
+| **96505** | `CopyPreferences` | `0x1000af998` | **Yes (1 OOL)** | 56 (`0x38`) | 56 | **Yes (1 OOL)** | 5 | Returns serialized Dock preferences XML (OOL reply) |
+| **96506** | `SetPreferences` | `0x1000afa7c` | **Yes (1 OOL)** | 56 (`0x38`) | 36 | No | 3 | Deserializes XML and sets persistent Dock preferences |
+| **96507** | `MinimizeWindowWithTitle` | `0x1000afb10` | **Yes (1 OOL)** | 72 (`0x48`) | 36 | No | 15 | Single Window Minimize: complex message with OOL title descriptor, wid, PSN, transaction ID |
+| **96508** | `MinimizeManyWindowsWithTitle` | `0x100024774` | **Yes (1 OOL)** | 68 (`0x44`) | 36 | No | 14 | Batch Window Minimize: complex message with OOL wids descriptor |
+| **96509** | `RestoreWindowWithOrder` | `0x1000afbe8` | No | 56 (`0x38`) | 36 | No | 15 | Restore Minimized Window: unminimizes window and orders relative to peer |
+| 96510 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| **96511** | `RemoveWindow` | `0x1000afc8c` | No | 36 (`0x24`) | 36 | No | 10 | Notifies Dock that client destroyed a minimized window |
+| **96512** | `UpdateWindow` | `0x1000afd28` | No | 36 (`0x24`) | 36 | No | 10 | Requests live thumbnail refresh for minimized window |
+| 96513 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| 96514 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| **96515** | `RestoreItemAsync` | `0x1000afdc4` | **Yes (1 Port)** | 52 (`0x34`) | 36 | No | 3 | Asynchronous window restore without waiting for animation |
+| **96516** | `GetSpecialPort` | `0x1000afe50` | No | 36 (`0x24`) | 40 (`0x28`) | **Yes (1 Port)** | 11 | Returns special communication Mach send right |
+| **96517** | `RevealWindowForShowDesktop` | `0x1000aff1c` | No | 36 (`0x24`) | 36 | No | 2 | Reveals window during Show Desktop / Expose |
+| **96518** | `GetContainerRect` | `0x1000aff80` | No | Variable (>40B) | 72 (`0x48`) | No | 4 | Returns screen bounding box of Dock tile (CGRect reply) |
+| **96519** | `GetRectAndOrientation` | `0x10000b0d4` | **Yes (1 Port)** | 56 (`0x38`) | 36 | No | 4 | **Client Registration Handshake**: registers listener Mach port for Dock geometry changes (triggers push `0x17af0` / 97008) |
+| **96520** | `GetBooleanPreference` | `0x1000b0044` | No | 36 (`0x24`) | 44 (`0x2C`) | No | 4 | Reads boolean preference (autohide, magnification) |
+| **96521** | `SetBooleanPreference` | `0x1000b00cc` | No | 40 (`0x28`) | 40 | No | 4 | Writes boolean preference |
+| **96522** | `GetFloatPreference` | `0x1000b0150` | No | 36 (`0x24`) | 44 (`0x2C`) | No | 4 | Reads float preference (tile size, magnification size) |
+| **96523** | `SetFloatPreference` | `0x1000b01d8` | No | 44 (`0x2C`) | 40 | No | 5 | Writes float preference |
+| **96524** | `GetEnumPreference` | `0x1000b0264` | No | 36 (`0x24`) | 44 (`0x2C`) | No | 4 | Reads enum preference (minimize effect: genie=1, scale=2, suck=3) |
+| **96525** | `SetEnumPreference` | `0x1000b02ec` | No | 40 (`0x28`) | 40 | No | 4 | Writes enum preference |
+| **96526** | `GetOrientationPreference` | `0x1000b0370` | No | 24 (`0x18`) | 48 (`0x30`) | No | 4 | Reads edge orientation (bottom=1, left=2, right=3) |
+| **96527** | `SetOrientationPreference` | `0x1000b03f4` | No | 40 (`0x28`) | 40 | No | 4 | Sets edge orientation |
+| **96528** | `GetWorkspacesKeyBindings` | `0x1000b0478` | No | 24 (`0x18`) | 56 (`0x38`) | No | 6 | Reads Spaces keyboard shortcut configuration |
+| **96529** | `SetWorkspacesKeyBindings` | `0x1000b0504` | No | 40 (`0x28`) | 40 | No | 4 | Writes Spaces keyboard shortcuts |
+| **96530** | `GetWorkspacesAppBindings` | `0x1000b0588` | No | 24 (`0x18`) | 72 (`0x48`) | No | 10 | Reads app-to-Space bindings dictionary |
+| **96531** | `SetWorkspacesAppBindings` | `0x1000b0630` | No | 44 (`0x2C`) | 40 | No | 5 | Updates app-to-Space bindings dictionary |
+| 96532 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| **96533** | `GetWorkspacesCountPreference` | `0x1000b06b8` | No | 24 (`0x18`) | 44 (`0x2C`) | No | 3 | Returns total count of user desktop spaces |
+| 96534 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| 96535 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| 96536 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| 96537 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated legacy slot. Returns `MIG_BAD_ID` (-303) |
+| **96538** | `SendDragWindowMessage` | `0x1000b0738` | No | 40 (`0x28`) | 36 | No | 3 | Forwards window drag coordinate to Dock |
+| **96539** | `SetProcessBitmap` | `0x1000b0798` | **Yes (1 Port)** | 80 (`0x50`) | 36 | No | 9 | Sets custom CAContext surface for application tile |
+| **96540** | `RemoveProcessBitmap` | `0x1000b0838` | No | 40 (`0x28`) | 36 | No | 3 | Resets custom dock tile back to application icon |
+| **96541** | `SetMinizedWindowBitmap` | `0x1000271a4` | **Yes (1 Port)** | 72 (`0x48`) | 36 | No | 7 | Sets custom CAContext live snapshot for minimized window |
+| **96542** | `RemoveMinizedWindowBitmap` | `0x100028524` | No | 36 (`0x24`) | 36 | No | 2 | Clears custom live snapshot |
+| **96543** | `SetTrashWindowBitmap` | `0x1000b089c` | **Yes (1 Port)** | 68 (`0x44`) | 36 | No | 6 | Sets trash icon surface |
+| **96544** | `SendNotification` | `0x1000b0938` | **Yes (1 Port)** | 60 (`0x3C`) | 36 | No | 4 | Sends generic system notification to Dock |
+| **96545** | `AddFileToDock` | `0x1000b09d0` | **Yes (1 OOL)** | 60 (`0x3C`) | 36 | No | 12 | Adds persistent file or stack to Dock |
+| **96546** | `_DSXSetMiniView` | `0x1000b0aa0` | No | 52 (`0x34`) | 36 | No | 14 | Attaches mini-view overlay window to dock icon |
+| **96547** | `GetDesktopForDisplayAndSpace` | `0x1000b0b44` | No | Variable (>48B) | 56 (`0x38`) | **Yes (1 OOL)** | 14 | Queries wallpaper picture path for display and space |
+| **96548** | `SetDesktopForDisplayAndSpace` | `0x1000b0c98` | **Yes (1 OOL)** | Variable (>72B) | 36 | No | 14 | Sets wallpaper picture path for display and space |
+| **96549** | `SetProcessLabel` | `0x1000b0dec` | **Yes (1 OOL)** | 116 (`0x74`)| 36 | No | 18 | Sets text badge on app icon (e.g. unread count) |
+| **96550** | `SetWindowLabel` | `0x1000b0e94` | **Yes (1 OOL)** | 120 (`0x78`)| 36 | No | 19 | Sets text badge on minimized window item |
+| 96551 | `<deprecated/null>` | `0x0` | — | 0 | 0 | — | 0 | Deprecated recents routine slot in macOS 27.2. Returns `MIG_BAD_ID` (-303) |
+
 
 ---
 

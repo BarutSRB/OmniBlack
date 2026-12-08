@@ -83,6 +83,7 @@ public final class HardwareTouchListener: @unchecked Sendable {
         }
     }
 
+    #if DEBUG
     /// Starts streaming in mock mode for deterministic headless unit tests.
     @discardableResult
     public func startMock() -> Bool {
@@ -107,6 +108,7 @@ public final class HardwareTouchListener: @unchecked Sendable {
             return false
         }
     }
+    #endif
 
     /// Stops streaming events and safely cleans up hardware driver hooks.
     public func stop() {

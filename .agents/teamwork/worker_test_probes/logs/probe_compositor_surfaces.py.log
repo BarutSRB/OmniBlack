@@ -1,0 +1,38 @@
+===========================================================================
+  OmniBlack Empirical Probe: Compositor Surfaces & CARenderServer
+  Host: macOS 27.2 ARM64e | QuartzCore & IOSurface Shared Memory Handoff
+===========================================================================
+
+===========================================================================
+  1. CARenderServer Mach Port & Service Lookup
+===========================================================================
+[+] bootstrap_look_up('com.apple.CARenderServer'): kr=0, port=8467
+[+] QuartzCore CARenderServerGetServerPort(): port=8467
+[+] CARenderServerIsRunning(): False
+[PASS] CARenderServer lookup and Mach communication endpoints verified.
+
+===========================================================================
+  2. CAContext Lifecycle & Cross-Process Scene Graph Contract
+===========================================================================
+[+] Active SkyLight CGSConnectionID: 1612387
+[+] Instantiated CAContext: <CAContext: 0x104b97a20>
+[+] Generated 32-bit Global contextId: 1503991346 (0x59a51632)
+[+] Attached CALayer hierarchy root: <CALayer: 0x78711f4f60>, bounds: <CoreFoundation.CGRect origin=<CoreFoundation.CGPoint x=0.0 y=0.0> size=<CoreFoundation.CGSize width=1280.0 height=800.0>>
+[+] CATransaction committed and flushed command stream to render pipeline.
+[PASS] CAContext allocation and CALayer scene graph binding verified.
+
+===========================================================================
+  3. IOSurface Zero-Copy Backing Store Property Inspection
+===========================================================================
+[+] Allocated IOSurfaceRef: 0x104b925a0
+[+] IOSurface ID: 573 (0x23d)
+[+] Dimensions: 1920 x 1080 points (Requested: 1920 x 1080)
+[+] Bytes Per Row: 7680 bytes (Stride alignment: True)
+[+] Allocation Size: 8294400 bytes (Expected >= 8294400)
+[+] Pixel Format: 0x42475241 ('BGRA' matches: True)
+[+] IOSurfaceLookup(573): 0x104b8ac10
+[PASS] IOSurface hardware allocation, metadata invariants, and global lookup verified.
+
+===========================================================================
+  COMPOSITOR SURFACES PROBE SUMMARY: ALL CHECKS PASSED (CODE 0)
+===========================================================================

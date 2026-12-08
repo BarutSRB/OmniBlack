@@ -151,7 +151,82 @@ struct NiriLayoutEngineTests {
         #expect(solved[1]?.origin.x == 150.0)
     }
 
+    @Test("Ribbon camera stays put for visible columns and scrolls only enough to reveal the next")
+    func testFocusPreservesVisibleViewport() {
+        let engine = NiriLayoutEngine(settings: NiriSettings(gap: 0, centerMode: .never))
+        engine.setDisplayArea(CGRect(x: 0, y: 0, width: 1000, height: 800), for: 0)
+
+        engine.addWindow(windowID: 1, startNewColumn: true, columnWidth: .fixed(400))
+        engine.addWindow(windowID: 2, startNewColumn: true, columnWidth: .fixed(400))
+        let visible = engine.solve()
+        #expect(visible[1]?.minX == 0)
+        #expect(visible[2]?.minX == 400)
+
+        engine.addWindow(windowID: 3, startNewColumn: true, columnWidth: .fixed(400))
+        let scrolled = engine.solve()
+        #expect(scrolled[1]?.minX == -200)
+        #expect(scrolled[2]?.minX == 200)
+        #expect(scrolled[3]?.minX == 600)
+
+        engine.focusColumn(index: 1)
+        let stillVisible = engine.solve()
+        #expect(stillVisible[2]?.minX == 200)
+
+        #expect(engine.focusWindow(windowID: 1))
+        let returned = engine.solve()
+        #expect(returned[1]?.minX == 0)
+    }
+
+    @Test("Closing a column left of focus keeps the focused column and camera position")
+    func testCloseColumnLeftOfFocus() {
+        let engine = NiriLayoutEngine(settings: NiriSettings(gap: 0, centerMode: .never))
+        engine.setDisplayArea(CGRect(x: 0, y: 0, width: 1000, height: 800), for: 0)
+        for id in [WindowID(1), WindowID(2), WindowID(3)] {
+            engine.addWindow(windowID: id, startNewColumn: true, columnWidth: .fixed(400))
+        }
+
+        let before = engine.solve()
+        #expect(before[2]?.minX == 200)
+        #expect(before[3]?.minX == 600)
+
+        #expect(engine.removeWindow(windowID: 1))
+        let ribbon = engine.ribbon(for: 0)
+        let after = engine.solve()
+        #expect(ribbon.activeColumnIndex == 1)
+        #expect(ribbon.activeWindowID == 3)
+        #expect(after[2]?.minX == before[2]?.minX)
+        #expect(after[3]?.minX == before[3]?.minX)
+    }
+
     // MARK: - 4. Dynamic Operations (Feature 9)
+
+    @Test("New ribbon windows open immediately after the focused column")
+    func testNewColumnPlacement() {
+        let engine = NiriLayoutEngine()
+        engine.addWindow(windowID: 1, startNewColumn: true)
+        engine.addWindow(windowID: 2, startNewColumn: true)
+        #expect(engine.focusWindow(windowID: 1))
+        engine.addWindow(windowID: 3, startNewColumn: true)
+
+        let ribbon = engine.ribbon(for: 0)
+        #expect(ribbon.columns.map { $0.windows[0].id } == [1, 3, 2])
+        #expect(ribbon.activeWindowID == 3)
+    }
+
+    @Test("Native size ribbon preserves client dimensions and disables presentation resize")
+    func testNativeSizeRibbon() {
+        let manager = LiveWindowManager(activeLayoutType: .ribbon, preserveNativeWindowSizeInRibbon: true)
+        manager.setDisplayTilingArea(CGRect(x: 0, y: 0, width: 1920, height: 1080), for: 1)
+        manager.setActiveWorkspace(1, for: 1)
+        let window = WindowInfo(id: 90001, owningPID: 100, level: 0, bounds: CGRect(x: 10, y: 10, width: 850, height: 600), title: "Native")
+        manager.handleWindowCreated(window: window, workspaceID: 1, animated: false)
+
+        let ribbon = manager.niriEngine.ribbon(for: 1)
+        #expect(ribbon.columns.count == 1)
+        #expect(ribbon.columns[0].width.resolvedWidth(for: 1920) == 850)
+        #expect(ribbon.columns[0].windows[0].fixedHeight == 600)
+        #expect(manager.setColumnWidth(.presetOneHalf, animated: false) == false)
+    }
 
     @Test("Window consumption merges adjacent window into active column and prunes empty column")
     func testWindowConsumption() {
@@ -174,7 +249,7 @@ struct NiriLayoutEngineTests {
         #expect(rib.columns[0].windows.map(\.id) == [10, 20])
     }
 
-    @Test("Window expulsion creates new adjacent column and sets focus")
+    @Test("Window expulsion creates new adjacent column and retains source focus")
     func testWindowExpulsion() {
         let engine = NiriLayoutEngine()
         engine.addWindow(windowID: 1, to: 0)
@@ -189,7 +264,7 @@ struct NiriLayoutEngineTests {
         #expect(rib.columns.count == 2)
         #expect(rib.columns[0].windows.count == 1)
         #expect(rib.columns[1].windows.count == 1)
-        #expect(rib.activeColumnIndex == 1)
+        #expect(rib.activeColumnIndex == 0)
     }
 
     @Test("Toggle tab mode switches active column between normal and tabbed")
@@ -313,7 +388,7 @@ struct NiriLayoutEngineTests {
         #expect(lwm.expelWindow(direction: .right, animated: false) == true)
         #expect(lwm.toggleTabMode(animated: false) == true)
         #expect(lwm.cyclePresetWidth(forward: true, animated: false) == true)
-        #expect(lwm.consumeWindow(direction: .left, animated: false) == true)
+        #expect(lwm.consumeWindow(direction: .right, animated: false) == true)
 
         // Switch back to dwindle
         lwm.setLayoutType(.dwindle)

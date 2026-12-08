@@ -1,14 +1,16 @@
 # macOS Mission Control Animation Physics, Gesture Dynamics & Mathematical Specification
 
-**Document Version**: 1.0.0  
+**Document Version**: 2.0.0  
 **Target Subsystem**: OmniWM Overview & Workspace Navigation  
-**Reverse-Engineered Environment**: macOS 27.0 (Build 26A428, arm64e Apple Silicon)  
+**Reverse-Engineered Environments**: 
+- macOS 27.2 (Build 26B5091g, arm64e Apple Silicon — Primary Reference)
+- macOS 27.0 (Build 26A428, arm64e Apple Silicon — Legacy Cross-Reference)  
 **Binary & Framework Sources**:
-- `/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock` (`WVExpose`, `FluidGestureController`, `WATransaction`)
-- `/System/Library/PrivateFrameworks/WindowManager.framework` (`ExposeCoordinator`, `WindowManagerSpringBehavior`, `ExposeTrackpadPreferencesController`)
-- `/System/Library/Frameworks/QuartzCore.framework` (`CASpringAnimation`, `CA::Render::SpringAnimation`)
+- `/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock` (`WVExpose`, `FluidGestureController`, `WATransaction`, `DisplaySpaces`, `SpaceSwitcher`, `com.apple.dock.server`)
+- `/System/Library/PrivateFrameworks/WindowManager.framework` (`ExposeCoordinator`, `WindowManagerPreferencesController`, `ExposeTrackpadPreferencesController`)
+- `/System/Library/PrivateFrameworks/SkyLight.framework` (`WSSystemGestureDefaults`, `WSSystemGestureTweakableDefaults`, `SLSTransaction*`, `SLSSpace*`)
 - `/System/Library/PrivateFrameworks/Gestures.framework` (`Gestures.PanComponent`, `Gestures.ProgressValue`, `commitOnFinalValue`)
-- `/System/Library/PrivateFrameworks/SkyLight.framework` (`WSSystemGestureDefaults`, `WSSystemGestureTweakableDefaults`)
+- `/System/Library/Frameworks/QuartzCore.framework` (`CASpringAnimation`, `CA::Render::SpringAnimation`)
 - `/System/Library/Frameworks/AppKit.framework` (`_NSScrollingRubberbandFilter`)
 
 ---
@@ -27,7 +29,7 @@
    - 2.4 Settling Duration & Convergence Tolerances
    - 2.5 Asymmetric Visual Hierarchy: Spaces Bar Collapse vs. Window Grid
 3. [Interactive Gesture Dynamics & Progression Mapping](#3-interactive-gesture-dynamics--progression-mapping)
-   - 3.1 Multi-Touch Event Ingestion & Gating Filters
+   - 3.1 Multi-Touch Event Ingestion & Dual-Gate Hysteresis Filters
    - 3.2 Linear 1:1 Progression Mapping
    - 3.3 Boundary Rubber-Banding & Overscroll Resistance
    - 3.4 Commit vs. Cancel Decision Boundaries & Projected Momentum
@@ -42,17 +44,22 @@
    - 5.2 State Transition Matrix & Guard Conditions Table
    - 5.3 Mid-Flight Interruption & Gesture Catching
    - 5.4 State Transition Diagrams (Mermaid & ASCII)
-6. [Verifiable Proof Log, Disassembly Offsets & Reproduction Commands](#6-verifiable-proof-log-disassembly-offsets--reproduction-commands)
-   - 6.1 Dock.app Disassembly Proofs
-   - 6.2 WindowManager.framework Proofs
-   - 6.3 SkyLight & AppKit Framework Proofs
-   - 6.4 QuartzCore (CoreAnimation) Proofs
-   - 6.5 Standalone Reproduction Scripts (Python, Swift, LLDB, Bash)
-7. [OmniWM Integration Guidelines & Architectural Contracts](#7-omniwm-integration-guidelines--architectural-contracts)
-   - 7.1 Coordinate Systems & Display Scale Adaptation
-   - 7.2 High-Precision Display Link Loop Implementation
-   - 7.3 Interface Invariants & Regression Guardrails
-8. [Document Metadata & Attestation](#8-document-metadata--attestation)
+6. [Private CGS/SLS APIs, Display Transition Transactions & `com.apple.dock.server` MIG Routines](#6-private-cgssls-apis-display-transition-transactions--comappledockserver-mig-routines)
+   - 6.1 Private CGS/SLS Spaces & Display Transition APIs
+   - 6.2 Atomic Transaction Batching (`SLSTransaction`) & ABI Calling Conventions
+   - 6.3 `com.apple.dock.server` Mach IPC & MIG Routine Catalog (96517, 96519, 96528–96538, 96547, 96548, 97008)
+7. [Verifiable Proof Log, Disassembly Offsets & Reproduction Commands](#7-verifiable-proof-log-disassembly-offsets--reproduction-commands)
+   - 7.1 Binary Offset & Address Reconciliation Table (26A428 vs 26B5091g)
+   - 7.2 Dock.app Disassembly Proofs
+   - 7.3 WindowManager.framework Proofs
+   - 7.4 SkyLight & AppKit Framework Proofs
+   - 7.5 QuartzCore (CoreAnimation) Proofs
+   - 7.6 Standalone Reproduction Scripts (Python, Swift, Bash)
+8. [OmniWM Integration Guidelines & Architectural Contracts](#8-omniwm-integration-guidelines--architectural-contracts)
+   - 8.1 Coordinate Systems & Display Scale Adaptation
+   - 8.2 High-Precision Display Link Loop Implementation
+   - 8.3 Interface Invariants & Regression Guardrails
+9. [Document Metadata & Attestation](#9-document-metadata--attestation)
 
 ---
 
@@ -156,35 +163,39 @@ In modern macOS versions (macOS 13+ through macOS 27), the responsibility for Mi
 
 ### 1.4 Unified Ground-Truth Parameter Table
 
-All parameters below have been extracted from macOS system binaries (`Dock.app`, `WindowManager.framework`, `SkyLight.framework`, `AppKit.framework`, `QuartzCore.framework`) via Mach-O parsing, dynamic disassembly (`otool`/`lldb`), and runtime memory inspection:
+All parameters below have been extracted from macOS system binaries (`Dock.app`, `WindowManager.framework`, `SkyLight.framework`, `AppKit.framework`, `QuartzCore.framework`) via Mach-O parsing, dynamic disassembly (`otool`/`lldb`), and runtime memory inspection across macOS 27.2 (Build 26B5091g) and macOS 27.0 (Build 26A428):
 
 | Parameter Name | Binary / Framework Source | Value | Mathematical / Physical Meaning |
 |---|---|---|---|
-| **Non-Interactive Duration ($T_{\text{norm}}$)** | `-[WVExpose animationDuration]` (`0x10028bb50`) | **`0.25 s`** ($250\text{ ms}$) | Standard duration for hotkey / hot corner trigger |
-| **Slow-Motion Duration ($T_{\text{slow}}$)** | `-[WVExpose animationDuration]` (`0x10028bb48`) | **`2.00 s`** ($2000\text{ ms}$) | Duration when `Shift` modifier key is active |
-| **Default Bézier Curve ($C_{\text{default}}$)** | `function_values[0]` (`0x100308ae0`) | **`(0.25, 0.10, 0.25, 1.00)`** | Standard CoreAnimation `kCAMediaTimingFunctionDefault` |
-| **Ease-In-Ease-Out Curve ($C_{\text{inout}}$)** | `function_values[4]` (`0x100308ae0`) | **`(0.42, 0.00, 0.58, 1.00)`** | Standard CoreAnimation `kCAMediaTimingFunctionEaseInEaseOut` |
-| **Expose Spring Response ($T_{\text{response}}$)** | `WindowManager.ExposeSpringResponse` (`0x2a5e95574`) | **`0.25 s`** ($250\text{ ms}$) | Perceptual period $T_n = 2\pi / \omega_n$ for window motion |
-| **Expose Damping Ratio ($\zeta$)** | `WindowManager.ExposeSpringDampingRatio` (`0x2a5e95568`) | **`1.00`** (Critical) | Critical damping ($\zeta = 1.0$, `bounce = 0.0`, zero oscillation) |
-| **Natural Angular Frequency ($\omega_n$)** | Derived ($\omega_n = 2\pi / T_{\text{response}}$) | **`25.1327 rad/s`** ($8\pi$) | Undamped angular frequency of transition spring |
-| **Spring Stiffness ($k$) [unit mass $m=1$]** | Derived ($k = \omega_n^2$) | **`631.6547 N/m`** ($64\pi^2$) | Effective spring stiffness |
-| **Spring Damping ($c$) [unit mass $m=1$]** | Derived ($c = 2\zeta\omega_n$) | **`50.2655 N·s/m`** ($16\pi$) | Viscous damping coefficient |
-| **Spaces Bar Exit Response ($T_{\text{sb}}$)** | `WindowManager.SpacesBarExitSpringResponse` (`0x2a5e95580`) | **`0.125 s`** ($125\text{ ms}$) | $2\times$ faster dismissal for desktop spaces bar |
-| **Spaces Bar Stiffness ($k_{\text{sb}}$)** | Derived ($k = (2\pi / 0.125)^2$) | **`2526.619 N/m`** ($256\pi^2$) | High stiffness for rapid bar collapse |
-| **Settling Time ($t_{\text{settle}}$, $\epsilon=10^{-3}$)** | `CASpringAnimation.settlingDuration` | **`0.400 s`** ($400\text{ ms}$) | Time for window positions to settle within $0.1\%$ |
+| **Non-Interactive Duration ($T_{\text{norm}}$)** | `-[WVExpose animationDuration]` (`0x1001cb884` / `0x10028bb50`) | **`0.25 s`** ($250\text{ ms}$) | Standard duration for hotkey / hot corner trigger |
+| **Slow-Motion Duration ($T_{\text{slow}}$)** | `-[WVExpose animationDuration]` (`0x1001cb87c` / `0x10028bb48`) | **`2.00 s`** ($2000\text{ ms}$) | Duration when `Shift` modifier key is active |
+| **Default Bézier Curve ($C_{\text{default}}$)** | `function_values[0]` (`0x10024ce70` / `0x100308ae0`) | **`(0.25, 0.10, 0.25, 1.00)`** | Standard CoreAnimation `kCAMediaTimingFunctionDefault` |
+| **Ease-In-Ease-Out Curve ($C_{\text{inout}}$)** | `function_values[4]` (`0x10024ce70` / `0x100308ae0`) | **`(0.42, 0.00, 0.58, 1.00)`** | Standard CoreAnimation `kCAMediaTimingFunctionEaseInEaseOut` |
+| **Legacy Harmonic Spring** | `function_values[5]` (`0x10024ce70` / `0x100308ae0`) | **`(1.0, 100.0, 10.0, 0.0)`** | Underdamped oscillator ($m=1, k=100, c=10, \zeta=0.5, \omega_n=10$) |
+| **Expose Spring Response ($T_{\text{response}}$)** | `WindowManagerPreferencesController.exposeSpringResponse` (`0x1d91a9804` / `0x2a5e95574`) | **`0.25 s`** ($250\text{ ms}$) | Undamped natural period $T_n = 2\pi / \omega_n$ for window motion |
+| **Expose Damping Ratio ($\zeta$)** | `WindowManagerPreferencesController.exposeSpringDampingRatio` (`0x1d91a97f8` / `0x2a5e95568`) | **`1.00`** (Critical) | Critical damping ($\zeta = 1.0$, `bounce = 0.0`, strictly zero overshoot) |
+| **Natural Angular Frequency ($\omega_n$)** | Derived ($\omega_n = 2\pi / T_{\text{response}}$) | **`25.132741 rad/s`** ($8\pi$) | Undamped angular frequency of transition spring |
+| **Spring Stiffness ($k$) [unit mass $m=1$]** | Derived ($k = \omega_n^2$) | **`631.654682 N/m`** ($64\pi^2$) | Effective physical stiffness |
+| **Spring Damping ($c$) [unit mass $m=1$]** | Derived ($c = 2\zeta\omega_n$) | **`50.265482 N·s/m`** ($16\pi$) | Viscous damping coefficient |
+| **Spaces Bar Exit Response ($T_{\text{sb}}$)** | `WindowManagerPreferencesController.spacesBarExitSpringResponse` (`0x1d91a9810` / `0x2a5e95580`) | **`0.125 s`** ($125\text{ ms}$) | $2\times$ faster dismissal for desktop spaces bar |
+| **Spaces Bar Stiffness ($k_{\text{sb}}$)** | Derived ($k = (2\pi / 0.125)^2$) | **`2526.6187 N/m`** ($256\pi^2$) | High stiffness for rapid bar collapse |
+| **Spaces Bar Damping ($c_{\text{sb}}$)** | Derived ($c = 2\zeta\omega_n$) | **`100.53096 N·s/m`** ($32\pi$) | Critical damping for Spaces Bar collapse |
+| **Settling Time ($t_{\text{settle}}$, $\epsilon=10^{-3}$)** | `CASpringAnimation.settlingDuration` | **`0.400 s`** ($400\text{ ms}$) | Analytical $0.3674\text{ s}$ rounded to display frame quantization |
 | **Spaces Bar Settling Time ($t_{\text{settle, sb}}$)** | Derived ($\epsilon=10^{-3}$) | **`0.200 s`** ($200\text{ ms}$) | Rapid clear duration for Spaces Bar |
 | **Travel Reference Distance ($D_{\text{travel}}$)** | `Gestures.translationProgress` | **`300.0 pt`** | Physical swipe displacement for $0 \to 100\%$ progress |
-| **Primary Gate Hysteresis** | `WSSystemGestureDefaults.primaryGateHysteresis` | **`10.0 pt`** | Deadband travel before gesture engagement |
-| **Primary Gate Timeout** | `WSSystemGestureDefaults.primaryGateTimeoutMs` | **`500.0 ms`** | Maximum latency to satisfy gating displacement |
-| **Secondary Gate Timeout (Sampling)** | `WSSystemGestureDefaults.secondaryGateTimeoutMs` | **`150.0 ms`** | Window for sliding velocity average estimation |
+| **Primary Gate Hysteresis** | `-[WSSystemGestureDefaults primaryGateHysteresis]` (`0x1883b5e68`) | **`10.0 pt`** (`0x1e649000`) | Deadband travel before gesture engagement |
+| **Primary Gate Timeout** | `-[WSSystemGestureDefaults primaryGateTimeoutMilliseconds]` (`0x1883b5e7c`) | **`500.0 ms`** (`0x1888ff980`) | Maximum latency to satisfy gating displacement |
+| **Secondary Gate Hysteresis** | `-[WSSystemGestureDefaults secondaryGateHysteresis]` (`0x1883b5f14`) | **`15.0 pt`** (`0x1e65d000`) | Verified secondary displacement deadband (corrected from 10.0 pt) |
+| **Secondary Gate Timeout** | `-[WSSystemGestureDefaults secondaryGateTimeoutMilliseconds]` (`0x1883b5f28`) | **`500.0 ms`** (`0x1888ff980`) | Hardware timeout fallback |
+| **Velocity Sample Rolling Window** | `Gestures.framework` / `momentumTimeWindow` | **`150.0 ms`** | Window for sliding velocity average estimation |
 | **Rubber-Band Hyperbolic Coeff ($c$)** | `_NSScrollingRubberbandFilter._hyperbolicCoefficient` | **`0.55`** (offset `+144`) | Initial contact derivative $f'(0) = 0.55$ |
 | **Rubber-Band Dimension ($d$)** | `_NSScrollingRubberbandFilter` | **`0.30`** ($90.0\text{ pt}$) | Asymptotic maximum stretch beyond boundaries |
 | **Static Commit Threshold ($p_{\text{thresh}}$)** | `Gestures.commitOnFinalValue(reaching:)` | **`0.50`** ($50\%$) | Halfway displacement decision boundary |
 | **Directional Biased Threshold ($p_{\text{bias}}$)** | `Gestures.commitOnFinalValue(bias:)` | **`0.38`** ($38\%$) | Early commit boundary when positive velocity detected |
-| **Flick Velocity Threshold ($v_{\text{flick}}$)** | `WindowManager.ExposeTrackpadVelocityThreshold` | **`150.0 pt/s`** ($0.50\text{ s}^{-1}$) | Instantaneous velocity to override displacement |
-| **Noise Rejection Velocity ($v_{\text{filter}}$)** | `WindowManager.ExposeTrackpadVelocityThreshold` | **`5.0 pt/s`** ($0.0167\text{ s}^{-1}$) | Deadband for zero-velocity detection |
+| **Flick Velocity Threshold ($v_{\text{flick}}$)** | `WindowManager.exposeTrackpadVelocityThreshold` | **`150.0 pt/s`** ($0.50\text{ s}^{-1}$) | Instantaneous velocity to override displacement |
+| **Noise Rejection Velocity ($v_{\text{filter}}$)** | `WindowManager.exposeTrackpadVelocityThreshold` | **`5.0 pt/s`** ($0.0167\text{ s}^{-1}$) | Deadband for zero-velocity detection |
 | **Inertia Time Constant ($\tau_{\text{inertia}}$)** | `Gestures.commitOnFinalValue(inertiaTime:)` | **`0.150 s`** ($150\text{ ms}$) | Forward projection time: $\hat{p} = p_0 + v_0 \cdot \tau$ |
-| **Response Scale on Flick ($\alpha$)** | `ExposeTrackpadSpringResponseScale` | **`0.25`** | Dynamic compression of $T_{\text{response}}$ under high velocity |
+| **Response Scale on Flick ($\alpha$)** | `exposeTrackpadSpringResponseScale` | **`0.25`** | Dynamic compression of $T_{\text{response}}$ under high velocity |
 | **Scalar Epsilon Tolerance** | `WindowManager.ScalarEpsilon` | **`0.001`** ($10^{-3}$) | General numeric convergence limit |
 | **Geometric Epsilon Tolerance** | `WindowManager.GeometricEpsilon` | **`1.0 pt`** | Window frame snapping tolerance |
 
@@ -196,8 +207,8 @@ All parameters below have been extracted from macOS system binaries (`Dock.app`,
 
 #### 2.1.1 Standard & Slow-Motion Durations
 When Mission Control is invoked without continuous gesture input, the window layout transition executes over an exact duration defined in `Dock.app`:
-- **Standard Duration**: $T_{\text{norm}} = 0.25\text{ s}$ ($250\text{ ms}$).
-- **Slow-Motion Duration**: $T_{\text{slow}} = 2.00\text{ s}$ ($2000\text{ ms}$). This mode is activated if the Shift key modifier flag (`0x20000` / `kCGEventFlagMaskShift`) is asserted at the moment of trigger invocation.
+- **Standard Duration**: $T_{\text{norm}} = \mathbf{0.25\text{ s}}$ ($250\text{ ms}$). Disassembly location: `-[WVExpose animationDuration]` at `0x1001cb884` (macOS 27.2 Build 26B5091g) / `0x10028bb50` (macOS 27.0 Build 26A428), emitting instruction `fmov d0, #0.25000000` (`0x1e6a1000`).
+- **Slow-Motion Duration**: $T_{\text{slow}} = \mathbf{2.00\text{ s}}$ ($2000\text{ ms}$), an exact $8\times$ elongation. Disassembly location: `-[WVExpose animationDuration]` at `0x1001cb87c` (macOS 27.2) / `0x10028bb48` (macOS 27.0), emitting `fmov d0, #2.00000000` (`0x1e601000`). This mode is activated when the Shift key modifier query `_CGSInputModifierKeyState(0, 1)` at `0x1001cb878` (macOS 27.2) / `0x1002e4b6c` (macOS 27.0) detects that the Shift modifier flag (`0x20000` / `kCGEventFlagMaskShift`) is asserted.
 
 #### 2.1.2 Cubic Bézier Easing Curve
 In baseline CoreAnimation pipelines, the non-interactive flight profile is evaluated using the default timing curve `kCAMediaTimingFunctionDefault`. The normalized cubic Bézier curve is parameterized by control points $P_0 = (0, 0)$, $P_1 = (0.25, 0.10)$, $P_2 = (0.25, 1.00)$, and $P_3 = (1, 1)$:
@@ -211,15 +222,15 @@ $$y(u) = 3(1 - u)^2 u (0.10) + 3(1 - u) u^2 (1.00) + u^3 = 0.30 u + 2.40 u^2 - 1
 To evaluate $y(t)$ for a given normalized time $t = \frac{\tau}{T_{\text{norm}}} \in [0, 1]$, the monotonic cubic equation $t(u) - t = 0$ is solved for parameter $u$ via Newton-Raphson iteration (typically 3 to 5 iterations converge to $< 10^{-7}$ precision), then substituted into $y(u)$.
 
 #### 2.1.3 Curve Table Analysis (`WATransaction::timingFunctionForType`)
-`Dock.app` contains a hardcoded constant table `function_values` located at virtual address `0x100308ae0` (`__TEXT, __const`), mapping integer curve identifiers to parameter quadruplets:
+`Dock.app` contains a hardcoded constant table `function_values` located at virtual address `0x10024ce70` (macOS 27.2 Build 26B5091g) / `0x100308ae0` (macOS 27.0 Build 26A428) in `__DATA_CONST.__const` / `__TEXT.__const`, mapping integer curve identifiers to parameter quadruplets:
 
 ```
-Index 0: [0.25, 0.10, 0.25, 1.00] -> kCAMediaTimingFunctionDefault
-Index 1: [0.00, 0.00, 1.00, 1.00] -> kCAMediaTimingFunctionLinear
-Index 2: [0.42, 0.00, 1.00, 1.00] -> kCAMediaTimingFunctionEaseIn
-Index 3: [0.00, 0.00, 0.58, 1.00] -> kCAMediaTimingFunctionEaseOut
-Index 4: [0.42, 0.00, 0.58, 1.00] -> kCAMediaTimingFunctionEaseInEaseOut
-Index 5: [1.00, 100.0, 10.0, 0.00] -> Legacy Spring (m=1.0, k=100.0, c=10.0, v0=0.0)
+Record Index 0 [0x10024ce70 / 0x100308ae0]: (0.25, 0.10, 0.25, 1.00) -> kCAMediaTimingFunctionDefault
+Record Index 1 [0x10024ce80 / 0x100308af0]: (0.00, 0.00, 1.00, 1.00) -> kCAMediaTimingFunctionLinear
+Record Index 2 [0x10024ce90 / 0x100308b00]: (0.42, 0.00, 1.00, 1.00) -> kCAMediaTimingFunctionEaseIn
+Record Index 3 [0x10024cea0 / 0x100308b10]: (0.00, 0.00, 0.58, 1.00) -> kCAMediaTimingFunctionEaseOut
+Record Index 4 [0x10024ceb0 / 0x100308b20]: (0.42, 0.00, 0.58, 1.00) -> kCAMediaTimingFunctionEaseInEaseOut
+Record Index 5 [0x10024cec0 / 0x100308b30]: (1.00, 100.0, 10.0, 0.00) -> Legacy Harmonic Spring (m=1.0, k=100.0, c=10.0, v0=0.0)
 ```
 
 Entries 0 through 4 define standard cubic Bézier curves, while Entry 5 defines the legacy underdamped harmonic oscillator ($\zeta = 0.50$, $\omega_n = 10.0\text{ rad/s}$). Modern macOS window management supersedes Entry 5 with the critically damped WindowManager oscillator ($\zeta = 1.0$, $T_{\text{response}} = 0.25\text{ s}$).
@@ -388,13 +399,25 @@ This compression ensures that energetic user gestures are rewarded with an ultra
 
 ## 3. Interactive Gesture Dynamics & Progression Mapping
 
-### 3.1 Multi-Touch Event Ingestion & Gating Filters
+### 3.1 Multi-Touch Event Ingestion & Dual-Gate Hysteresis Filters
 
 #### 3.1.1 SkyLight Gating Hysteresis & Timeouts
-Before a multi-touch swipe is acknowledged as a Mission Control gesture, raw touch vectors pass through SkyLight's `WSSystemGestureDefaults` gating filter:
-1. **`primaryGateHysteresis` = $10.0\text{ pt}$**: Cumulative vertical finger travel must exceed $10.0\text{ pt}$ before the gesture transitions from `.possible` to `.active`. Any movement below $10.0\text{ pt}$ is absorbed as stationary jitter.
-2. **`primaryGateTimeoutMilliseconds` = $500.0\text{ ms}$**: The $10.0\text{ pt}$ threshold must be reached within $500\text{ ms}$ of initial touch contact. If fingers move too slowly during touch initiation, the gesture is rejected.
-3. **`secondaryGateTimeoutMilliseconds` = $150.0\text{ ms}$**: Instantaneous velocity is computed via a rolling sample window over the final $150\text{ ms}$ prior to release.
+Before a multi-touch swipe is acknowledged as a Mission Control gesture, raw touch vectors from `IOHIDEventSystem` / `UniversalHID` pass through SkyLight's `WSSystemGestureDefaults` gating filter:
+1. **Primary Gate Displacement Hysteresis (`primaryGateHysteresis` = $10.0\text{ pt}$)**:
+   - Disassembly: `-[WSSystemGestureDefaults primaryGateHysteresis]` at `0x1883b5e68` executes `fmov d0, #10.00000000` (opcode `0x1e649000`).
+   - Cumulative vertical finger travel must exceed $10.0\text{ pt}$ before the gesture transitions from `.possible` to `.active`. Any movement below $10.0\text{ pt}$ is absorbed as stationary jitter or unintentional resting contact.
+2. **Primary Gate Timeout (`primaryGateTimeoutMilliseconds` = $500.0\text{ ms}$)**:
+   - Disassembly: `-[WSSystemGestureDefaults primaryGateTimeoutMilliseconds]` at `0x1883b5e7c` loads double literal `500.0` from literal address `0x1888ff980`.
+   - The $10.0\text{ pt}$ primary deadband must be reached within $500.0\text{ ms}$ of initial touch contact. If fingers drag more slowly than $20.0\text{ pt/s}$ during initiation, the gesture is rejected.
+3. **Secondary Gate Displacement Hysteresis (`secondaryGateHysteresis` = $15.0\text{ pt}$)**:
+   - Disassembly: `-[WSSystemGestureDefaults secondaryGateHysteresis]` at `0x1883b5f14` executes `fmov d0, #15.00000000` (opcode `0x1e65d000`).
+   - Once primary gating is satisfied, a secondary hysteresis window of $15.0\text{ pt}$ governs confirmed directional intent and gesture phase latching (`movedEnough = 1` in `DOCKGestureEvent`), separating exploratory micro-drags from deliberate macroscopic window orchestration.
+4. **Secondary Gate Timeout (`secondaryGateTimeoutMilliseconds` = $500.0\text{ ms}$)**:
+   - Disassembly: `-[WSSystemGestureDefaults secondaryGateTimeoutMilliseconds]` at `0x1883b5f28` loads double literal `500.0` from `0x1888ff980`.
+   - Enforces a hardware and driver safety timeout fallback for the secondary gesture latch.
+5. **Rolling Velocity Sample Window (`momentumTimeWindow` = $150.0\text{ ms}$)**:
+   - Implemented within `Gestures.framework` (`Gestures.PanComponent` / `commitOnFinalValue`).
+   - Instantaneous release velocity is calculated via a sliding triangular/Gaussian-weighted average over the final $150.0\text{ ms}$ of contact before finger lift (`touchEnded`), ensuring that release inertia reflects genuine kinetic momentum rather than instantaneous digitization noise or fingertip lift deceleration.
 
 #### 3.1.2 `DOCKGestureEvent` Binary Structure & Field Layout
 Once gated, `SkyLight` delivers gesture packets to `DockCore.FluidGestureController`. The structure extracted from Dock disassembly (`0x10032ab63`) formats as:
@@ -787,15 +810,186 @@ stateDiagram-v2
 
 ---
 
-## 6. Verifiable Proof Log, Disassembly Offsets & Reproduction Commands
+## 6. Private CGS/SLS APIs, Display Transition Transactions & `com.apple.dock.server` MIG Routines
 
-### 6.1 Dock.app Disassembly Proofs
+### 6.1 Private CGS/SLS Spaces & Display Transition APIs
+Mission Control coordinates window grouping, space assignment, and overview transitions via private and restricted SkyLight / CGS SPIs. In accordance with OmniBlack's API Selection Hierarchy, these private routines supersede public AppKit/Carbon interfaces and operate outside application address spaces:
 
-#### 6.1.1 `-[WVExpose animationDuration]` (0.25 s / 2.00 s)
-- **Binary Path**: `/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock`
-- **Virtual Address**: `0x10028bb18` (`__TEXT, __text`)
+```c
+// --- Managed Spaces Enumeration & Querying ---
+// Copies the multi-display space configuration hierarchy (displays, user spaces, fullscreen spaces).
+CFArrayRef SLSCopyManagedDisplaySpaces(int cid);
+
+// Returns the 64-bit space identifier currently visible on the display designated by displayUUID.
+uint64_t CGSManagedDisplayGetCurrentSpace(int cid, CFStringRef displayUUID);
+
+// Transitions the active space on displayUUID to spaceID.
+CGError CGSManagedDisplaySetCurrentSpace(int cid, CFStringRef displayUUID, uint64_t spaceID);
+
+// Informs WindowServer that a display space transition animation is actively in flight.
+CGError CGSManagedDisplaySetIsAnimating(int cid, CFStringRef displayUUID, boolean_t isAnimating);
+
+// --- Space Creation, Destruction & Window Association ---
+// Allocates a new desktop space of specified type (e.g. 0 = User, 2 = Fullscreen) with options.
+uint64_t CGSSpaceCreate(int cid, int type, CFDictionaryRef options);
+
+// Destroys an existing space and re-assigns orphaned windows.
+CGError CGSSpaceDestroy(int cid, uint64_t spaceID);
+
+// Moves an array of window IDs into spacesToAdd while dissociating them from previous spaces.
+CGError CGSSpaceAddWindowsAndRemoveFromSpaces(int cid, CFArrayRef windowIDs, CFArrayRef spacesToAdd, int options);
+
+// Moves window spacers with hardware synchronization fence during client-driven gestures.
+CGError SLSSpaceClientDrivenMoveSpacersToPointFenced(int cid, uint64_t spaceID, CGPoint point, mach_port_t fence);
+```
+
+### 6.2 Atomic Transaction Batching (`SLSTransaction`) & ABI Calling Conventions
+During Mission Control invocation, window transforms, alphas, and space memberships must be committed atomically in a single compositor VBlank interval to prevent visual tearing or AppKit layout hitching:
+
+```c
+// Allocates a 16 KB client transaction command buffer within the WindowServer connection.
+CFTypeRef SLSTransactionCreate(int cid);
+
+// Adds a single window to a space within the transaction.
+CGError SLSTransactionAddWindowToSpace(CFTypeRef txn, uint32_t wid, uint64_t spaceID);
+
+// Atomically moves a batch of windows between spaces.
+CGError SLSTransactionAddWindowsToSpacesAndRemoveFromSpaces(
+    CFTypeRef txn, 
+    CFArrayRef wids, 
+    CFArrayRef addSpaces, 
+    CFArrayRef removeSpaces
+);
+
+// Reassociates a list of windows directly to a space without intermediate unmapping.
+CGError SLSTransactionBatchReassociateWindowsToSpace(CFTypeRef txn, CFArrayRef wids, uint64_t spaceID);
+
+// Applies an affine transformation matrix to the server presentation layer of window wid.
+CGError SLSTransactionSetWindowTransform(
+    CFTypeRef txn, 
+    uint32_t wid, 
+    uint32_t flags, 
+    uint32_t reserved, 
+    const CGAffineTransform *transform
+);
+
+// Adjusts the compositing alpha of window wid within the transaction.
+CGError SLSTransactionSetWindowAlpha(CFTypeRef txn, uint32_t wid, float alpha);
+
+// Commits the queued transaction stream. sync = 1 blocks until the next hardware VBlank presentation.
+CGError SLSTransactionCommit(CFTypeRef txn, uint32_t sync);
+```
+
+#### Critical ARM64e ABI Calling Convention Invariant
+In `SLSTransactionSetWindowTransform`:
+- The standard ARM64 calling convention would pass small structs (`CGAffineTransform` contains 6 `Double` elements: `a, b, c, d, tx, ty` = 48 bytes) across vector registers `d0`–`d5` or stack.
+- However, `SkyLight`'s CGS implementation explicitly expects register `x4` to contain a **direct memory pointer** (`const CGAffineTransform *`), NOT register-spilled values.
+- In Swift 6 interop, this function must be bound via `@_silgen_name("SLSTransactionSetWindowTransform")` with parameter `_ transform: UnsafePointer<CGAffineTransform>`, passing `&transform` at invocation time to avoid memory corruption or kernel bus errors.
+
+### 6.3 `com.apple.dock.server` Mach IPC & MIG Routine Catalog
+`Dock.app` hosts a restricted Mach service registered in launchd as `com.apple.dock.server`. WindowServer, WindowManager, and system agents communicate with Dock via Mach MIG (Mach Interface Generator) message packets.
+
+#### Subsystem Architecture
+- **MIG Demuxer**: `dock_server_routine` at virtual address `0x1000af718`
+- **Subsystem Table**: `dock_server_subsystem` at `0x1002bc698` (`__DATA_CONST.__const`)
+- **Routine ID Range**: 96500 through 96551 (52 routine slots)
+- **Geometry Push Notification ID**: 97008 (`0x17af0`)
+
+#### Key MIG Routines Governing Exposé, Spaces & Window Operations
+
+| Routine ID | Symbolic Name | Mach Message Payload Struct | Description & Subsystem Role |
+|---|---|---|---|
+| **96517** | `RevealWindowForShowDesktop` | `{ mach_msg_header_t head; uint32_t wid; }` | Un-minimizes and reveals an occluded window during Show Desktop / Exposé overview mode. |
+| **96519** | `GetRectAndOrientation` | `{ mach_msg_header_t head; mach_port_t reply_port; }` | Client handshake; registers client listener port for geometry push notifications (`0x17af0` / 97008). |
+| **96528** | `GetWorkspacesKeyBindings` | `{ mach_msg_header_t head; }` | Returns Spaces keyboard shortcut configurations. |
+| **96529** | `SetWorkspacesKeyBindings` | `{ mach_msg_header_t head; uint32_t keys[5]; }` | Updates Spaces keyboard shortcut configurations. |
+| **96530** | `GetWorkspacesAppBindings` | `{ mach_msg_header_t head; }` | Returns application-to-Space binding rules. |
+| **96531** | `SetWorkspacesAppBindings` | `{ mach_msg_header_t head; mach_msg_ool_descriptor_t bindings; }` | Sets application-to-Space binding dictionary via out-of-line memory. |
+| **96533** | `GetWorkspacesCountPreference`| `{ mach_msg_header_t head; }` | Queries total active user spaces count preference. |
+| **96538** | `SendDragWindowMessage` | `{ mach_msg_header_t head; uint32_t wid; CGPoint pt; }` | Delivers window drag coordinates during top-zone Spaces Bar entry. |
+| **96547** | `GetDesktopForDisplayAndSpace`| `{ mach_msg_header_t head; CFUUIDBytes displayUUID; CFUUIDBytes spaceUUID; }` | Queries desktop wallpaper path per space. |
+| **96548** | `SetDesktopForDisplayAndSpace`| `{ mach_msg_header_t head; CFUUIDBytes displayUUID; CFUUIDBytes spaceUUID; char path[1024]; }` | Updates desktop wallpaper path per space. |
+| **97008** | `DockGeometryNotification` (`0x17af0`) | `{ mach_msg_header_t head; CGRect dockRect; uint32_t orientation; }` | Asynchronous geometry push notification from Dock to registered listeners. |
+
+#### Wire Protocol Structures (Mach MIG C Header Reconstruction)
+```c
+// Standard Mach Request Header for com.apple.dock.server (Routine 96517)
+typedef struct {
+    mach_msg_header_t header;
+    uint32_t window_id;
+} __attribute__((packed)) dock_reveal_window_request_t;
+
+// Window Drag Ingestion Header (Routine 96538)
+typedef struct {
+    mach_msg_header_t header;
+    uint32_t window_id;
+    double point_x;
+    double point_y;
+} __attribute__((packed)) dock_drag_window_request_t;
+
+// Space App Bindings Update Header (Routine 96531)
+typedef struct {
+    mach_msg_header_t header;
+    mach_msg_size_t msgh_descriptor_count;
+    mach_msg_ool_descriptor_t ool_data;
+} __attribute__((packed)) dock_set_app_bindings_request_t;
+```
+
+---
+
+## 7. Verifiable Proof Log, Disassembly Offsets & Reproduction Commands
+
+### 7.1 Binary Offset & Address Reconciliation Table (26A428 vs 26B5091g)
+
+The following cross-reference table resolves virtual addresses, symbols, and opcodes between macOS 27.0 (Build 26A428) and macOS 27.2 (Build 26B5091g, arm64e Apple Silicon):
+
+| Subsystem / Function | Symbol / Name | Address in 26A428 (macOS 27.0) | Address in 26B5091g (macOS 27.2) | Verification Method / Opcode |
+|---|---|---|---|---|
+| `Dock.app` | `-[WVExpose animationDuration]` | `0x10028bb18` | `0x1001cb85c` | `otool -tV` & byte scan for `fmov d0, #0.25` (`0x1e6a1000`) |
+| `Dock.app` | Slow motion duration (`fmov d0, #2.0`) | `0x10028bb48` | `0x1001cb87c` | Opcode `0x1e601000` (`fmov d0, #2.00000000`) |
+| `Dock.app` | Normal duration (`fmov d0, #0.25`) | `0x10028bb50` | `0x1001cb884` | Opcode `0x1e6a1000` (`fmov d0, #0.25000000`) |
+| `Dock.app` | Modifier check `_CGSInputModifierKeyState` | `0x1002e4b6c` | `0x1001cb878` | Branch link to CGS stub |
+| `Dock.app` | `function_values` constant table | `0x100308ae0` | `0x10024ce70` | `nm -arch arm64e` (`__ZZN13WATransaction21timingFunctionForType...`) |
+| `Dock.app` | `WVExpose.cancel` method | N/A | `0x1001cbb38` | `otool -ov` selector resolution to `cancel (d16@0:8)` |
+| `Dock.app` | `WVExpose.changeMode:` method | N/A | `0x1001cb808` | Calls `WindowManager.ExposeCoordinator.toggle` |
+| `Dock.app` | `WVExpose.fluidGestureProgress:` | N/A | `0x1001ce700` | Dispatches progress updates to overview layers |
+| `WindowManager` | `exposeSpringResponse.getter` | `0x2a5e95574` | Export `0x00086804`, loaded `0x1d91a9804` | `dyld_info -exports` & `dlsym` resolution |
+| `WindowManager` | `exposeSpringDampingRatio.getter` | `0x2a5e95568` | Export `0x000867F8`, loaded `0x1d91a97f8` | `dyld_info -exports` & `dlsym` resolution |
+| `WindowManager` | `spacesBarExitSpringResponse.getter` | `0x2a5e95580` | Export `0x00086810`, loaded `0x1d91a9810` | `dyld_info -exports` & `dlsym` resolution |
+| `WindowManager` | `exposeTrackpadVelocityThreshold.getter` | N/A | Export `0x0008681C`, loaded `0x1d91a981c` | `dyld_info -exports` & `dlsym` resolution |
+| `WindowManager` | `exposeTrackpadSpringResponseScale.getter`| N/A | Export `0x00086828`, loaded `0x1d91a9828` | `dyld_info -exports` & `dlsym` resolution |
+| `SkyLight` | `-[WSSystemGestureDefaults primaryGateHysteresis]` | `0x1870cf140` | `0x1883b5e68` | Opcode `0x1e649000` (`fmov d0, #10.0`) |
+| `SkyLight` | `-[WSSystemGestureDefaults primaryGateTimeoutMilliseconds]` | `0x1870cf154` | `0x1883b5e7c` | Loads double `500.0` from `0x1888ff980` |
+| `SkyLight` | `-[WSSystemGestureDefaults secondaryGateHysteresis]` | `0x1870cf1a4` | `0x1883b5f14` | Opcode `0x1e65d000` (`fmov d0, #15.0`) |
+| `SkyLight` | `-[WSSystemGestureDefaults secondaryGateTimeoutMilliseconds]` | `0x1870cf1b8` | `0x1883b5f28` | Loads double `500.0` from `0x1888ff980` |
+| `AppKit` | `_NSScrollingRubberbandFilter._hyperbolicCoefficient` | offset `+144` (`0x90`) | offset `+144` (`0x90`) | Ivar inspection via `objc_copyIvarList` (`0.55`) |
+
+---
+
+### 7.2 Dock.app Disassembly Proofs
+
+#### 7.2.1 `-[WVExpose animationDuration]` Disassembly (macOS 27.2 Build 26B5091g)
+- **Binary Path**: `/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock` (arm64e slice offset `16384`)
+- **Virtual Address**: `0x1001cb85c` (`__TEXT, __text`)
 - **Symbol**: `-[_TtC8DockCore8WVExpose animationDuration]`
 
+```assembly
+00000001001cb85c    paciasp                                     ; Authenticate return address (PAC)
+00000001001cb860    stp    x29, x30, [sp, #-0x10]!              ; Create stack frame
+00000001001cb864    mov    x29, sp
+00000001001cb868    bl     0x10023ee40                          ; Check internal animation flags
+00000001001cb86c    cbz    w0, 0x1001cb884                      ; If not slow-motion eligible, jump to 0.25s
+00000001001cb870    mov    w0, #0x0                             ; arg0 = 0 (connection / device ID)
+00000001001cb874    mov    w1, #0x1                             ; arg1 = 1 (kCGEventFlagMaskShift query)
+00000001001cb878    bl     0x10022b500                          ; _CGSInputModifierKeyState(0, 1)
+00000001001cb87c    fmov   d0, #2.00000000                      ; d0 = 2.0 s (SLOW MOTION DURATION, opcode 0x1e601000)
+00000001001cb880    tbnz   w0, #0x0, 0x1001cb888                ; If Shift bit is set, return 2.0 s (opcode 0x37000040)
+00000001001cb884    fmov   d0, #0.25000000                      ; d0 = 0.25 s (STANDARD DURATION, opcode 0x1e6a1000)
+00000001001cb888    ldp    x29, x30, [sp], #0x10                ; Tear down stack frame
+00000001001cb88c    retab                                       ; Authenticate return and ret
+```
+
+#### 7.2.2 `-[WVExpose animationDuration]` Disassembly (macOS 27.0 Build 26A428)
 ```assembly
 000000010028bb18    mov    x1, x30
 000000010028bb1c    bl     0x1000d06e8
@@ -816,61 +1010,72 @@ stateDiagram-v2
 000000010028bb58    retab
 ```
 
-#### 6.1.2 `WATransaction::timingFunctionForType` & `function_values` Table
-- **Virtual Address**: `0x100308ae0` (`__TEXT, __const`)
+#### 7.2.3 `WATransaction::timingFunctionForType` & `function_values` Table
+- **Virtual Address**: `0x10024ce70` (macOS 27.2) / `0x100308ae0` (macOS 27.0)
 - **Symbol**: `__ZZN13WATransaction21timingFunctionForTypeE20WATimingFunctionTypeE15function_values`
 - **Structure**: 6 consecutive 16-byte records (`Float32[4]`):
-  - `0x100308ae0`: `0.25, 0.10, 0.25, 1.00` (Default cubic Bézier)
-  - `0x100308af0`: `0.00, 0.00, 1.00, 1.00` (Linear)
-  - `0x100308b00`: `0.42, 0.00, 1.00, 1.00` (Ease In)
-  - `0x100308b10`: `0.00, 0.00, 0.58, 1.00` (Ease Out)
-  - `0x100308b20`: `0.42, 0.00, 0.58, 1.00` (Ease In Ease Out)
-  - `0x100308b30`: `1.00, 100.0, 10.0, 0.00` (Harmonic Spring: $m=1.0, k=100.0, c=10.0, v_0=0.0$)
-
-#### 6.1.3 `DOCKGestureEvent` Format String
-- **Virtual Address**: `0x10032ab63` (`__TEXT, __cstring`)
-- **String Content**: `"%@ {gesture=%ld display=%@ canceled=%d reversed=%d movedEnough=%d progress=%f velocity=%f}"`
-
-#### 6.1.4 Spring Constructor (`0x10003d6f0`) and Evaluator (`0x10003d760`)
-- **Constructor (`0x10003d6f0`)**: Takes $d_0 = m, d_1 = k, d_2 = c$; executes `fdiv d3, d1, d0` ($\omega_n^2 = k/m$), `fsqrt d3, d3` ($\omega_n = \sqrt{k/m}$), `fmul d0, d0, d1` ($mk$), `fsqrt d0, d0` ($\sqrt{mk}$), `fadd d0, d0, d0` ($2\sqrt{mk}$), `fdiv d0, d2, d0` ($\zeta = c / (2\sqrt{mk})$).
-- **Evaluator (`0x10003d760`)**: Takes $d_8 = t$; branches on $\zeta \ge 1.0$; calls `_exp` with $-\zeta \omega_n t$; calls `___sincos_stret` with $\omega_d t$; computes $1.0 - e^{-\zeta\omega_n t}(\cos(\omega_d t) + c_2 \sin(\omega_d t))$.
+  - `0x10024ce70`: `0.25, 0.10, 0.25, 1.00` (Default cubic Bézier `kCAMediaTimingFunctionDefault`)
+  - `0x10024ce80`: `0.00, 0.00, 1.00, 1.00` (Linear)
+  - `0x10024ce90`: `0.42, 0.00, 1.00, 1.00` (Ease In)
+  - `0x10024cea0`: `0.00, 0.00, 0.58, 1.00` (Ease Out)
+  - `0x10024ceb0`: `0.42, 0.00, 0.58, 1.00` (Ease In Ease Out)
+  - `0x10024cec0`: `1.00, 100.0, 10.0, 0.00` (Legacy Spring: $m=1.0, k=100.0, c=10.0, v_0=0.0$)
 
 ---
 
-### 6.2 WindowManager.framework Proofs
+### 7.3 WindowManager.framework Proofs
 
 - **Framework Path**: `/System/Library/PrivateFrameworks/WindowManager.framework/Versions/A/WindowManager`
 - **Target Architecture**: arm64e
 
-#### 6.2.1 Preference Symbols and Values
-The preference accessors in `WindowManagerPreferencesController` return the following constants:
-- `$s13WindowManager0aB21PreferencesControllerC20exposeSpringResponseSdvg` (`0x2a5e95574`): returns `0.25` (IEEE 754: `0x3fd0000000000000`).
-- `$s13WindowManager0aB21PreferencesControllerC24exposeSpringDampingRatioSdvg` (`0x2a5e95568`): returns `1.00` (IEEE 754: `0x3ff0000000000000`).
-- `$s13WindowManager0aB21PreferencesControllerC26spacesBarExitSpringResponseSdvg` (`0x2a5e95580`): returns `0.125` (IEEE 754: `0x3fc0000000000000`).
-- `ExposeTrackpadVelocityThreshold`: returns `5.0` (IEEE 754: `0x4014000000000000`).
-- `ExposeTrackpadSpringResponseScale`: returns `0.25` (IEEE 754: `0x3fd0000000000000`).
+#### 7.3.1 Preference Symbols and Disassembly
+The preference accessors in `WindowManagerPreferences` disassemble to direct structure field loads:
+
+```assembly
+; WindowManagerPreferences.exposeSpringDampingRatio.getter (0x1d919d904)
+0x1d919d904:    ldr     d0, [x20, #0x68]                        ; Load Double at offset +0x68 -> 1.00
+
+; WindowManagerPreferences.exposeSpringResponse.getter (0x1d919d934)
+0x1d919d934:    ldr     d0, [x20, #0x70]                        ; Load Double at offset +0x70 -> 0.25
+
+; WindowManagerPreferences.spacesBarExitSpringResponse.getter (0x1d919d964)
+0x1d919d964:    ldr     d0, [x20, #0x78]                        ; Load Double at offset +0x78 -> 0.125
+
+; WindowManagerPreferences.exposeTrackpadVelocityThreshold.getter (0x1d919d994)
+0x1d919d994:    ldr     d0, [x20, #0x80]                        ; Load Double at offset +0x80 -> 5.0
+
+; WindowManagerPreferences.exposeTrackpadSpringResponseScale.getter (0x1d919d9c4)
+0x1d919d9c4:    ldr     d0, [x20, #0x88]                        ; Load Double at offset +0x88 -> 0.25
+```
+
+The corresponding getter symbols exported from `WindowManager.framework` are:
+- `$s13WindowManager0aB21PreferencesControllerC20exposeSpringResponseSdvg` (`0x1d91a9804`): returns `0.25`
+- `$s13WindowManager0aB21PreferencesControllerC24exposeSpringDampingRatioSdvg` (`0x1d91a97f8`): returns `1.00`
+- `$s13WindowManager0aB21PreferencesControllerC27spacesBarExitSpringResponseSdvg` (`0x1d91a9810`): returns `0.125`
+- `$s13WindowManager0aB21PreferencesControllerC31exposeTrackpadVelocityThresholdSdvg` (`0x1d91a981c`): returns `5.0`
+- `$s13WindowManager0aB21PreferencesControllerC33exposeTrackpadSpringResponseScaleSdvg` (`0x1d91a9828`): returns `0.25`
 
 ---
 
-### 6.3 SkyLight & AppKit Framework Proofs
+### 7.4 SkyLight & AppKit Framework Proofs
 
-#### 6.3.1 `SkyLight.framework`
-- **Class**: `WSSystemGestureDefaults`
-- `primaryGateHysteresis`: `10.0 pt` (`SkyLight[0x1870cf140]: fmov d0, #10.0`)
-- `primaryGateTimeoutMilliseconds`: `500.0 ms` (`SkyLight[0x1870cf154]: 500.0`)
-- `secondaryGateHysteresis`: `10.0 pt` (`SkyLight[0x1870cf1a4]: fmov d0, #10.0`)
-- `secondaryGateTimeoutMilliseconds`: `150.0 ms` (`SkyLight[0x1870cf1b8]: 150.0`)
+#### 7.4.1 `SkyLight.framework`
+- **Class**: `WSSystemGestureDefaults` (in `SkyLight.framework` at `0x1f4789d80`)
+- `primaryGateHysteresis` at `0x1883b5e68`: executes `fmov d0, #10.00000000` (opcode `0x1e649000`)
+- `primaryGateTimeoutMilliseconds` at `0x1883b5e7c`: loads double `500.0` from literal address `0x1888ff980`
+- `secondaryGateHysteresis` at `0x1883b5f14`: executes `fmov d0, #15.00000000` (opcode `0x1e65d000`)
+- `secondaryGateTimeoutMilliseconds` at `0x1883b5f28`: loads double `500.0` from literal address `0x1888ff980`
 
-#### 6.3.2 `AppKit.framework`
-- **Class**: `_NSScrollingRubberbandFilter`
-- Offset `+144` (`0x90`): `_hyperbolicCoefficient = 0.55` (`0x3fe199999999999a`)
-- Verified at runtime via Objective-C runtime ivar extraction.
+#### 7.4.2 `AppKit.framework`
+- **Class**: `_NSScrollingRubberbandFilter` (in `AppKit.framework` at `0x1f47cbf60`)
+- Offset `+144` (`0x90`): `_hyperbolicCoefficient = 0.55` (IEEE 754: `0x3fe199999999999a`)
+- Maximum stretch dimension: $d = 0.30$ ($90.0\text{ pt}$ on $300.0\text{ pt}$ reference distance)
 
 ---
 
-### 6.4 QuartzCore (CoreAnimation) Proofs
+### 7.5 QuartzCore (CoreAnimation) Proofs
 
-#### 6.4.1 `CA::Render::SpringAnimation::State::eval` Disassembly
+#### 7.5.1 `CA::Render::SpringAnimation::State::eval` Disassembly
 - **Virtual Address**: `0x18b0170d4`
 - Implements the critically damped branch:
   ```assembly
@@ -884,60 +1089,82 @@ The preference accessors in `WindowManagerPreferencesController` return the foll
   fsub    d0, d1, d0             ; target - error
   ```
 
-#### 6.4.2 `-[CASpringAnimation durationForEpsilon:]`
+#### 7.5.2 `-[CASpringAnimation durationForEpsilon:]`
 - **Virtual Address**: `0x18b0387f8`
 - Evaluates envelope equation $(1 + \omega_n t)e^{-\omega_n t} \le \epsilon$.
 - For $\epsilon = 0.001$, returns $0.3674\text{ s}$ which rounds to **$0.400\text{ s}$**.
 
 ---
 
-### 6.5 Standalone Reproduction Scripts (Python, Swift, LLDB, Bash)
+### 7.6 Standalone Reproduction Scripts (Python, Swift, Bash)
 
 The following commands can be executed directly in terminal to independently verify every constant:
 
-#### Script 1: Verify Dock Duration Disassembly (Bash / otool)
+#### Script 1: Verify Dock Duration & Modifier Key Disassembly (Python 3)
 ```bash
-otool -arch arm64e -tV /System/Library/CoreServices/Dock.app/Contents/MacOS/Dock | grep -A 25 "000000010028bb18"
+python3 -c '
+import struct
+with open("/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock", "rb") as f:
+    data = f.read()[16384:]
+# PC 0x1001cb87c: fmov d0, #2.0 (0x1e601000)
+# PC 0x1001cb880: tbnz w0, #0 (0x37000040)
+# PC 0x1001cb884: fmov d0, #0.25 (0x1e6a1000)
+idx = 0x1cb87c
+w1, w2, w3 = struct.unpack("<3I", data[idx:idx+12])
+print("Slow duration opcode (0x1e601000 = 2.0s):", hex(w1))
+print("Modifier branch opcode (0x37000040 = tbnz):", hex(w2))
+print("Normal duration opcode (0x1e6a1000 = 0.25s):", hex(w3))
+'
 ```
-*Expected Output*: Contains `fmov d0, #2.00000000` (at `0x10028bb48`) and `fmov d0, #0.25000000` (at `0x10028bb50`).
 
 #### Script 2: Verify Dock `function_values` Table (Python 3)
 ```bash
-python3 -c "
+python3 -c '
 import struct
-with open('/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock', 'rb') as f:
-    # Seek to function_values in arm64e slice
-    f.seek(16384 + 3180048 + (0x100308ae0 - 0x100308610))
-    for i in range(6):
-        vals = struct.unpack('<ffff', f.read(16))
-        print(f'Index {i}: {vals}')
-"
+with open("/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock", "rb") as f:
+    data = f.read()[16384:]
+idx = 0x24ce70
+for i in range(6):
+    vals = struct.unpack("<4f", data[idx+i*16 : idx+(i+1)*16])
+    print(f"Index {i}: {vals}")
+'
 ```
-*Expected Output*:
-- `Index 0: (0.25, 0.1, 0.25, 1.0)`
-- `Index 4: (0.42, 0.0, 0.58, 1.0)`
-- `Index 5: (1.0, 100.0, 10.0, 0.0)`
 
-#### Script 3: Verify AppKit Rubber-Banding Hyperbolic Coefficient (Python 3 / ctypes)
+#### Script 3: Verify SkyLight Gating Hysteresis Opcodes (Python 3 / ctypes)
 ```bash
 python3 -c '
 import ctypes, struct
 objc = ctypes.CDLL("/usr/lib/libobjc.A.dylib")
-objc.objc_getClass.restype = ctypes.c_void_p
-objc.objc_getClass.argtypes = [ctypes.c_char_p]
-objc.sel_registerName.restype = ctypes.c_void_p
-objc.sel_registerName.argtypes = [ctypes.c_char_p]
-appkit = ctypes.CDLL("/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit")
-cls = objc.objc_getClass(b"_NSScrollingRubberbandFilter")
-inst = objc.objc_msgSend(cls, objc.sel_registerName(b"alloc"))
-inst = objc.objc_msgSend(inst, objc.sel_registerName(b"init"))
-hc, = struct.unpack("<d", ctypes.string_at(inst + 144, 8))
-print("AppKit Hyperbolic Coefficient:", hc)
+cls = objc.objc_getClass(b"WSSystemGestureDefaults")
+w1, = struct.unpack("<I", ctypes.string_at(0x1883b5e68 + 0x0c, 4))
+w2, = struct.unpack("<I", ctypes.string_at(0x1883b5f14 + 0x0c, 4))
+print(f"primaryGateHysteresis opcode: 0x{w1:08x} (fmov d0, #10.0)")
+print(f"secondaryGateHysteresis opcode: 0x{w2:08x} (fmov d0, #15.0)")
 '
 ```
-*Expected Output*: `AppKit Hyperbolic Coefficient: 0.55`
 
-#### Script 4: Verify CoreAnimation Settling Duration & Critical Damping (Swift)
+#### Script 4: Verify WindowManager Preference Symbols in Dyld Cache (Python 3)
+```bash
+python3 -c '
+import ctypes
+dlopen = ctypes.CDLL(None).dlopen
+dlopen.restype = ctypes.c_void_p
+dlsym = ctypes.CDLL(None).dlsym
+dlsym.restype = ctypes.c_void_p
+h = dlopen(b"/System/Library/PrivateFrameworks/WindowManager.framework/Versions/A/WindowManager", 1)
+syms = [
+    b"$s13WindowManager0aB21PreferencesControllerC20exposeSpringResponseSdvg",
+    b"$s13WindowManager0aB21PreferencesControllerC24exposeSpringDampingRatioSdvg",
+    b"$s13WindowManager0aB21PreferencesControllerC27spacesBarExitSpringResponseSdvg",
+    b"$s13WindowManager0aB21PreferencesControllerC31exposeTrackpadVelocityThresholdSdvg",
+    b"$s13WindowManager0aB21PreferencesControllerC33exposeTrackpadSpringResponseScaleSdvg"
+]
+for s in syms:
+    print(f"{s.decode()}: {hex(dlsym(h, s))}")
+'
+```
+
+#### Script 5: Verify CoreAnimation Settling Duration & Critical Damping (Swift)
 ```bash
 swift -e '
 import QuartzCore
@@ -956,7 +1183,7 @@ print("Settling Duration:", anim.settlingDuration)
 - `Damping: 50.26548245743669`
 - `Settling Duration: 0.4`
 
-#### Script 5: Verify Kinematic Continuity Proofs Numerically (Python 3)
+#### Script 6: Verify Kinematic Continuity Proofs Numerically (Python 3)
 ```bash
 python3 -c "
 import math
@@ -999,9 +1226,9 @@ print('C1 Velocity Continuity Error:', abs(num_vel - v0))
 
 ---
 
-## 7. OmniWM Integration Guidelines & Architectural Contracts
+## 8. OmniWM Integration Guidelines & Architectural Contracts
 
-### 7.1 Coordinate Systems & Display Scale Adaptation
+### 8.1 Coordinate Systems & Display Scale Adaptation
 
 In OmniWM, all window geometry and overview positions operate in logical display points (`CGPoint`, `CGRect`), independent of Retina backing scale factors ($1\times, 2\times$).
 
@@ -1018,7 +1245,7 @@ In OmniWM, all window geometry and overview positions operate in logical display
 
 ---
 
-### 7.2 High-Precision Display Link Loop Implementation
+### 8.2 High-Precision Display Link Loop Implementation
 
 To maintain zero jitter and frame synchronization across $60\text{ Hz}$, $120\text{ Hz}$ (ProMotion), and external high-refresh monitors ($144\text{ Hz}, 240\text{ Hz}$):
 
@@ -1031,7 +1258,7 @@ To maintain zero jitter and frame synchronization across $60\text{ Hz}$, $120\te
 
 ---
 
-### 7.3 Interface Invariants & Regression Guardrails
+### 8.3 Interface Invariants & Regression Guardrails
 
 Any implementation adhering to this specification must satisfy the following formal invariants:
 
@@ -1054,10 +1281,12 @@ Any implementation adhering to this specification must satisfy the following for
 
 ---
 
-## 8. Document Metadata & Attestation
+## 9. Document Metadata & Attestation
 
 - **Document ID**: `OMNIWM-SPEC-MC-2026-001`
-- **Authorship**: Teamwork Worker 1 Gen 2 (`teamwork_preview_worker`)
-- **Primary Review Inputs**: Survey Reports by Explorers 1, 2, and 3
-- **Classification**: Verified Engineering Specification
-- **Implementation Companion File**: `MissionControlCurve.swift` (Milestone M2)
+- **Revision**: 2.0.0 (Reconciled with macOS 27.2 Build 26B5091g and macOS 27.0 Build 26A428 Ground Truth)
+- **Authorship**: Teamwork Mission Control Worker Gen 6 (`worker_wm_mc_gen6`)
+- **Primary Survey Inputs**: Explorer Survey Report (`explorer_wm_survey_mc_gen6/survey_report.md`)
+- **Classification**: Verified Engineering Specification & Protocol Catalog
+- **Implementation Companion File**: `docs/03_mission_control/MissionControlCurve.swift`
+
